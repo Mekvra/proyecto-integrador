@@ -1,6 +1,6 @@
 ---
-// MES de Lácteos Altos de Teusacá: inicio de sesión real, planta en vivo y vistas por rol (Supabase).
-// Conexión: src/data/mes.json. Base de datos: 02_gestion-produccion/mes-erp/supabase/ (esquema.sql y esquema-2-planta.sql).
+// Portal de planta de Lácteos Altos de Teusacá: ERP del cliente (nivel 4), MES de Mekvra (nivel 3) e integración ISA-95.
+// Conexión: src/data/mes.json. Base de datos: 02_gestion-produccion/mes-erp/supabase/ (esquema.sql a esquema-6).
 // La lógica está en src/scripts/mes.ts.
 import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
@@ -10,34 +10,58 @@ import mes from '../data/mes.json';
 const conectado = Boolean(mes.url && mes.anonKey);
 ---
 
-<Base title={`MES · ${sitio.nombre}`}>
+<Base title={`ERP y MES · ${sitio.nombre}`}>
   <Nav actual="mes" />
 
   <main class="mes" data-mes data-url={mes.url} data-key={mes.anonKey}>
     <!-- ingreso -->
     <section class="section wrap mes-portada" data-vista="login">
       <div class="portada-txt">
-        <span class="mono">10 · MES</span>
-        <h2>La planta, en un solo tablero.</h2>
+        <span class="mono">10 · ERP y MES</span>
+        <h2>Un portal, dos sistemas, un solo dato.</h2>
         <p>
-          Plataforma de ejecución de la manufactura de Lácteos Altos de Teusacá. Cada persona entra con su usuario desde
-          cualquier portátil y ve lo que le toca: el operario su máquina y su turno, calidad los lotes por liberar,
-          mantenimiento las fallas, el jefe de planta y la gerencia los indicadores. Todo en tiempo real.
+          Lácteos Altos de Teusacá ya administra el negocio con su ERP (Siesa Enterprise): pedidos, compras, pago de
+          leche, inventarios, facturación y nómina. Lo que no tenía era un MES ni la conexión con la planta, así que el
+          mismo dato se escribía tres veces. Mekvra entrega el MES y lo integra con el ERP según ISA-95.
         </p>
-        <ul class="portada-roles mono">
-          <li>Operario</li><li>Supervisor</li><li>Calidad</li><li>Mantenimiento</li><li>Jefe de planta</li><li>Gerencia</li>
-        </ul>
+        <ol class="portada-capas">
+          <li class="erp">
+            <span class="mono">Nivel 4 · ERP</span>
+            <b>Qué vender, qué producir y cuánto cuesta</b>
+            <span>Pedidos, planeación, compras, inventarios, costos y personal.</span>
+          </li>
+          <li class="int">
+            <span class="mono">Integración ISA-95</span>
+            <b>Órdenes hacia la planta, producción real de vuelta</b>
+            <span>ProductionSchedule, Personnel, ProductionPerformance y MaterialLot, en segundos.</span>
+          </li>
+          <li class="mes">
+            <span class="mono">Nivel 3 · MES</span>
+            <b>Cómo, con quién y con qué máquina</b>
+            <span>Despacho de órdenes, lotes, trazabilidad, calidad, mantenimiento y OEE.</span>
+          </li>
+        </ol>
+        <p class="portada-nota">Cada persona entra con el usuario que le da talento humano y ve solo lo de su cargo. El equipo de Mekvra entra a su consola de soporte.</p>
       </div>
       <div class="frame mes-login">
         <div class="frame-bar">
           <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="frame-title mono">Lácteos Altos de Teusacá · MES</span>
+          <span class="frame-title mono">Portal de planta · LAT</span>
           <span class="frame-status mono"><span class="pulse" data-live={conectado ? '' : undefined}></span>{conectado ? 'En línea' : 'Sin servidor'}</span>
         </div>
         <form class="login" data-login>
-          <h3>Iniciar sesión</h3>
+          <div class="login-marca">
+            <svg viewBox="0 0 40 40" class="logo-lat" aria-hidden="true">
+              <path class="ll-gota" d="M20 3C20 3 7 17.5 7 25.5a13 13 0 0 0 26 0C33 17.5 20 3 20 3z"></path>
+              <path class="ll-monte" d="M9.5 29l6.5-8l4 4.5l3.5-4l7 7.5"></path>
+            </svg>
+            <div>
+              <b>Lácteos Altos de Teusacá</b>
+              <span class="mono">ERP · MES · integrado por Mekvra</span>
+            </div>
+          </div>
           <label class="campo">
-            <span class="mono">Usuario o correo</span>
+            <span class="mono">Usuario</span>
             <input type="text" name="correo" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Pablo" required />
           </label>
           <label class="campo">
@@ -46,7 +70,7 @@ const conectado = Boolean(mes.url && mes.anonKey);
           </label>
           <button class="m-btn" type="submit" disabled={!conectado}>Entrar</button>
           <p class="login-msg" data-login-msg role="status">
-            {conectado ? 'Los usuarios los crea el administrador de la planta.' : 'El MES todavía no está conectado a su servidor.'}
+            {conectado ? 'Los usuarios los crea talento humano de la empresa.' : 'El portal todavía no está conectado a su servidor.'}
           </p>
         </form>
       </div>
@@ -55,13 +79,10 @@ const conectado = Boolean(mes.url && mes.anonKey);
     <!-- plataforma -->
     <div class="mes-app" data-vista="app" hidden>
       <aside class="mes-side">
-        <div class="side-marca">
-          <span class="mono gold">LAT · MES</span>
-          <b>Lácteos Altos de Teusacá</b>
-          <span class="mono">Planta 150.000 L/día</span>
-        </div>
+        <div class="side-marca" data-marca></div>
+        <div class="mod-tabs" data-modulos role="group" aria-label="Sistema"></div>
+        <nav class="side-menu" data-menu aria-label="Ventanas del portal"></nav>
         <div class="piramide" data-piramide></div>
-        <nav class="side-menu" data-menu aria-label="Ventanas del MES"></nav>
         <div class="side-pie">
           <label class="campo como" data-como hidden>
             <span class="mono">Ver como</span>
@@ -79,9 +100,10 @@ const conectado = Boolean(mes.url && mes.anonKey);
         <header class="mes-top">
           <div>
             <span class="mono gold" data-grupo></span>
-            <h1 data-titulo>MES</h1>
+            <h1 data-titulo>Portal</h1>
           </div>
           <div class="top-estado mono">
+            <span class="soporte" data-soporte hidden>Sesión de soporte · Mekvra</span>
             <span data-turno></span>
             <span data-reloj></span>
             <span class="en-vivo"><span class="pulse" data-live></span><span data-live-t>Conectando…</span></span>
@@ -90,8 +112,9 @@ const conectado = Boolean(mes.url && mes.anonKey);
         <p class="sim-banner" data-sim hidden>
           <span class="sim">SIM</span>
           <span>
-            <b>Planta simulada en vivo.</b> Una pasarela virtual escribe cada 30 s los estados, señales, recepciones, órdenes,
-            lotes y controles, con las fallas del modelo de Tecnomatix. Lo marcado SIM no es medición real de planta.
+            <b>Planta y ERP simulados en vivo.</b> Una pasarela escribe cada 30 s máquinas, señales, cisternas, órdenes, lotes
+            y controles, y el ERP simulado recibe pedidos, despacha, factura y compra. Personal, clientes y proveedores son
+            ficticios. Lo marcado SIM no es dato real.
           </span>
           <span class="mono" data-sim-t></span>
         </p>
@@ -671,5 +694,159 @@ const conectado = Boolean(mes.url && mes.anonKey);
   @media (prefers-reduced-motion: reduce) {
     .maq.e-falla, .e-falla.chip::before, .pulse.latido, .sn-tubo.on, .sn-luz, .sn-caja, .actividad li.nuevo,
     .mes-cont.entra > *, .lin-horas i, .graf.crece .col-dia, .pareto li, .p-bar i, .nl-barra i, .neg-lineas li, .cadena li, .arquitectura li { animation: none; }
+  }
+
+  /* ============ Portal ERP · MES (extiende DESIGN.md): verde azulado para el ERP del cliente, champaña para el MES ============ */
+  .mes { --erp: #6cc3b4; --erp-12: rgb(108 195 180 / 0.12); --erp-40: rgb(108 195 180 / 0.4); }
+  :root[data-theme='light'] .mes { --erp: #1f7a6c; --erp-12: rgb(31 122 108 / 0.1); --erp-40: rgb(31 122 108 / 0.35); }
+  .sis-chip { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 3px; font-family: var(--font-mono, monospace); font-size: 10px; letter-spacing: 0.8px; font-weight: 600; vertical-align: 1px; }
+  .sis-chip.erp { background: var(--erp-12); color: var(--erp); border: 1px solid var(--erp-40); }
+  .sis-chip.mes { background: var(--gold-08); color: var(--gold); border: 1px solid var(--gold-60); }
+  .sis-chip.mekvra { background: var(--cream-08); color: var(--cream); border: 1px solid var(--cream-16); }
+  .mes-top [data-grupo] { display: inline-flex; align-items: center; gap: 6px; }
+  .soporte { padding: 2px 8px; border: 1px dashed var(--gold-60); border-radius: 99px; color: var(--gold); }
+  .soporte[hidden] { display: none; }
+
+  /* portada */
+  .portada-capas { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 0; max-width: 560px; }
+  .portada-capas li { display: grid; gap: 2px; padding: 12px 16px; border-left: 2px solid var(--c); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 10%, transparent), transparent 80%); }
+  .portada-capas li + li { margin-top: 6px; }
+  .portada-capas .erp { --c: var(--erp); }
+  .portada-capas .int { --c: var(--cream-40); margin-left: 18px; }
+  .portada-capas .mes { --c: var(--gold); }
+  .portada-capas .mono { color: var(--c); font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; }
+  .portada-capas b { font-weight: 500; }
+  .portada-capas span:last-child { color: var(--granite); font-size: 13px; }
+  .portada-nota { color: var(--granite); font-size: 12px; }
+  .login-marca { display: flex; align-items: center; gap: 12px; padding-bottom: 6px; }
+  .login-marca b { display: block; font-size: 17px; font-weight: 500; letter-spacing: -0.3px; }
+  .login-marca .mono { font-size: 11px; color: var(--granite); }
+  .logo-lat { width: 40px; height: 40px; flex: none; }
+  .logo-lat .ll-gota { fill: var(--erp-12); stroke: var(--erp); stroke-width: 1.6; }
+  .logo-lat .ll-monte { fill: none; stroke: var(--erp); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .logo-mk { width: 34px; height: 34px; flex: none; }
+  .logo-mk .mk-m { fill: var(--gold); }
+
+  /* barra lateral: marca y selector de sistema */
+  .side-marca { display: flex; align-items: center; gap: 10px; }
+  .side-marca > div { display: grid; gap: 1px; min-width: 0; }
+  .mod-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 3px; border: 1px solid var(--cream-12); border-radius: var(--radius); background: var(--black); }
+  .mod-tabs:empty { display: none; }
+  .mod-btn { display: grid; gap: 0; justify-items: start; padding: 6px 8px; border: 0; border-radius: 4px; background: transparent; color: var(--granite); font: inherit; cursor: pointer; text-align: left; min-width: 0; transition: background-color 200ms var(--ease-switch), color 200ms var(--ease-switch); }
+  .mod-btn b { font-size: 13px; font-weight: 600; letter-spacing: 0.4px; }
+  .mod-btn small { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .mod-btn:hover { color: var(--cream); }
+  .mod-btn[aria-pressed='true'] { background: var(--cream-08); color: var(--cream); }
+  .mod-btn.erp[aria-pressed='true'] b { color: var(--erp); }
+  .mod-btn.mes[aria-pressed='true'] b { color: var(--gold); }
+  .mes-app[data-modulo='erp'] .side-menu a[aria-current]::before { background: var(--erp); }
+  .mes-app[data-modulo='erp'] .side-menu a[aria-current] svg { color: var(--erp); }
+  .piramide[hidden] { display: none; }
+
+  /* notas de flujo entre sistemas */
+  .flujo-nota { margin: 0; padding: 10px 14px; border: 1px solid var(--cream-08); border-radius: var(--radius); background: var(--carbon); color: var(--cream-70); font-size: 13px; line-height: 1.55; }
+  .flujo-nota .mono { font-size: 12px; color: var(--cream); }
+  .flujo-nota a { color: var(--gold); }
+  .calc { grid-column: 1 / -1; margin: 0; }
+  .kanban.seis { grid-template-columns: repeat(6, minmax(200px, 1fr)); }
+  .kanban .col > header { gap: 8px; }
+  .col-t { flex: 1; color: var(--granite); font-size: 11.5px; }
+  .ord a { color: var(--gold); }
+
+  /* existencias */
+  .stock-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+  .stock-lista li { display: grid; grid-template-columns: minmax(110px, 1fr) 2fr auto; align-items: center; gap: 10px; font-size: 13px; animation: mes-entra-fila 500ms var(--ease-out-expo) both; animation-delay: calc(var(--i) * 40ms); }
+  .sl-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sl-bar { position: relative; height: 8px; border-radius: 99px; background: var(--cream-08); }
+  .sl-bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--erp); transition: width 700ms var(--ease-out-expo); }
+  .sl-bar b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--cream-40); }
+  .stock-lista li.bajo .sl-bar i { background: var(--orange); }
+  .stock-lista li.bajo .sl-v { color: var(--orange); }
+  .sl-v { font-size: 12px; color: var(--cream-70); text-align: right; }
+  .stock-celda { display: grid; grid-template-columns: 90px auto; align-items: center; gap: 8px; white-space: nowrap; }
+  @keyframes mes-entra-fila { from { opacity: 0; translate: -8px 0; } }
+
+  /* kardex y fichas */
+  .kardex { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 520px; overflow: auto; }
+  .kardex li { display: grid; grid-template-columns: auto auto; gap: 2px 10px; padding: 8px 10px; border-left: 2px solid var(--c, var(--cream-16)); background: var(--black); font-size: 12px; }
+  .kardex li.ent { --c: var(--est-marcha); }
+  .kardex li.sal { --c: var(--orange); }
+  .kardex li b { justify-self: end; color: var(--c); }
+  .kardex small { color: var(--granite); }
+  .ficha-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 13px; align-items: center; }
+  .ficha-dl dt { color: var(--granite); font-size: 12px; }
+  .ficha-dl dd { margin: 0; }
+  .ficha-dl.cred dd { font-size: 20px; color: var(--cream); letter-spacing: 0.5px; }
+  .traza h4 { margin: 8px 0 0; font-size: 11px; font-weight: 400; letter-spacing: 0.6px; text-transform: uppercase; }
+  .acceso { display: grid; gap: 10px; }
+  .acceso > span { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+  .cert-mini { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; font-size: 11px; font-family: var(--font-mono, monospace); border: 1px solid; }
+  .cert-mini.ok { color: var(--est-marcha); }
+  .cert-mini.pronto { color: var(--gold); }
+  .cert-mini.vencida { color: var(--orange); }
+  .cert-txt { font-size: 11.5px; }
+  .cert-txt.ok { color: var(--est-marcha); }
+  .cert-txt.pronto { color: var(--gold); }
+  .cert-txt.vencida { color: var(--orange); }
+
+  /* personal del turno */
+  .staff { display: flex; flex-wrap: wrap; gap: 10px; }
+  .staff-p { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--cream-12); border-radius: var(--radius-frame); background: var(--carbon); }
+  .staff-p > span:nth-child(2) { display: grid; }
+  .staff-p small { color: var(--granite); font-size: 11px; }
+  .puestos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .puesto { display: grid; gap: 8px; align-content: start; padding: 14px; border: 1px solid var(--cream-12); border-left: 3px solid var(--est-marcha); border-radius: var(--radius-frame); background: var(--carbon); }
+  .puesto.alerta { border-left-color: var(--orange); }
+  .puesto.sin { border-left-color: var(--orange); border-style: dashed; border-left-style: solid; }
+  .puesto header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .puesto ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .puesto li { display: grid; gap: 2px; font-size: 13px; }
+  .puesto select { font-size: 12px; }
+
+  /* integración */
+  .int-diagrama { gap: 8px; }
+  .int-svg { width: 100%; height: auto; display: block; }
+  .int-caja rect { fill: var(--black); stroke-width: 1.2; }
+  .int-caja.erp rect { stroke: var(--erp-40); }
+  .int-caja.mes rect { stroke: var(--gold-60); }
+  .int-t { font-size: 15px; font-weight: 500; fill: var(--cream); }
+  .int-caja.erp .int-t { fill: var(--erp); }
+  .int-caja.mes .int-t { fill: var(--gold); }
+  .int-s { font-size: 11px; fill: var(--granite); font-family: var(--font-mono, monospace); }
+  .int-i { font-size: 12.5px; fill: var(--cream-70); }
+  .int-linea { stroke-width: 1.4; fill: none; stroke-dasharray: 5 5; animation: mes-int-flujo 1.2s linear infinite; }
+  .int-linea.ida { stroke: var(--erp); }
+  .int-linea.vuelta { stroke: var(--gold); }
+  .int-dato.ida { fill: var(--erp); }
+  .int-dato.vuelta { fill: var(--gold); }
+  @keyframes mes-int-flujo { to { stroke-dashoffset: -20; } }
+  .int-punta { fill: none; stroke: var(--cream-40); stroke-width: 1.4; }
+  .int-msg { font-size: 12px; fill: var(--cream); font-family: var(--font-mono, monospace); }
+  .int-tipos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+  .int-tipos > .kpis { grid-column: 1 / -1; }
+  .int-tipo { display: grid; gap: 8px; align-content: start; padding: 16px; border: 1px solid var(--cream-12); border-top: 2px solid var(--c); border-radius: var(--radius-frame); background: var(--carbon); }
+  .int-tipo.ida { --c: var(--erp); }
+  .int-tipo.vuelta { --c: var(--gold); }
+  .int-tipo header { display: flex; justify-content: space-between; gap: 8px; }
+  .int-tipo header b { color: var(--c); }
+  .int-tipo p { margin: 0; font-size: 13px; line-height: 1.5; }
+  .int-n b { font-size: 24px; font-weight: 500; }
+  .sentido { font-family: var(--font-mono, monospace); font-size: 11px; white-space: nowrap; }
+  .sentido.ida { color: var(--erp); }
+  .sentido.vuelta { color: var(--gold); }
+
+  /* consola Mekvra */
+  .cliente-card { gap: 18px; }
+  .cc-marca { display: flex; align-items: center; gap: 16px; }
+  .cc-marca .logo-lat { width: 52px; height: 52px; }
+  .cc-marca h3 { font-size: 22px; font-weight: 500; letter-spacing: -0.5px; }
+  .cc-acciones { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+
+  @media (max-width: 960px) {
+    .side-marca { display: flex; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .int-linea { animation: none; }
+    .stock-lista li { animation: none; }
   }
 </style>

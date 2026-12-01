@@ -119,21 +119,34 @@ const NO_PROGRAMADO = new Set(['Sin orden', 'Fin de turno']);
 const CAUSAS_PARO = ['Falla', 'Cambio de formato', 'Limpieza CIP', 'Falta de material', 'Mantenimiento', 'Otra'];
 const PRUEBAS = ['pH', 'Acidez (% ácido láctico)', 'Grasa (%)', 'Sólidos (%)', 'Temperatura (°C)', 'Peso de llenado (g)', 'Antibióticos', 'Microbiología', 'Sensorial'];
 const ESTADOS_ORDEN = ['Planeada', 'Liberada', 'En ejecución', 'Terminada', 'Cerrada'];
-const ROLES = ['Operario', 'Supervisor', 'Calidad', 'Mantenimiento', 'Jefe de planta', 'Gerencia', 'Administrador'];
-const PLANEAN = ['Supervisor', 'Jefe de planta', 'Administrador'];
+// Roles del portal: los del MES (nivel 3 y 2) y los del ERP (nivel 4). El administrador es el de sistemas de la empresa.
+const ROLES_MES = ['Operario', 'Supervisor', 'Calidad', 'Mantenimiento', 'Jefe de planta'];
+const ROLES_ERP = ['Gerencia', 'Planeación', 'Comercial', 'Compras', 'Finanzas', 'Talento humano'];
+const ROLES = [...ROLES_MES, ...ROLES_ERP, 'Administrador'];
+const PLANEAN = ['Planeación', 'Jefe de planta', 'Administrador'];
 const DISPONEN = ['Calidad', 'Jefe de planta', 'Administrador'];
-// Puestos que ejecutan órdenes y su capacidad (L/min), la misma que usa la pasarela.
+// Puestos que ejecutan órdenes y su capacidad (L/min), la misma que usa la pasarela. Códigos del modelo físico ISA-88.
 const CUELLOS: Record<string, { linea: string; tasa: number }> = {
   U311: { linea: 'Yogurts', tasa: 25 }, U312: { linea: 'Yogurts', tasa: 15 }, U313: { linea: 'Yogurts', tasa: 10 },
-  Q301: { linea: 'Quesos', tasa: 44 }, L311: { linea: 'Leche UHT', tasa: 38 },
+  U223: { linea: 'Quesos', tasa: 44 }, U331: { linea: 'Leche UHT', tasa: 38 },
 };
-// Pirámide ISA-95 dentro del MES
+// Leche que recibe cada línea al día (documento ISA-95 de la empresa base): capacidad para la planeación.
+const CAPACIDAD: Record<string, number> = { Yogurts: 57000, Quesos: 50000, 'Leche UHT': 43000 };
+const lineaDe = (producto: string) => (producto.startsWith('Y') ? 'Yogurts' : producto.startsWith('Q') ? 'Quesos' : 'Leche UHT');
+const PRODUCTOS_TODOS = Object.values(PRODUCTOS).flat();
+// Pirámide ISA-95 del portal
 const NIVELES = [
-  { n: 4, t: 'Negocio', roles: ['Gerencia'], quien: 'Gerencia' },
-  { n: 3, t: 'Gestión de planta', roles: ['Jefe de planta'], quien: 'Jefe de planta' },
-  { n: 3, t: 'Operaciones', roles: ['Supervisor', 'Calidad', 'Mantenimiento'], quien: 'Supervisión, calidad y mantenimiento' },
+  { n: 4, t: 'Negocio · ERP', roles: ['Gerencia', 'Planeación', 'Comercial', 'Compras', 'Finanzas', 'Talento humano'], quien: 'Gerencia, planeación, comercial, compras, finanzas y talento humano' },
+  { n: 3, t: 'Gestión de planta · MES', roles: ['Jefe de planta'], quien: 'Jefe de producción' },
+  { n: 3, t: 'Operaciones · MES', roles: ['Supervisor', 'Calidad', 'Mantenimiento'], quien: 'Supervisión, calidad y mantenimiento' },
   { n: 2, t: 'Piso de planta', roles: ['Operario'], quien: 'Operarios' },
 ];
+type Modulo = 'erp' | 'mes' | 'mekvra';
+const MODULOS: Record<Modulo, { t: string; sub: string }> = {
+  erp: { t: 'ERP', sub: 'Siesa Enterprise · nivel 4' },
+  mes: { t: 'MES', sub: 'Mekvra · nivel 3' },
+  mekvra: { t: 'Mekvra', sub: 'Consola del integrador' },
+};
 
 const ICONOS: Record<string, string> = {
   planta: 'M3 21V10l5 3V10l5 3V6l8 4v11z',
@@ -146,9 +159,18 @@ const ICONOS: Record<string, string> = {
   negocio: 'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
   archivos: 'M4 4h6l2 2h8v14H4zM12 10v6M9 13l3 3l3-3',
   usuarios: 'M9 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 0 1 0 7.5M22 21c0-3-1.5-5-4-5.7',
+  tablero: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z',
+  pedidos: 'M6 6h15l-1.5 9h-12zM6 6L5 3H2M9 20a1 1 0 1 0 0-2a1 1 0 0 0 0 2zM18 20a1 1 0 1 0 0-2a1 1 0 0 0 0 2z',
+  planeacion: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3M8 17h6',
+  compras: 'M3 7l9-4l9 4l-9 4zM3 7v10l9 4l9-4V7M7.5 9v4',
+  inventario: 'M3 21V8l9-5l9 5v13M7 21v-8h10v8M7 17h10',
+  personal: 'M12 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM4 21c0-4.4 3.6-7 8-7s8 2.6 8 7M17 8l1.5 1.5L21 7',
+  cuadrilla: 'M7 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM17 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM2 20c0-3 2.2-5 5-5s5 2 5 5M12 20c0-3 2.2-5 5-5s5 2 5 5',
+  integracion: 'M4 7h12l-3-3M20 17H8l3 3M4 7v4M20 17v-4',
+  consola: 'M3 4h18v12H3zM8 20h8M12 16v4M7 9l2 2l-2 2M11 13h4',
 };
 
-interface Vista { id: string; titulo: string; grupo: string; roles: string[]; montar: (c: HTMLElement) => void; refrescar: () => void }
+interface Vista { id: string; mod: Modulo; titulo: string; grupo: string; roles: string[]; montar: (c: HTMLElement) => void; refrescar: () => void }
 
 // ---------------------------------------------------------------- arranque
 const raiz = document.querySelector<HTMLElement>('[data-mes]')!;
@@ -167,13 +189,19 @@ const dialogo = raiz.querySelector<HTMLDialogElement>('[data-dialogo]')!;
 const url = raiz.dataset.url, key = raiz.dataset.key;
 const sb: SupabaseClient | null = url && key ? createClient(url, key) : null;
 
-const TABLAS = ['maquinas', 'eventos_maquina', 'ordenes', 'lotes', 'paros', 'calidad', 'perfiles', 'recepciones', 'lecturas', 'simulacion', 'sim_maquina', 'parametros'];
+const TABLAS = ['maquinas', 'eventos_maquina', 'ordenes', 'lotes', 'paros', 'calidad', 'perfiles', 'recepciones', 'lecturas', 'simulacion', 'sim_maquina', 'parametros',
+  'pedidos', 'compras', 'materiales', 'movimientos', 'integracion', 'empleados', 'competencias', 'nomina', 'clientes', 'proveedores', 'presentaciones', 'lista_materiales'];
+// tablas que no cambian en vivo (datos maestros) o que no hace falta escuchar
+const SIN_VIVO = new Set(['clientes', 'proveedores', 'presentaciones', 'lista_materiales', 'nomina']);
 const D: Record<string, Fila[]> = Object.fromEntries([...TABLAS, 'archivos'].map((t) => [t, []]));
 let yo = '';
 let miRol = '';
+let miEmpresa = '';
 let pleno = false; // acceso total: puede todo, conserva su rol para la pantalla de inicio
 let rolVista = '';
+let modulo: Modulo = 'mes';
 let vista: Vista | null = null;
+const esMekvra = () => miEmpresa === 'Mekvra';
 let trazaPendiente = '';
 let montada = '';
 const nombre = (id: string | null) => (id ? D.perfiles.find((p) => p.id === id)?.nombre ?? '—' : 'Pasarela');
@@ -216,13 +244,22 @@ async function cargar(t: string) {
   else if (t === 'simulacion') q = () => sb.from(t).select('*');
   else if (t === 'sim_maquina') q = () => sb.from(t).select('*');
   else if (t === 'parametros') q = () => sb.from(t).select('*').order('orden');
+  else if (t === 'materiales') q = () => sb.from(t).select('*').order('orden');
+  else if (t === 'movimientos') q = () => sb.from(t).select('*').gte('creado', hace(8 * 864e5)).order('creado', { ascending: false }).order('id', { ascending: false });
+  else if (t === 'integracion') q = () => sb.from(t).select('*').gte('creado', hace(8 * 864e5)).order('creado', { ascending: false }).order('id', { ascending: false });
+  else if (t === 'pedidos') q = () => sb.from(t).select('*').or(`creado.gte.${hace(35 * 864e5)},estado.not.in.(Facturado,Anulado)`).order('creado', { ascending: false }).order('id', { ascending: false });
+  else if (t === 'empleados') q = () => sb.from(t).select('*').order('codigo');
+  else if (t === 'competencias') q = () => sb.from(t).select('*').order('id');
+  else if (t === 'nomina') q = () => sb.from(t).select('*').order('empleado');
+  else if (['clientes', 'proveedores', 'presentaciones'].includes(t)) q = () => sb.from(t).select('*').order(t === 'presentaciones' ? 'orden' : 'codigo');
+  else if (t === 'lista_materiales') q = () => sb.from(t).select('*').order('producto').order('material');
   else if (t === 'archivos') {
     const { data, error } = await sb.storage.from('mes-archivos').list('', { limit: 300, sortBy: { column: 'created_at', order: 'desc' } });
     if (!error) D.archivos = (data ?? []).filter((o) => o.name !== '.emptyFolderPlaceholder') as Fila[];
     return;
   } else q = () => sb.from(t).select('*').order('creado', { ascending: false }).order('id', { ascending: false });
   const { data, error } = await paginas(q, ['lotes', 'calidad', 'paros'].includes(t) ? 8000 : 40000);
-  if (error) { if (!['recepciones', 'lecturas', 'simulacion', 'sim_maquina', 'parametros'].includes(t)) aviso(`No se pudo leer ${t}: ${error.message}`, true); return; }
+  if (error) { if (['maquinas', 'ordenes', 'lotes', 'calidad', 'perfiles'].includes(t)) aviso(`No se pudo leer ${t}: ${error.message}`, true); return; }
   D[t] = data ?? [];
 }
 
@@ -244,8 +281,8 @@ async function recargar(t: string) {
   programarRefresco();
 }
 // Tiempo real: cada cambio llega con la fila nueva y se aplica sin volver a leer la tabla.
-const PK: Record<string, string> = { maquinas: 'codigo', sim_maquina: 'codigo', parametros: 'clave' };
-const ASC = new Set(['eventos_maquina', 'lecturas', 'maquinas', 'perfiles', 'parametros']);
+const PK: Record<string, string> = { maquinas: 'codigo', sim_maquina: 'codigo', parametros: 'clave', materiales: 'codigo' };
+const ASC = new Set(['eventos_maquina', 'lecturas', 'maquinas', 'perfiles', 'parametros', 'materiales', 'empleados', 'competencias']);
 function aplicar(t: string, pl: any) {
   const pk = PK[t] ?? 'id';
   if (pl.eventType === 'DELETE') {
@@ -259,12 +296,14 @@ function aplicar(t: string, pl: any) {
     else D[t].unshift(n);
   }
   if (t === 'lecturas' && D.lecturas.length > 9000) D.lecturas = D.lecturas.slice(-7000);
+  if (t === 'movimientos' && D.movimientos.length > 12000) D.movimientos = D.movimientos.slice(0, 10000);
   if (t === 'perfiles') revisarRol();
   programarRefresco();
 }
 function revisarRol() {
   const p = D.perfiles.find((x) => x.id === yo);
   if (p && !pantallaApp.hidden) pintarUsuario();
+  if (p && p.activo === false) { aviso('Tu acceso fue desactivado. Habla con talento humano.', true); setTimeout(() => sb?.auth.signOut().then(() => location.reload()), 2500); return; }
   if (p && (p.rol !== miRol || Boolean(p.pleno) !== pleno)) { miRol = p.rol; pleno = Boolean(p.pleno) || p.rol === 'Administrador'; rolVista = p.rol; pintarUsuario(); pintarMenu(); irA(vista?.id ?? ''); }
 }
 
@@ -499,6 +538,10 @@ function abrirMaquina(codigo: string) {
       h('div', {}, h('span', { class: 'mono gold' }, `${m.codigo} · ${m.linea} · ${m.etapa}`), h('h3', {}, m.nombre)),
       h('button', { type: 'submit', value: 'cancelar', class: 'cerrar', 'aria-label': 'Cerrar' }, '×')),
     h('div', { class: 'dlg-ahora' }, chip(m.estado), h('span', {}, m.causa), h('span', { class: 'mono' }, 'hace ', vivo(m.desde))),
+    (() => {
+      const ops = D.empleados.filter((e) => e.puesto === codigo && e.turno === turnoDe().nombre);
+      return ops.length ? h('p', { class: 'dlg-nota mono' }, 'A cargo en este turno: ', ops.map((e) => `${e.nombre}${e.estado !== 'Activo' ? ` (${e.estado.toLowerCase()})` : ''}`).join(', ')) : null;
+    })(),
     senales.length ? h('div', { class: 'dlg-senales' }, senales.map((x, i) => h('div', {}, h('span', { class: 'mono' }, x.n), h('b', {}, senalTxt(m, i)), spark(codigo, i, 160, 30)))) : null,
     tira(codigo, hoy0, Date.now(), 'tira grande'),
     h('p', { class: 'dlg-nota mono' }, `Hoy: ${pct(t.disp)} en marcha del tiempo programado · ${t.fallas.length} fallas · ${t.cips} limpiezas CIP`),
@@ -523,17 +566,17 @@ async function cambiarEstado(codigo: string, estado: string, causa: string, orde
 // ================================================================= VISTAS
 // ---------- Planta en vivo: sinóptico, líneas, actividad
 const POS: Record<string, [number, number]> = {
-  U111: [10, 160], U121: [120, 160],
+  U111: [10, 160], U122: [120, 160],
   U201: [250, 40], U202: [350, 40], U211: [450, 40], U215: [550, 40],
-  U311: [670, 20], U312: [670, 72], U216: [550, 124], U313: [670, 124], U321: [790, 72], U341: [904, 72],
-  Q201: [330, 196], Q202: [330, 246], Q203: [330, 296], Q301: [470, 246], Q311: [610, 246],
-  L202: [470, 330], L311: [610, 330],
+  U311: [670, 20], U312: [670, 72], U216: [550, 124], U313: [670, 124], U341: [790, 72], U342: [904, 72],
+  U221A: [330, 196], U221B: [330, 246], U221C: [330, 296], U223: [470, 246], U321: [610, 246],
+  U232: [470, 330], U331: [610, 330],
 };
 const ARISTAS: [string, string][] = [
-  ['U111', 'U121'], ['U121', 'U201'], ['U121', 'Q201'], ['U121', 'Q202'], ['U121', 'Q203'], ['U121', 'L202'],
+  ['U111', 'U122'], ['U122', 'U201'], ['U122', 'U221A'], ['U122', 'U221B'], ['U122', 'U221C'], ['U122', 'U232'],
   ['U201', 'U202'], ['U202', 'U211'], ['U211', 'U215'], ['U215', 'U311'], ['U215', 'U312'], ['U215', 'U216'], ['U216', 'U313'],
-  ['U311', 'U321'], ['U312', 'U321'], ['U313', 'U321'], ['U321', 'U341'],
-  ['Q201', 'Q301'], ['Q202', 'Q301'], ['Q203', 'Q301'], ['Q301', 'Q311'], ['L202', 'L311'],
+  ['U311', 'U341'], ['U312', 'U341'], ['U313', 'U341'], ['U341', 'U342'],
+  ['U221A', 'U223'], ['U221B', 'U223'], ['U221C', 'U223'], ['U223', 'U321'], ['U232', 'U331'],
 ];
 const NW = 88, NH = 42;
 function sinoptico() {
@@ -610,7 +653,7 @@ function actividad() {
   return top.length ? ul : vacio('Sin actividad todavía.');
 }
 const vPlanta: Vista = {
-  id: 'planta', titulo: 'Planta en vivo', grupo: 'Nivel 2 · Piso de planta', roles: ROLES,
+  id: 'planta', mod: 'mes', titulo: 'Planta en vivo', grupo: 'Piso de planta', roles: [...ROLES_MES, 'Gerencia', 'Planeación'],
   montar(c) {
     c.append(h('div', { 'data-p-kpi': '' }),
       h('div', { class: 'planta-grid' },
@@ -650,7 +693,7 @@ const vPlanta: Vista = {
 };
 function tileMaquina(m: Fila) {
   const vel = (m.senales ?? []).find((x: Fila) => x.n === 'Velocidad');
-  const porMin = vel ? (vel.u === 'palets/h' ? Number(vel.v) / 60 : Number(vel.v)) : 0;
+  const porMin = vel ? (String(vel.u).endsWith('/h') ? Number(vel.v) / 60 : Number(vel.v)) : 0;
   return h('button', { type: 'button', class: `maq ${CLASE[m.estado]}`, onclick: () => abrirMaquina(m.codigo) },
     h('span', { class: 'maq-top' }, h('span', { class: 'mono' }, m.codigo), chip(m.estado)),
     h('span', { class: 'maq-n' }, m.nombre),
@@ -664,7 +707,7 @@ function tileMaquina(m: Fila) {
 // ---------- Mi turno (operario)
 let miMaquina = (() => { try { return localStorage.getItem('mes-maquina') ?? ''; } catch { return ''; } })();
 const vTurno: Vista = {
-  id: 'turno', titulo: 'Mi turno', grupo: 'Nivel 2 · Piso de planta', roles: ['Operario', 'Supervisor', 'Jefe de planta', 'Administrador'],
+  id: 'turno', mod: 'mes', titulo: 'Mi turno', grupo: 'Piso de planta', roles: ['Operario', 'Supervisor', 'Jefe de planta'],
   montar(c) {
     if (!D.maquinas.some((m) => m.codigo === miMaquina)) miMaquina = D.maquinas.find((m) => m.codigo === 'U311')?.codigo ?? D.maquinas[0]?.codigo ?? '';
     const sm = sel('maquina', D.maquinas.map((m) => [m.codigo, `${m.codigo} · ${m.nombre}`] as [string, string]), miMaquina);
@@ -764,6 +807,20 @@ function progreso(o: Fila) {
   const p = Math.min(1, Number(o.litros_real) / Number(o.litros_plan));
   return h('div', { class: 'prog', title: `${miles(o.litros_real)} de ${miles(o.litros_plan)} L` }, h('i', { style: `width:${p * 100}%` }), h('span', { class: 'mono' }, `${miles(o.litros_real)} / ${miles(o.litros_plan)} L`));
 }
+// puesto que ejecuta cada producto (el mismo reparto de la pasarela)
+function puestoDe(producto: string) {
+  const p = producto.slice(0, 2);
+  return p === 'YF' ? 'U311' : p === 'YN' ? 'U312' : p === 'YG' ? 'U313' : p.startsWith('Q') ? 'U223' : 'U331';
+}
+function iniciarOrden(o: Fila) {
+  const mq = puestoDe(o.producto);
+  return boton(`Iniciar en ${mq}`, async () => {
+    const ocupada = D.ordenes.find((x) => x.maquina === mq && x.estado === 'En ejecución');
+    if (ocupada) return aviso(`${mq} ya ejecuta ${ocupada.codigo}. Termínala primero.`, true);
+    if (await guardar(sb!.from('ordenes').update({ estado: 'En ejecución', inicio: new Date().toISOString(), maquina: mq }).eq('id', o.id), `${o.codigo} en ejecución en ${mq}.`, 'ordenes'))
+      cambiarEstado(mq, 'Cambio', 'Cambio de producto', o.codigo);
+  }, 'm-btn mini');
+}
 function terminarOrden(o: Fila) {
   const lit = D.lotes.filter((l) => l.orden === o.codigo).reduce((x, l) => x + Number(l.litros), 0);
   return boton('Terminar', async () => {
@@ -781,30 +838,11 @@ function terminarOrden(o: Fila) {
 
 // ---------- Órdenes
 const vOrdenes: Vista = {
-  id: 'ordenes', titulo: 'Órdenes de producción', grupo: 'Nivel 3 · Operaciones', roles: ['Supervisor', 'Jefe de planta', 'Administrador'],
+  id: 'ordenes', mod: 'mes', titulo: 'Despacho de órdenes', grupo: 'Producción', roles: ['Supervisor', 'Jefe de planta', 'Planeación'],
   montar(c) {
-    if (puede(PLANEAN)) {
-      const f = h('form', { class: 'm-form' }) as HTMLFormElement;
-      const linea = sel('linea', LINEAS), prod = sel('producto', PRODUCTOS.Yogurts);
-      linea.addEventListener('change', () => { opcionesActualizar(prod, PRODUCTOS[linea.value]); prod.value = PRODUCTOS[linea.value][0]; });
-      const codigo = inp('codigo', { required: true, autocomplete: 'off' });
-      const sugerir = () => { const d = hoyISO().slice(2).replace(/-/g, ''); codigo.value = `OP-${d}-${String(D.ordenes.filter((o) => String(o.codigo).startsWith(`OP-${d}`)).length + 1).padStart(2, '0')}`; };
-      sugerir();
-      f.append(campo('Código', codigo), campo('Línea', linea), campo('Producto', prod),
-        campo('Litros plan', inp('litros_plan', { type: 'number', min: 1, step: 'any', required: true, inputmode: 'decimal' })),
-        campo('Fecha', inp('fecha', { type: 'date', value: hoyISO(), required: true })),
-        campo('Turno', sel('turno', ['Mañana', 'Tarde', 'Noche'], turnoDe().nombre)),
-        campo('Prioridad', sel('prioridad', ['Normal', 'Alta', 'Urgente'])),
-        campo('Nota', inp('nota', { placeholder: 'Opcional' })),
-        h('button', { class: 'm-btn', type: 'submit' }, 'Crear orden'));
-      f.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const fila = Object.fromEntries(new FormData(f)) as Fila;
-        fila.litros_plan = Number(fila.litros_plan);
-        if (await guardar(sb!.from('ordenes').insert(fila), `Orden ${fila.codigo} creada.`, 'ordenes')) { (f.querySelector('[name=litros_plan]') as HTMLInputElement).value = ''; setTimeout(sugerir, 600); }
-      });
-      c.append(h('details', { class: 'm-card' }, h('summary', { class: 'm-card-t mono' }, 'Nueva orden'), f));
-    }
+    c.append(h('p', { class: 'flujo-nota' }, h('span', { class: 'sis-chip erp' }, 'ERP'), ' La planeación crea las órdenes en el ERP y las envía al MES (mensaje ',
+      h('b', { class: 'mono' }, 'ProductionSchedule'), '). Aquí supervisión las ejecuta en las máquinas, y al terminar el MES devuelve lo producido (',
+      h('b', { class: 'mono' }, 'ProductionPerformance'), ') sin que nadie lo digite. ', h('a', { href: '#integracion' }, 'Ver la integración →')));
     const filtro = sel('linea', [['', 'Todas las líneas'], ...LINEAS.map((l) => [l, l] as [string, string])]);
     filtro.addEventListener('change', () => vOrdenes.refrescar());
     c.append(h('div', { class: 'barra' }, campo('Línea', filtro), h('div', { 'data-o-kpi': '', class: 'barra-kpi mono' })), h('div', { class: 'kanban', 'data-o-kan': '' }));
@@ -816,20 +854,23 @@ const vOrdenes: Vista = {
     const os = D.ordenes.filter((o) => !l || o.linea === l);
     const hoy = os.filter((o) => o.fecha === hoyISO());
     c.querySelector('[data-o-kpi]')!.textContent = `Hoy: ${hoy.length} órdenes · ${miles(hoy.reduce((x, o) => x + Number(o.litros_plan), 0))} L planeados · ${miles(hoy.reduce((x, o) => x + Number(o.litros_real), 0))} L producidos`;
-    const sig: Record<string, [string, Fila]> = { Planeada: ['Liberar', { estado: 'Liberada' }], Terminada: ['Cerrar', { estado: 'Cerrada' }] };
-    c.querySelector('[data-o-kan]')!.replaceChildren(...ESTADOS_ORDEN.map((e) => {
+    const TITULO: Record<string, string> = { Liberada: 'Recibidas del ERP', 'En ejecución': 'En ejecución', Terminada: 'Reportadas al ERP', Cerrada: 'Cerradas por el ERP' };
+    const ejecutan = puede(['Supervisor', 'Jefe de planta']);
+    const planeadas = os.filter((o) => o.estado === 'Planeada').length;
+    c.querySelector('[data-o-kan]')!.replaceChildren(...ESTADOS_ORDEN.filter((e) => e !== 'Planeada').map((e) => {
       const lista = os.filter((o) => o.estado === e);
       const visibles = ['Cerrada', 'Terminada'].includes(e) ? lista.slice(0, 8) : lista;
       return h('section', { class: 'col' },
-        h('header', {}, chipOrden(e), h('span', { class: 'mono' }, String(lista.length))),
+        h('header', {}, chipOrden(e), h('span', { class: 'col-t' }, TITULO[e]), h('span', { class: 'mono' }, String(lista.length))),
+        e === 'Liberada' && planeadas ? h('p', { class: 'sub mono' }, `${planeadas} más en planeación (ERP), aún no enviadas`) : null,
         visibles.length ? visibles.map((o) => h('article', { class: `ord p-${o.prioridad.toLowerCase()}` },
           h('div', { class: 'ord-top' }, h('b', { class: 'mono' }, o.codigo), h('span', {}, tagSim(o), o.prioridad !== 'Normal' ? h('span', { class: `chip p-${o.prioridad.toLowerCase()}` }, o.prioridad) : null)),
           h('span', {}, o.producto),
           h('span', { class: 'sub mono' }, `${o.linea} · ${o.fecha} · ${o.turno}${o.maquina ? ` · ${o.maquina}` : ''}`),
           progreso(o),
           h('div', { class: 'btns' },
-            e === 'En ejecución' ? terminarOrden(o) : sig[e] && puede(PLANEAN) ? boton(sig[e][0], () => guardar(sb!.from('ordenes').update(sig[e][1]).eq('id', o.id), `${o.codigo}: ${sig[e][1].estado}.`, 'ordenes'), 'm-btn mini') : null,
-            e === 'Planeada' && puede(PLANEAN) ? boton('Borrar', () => confirm(`¿Borrar la orden ${o.codigo}?`) && guardar(sb!.from('ordenes').delete().eq('id', o.id), 'Orden borrada.', 'ordenes'), 'm-btn mini peligro') : null))) : vacio('—'),
+            e === 'En ejecución' && ejecutan ? terminarOrden(o) : null,
+            e === 'Liberada' && ejecutan ? iniciarOrden(o) : null))) : vacio('—'),
         lista.length > visibles.length ? h('p', { class: 'sub mono' }, `y ${lista.length - visibles.length} más`) : null);
     }));
   },
@@ -837,7 +878,7 @@ const vOrdenes: Vista = {
 
 // ---------- Lotes y trazabilidad
 const vLotes: Vista = {
-  id: 'lotes', titulo: 'Lotes y trazabilidad', grupo: 'Nivel 3 · Operaciones', roles: ['Operario', 'Supervisor', 'Calidad', 'Jefe de planta', 'Gerencia', 'Administrador'],
+  id: 'lotes', mod: 'mes', titulo: 'Lotes y trazabilidad', grupo: 'Producción', roles: [...ROLES_MES, 'Gerencia', 'Comercial'],
   montar(c) {
     if (miRol !== 'Gerencia') {
       const f = h('form', { class: 'm-form' }) as HTMLFormElement;
@@ -907,10 +948,12 @@ function trazar(l: Fila) {
   const pruebas = D.calidad.filter((x) => x.lote === l.codigo);
   const ev = o ? D.eventos_maquina.filter((e) => e.orden === o.codigo) : [];
   const hermanos = o ? D.lotes.filter((x) => x.orden === o.codigo).length : 0;
+  const destinos = o ? D.pedidos.filter((p) => p.orden === o.codigo || (l.estado === 'Liberado' && p.producto === l.producto && ['Despachado', 'Facturado', 'Listo para despacho'].includes(p.estado) && Date.parse(p.actualizado) >= Date.parse(l.creado) && Date.parse(p.actualizado) < Date.parse(l.creado) + 2 * 864e5)) : [];
   const ok = (b: boolean) => (b ? 'hecho' : '');
   const cadena = h('ol', { class: 'cadena' }, [
     ['Finca', ok(!!r)], ['Recepción', ok(!!r)], ['Pasteurización', ok(!!r)], ['Orden', ok(!!o)], ['Producción', ok(ev.length > 0 || !!o)],
     ['Lote', 'hecho'], ['Calidad', ok(pruebas.length > 0)], [l.estado === 'Retenido' ? 'Retenido' : 'Liberado', l.estado === 'Liberado' ? 'hecho' : l.estado === 'Retenido' ? 'malo' : ''],
+    ['Cliente', ok(destinos.some((p) => ['Despachado', 'Facturado'].includes(p.estado)))],
   ].map(([t, c], i) => h('li', { class: c, style: `--i:${i}` }, h('i', {}), h('span', { class: 'mono' }, t))));
   const paso = (t: string, ...kids: Kid[]) => h('li', {}, h('span', { class: 'mono gold' }, t), h('div', {}, ...kids));
   cont.querySelector('[data-l-traza]')?.replaceChildren(
@@ -920,7 +963,7 @@ function trazar(l: Fila) {
     cadena,
     h('ol', { class: 'traza-pasos' },
       paso('Leche cruda', r ? [h('b', {}, r.codigo), ` · ${r.proveedor}`, h('div', { class: 'sub' }, `${miles(r.litros)} L · ${r.temperatura} °C · acidez ${r.acidez} % · grasa ${r.grasa} % · antibióticos ${r.antibioticos}`)] : 'Sin recepción asociada'),
-      paso('Pasteurización', r ? `U121 · HTST 72–75 °C / 15 s (cisterna ${r.codigo})` : '—'),
+      paso('Pasteurización', r ? `U122 · HTST 75 °C / 15 s, desvío bajo 72 °C (PCC-2) · cisterna ${r.codigo}` : '—'),
       paso('Orden de producción', o ? [h('b', {}, o.codigo), ` · ${miles(o.litros_plan)} L plan · `, chipOrden(o.estado), h('div', { class: 'sub' }, `${hermanos} lotes de esta orden · ${o.turno}`)] : 'Sin orden asociada'),
       paso('Máquinas', ev.length ? h('ul', {}, [...new Set(ev.map((e) => e.maquina))].map((mq) => {
         const es = ev.filter((e) => e.maquina === mq);
@@ -929,12 +972,19 @@ function trazar(l: Fila) {
         return h('li', {}, `${mq} · ${dur(marcha)} en marcha${fallas ? ` · ${fallas} fallas durante la orden` : ''}`);
       })) : 'Sin eventos de máquina con esta orden'),
       paso('Registro', `${fecha(l.creado)} · ${nombre(l.autor)}`, l.nota ? h('div', { class: 'sub' }, l.nota) : null),
-      paso('Controles de calidad', pruebas.length ? h('ul', { class: 'pruebas' }, pruebas.map((p) => h('li', {}, h('span', {}, p.prueba), h('b', { class: 'mono' }, p.valor), chipLote(p.resultado)))) : 'Pendientes')));
+      paso('Personal a cargo', operariosDe(o).length ? operariosDe(o).map((e) => h('div', {}, h('b', {}, e.nombre), h('span', { class: 'sub' }, ` · ${e.cargo} · ${e.puesto}`))) : 'Sin asignación registrada'),
+      paso('Controles de calidad', pruebas.length ? h('ul', { class: 'pruebas' }, pruebas.map((p) => h('li', {}, h('span', {}, p.prueba), h('b', { class: 'mono' }, p.valor), chipLote(p.resultado)))) : 'Pendientes'),
+      paso('Destino (pedidos del ERP)', destinos.length ? h('ul', {}, destinos.slice(0, 8).map((p) => h('li', {}, h('b', { class: 'mono' }, p.codigo), ` · ${cliente(p.cliente)} · ${presentacion(p.presentacion)} × ${miles(p.cajas)} · `, chipPedido(p.estado)))) : 'Aún sin pedido asignado: el lote queda en bodega para la venta')));
+}
+// quién operó la orden: los empleados del puesto en el turno de la orden (dato de Talento humano en el ERP)
+function operariosDe(o: Fila | undefined) {
+  if (!o?.maquina) return [];
+  return D.empleados.filter((e) => e.puesto === o.maquina && e.turno === o.turno);
 }
 
 // ---------- Calidad
 const vCalidad: Vista = {
-  id: 'calidad', titulo: 'Calidad', grupo: 'Nivel 3 · Operaciones', roles: ['Calidad', 'Supervisor', 'Jefe de planta', 'Administrador'],
+  id: 'calidad', mod: 'mes', titulo: 'Calidad', grupo: 'Calidad y mantenimiento', roles: ['Calidad', 'Supervisor', 'Jefe de planta'],
   montar(c) {
     const f = h('form', { class: 'm-form' }) as HTMLFormElement;
     const lote = inp('lote', { list: 'mes-lotes', required: true, autocomplete: 'off', placeholder: 'Código del lote' });
@@ -981,7 +1031,7 @@ const vCalidad: Vista = {
 
 // ---------- Mantenimiento
 const vMant: Vista = {
-  id: 'mantenimiento', titulo: 'Mantenimiento', grupo: 'Nivel 3 · Operaciones', roles: ['Mantenimiento', 'Supervisor', 'Jefe de planta', 'Administrador'],
+  id: 'mantenimiento', mod: 'mes', titulo: 'Mantenimiento', grupo: 'Calidad y mantenimiento', roles: ['Mantenimiento', 'Supervisor', 'Jefe de planta'],
   montar(c) {
     c.append(h('div', { 'data-m-kpi': '' }), tarjeta('Atención inmediata', h('div', { 'data-m-alertas': '' })),
       h('div', { class: 'dos' }, tarjeta('Tiempo perdido por causa · 5 días', h('div', { 'data-m-pareto': '' })), tarjeta('Paros cortos registrados a mano · 14 días', h('div', { 'data-m-paros': '' }))),
@@ -1037,7 +1087,7 @@ function rangoDe(dias: number) {
   return { a: dias === 1 ? inicioDia() : inicioDia() - (dias - 1) * 864e5, b };
 }
 const vInd: Vista = {
-  id: 'indicadores', titulo: 'Indicadores de planta', grupo: 'Nivel 3 · Gestión de planta', roles: ['Supervisor', 'Jefe de planta', 'Gerencia', 'Administrador'],
+  id: 'indicadores', mod: 'mes', titulo: 'Desempeño y OEE', grupo: 'Gestión de planta', roles: ['Supervisor', 'Jefe de planta', 'Gerencia', 'Planeación'],
   montar(c) {
     c.append(h('div', { class: 'barra' }, segmentos(periodo, (d) => { periodo = d; vInd.refrescar(); }), h('p', { class: 'nota mono' }, 'OEE = disponibilidad × cumplimiento del plan × calidad, con los registros del MES.')),
       h('div', { 'data-i-kpi': '' }),
@@ -1124,13 +1174,19 @@ function barrasDia(dias: { x0: number; partes: [string, number][] }[], fmt: (n: 
   return svg;
 }
 
-// ---------- Negocio (gerencia): pesos, márgenes, pérdidas y consumos
+// costo de la nómina en un periodo (salario × factor prestacional; solo lo ven talento humano, finanzas y gerencia)
+function nominaPeriodo(dias: number) {
+  if (!D.nomina.length) return null;
+  const activos = new Set(D.empleados.filter((e) => e.estado !== 'Retirado').map((e) => e.id));
+  return D.nomina.filter((n) => activos.has(n.empleado)).reduce((x, n) => x + Number(n.salario), 0) * (P('factor_nomina') || 1) * (dias / 30);
+}
+// ---------- Costos y rentabilidad (ERP · finanzas): pesos, márgenes, pérdidas y consumos
 let periodoN = 5;
 const vNegocio: Vista = {
-  id: 'negocio', titulo: 'Negocio', grupo: 'Nivel 4 · Negocio', roles: ['Gerencia', 'Jefe de planta', 'Administrador'],
+  id: 'finanzas', mod: 'erp', titulo: 'Costos y rentabilidad', grupo: 'Finanzas y personas', roles: ['Finanzas', 'Gerencia'],
   montar(c) {
     c.append(h('div', { class: 'barra' }, segmentos(periodoN, (d) => { periodoN = d; vNegocio.refrescar(); }),
-      h('p', { class: 'nota mono' }, 'Pesos colombianos calculados con la producción registrada y los precios supuestos de abajo (editables).')),
+      h('p', { class: 'nota mono' }, 'Pesos colombianos con la producción y los consumos que el MES reporta al ERP y los precios supuestos de abajo (editables por finanzas).')),
       h('div', { 'data-n-resumen': '' }),
       h('div', { 'data-n-kpi': '' }),
       h('div', { class: 'dos' }, tarjeta('De ingresos a margen', h('div', { 'data-n-cascada': '' })), tarjeta('Margen por día', h('div', { 'data-n-dias': '' }))),
@@ -1159,7 +1215,8 @@ const vNegocio: Vista = {
       kpiN('n-lit', 'Producción', e.litros, (n) => `${miles(n)} L`, `meta ${miles(meta)} L`),
       kpiN('n-lec', 'Leche consumida', e.lecheL, (n) => `${miles(n)} L`, cop(e.costoLeche)),
       kpiN('n-kwh', 'Energía', e.kwh, (n) => `${miles(n)} kWh`, cop(e.costoEnergia)),
-      kpiN('n-agua', 'Agua', e.agua, (n) => `${miles(n, 0)} m³`, `${e.cips} limpiezas CIP`)));
+      kpiN('n-agua', 'Agua', e.agua, (n) => `${miles(n, 0)} m³`, `${e.cips} limpiezas CIP`),
+      nominaPeriodo(dias) != null ? kpiN('n-nom', 'Nómina del periodo', nominaPeriodo(dias), cop, `margen después de nómina ${cop(e.margen - (nominaPeriodo(dias) ?? 0))}`, e.margen - (nominaPeriodo(dias) ?? 0) >= 0 ? '' : 'k-falla') : null));
     // cascada
     const pasos: [string, number, string][] = [['Ingresos', e.ingresos, 'ing'], ['Leche', -e.costoLeche, 'cos'], ['Insumos y empaque', -e.costoOtros, 'cos'], ['Energía', -e.costoEnergia, 'cos'], ['Gas', -e.costoGas, 'cos'], ['Agua y CIP', -e.costoAgua, 'cos'], ['Margen', e.margen, e.margen >= 0 ? 'mar' : 'neg']];
     const W = 640, H = 240, top = Math.max(1, e.ingresos), bw = W / pasos.length;
@@ -1211,7 +1268,7 @@ const vNegocio: Vista = {
         ['Agua', `${miles(e.agua)} m³`, `${miles(e.litros ? (e.agua * 1000) / e.litros : 0, 2)} L de agua por litro · ${e.cips} CIP`, cop(e.costoAgua)],
       ].map(([t, v, sub, $]) => h('div', { class: 'consumo' }, h('span', { class: 'mono' }, t), h('b', {}, v), h('small', {}, sub), h('span', { class: 'mono gold' }, $)))));
     // supuestos
-    const editable = puede(['Gerencia', 'Jefe de planta', 'Administrador']);
+    const editable = puede(['Finanzas', 'Gerencia']);
     const grupos = [...new Set(D.parametros.map((p) => p.grupo))];
     c.querySelector('[data-n-param]')!.replaceChildren(D.parametros.length ? h('div', { class: 'params' }, grupos.map((g) => h('fieldset', {}, h('legend', { class: 'mono' }, g),
       D.parametros.filter((p) => p.grupo === g).map((p) => {
@@ -1224,7 +1281,7 @@ const vNegocio: Vista = {
 
 // ---------- Archivos
 const vArchivos: Vista = {
-  id: 'archivos', titulo: 'Archivos compartidos', grupo: 'General', roles: ROLES,
+  id: 'archivos', mod: 'mes', titulo: 'Documentos', grupo: 'Gestión de planta', roles: ROLES,
   montar(c) {
     const f = h('form', { class: 'subir' }) as HTMLFormElement;
     const file = inp('archivo', { type: 'file', multiple: true, required: true });
@@ -1262,18 +1319,699 @@ const vArchivos: Vista = {
   },
 };
 
-// ---------- Usuarios y pasarela (administrador)
-const vUsuarios: Vista = {
-  id: 'usuarios', titulo: 'Usuarios y pasarela', grupo: 'General', roles: ['Administrador'],
+// ================================================================= ERP del cliente (nivel 4) · Siesa Enterprise (simulado)
+function cliente(c: string) { return D.clientes.find((x) => x.codigo === c)?.nombre ?? c; }
+function presentacion(c: string) {
+  const p = D.presentaciones.find((x) => x.codigo === c);
+  return p ? `${String(p.producto).split(' · ')[1] ?? p.producto} · ${p.nombre}` : c;
+}
+function material(c: string) { return D.materiales.find((x) => x.codigo === c); }
+function proveedor(c: string) { return D.proveedores.find((x) => x.codigo === c)?.nombre ?? c; }
+const COLOR_DOC: Record<string, string> = {
+  Recibido: 'var(--granite)', Confirmado: 'var(--est-limpieza)', 'En producción': 'var(--est-marcha)', 'Listo para despacho': 'var(--gold)',
+  Despachado: 'var(--erp)', Facturado: 'var(--cream-40)', Anulado: 'var(--est-falla)', Anulada: 'var(--est-falla)',
+  Solicitada: 'var(--granite)', Aprobada: 'var(--est-limpieza)', Recibida: 'var(--est-marcha)',
+  Activo: 'var(--est-marcha)', Vacaciones: 'var(--est-limpieza)', Incapacidad: 'var(--est-cambio)', Retirado: 'var(--granite)',
+};
+function chipPedido(e: string, t = e) { return h('span', { class: 'chip', style: `--c:${COLOR_DOC[e] ?? 'var(--granite)'}` }, t); }
+const ESTADOS_PEDIDO = ['Recibido', 'Confirmado', 'En producción', 'Listo para despacho', 'Despachado', 'Facturado'];
+const ABIERTO = (p: Fila) => !['Despachado', 'Facturado', 'Anulado'].includes(p.estado);
+const atrasado = (p: Fila) => ABIERTO(p) && p.entrega < hoyISO();
+const diaLocal = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function sugerirCodigo(pre: string, filas: Fila[], ancho = 3) {
+  const d = hoyISO().slice(2).replace(/-/g, '');
+  return `${pre}-${d}-${String(filas.filter((x) => String(x.codigo).startsWith(`${pre}-${d}`)).length + 1).padStart(ancho, '0')}`;
+}
+// producto terminado libre: en bodega menos lo ya reservado para despacho
+function disponiblePT(pre: string) {
+  const st = Number(material(`PT-${pre}`)?.stock ?? 0);
+  return st - D.pedidos.filter((p) => p.estado === 'Listo para despacho' && String(p.producto).startsWith(pre)).reduce((x, p) => x + Number(p.litros), 0);
+}
+const fechaCorta = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' });
+const nota = (...kids: Kid[]) => h('p', { class: 'flujo-nota' }, ...kids);
+const sis = (s: 'erp' | 'mes') => h('span', { class: `sis-chip ${s}` }, s.toUpperCase());
+
+// ---------- Tablero gerencial
+let periodoT = 5;
+const vTablero: Vista = {
+  id: 'tablero', mod: 'erp', titulo: 'Tablero gerencial', grupo: 'Gerencia', roles: ['Gerencia', 'Finanzas', 'Planeación'],
   montar(c) {
-    c.append(tarjeta('Pasarela de datos de planta', h('div', { 'data-u-sim': '' })),
-      tarjeta('Usuarios y roles', h('p', { class: 'nota' }, 'Los usuarios se crean en Supabase → Authentication → Users → Add user (con “Auto Confirm User”). Los del equipo se crean con la función crear_usuario en el SQL Editor (esquema-5-usuarios.sql) y entran con su nombre corto, por ejemplo «Pablo». El rol define con qué pantalla arranca cada persona; con acceso total puede usar todas las ventanas y editar todo.'),
-        h('div', { 'data-u-tabla': '' })));
+    c.append(h('div', { class: 'barra' }, segmentos(periodoT, (d) => { periodoT = d; vTablero.refrescar(); }),
+      h('p', { class: 'nota mono' }, 'Ventas, pedidos e inventario salen del ERP; producción, consumos y lotes liberados llegan del MES por la integración, sin digitar.')),
+      h('div', { 'data-tb-res': '' }), h('div', { 'data-tb-kpi': '' }),
+      h('div', { class: 'dos' }, tarjeta('Ventas facturadas por día y línea', h('div', { 'data-tb-ventas': '' })), tarjeta('Pedidos abiertos por etapa', h('div', { 'data-tb-embudo': '' }))),
+      h('div', { class: 'dos' }, tarjeta('Clientes con más ventas', h('div', { 'data-tb-cli': '' })), tarjeta('Producto terminado en bodega', h('div', { 'data-tb-pt': '' }))));
+  },
+  refrescar() {
+    const c = cont;
+    const { a, b } = rangoDe(periodoT);
+    const fact = D.pedidos.filter((p) => p.estado === 'Facturado' && Date.parse(p.actualizado) >= a && Date.parse(p.actualizado) < b);
+    const ventas = fact.reduce((x, p) => x + Number(p.valor), 0);
+    const abiertos = D.pedidos.filter(ABIERTO);
+    const desp = D.pedidos.filter((p) => p.despachado && Date.parse(p.despachado) >= a);
+    const aTiempo = desp.filter((p) => diaLocal(p.despachado) <= p.entrega).length;
+    const atr = abiertos.filter(atrasado);
+    const inv = D.materiales.reduce((x, m) => x + Number(m.stock) * Number(m.costo), 0);
+    const e = economia(a, b);
+    const bajos = D.materiales.filter((m) => Number(m.stock) < Number(m.minimo));
+    c.querySelector('[data-tb-res]')!.replaceChildren(h('div', { class: 'resumen-ej' },
+      h('span', { class: 'mono gold' }, periodoT === 1 ? 'Hoy, hasta ahora' : `Últimos ${periodoT} días`),
+      h('p', {}, 'Se facturaron ', h('b', {}, cop(ventas)), ` en ${miles(fact.length)} pedidos. `,
+        h('b', {}, pct(desp.length ? aTiempo / desp.length : null)), ' de los despachos salió a tiempo y hay ', h('b', { class: atr.length ? 'neg' : '' }, `${atr.length} pedidos atrasados`),
+        '. La planta dejó un margen de contribución de ', h('b', { class: e.margen >= 0 ? 'pos' : 'neg' }, cop(e.margen)),
+        bajos.length ? [' y ', h('b', { class: 'neg' }, `${bajos.length} materiales están bajo el mínimo`), '.'] : '.')));
+    c.querySelector('[data-tb-kpi]')!.replaceChildren(h('div', { class: 'kpis grandes' },
+      kpiN('tb-v', 'Ventas facturadas', ventas, cop, `${miles(fact.length)} facturas electrónicas`, 'k-oee'),
+      kpiN('tb-a', 'Pedidos abiertos', abiertos.length, (n) => String(Math.round(n)), cop(abiertos.reduce((x, p) => x + Number(p.valor), 0)) + ' por entregar'),
+      kpiN('tb-o', 'Entregas a tiempo', desp.length ? aTiempo / desp.length : null, pct, `${aTiempo} de ${desp.length} despachos`, 'k-marcha'),
+      kpiN('tb-r', 'Pedidos atrasados', atr.length, (n) => String(Math.round(n)), 'fecha de entrega vencida', atr.length ? 'k-falla' : ''),
+      kpiN('tb-m', 'Margen de contribución', e.margen, cop, `${pct(e.ingresos ? e.margen / e.ingresos : null)} de lo producido`),
+      kpiN('tb-i', 'Inventario valorizado', inv, cop, `${bajos.length} materiales bajo el mínimo`, bajos.length ? 'k-cambio' : '')));
+    const nd = Math.max(periodoT, 7);
+    const d0 = inicioDia() - (nd - 1) * 864e5;
+    c.querySelector('[data-tb-ventas]')!.replaceChildren(barrasDia(Array.from({ length: nd }, (_, i) => {
+      const x0 = d0 + i * 864e5;
+      const xs = D.pedidos.filter((p) => p.estado === 'Facturado' && Date.parse(p.actualizado) >= x0 && Date.parse(p.actualizado) < x0 + 864e5);
+      return { x0, partes: LINEAS.map((l) => [l, xs.filter((p) => lineaDe(p.producto) === l).reduce((s2, p) => s2 + Number(p.valor), 0)] as [string, number]) };
+    }), cop), h('div', { class: 'leyenda mono' }, LINEAS.map((l) => h('span', { style: `--c:${COLOR_LINEA[l]}` }, h('i', {}), l))));
+    c.querySelector('[data-tb-embudo]')!.replaceChildren(barras(ESTADOS_PEDIDO.slice(0, 4).map((e2) => [e2, abiertos.filter((p) => p.estado === e2).reduce((x, p) => x + Number(p.litros), 0)] as [string, number]).filter(([, v]) => v > 0), (v) => `${miles(v)} L`, 'var(--erp)'),
+      h('p', { class: 'nota mono' }, 'Litros por entregar en cada etapa. «En producción» espera una orden que corre en el MES.'));
+    const porCli: Record<string, number> = {};
+    fact.forEach((p) => (porCli[p.cliente] = (porCli[p.cliente] ?? 0) + Number(p.valor)));
+    c.querySelector('[data-tb-cli]')!.replaceChildren(barras(Object.entries(porCli).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, v]) => [cliente(k), v] as [string, number]), cop, 'var(--gold)'));
+    c.querySelector('[data-tb-pt]')!.replaceChildren(stockLista(D.materiales.filter((m) => m.tipo === 'Producto terminado')));
+  },
+};
+// barras de existencias frente al mínimo
+function stockLista(ms: Fila[]) {
+  if (!ms.length) return vacio('Sin materiales.');
+  return h('ul', { class: 'stock-lista' }, ms.map((m, i) => {
+    const st = Number(m.stock), mn = Number(m.minimo) || 1, tope = Math.max(st, mn * 3);
+    return h('li', { style: `--i:${i}`, class: st < mn ? 'bajo' : '' },
+      h('span', { class: 'sl-n' }, String(m.nombre).split(' · ')[1] ?? m.nombre),
+      h('span', { class: 'sl-bar' }, h('i', { style: `width:${(st / tope) * 100}%` }), h('b', { style: `left:${(mn / tope) * 100}%`, title: `Mínimo ${miles(mn)} ${m.unidad}` })),
+      h('span', { class: 'sl-v mono' }, `${miles(st)} ${m.unidad}`));
+  }));
+}
+
+// ---------- Ventas y pedidos
+const vPedidos: Vista = {
+  id: 'pedidos', mod: 'erp', titulo: 'Ventas y pedidos', grupo: 'Comercial y logística', roles: ['Comercial', 'Gerencia', 'Planeación', 'Finanzas'],
+  montar(c) {
+    if (puede(['Comercial', 'Gerencia'])) {
+      const f = h('form', { class: 'm-form' }) as HTMLFormElement;
+      const cli = sel('cliente', D.clientes.map((x) => [x.codigo, `${x.nombre} · ${x.canal}`] as [string, string]));
+      const pres = sel('presentacion', D.presentaciones.map((p) => [p.codigo, `${p.producto} · ${p.nombre} (${p.unidades_caja} por caja)`] as [string, string]));
+      const cajas = inp('cajas', { type: 'number', min: 1, step: 1, required: true, inputmode: 'numeric', value: 50 });
+      const ent = new Date(Date.now() + 2 * 864e5);
+      const entrega = inp('entrega', { type: 'date', required: true, value: `${ent.getFullYear()}-${String(ent.getMonth() + 1).padStart(2, '0')}-${String(ent.getDate()).padStart(2, '0')}` });
+      const calc = h('p', { class: 'nota mono calc' });
+      const cuenta = () => {
+        const p = D.presentaciones.find((x) => x.codigo === pres.value);
+        if (!p) return null;
+        const l = Number(cajas.value) * Number(p.l_por_caja);
+        const v = l * P(`precio_${String(p.producto).slice(0, 2)}`);
+        const disp = disponiblePT(String(p.producto).slice(0, 2));
+        calc.textContent = `${miles(l)} L · ${cop(v)} · en bodega hay ${miles(Math.max(0, disp))} L libres${disp >= l ? ': se puede despachar de una' : ': hará falta producir'}`;
+        return { p, l, v };
+      };
+      [pres, cajas].forEach((x) => x.addEventListener('input', cuenta));
+      f.append(campo('Cliente', cli), campo('Producto', pres), campo('Cajas', cajas), campo('Entrega', entrega), h('button', { class: 'm-btn', type: 'submit' }, 'Registrar pedido'), calc);
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const x = cuenta();
+        if (!x) return;
+        const codigo = sugerirCodigo('PV', D.pedidos);
+        if (await guardar(sb!.from('pedidos').insert({ codigo, cliente: cli.value, presentacion: pres.value, producto: x.p.producto, cajas: Number(cajas.value), litros: x.l, valor: Math.round(x.v), entrega: entrega.value, estado: 'Recibido' }), `Pedido ${codigo} registrado.`, 'pedidos')) cuenta();
+      });
+      setTimeout(cuenta, 0);
+      c.append(h('details', { class: 'm-card', open: true }, h('summary', { class: 'm-card-t mono' }, 'Nuevo pedido (correo o teléfono del cliente)'), f));
+    }
+    const buscar = inp('buscar', { type: 'search', placeholder: 'Pedido, cliente o producto' });
+    buscar.addEventListener('input', () => vPedidos.refrescar());
+    c.append(h('div', { 'data-p-kpi': '' }), h('div', { class: 'barra' }, campo('Buscar', buscar, 'ancho'),
+      boton('Exportar CSV', () => csv('erp_pedidos', [['creado', 'Fecha'], ['codigo', 'Pedido'], ['cliente', 'Cliente'], ['presentacion', 'Presentación'], ['cajas', 'Cajas'], ['litros', 'Litros'], ['valor', 'Valor COP'], ['entrega', 'Entrega'], ['estado', 'Estado'], ['orden', 'Orden'], ['factura', 'Factura'], ['origen', 'Origen']], D.pedidos))),
+      h('div', { class: 'kanban seis', 'data-p-kan': '' }), tarjeta('Clientes · últimos 30 días', h('div', { 'data-p-cli': '' })));
+    (c as any)._buscar = buscar;
+  },
+  refrescar() {
+    const c = cont;
+    const q = ((c as any)._buscar as HTMLInputElement).value.trim().toLowerCase();
+    const ps = D.pedidos.filter((p) => p.estado !== 'Anulado' && (!q || [p.codigo, cliente(p.cliente), p.producto, presentacion(p.presentacion), p.orden, p.factura].join(' ').toLowerCase().includes(q)));
+    const ab = D.pedidos.filter(ABIERTO);
+    c.querySelector('[data-p-kpi]')!.replaceChildren(h('div', { class: 'kpis' },
+      kpiN('pv-a', 'Pedidos abiertos', ab.length, (n) => String(Math.round(n)), cop(ab.reduce((x, p) => x + Number(p.valor), 0))),
+      kpiN('pv-h', 'Recibidos hoy', D.pedidos.filter((p) => Date.parse(p.creado) >= inicioDia()).length, (n) => String(Math.round(n))),
+      kpiN('pv-l', 'Listos para despacho', D.pedidos.filter((p) => p.estado === 'Listo para despacho').length, (n) => String(Math.round(n)), 'reservados en bodega', 'k-cambio'),
+      kpiN('pv-r', 'Atrasados', ab.filter(atrasado).length, (n) => String(Math.round(n)), 'entrega vencida', ab.some(atrasado) ? 'k-falla' : '')));
+    const gestiona = puede(['Comercial', 'Gerencia', 'Planeación']);
+    const mover = (p: Fila, estado: string, extra: Fila = {}) => guardar(sb!.from('pedidos').update({ estado, ...extra }).eq('id', p.id), `${p.codigo}: ${estado.toLowerCase()}.`, 'pedidos');
+    const acciones = (p: Fila) => {
+      if (!gestiona && !(p.estado === 'Despachado' && puede(['Finanzas']))) return null;
+      const pre = String(p.producto).slice(0, 2);
+      const libre = disponiblePT(pre) >= Number(p.litros);
+      const out: Kid[] = [];
+      if (p.estado === 'Recibido') out.push(boton('Confirmar', () => mover(p, 'Confirmado'), 'm-btn mini'));
+      if (['Confirmado', 'En producción'].includes(p.estado) && libre) out.push(boton('Reservar de bodega', () => mover(p, 'Listo para despacho'), 'm-btn mini'));
+      if (p.estado === 'Confirmado' && !libre) out.push(boton('A producción', () => {
+        const o = D.ordenes.find((x) => String(x.producto).startsWith(pre) && ['Planeada', 'Liberada', 'En ejecución'].includes(x.estado));
+        mover(p, 'En producción', { orden: o?.codigo ?? '' });
+        if (!o) aviso('No hay una orden abierta de ese producto: planeación debe crearla.', true);
+      }, 'm-btn mini sec'));
+      if (p.estado === 'Listo para despacho') out.push(boton('Despachar', () => mover(p, 'Despachado'), 'm-btn mini'));
+      if (p.estado === 'Despachado') out.push(boton('Facturar', () => mover(p, 'Facturado'), 'm-btn mini'));
+      if (['Recibido', 'Confirmado'].includes(p.estado)) out.push(boton('Anular', () => confirm(`¿Anular el pedido ${p.codigo}?`) && mover(p, 'Anulado'), 'm-btn mini peligro'));
+      return out;
+    };
+    c.querySelector('[data-p-kan]')!.replaceChildren(...ESTADOS_PEDIDO.map((e) => {
+      const lista = ps.filter((p) => p.estado === e).sort((x, y) => (ABIERTO(x) ? String(x.entrega).localeCompare(String(y.entrega)) : Date.parse(y.actualizado) - Date.parse(x.actualizado)));
+      const vis = lista.slice(0, e === 'Facturado' || e === 'Despachado' ? 6 : 10);
+      return h('section', { class: 'col' },
+        h('header', {}, chipPedido(e), h('span', { class: 'mono' }, String(lista.length))),
+        vis.length ? vis.map((p) => h('article', { class: `ord${atrasado(p) ? ' p-urgente' : ''}` },
+          h('div', { class: 'ord-top' }, h('b', { class: 'mono' }, p.codigo), h('span', {}, tagSim(p), atrasado(p) ? h('span', { class: 'chip p-urgente' }, 'Atrasado') : null)),
+          h('span', {}, cliente(p.cliente)),
+          h('span', { class: 'sub' }, `${presentacion(p.presentacion)} × ${miles(p.cajas)} cajas`),
+          h('span', { class: 'sub mono' }, `${miles(p.litros)} L · ${cop(Number(p.valor))} · entrega ${fechaCorta(p.entrega)}`),
+          p.orden ? h('span', { class: 'sub mono' }, 'Orden ', h('a', { href: '#ordenes' }, p.orden), ' (MES)') : null,
+          p.factura ? h('span', { class: 'sub mono' }, `Factura electrónica ${p.factura}`) : null,
+          h('div', { class: 'btns' }, acciones(p)))) : vacio('—'),
+        lista.length > vis.length ? h('p', { class: 'sub mono' }, `y ${lista.length - vis.length} más`) : null);
+    }));
+    const d30 = Date.now() - 30 * 864e5;
+    c.querySelector('[data-p-cli]')!.replaceChildren(tabla([
+      ['nombre', 'Cliente'], ['canal', 'Canal'], ['ciudad', 'Ciudad'],
+      ['n', 'Pedidos', (x) => miles(x.n)], ['litros', 'Litros', (x) => miles(x.litros)], ['valor', 'Ventas', (x) => cop(x.valor)], ['ab', 'Abiertos', (x) => String(x.ab)],
+    ], D.clientes.map((cl) => {
+      const xs = D.pedidos.filter((p) => p.cliente === cl.codigo && Date.parse(p.creado) >= d30 && p.estado !== 'Anulado');
+      return { ...cl, n: xs.length, litros: xs.reduce((x, p) => x + Number(p.litros), 0), valor: xs.filter((p) => p.estado === 'Facturado').reduce((x, p) => x + Number(p.valor), 0), ab: xs.filter(ABIERTO).length };
+    }).sort((x, y) => y.valor - x.valor)));
+  },
+};
+
+// ---------- Planeación (plan maestro y necesidades)
+const vPlaneacion: Vista = {
+  id: 'planeacion', mod: 'erp', titulo: 'Planeación de la producción', grupo: 'Comercial y logística', roles: ['Planeación', 'Jefe de planta', 'Gerencia'],
+  montar(c) {
+    c.append(nota(sis('erp'), ' El plan sale de los pedidos y de las existencias del ERP. Cada orden creada aquí se envía al MES con un clic (', h('b', { class: 'mono' }, 'ProductionSchedule'),
+      '); antes se exportaba a Excel y se imprimía una orden por lote.'));
+    let f: HTMLFormElement | null = null;
+    if (puede(PLANEAN)) {
+      f = h('form', { class: 'm-form' }) as HTMLFormElement;
+      const prod = sel('producto', PRODUCTOS_TODOS);
+      f.append(campo('Producto', prod), campo('Litros', inp('litros_plan', { type: 'number', min: 100, step: 100, required: true, inputmode: 'numeric' })),
+        campo('Fecha', inp('fecha', { type: 'date', value: hoyISO(), required: true })), campo('Turno', sel('turno', ['Mañana', 'Tarde', 'Noche'], turnoDe().nombre)),
+        campo('Prioridad', sel('prioridad', ['Normal', 'Alta', 'Urgente'])), campo('Nota', inp('nota', { placeholder: 'Opcional' })),
+        h('button', { class: 'm-btn', type: 'submit' }, 'Crear orden planeada'));
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fila = Object.fromEntries(new FormData(f!)) as Fila;
+        fila.litros_plan = Number(fila.litros_plan);
+        fila.linea = lineaDe(fila.producto);
+        fila.codigo = sugerirCodigo('OP', D.ordenes, 2);
+        fila.estado = 'Planeada';
+        if (await guardar(sb!.from('ordenes').insert(fila), `Orden ${fila.codigo} planeada. Envíala al MES cuando esté lista.`, 'ordenes')) (f!.querySelector('[name=litros_plan]') as HTMLInputElement).value = '';
+      });
+      c.append(h('details', { class: 'm-card', 'data-pl-form': '' }, h('summary', { class: 'm-card-t mono' }, 'Nueva orden de producción'), f));
+    }
+    c.append(tarjeta('Necesidades por producto', h('div', { 'data-pl-nec': '' }), h('p', { class: 'nota mono' }, 'Necesidad neta = pedidos sin cubrir + stock mínimo − producto libre en bodega − lo que falta de las órdenes abiertas.')),
+      h('div', { class: 'dos' }, tarjeta('Órdenes en planeación y en el MES', h('div', { 'data-pl-ord': '' })), h('div', { class: 'turno-col' },
+        tarjeta('Carga de las líneas hoy', h('div', { 'data-pl-cap': '' })), tarjeta('Leche requerida (MRP)', h('div', { 'data-pl-mrp': '' })))));
+    (c as any)._form = f;
+  },
+  refrescar() {
+    const c = cont;
+    const filas = PRODUCTOS_TODOS.map((prod) => {
+      const pre = prod.slice(0, 2);
+      const m = material(`PT-${pre}`);
+      const demanda = D.pedidos.filter((p) => p.producto === prod && ['Recibido', 'Confirmado', 'En producción'].includes(p.estado)).reduce((x, p) => x + Number(p.litros), 0);
+      const libre = disponiblePT(pre);
+      const enOrden = D.ordenes.filter((o) => o.producto === prod && ['Planeada', 'Liberada', 'En ejecución'].includes(o.estado)).reduce((x, o) => x + Math.max(0, Number(o.litros_plan) - Number(o.litros_real)), 0);
+      const neto = demanda + Number(m?.minimo ?? 0) - Math.max(0, libre) - enOrden;
+      return { prod, pre, demanda, libre, enOrden, neto, sug: neto > 0 ? Math.ceil(neto / 1000) * 1000 : 0 };
+    });
+    c.querySelector('[data-pl-nec]')!.replaceChildren(tabla([
+      ['prod', 'Producto'], ['demanda', 'Pedidos sin cubrir', (x) => `${miles(x.demanda)} L`], ['libre', 'Libre en bodega', (x) => `${miles(Math.max(0, x.libre))} L`],
+      ['enOrden', 'Falta en órdenes', (x) => `${miles(x.enOrden)} L`], ['neto', 'Necesidad neta', (x) => h('b', { class: x.neto > 0 ? 'neg' : 'pos' }, x.neto > 0 ? `${miles(x.neto)} L` : 'Cubierta')],
+    ], filas, (x) => x.sug && puede(PLANEAN) ? boton(`Planear ${miles(x.sug)} L`, () => {
+      const f = (cont as any)._form as HTMLFormElement | null;
+      if (!f) return;
+      (f.querySelector('[name=producto]') as HTMLSelectElement).value = x.prod;
+      (f.querySelector('[name=litros_plan]') as HTMLInputElement).value = String(x.sug);
+      (cont.querySelector('[data-pl-form]') as HTMLDetailsElement).open = true;
+      f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 'm-btn mini') : null));
+    const os = D.ordenes.filter((o) => ['Planeada', 'Liberada', 'En ejecución'].includes(o.estado));
+    c.querySelector('[data-pl-ord]')!.replaceChildren(os.length ? h('ul', { class: 'lista' }, os.map((o) => h('li', {},
+      h('div', {}, h('b', { class: 'mono' }, o.codigo), ' ', chipOrden(o.estado), tagSim(o), h('div', { class: 'sub' }, `${o.producto} · ${miles(o.litros_plan)} L · ${o.fecha} · ${o.turno}`),
+        o.estado === 'Planeada' ? h('span', { class: 'sub mono' }, 'En el ERP, aún no la ve la planta') : h('span', { class: 'sub mono' }, sis('mes'), ` ${o.estado === 'Liberada' ? 'Recibida por el MES, esperando máquina' : `En ${o.maquina ?? 'planta'}`}`),
+        o.estado === 'En ejecución' ? progreso(o) : null),
+      o.estado === 'Planeada' && puede(PLANEAN) ? h('div', { class: 'btns' },
+        boton('Enviar al MES', () => guardar(sb!.from('ordenes').update({ estado: 'Liberada' }).eq('id', o.id), `${o.codigo} enviada al MES.`, 'ordenes', 'integracion'), 'm-btn mini'),
+        boton('Borrar', () => confirm(`¿Borrar la orden ${o.codigo}?`) && guardar(sb!.from('ordenes').delete().eq('id', o.id), 'Orden borrada.', 'ordenes'), 'm-btn mini peligro')) : null))) : vacio('No hay órdenes abiertas.'));
+    c.querySelector('[data-pl-cap]')!.replaceChildren(h('ul', { class: 'stock-lista' }, LINEAS.map((l, i) => {
+      const plan = D.ordenes.filter((o) => o.linea === l && o.fecha === hoyISO() && o.estado !== 'Cerrada').reduce((x, o) => x + Number(o.litros_plan), 0);
+      const cap = CAPACIDAD[l];
+      return h('li', { style: `--i:${i}`, class: plan > cap ? 'bajo' : '' }, h('span', { class: 'sl-n' }, l),
+        h('span', { class: 'sl-bar' }, h('i', { style: `width:${Math.min(100, (plan / cap) * 100)}%;background:${COLOR_LINEA[l]}` })), h('span', { class: 'sl-v mono' }, `${pct(plan / cap)} de ${miles(cap)} L`));
+    })), h('p', { class: 'nota mono' }, 'Capacidad de cada línea en litros de leche al día, según el documento ISA-95 de la empresa base.'));
+    const leche = D.lista_materiales.filter((x) => x.material === 'MP-LC');
+    const req = os.reduce((x, o) => x + Math.max(0, Number(o.litros_plan) - Number(o.litros_real)) * Number(leche.find((b) => b.producto === String(o.producto).slice(0, 2))?.por_litro ?? 1), 0);
+    const st = Number(material('MP-LC')?.stock ?? 0);
+    c.querySelector('[data-pl-mrp]')!.replaceChildren(h('div', { class: 'kpis mini' },
+      kpi('Requerida', `${miles(req)} L`, 'para las órdenes abiertas'), kpi('En silos', `${miles(st)} L`, 'leche cruda aceptada'),
+      kpi('Balance', `${miles(st - req)} L`, st >= req ? 'alcanza' : 'falta leche: pedir a las fincas', st >= req ? 'k-marcha' : 'k-falla')));
+  },
+};
+
+// ---------- Compras y pago de leche
+function liquidacion(dias = 15) {
+  const d0 = Date.now() - dias * 864e5;
+  return D.proveedores.filter((p) => p.tipo === 'Leche cruda').map((pv) => {
+    const rs = D.recepciones.filter((r) => r.proveedor === pv.nombre && Date.parse(r.creado) >= d0);
+    const ok = rs.filter((r) => r.estado === 'Aceptada');
+    const litros = ok.reduce((x, r) => x + Number(r.litros), 0);
+    let total = 0;
+    ok.forEach((r) => {
+      const bon = Math.max(0, Math.floor((Number(r.grasa) - 3.4) / 0.1 + 1e-9)) * P('pago_grasa');
+      const des = Number(r.acidez) > 0.16 ? P('pago_acidez') : 0;
+      total += Number(r.litros) * (P('leche') + bon - des);
+    });
+    const grasa = litros ? ok.reduce((x, r) => x + Number(r.litros) * Number(r.grasa), 0) / litros : null;
+    const acidez = litros ? ok.reduce((x, r) => x + Number(r.litros) * Number(r.acidez), 0) / litros : null;
+    return { ...pv, cisternas: rs.length, rechazadas: rs.length - ok.length, litros, grasa, acidez, total, precio: litros ? total / litros : null };
+  });
+}
+const vCompras: Vista = {
+  id: 'compras', mod: 'erp', titulo: 'Compras y pago de leche', grupo: 'Abastecimiento', roles: ['Compras', 'Finanzas', 'Gerencia'],
+  montar(c) {
+    c.append(nota(sis('mes'), ' Cada cisterna que se recibe en planta llega al ERP con su volumen y su calidad (', h('b', { class: 'mono' }, 'MaterialLot'),
+      '). La liquidación a cada finca se arma sola; antes se digitaban los resultados desde el Excel del laboratorio.'),
+      h('div', { 'data-co-kpi': '' }), tarjeta('Liquidación de leche · últimos 15 días', h('div', { 'data-co-liq': '' }),
+        h('p', { class: 'nota mono' }, 'Precio = precio base + bonificación por grasa − descuento por acidez (supuestos editables en Costos y rentabilidad). Las cisternas con antibióticos se rechazan y no se pagan.')));
+    if (puede(['Compras'])) {
+      const f = h('form', { class: 'm-form' }) as HTMLFormElement;
+      const mat = sel('material', D.materiales.filter((m) => !['Producto terminado'].includes(m.tipo) && m.codigo !== 'MP-LC').map((m) => [m.codigo, `${m.nombre} (${m.unidad})`] as [string, string]));
+      const cant = inp('cantidad', { type: 'number', min: 1, step: 'any', required: true, inputmode: 'decimal' });
+      const info = h('p', { class: 'nota mono calc' });
+      const cuenta = () => { const m = material(mat.value); if (m) info.textContent = `${proveedor(m.proveedor)} · ${cop(Number(cant.value || 0) * Number(m.costo))} · hay ${miles(Number(m.stock))} ${m.unidad} (mínimo ${miles(Number(m.minimo))})`; };
+      [mat, cant].forEach((x) => x.addEventListener('input', cuenta));
+      f.append(campo('Material', mat), campo('Cantidad', cant), campo('Entrega', inp('entrega', { type: 'date', value: hoyISO(), required: true })), h('button', { class: 'm-btn', type: 'submit' }, 'Crear orden de compra'), info);
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const m = material(mat.value)!;
+        const codigo = sugerirCodigo('OC', D.compras, 2);
+        if (await guardar(sb!.from('compras').insert({ codigo, material: m.codigo, proveedor: m.proveedor, cantidad: Number(cant.value), valor: Math.round(Number(cant.value) * Number(m.costo)), entrega: (f.querySelector('[name=entrega]') as HTMLInputElement).value }), `Orden de compra ${codigo} creada.`, 'compras')) cant.value = '';
+      });
+      setTimeout(cuenta, 0);
+      c.append(h('details', { class: 'm-card' }, h('summary', { class: 'm-card-t mono' }, 'Nueva orden de compra de insumos'), f));
+    }
+    c.append(h('div', { class: 'kanban', 'data-co-kan': '' }));
+  },
+  refrescar() {
+    const c = cont;
+    const liq = liquidacion(15);
+    const tot = liq.reduce((x, p) => x + p.total, 0), lit = liq.reduce((x, p) => x + p.litros, 0);
+    const abiertas = D.compras.filter((x) => ['Solicitada', 'Aprobada'].includes(x.estado));
+    c.querySelector('[data-co-kpi]')!.replaceChildren(h('div', { class: 'kpis' },
+      kpiN('co-l', 'Leche aceptada · 15 días', lit, (n) => `${miles(n)} L`, `${liq.reduce((x, p) => x + p.cisternas, 0)} cisternas`),
+      kpiN('co-p', 'Por pagar a las fincas', tot, cop, `${cop(lit ? tot / lit : null).replace(' M', ' M')} por litro en promedio`, 'k-oee'),
+      kpiN('co-r', 'Cisternas rechazadas', liq.reduce((x, p) => x + p.rechazadas, 0), (n) => String(Math.round(n)), 'antibióticos positivos', liq.some((p) => p.rechazadas) ? 'k-falla' : ''),
+      kpiN('co-o', 'Compras abiertas', abiertas.length, (n) => String(Math.round(n)), cop(abiertas.reduce((x, o) => x + Number(o.valor), 0)))));
+    c.querySelector('[data-co-liq]')!.replaceChildren(tabla([
+      ['nombre', 'Finca'], ['ciudad', 'Municipio'], ['cisternas', 'Cisternas', (p) => `${p.cisternas}${p.rechazadas ? ` (${p.rechazadas} rech.)` : ''}`],
+      ['litros', 'Litros pagables', (p) => miles(p.litros)], ['grasa', 'Grasa', (p) => (p.grasa == null ? '—' : `${miles(p.grasa, 2)} %`)], ['acidez', 'Acidez', (p) => (p.acidez == null ? '—' : `${miles(p.acidez, 3)} %`)],
+      ['precio', 'COP por litro', (p) => (p.precio == null ? '—' : miles(p.precio))], ['total', 'Total', (p) => h('b', {}, cop(p.total))],
+    ], liq.sort((x, y) => y.total - x.total)));
+    const sig: Record<string, [string, string, string[]]> = { Solicitada: ['Aprobar', 'Aprobada', ['Finanzas', 'Gerencia', 'Compras']], Aprobada: ['Recibir en bodega', 'Recibida', ['Compras']] };
+    c.querySelector('[data-co-kan]')!.replaceChildren(...['Solicitada', 'Aprobada', 'Recibida'].map((e) => {
+      const lista = D.compras.filter((x) => x.estado === e).sort((x, y) => Date.parse(y.actualizado) - Date.parse(x.actualizado));
+      const vis = lista.slice(0, e === 'Recibida' ? 8 : 20);
+      return h('section', { class: 'col' }, h('header', {}, chipPedido(e), h('span', { class: 'col-t' }, e === 'Solicitada' ? 'Por aprobar' : e === 'Aprobada' ? 'En camino' : 'En bodega'), h('span', { class: 'mono' }, String(lista.length))),
+        vis.length ? vis.map((o) => {
+          const m = material(o.material);
+          return h('article', { class: 'ord' }, h('div', { class: 'ord-top' }, h('b', { class: 'mono' }, o.codigo), tagSim(o)),
+            h('span', {}, m?.nombre ?? o.material), h('span', { class: 'sub' }, proveedor(o.proveedor)),
+            h('span', { class: 'sub mono' }, `${miles(o.cantidad)} ${m?.unidad ?? ''} · ${cop(Number(o.valor))} · entrega ${fechaCorta(o.entrega)}`),
+            sig[e] && puede(sig[e][2]) ? h('div', { class: 'btns' }, boton(sig[e][0], () => guardar(sb!.from('compras').update({ estado: sig[e][1] }).eq('id', o.id), `${o.codigo}: ${sig[e][1].toLowerCase()}.`, 'compras', 'materiales', 'movimientos'), 'm-btn mini')) : null);
+        }) : vacio('—'), lista.length > vis.length ? h('p', { class: 'sub mono' }, `y ${lista.length - vis.length} más`) : null);
+    }));
+  },
+};
+
+// ---------- Inventarios (kardex)
+let tipoInv = '';
+let matInv = '';
+const vInventario: Vista = {
+  id: 'inventario', mod: 'erp', titulo: 'Inventarios', grupo: 'Abastecimiento', roles: ['Compras', 'Planeación', 'Comercial', 'Finanzas', 'Gerencia', 'Jefe de planta'],
+  montar(c) {
+    const tipos = ['', 'Materia prima', 'Insumo', 'Empaque', 'Químico', 'Producto terminado'];
+    const seg = h('div', { class: 'segmentos', role: 'group', 'aria-label': 'Tipo de material' }, tipos.map((t) => h('button', { type: 'button', 'aria-pressed': String(t === tipoInv), onclick: (e: Event) => { tipoInv = t; seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); vInventario.refrescar(); } }, t || 'Todo')));
+    c.append(nota(sis('mes'), ' Las existencias se mueven solas: cada lote del MES descuenta sus materiales (lista de materiales), cada lote liberado entra a producto terminado y cada despacho sale. Antes se digitaban al cierre del turno.'),
+      h('div', { 'data-in-kpi': '' }), h('div', { class: 'barra' }, seg),
+      h('div', { class: 'lotes-grid' }, h('div', { 'data-in-tabla': '' }), h('aside', { class: 'm-card traza', 'data-in-kardex': '' })),
+      tarjeta('Lista de materiales por litro de producto', h('div', { 'data-in-bom': '' })));
+  },
+  refrescar() {
+    const c = cont;
+    const ms = D.materiales.filter((m) => !tipoInv || m.tipo === tipoInv);
+    const salidaDia = (cod: string) => {
+      const d3 = Date.now() - 3 * 864e5;
+      return -D.movimientos.filter((x) => x.material === cod && x.tipo === 'Salida' && Date.parse(x.creado) >= d3).reduce((s2, x) => s2 + Number(x.cantidad), 0) / 3;
+    };
+    const filas = ms.map((m) => { const sd = salidaDia(m.codigo); return { ...m, valor: Number(m.stock) * Number(m.costo), cob: sd > 0 ? Number(m.stock) / sd : null }; });
+    const bajos = D.materiales.filter((m) => Number(m.stock) < Number(m.minimo));
+    c.querySelector('[data-in-kpi]')!.replaceChildren(h('div', { class: 'kpis' },
+      kpiN('in-v', 'Inventario valorizado', D.materiales.reduce((x, m) => x + Number(m.stock) * Number(m.costo), 0), cop, 'a costo estándar (supuesto)', 'k-oee'),
+      kpiN('in-b', 'Bajo el mínimo', bajos.length, (n) => String(Math.round(n)), bajos.slice(0, 3).map((m) => m.nombre).join(', ') || 'todo en orden', bajos.length ? 'k-falla' : 'k-marcha'),
+      kpiN('in-l', 'Leche en silos', Number(material('MP-LC')?.stock ?? 0), (n) => `${miles(n)} L`, filas.find((x) => x.codigo === 'MP-LC')?.cob ? `${miles(filas.find((x) => x.codigo === 'MP-LC')!.cob!, 1)} días de consumo` : ''),
+      kpiN('in-m', 'Movimientos hoy', D.movimientos.filter((x) => Date.parse(x.creado) >= inicioDia()).length, (n) => miles(n), 'entradas y salidas automáticas')));
+    c.querySelector('[data-in-tabla]')!.replaceChildren(tabla([
+      ['codigo', 'Código', (m) => h('b', { class: 'mono' }, m.codigo)], ['nombre', 'Material'],
+      ['stock', 'Existencia', (m) => h('span', { class: 'stock-celda' }, h('span', { class: 'sl-bar' }, h('i', { style: `width:${Math.min(100, (Number(m.stock) / Math.max(1, Number(m.minimo) * 3)) * 100)}%` }), h('b', { style: `left:${100 / 3}%` })), `${miles(Number(m.stock))} ${m.unidad}`)],
+      ['cob', 'Cobertura', (m) => (m.cob == null ? '—' : `${miles(m.cob, 1)} d`)], ['valor', 'Valor', (m) => cop(m.valor)],
+      ['estado', 'Estado', (m) => (Number(m.stock) < Number(m.minimo) ? chipPedido('Anulado', 'Bajo mínimo') : chipPedido('Recibida', 'Normal'))],
+    ], filas, undefined, (m) => { matInv = m.codigo; kardex(); }, 60));
+    kardex();
+    const pre = (cont as any)._bomPre ?? 'YF';
+    const sb2 = sel('bom', PRODUCTOS_TODOS.map((p) => [p.slice(0, 2), p] as [string, string]), pre);
+    sb2.addEventListener('change', () => { (cont as any)._bomPre = sb2.value; vInventario.refrescar(); });
+    c.querySelector('[data-in-bom]')!.replaceChildren(campo('Producto', sb2), tabla([
+      ['material', 'Material', (b) => `${b.material} · ${material(b.material)?.nombre ?? ''}`], ['por_litro', 'Por litro', (b) => `${miles(Number(b.por_litro), Number(b.por_litro) < 0.01 ? 4 : 3)} ${material(b.material)?.unidad ?? ''}`],
+      ['costo', 'Costo por litro', (b) => cop(Number(b.por_litro) * Number(material(b.material)?.costo ?? 0))],
+    ], D.lista_materiales.filter((b) => b.producto === pre)));
+  },
+};
+function kardex() {
+  const el = cont.querySelector('[data-in-kardex]');
+  if (!el) return;
+  const m = material(matInv || 'MP-LC');
+  if (!m) return el.replaceChildren(vacio('Elige un material.'));
+  const mov = D.movimientos.filter((x) => x.material === m.codigo).slice(0, 60);
+  el.replaceChildren(h('h3', { class: 'm-card-t mono' }, 'Kardex del material'),
+    h('div', { class: 'traza-cab' }, h('b', { class: 'mono' }, m.codigo), h('span', { class: 'mono' }, `${miles(Number(m.stock))} ${m.unidad}`)),
+    h('p', { class: 'sub' }, `${m.nombre} · ${m.tipo}${m.proveedor ? ` · ${proveedor(m.proveedor)}` : ''}`),
+    mov.length ? h('ol', { class: 'kardex' }, mov.map((x) => h('li', { class: Number(x.cantidad) >= 0 ? 'ent' : 'sal' },
+      h('span', { class: 'mono' }, fecha(x.creado)), h('b', { class: 'mono' }, `${Number(x.cantidad) >= 0 ? '+' : ''}${miles(Number(x.cantidad), Math.abs(Number(x.cantidad)) < 10 ? 2 : 0)}`),
+      h('span', {}, x.documento, h('small', {}, ` · ${x.detalle}`)), h('span', { class: 'mono sub' }, `saldo ${miles(Number(x.saldo ?? 0))}`)))) : vacio('Sin movimientos en los últimos días.'));
+}
+
+// ---------- Talento humano (ERP): personal, certificaciones y acceso al sistema
+let empSel = 0;
+const DIAS = 864e5;
+function certEstado(vence: string) {
+  const d = Math.round((Date.parse(`${vence}T23:59:59`) - Date.now()) / DIAS);
+  return d < 0 ? { c: 'vencida', t: `Vencida hace ${-d} d`, e: 'Anulado' } : d <= 30 ? { c: 'pronto', t: `Vence en ${d} d`, e: 'Incapacidad' } : { c: 'ok', t: `Vigente hasta ${fechaCorta(vence)}`, e: 'Recibida' };
+}
+function certsDe(id: number) { return D.competencias.filter((x) => x.empleado === id); }
+function usuarioSugerido(nombre: string) {
+  const p = nombre.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(' ').filter(Boolean);
+  return `${p[0]?.[0] ?? ''}${p.length >= 3 ? p[p.length - 2] : p[p.length - 1] ?? ''}`;
+}
+const vPersonal: Vista = {
+  id: 'personal', mod: 'erp', titulo: 'Talento humano', grupo: 'Finanzas y personas', roles: ['Talento humano', 'Gerencia'],
+  montar(c) {
+    const buscar = inp('buscar', { type: 'search', placeholder: 'Nombre, cargo, código o puesto' });
+    const area = sel('area', [['', 'Todas las áreas'], ...[...new Set(D.empleados.map((e) => e.area))].sort().map((a) => [a, a] as [string, string])]);
+    const turno = sel('turno', [['', 'Todos los turnos'], ...['Mañana', 'Tarde', 'Noche', 'Administrativo'].map((t) => [t, t] as [string, string])]);
+    [buscar, area, turno].forEach((x) => x.addEventListener('input', () => vPersonal.refrescar()));
+    c.append(nota(sis('mes'), ' Cada cambio de personal (turno, puesto, novedad) viaja al MES (', h('b', { class: 'mono' }, 'Personnel'), '): supervisión ve quién está en el turno y si tiene vigentes las certificaciones del puesto.'),
+      h('div', { 'data-pe-kpi': '' }), h('div', { class: 'barra' }, campo('Buscar', buscar, 'ancho'), campo('Área', area), campo('Turno', turno)),
+      h('div', { class: 'lotes-grid' }, h('div', { 'data-pe-tabla': '' }), h('aside', { class: 'm-card traza', 'data-pe-ficha': '' })),
+      h('div', { class: 'dos' }, tarjeta('Personas por área', h('div', { 'data-pe-area': '' })), tarjeta('Certificaciones por renovar', h('div', { 'data-pe-cert': '' }))));
+    if (puede(['Talento humano'])) {
+      const f = h('form', { class: 'm-form' }) as HTMLFormElement;
+      f.append(campo('Nombre completo', inp('nombre', { required: true })), campo('Cargo', inp('cargo', { required: true })),
+        campo('Área', sel('area', ['Producción', 'Calidad', 'Mantenimiento', 'Logística', 'Comercial', 'Compras', 'Finanzas', 'Talento humano', 'Gerencia', 'Tecnología'])),
+        campo('Turno', sel('turno', ['Mañana', 'Tarde', 'Noche', 'Administrativo'])), campo('Puesto', sel('puesto', [['', '— Sin puesto fijo —'], ...D.maquinas.map((m) => [m.codigo, `${m.codigo} · ${m.nombre}`] as [string, string]), ['Bodega', 'Bodega y montacargas']])),
+        campo('Rol en el sistema', sel('rol_sugerido', ROLES.filter((r) => r !== 'Administrador'), 'Operario')), h('button', { class: 'm-btn', type: 'submit' }, 'Registrar empleado'));
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fila = Object.fromEntries(new FormData(f)) as Fila;
+        const n = Math.max(0, ...D.empleados.map((x) => Number(String(x.codigo).split('-')[1]) || 0)) + 1;
+        fila.codigo = `LAT-${String(n).padStart(3, '0')}`;
+        fila.linea = D.maquinas.find((m) => m.codigo === fila.puesto)?.linea ?? '';
+        if (await guardar(sb!.from('empleados').insert(fila), `${fila.nombre} registrado como ${fila.codigo}.`, 'empleados')) f.reset();
+      });
+      c.append(h('details', { class: 'm-card' }, h('summary', { class: 'm-card-t mono' }, 'Registrar empleado'), f));
+    }
+    (c as any)._f = { buscar, area, turno };
+  },
+  refrescar() {
+    const c = cont;
+    const { buscar, area, turno } = (c as any)._f;
+    const q = buscar.value.trim().toLowerCase();
+    const es = D.empleados.filter((e) => e.estado !== 'Retirado' && (!area.value || e.area === area.value) && (!turno.value || e.turno === turno.value)
+      && (!q || [e.nombre, e.cargo, e.codigo, e.puesto].join(' ').toLowerCase().includes(q)));
+    const vencidas = D.competencias.filter((x) => certEstado(x.vence).c === 'vencida');
+    const pronto = D.competencias.filter((x) => certEstado(x.vence).c === 'pronto');
+    const nom = nominaPeriodo(30);
+    const tn = turnoDe().nombre;
+    c.querySelector('[data-pe-kpi]')!.replaceChildren(h('div', { class: 'kpis' },
+      kpiN('pe-a', 'Personal activo', D.empleados.filter((e) => e.estado === 'Activo').length, (n) => String(Math.round(n)), `${D.empleados.filter((e) => e.estado !== 'Retirado').length} en nómina`),
+      kpiN('pe-t', 'En el turno ahora', D.empleados.filter((e) => e.estado === 'Activo' && (e.turno === tn || e.turno === 'Administrativo' && new Date().getHours() >= 7 && new Date().getHours() < 17)).length, (n) => String(Math.round(n)), `turno ${tn.toLowerCase()} y administrativo`),
+      kpiN('pe-n', 'Novedades', D.empleados.filter((e) => ['Vacaciones', 'Incapacidad'].includes(e.estado)).length, (n) => String(Math.round(n)), 'vacaciones o incapacidad', 'k-cambio'),
+      kpiN('pe-v', 'Certificaciones vencidas', vencidas.length, (n) => String(Math.round(n)), `${pronto.length} vencen en 30 días`, vencidas.length ? 'k-falla' : ''),
+      nom != null ? kpiN('pe-$', 'Nómina mensual', nom, cop, `con factor prestacional ${miles(P('factor_nomina'), 2)}`) : null));
+    c.querySelector('[data-pe-tabla]')!.replaceChildren(tabla([
+      ['codigo', 'Código', (e) => h('span', { class: 'mono' }, e.codigo)], ['nombre', 'Nombre', (e) => h('b', {}, e.nombre)], ['cargo', 'Cargo'],
+      ['turno', 'Turno'], ['puesto', 'Puesto', (e) => h('span', { class: 'mono' }, e.puesto || '—')], ['estado', 'Estado', (e) => chipPedido(e.estado)],
+      ['cert', 'Certificaciones', (e) => { const cs = certsDe(e.id).map((x) => certEstado(x.vence).c); return h('span', { class: `cert-mini ${cs.includes('vencida') ? 'vencida' : cs.includes('pronto') ? 'pronto' : 'ok'}` }, `${cs.length}`); }],
+      ['u', 'Usuario', (e) => (D.perfiles.some((p) => p.empleado === e.id) ? '✓' : '')],
+    ], es, undefined, (e) => { empSel = e.id; ficha(); }, 120));
+    if (!empSel && es[0]) empSel = es[0].id;
+    ficha();
+    const porArea: Record<string, number> = {};
+    D.empleados.filter((e) => e.estado !== 'Retirado').forEach((e) => (porArea[e.area] = (porArea[e.area] ?? 0) + 1));
+    c.querySelector('[data-pe-area]')!.replaceChildren(barras(Object.entries(porArea).sort((x, y) => y[1] - x[1]), (v) => `${v} personas`, 'var(--erp)'));
+    c.querySelector('[data-pe-cert]')!.replaceChildren(tabla([
+      ['n', 'Persona', (x) => D.empleados.find((e) => e.id === x.empleado)?.nombre ?? ''], ['competencia', 'Certificación'], ['vence', 'Estado', (x) => chipPedido(certEstado(x.vence).e, certEstado(x.vence).t)],
+    ], [...vencidas, ...pronto].sort((x, y) => String(x.vence).localeCompare(String(y.vence))), undefined, (x) => { empSel = x.empleado; ficha(); cont.querySelector('[data-pe-ficha]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30));
+  },
+};
+function ficha() {
+  const el = cont.querySelector('[data-pe-ficha]');
+  const e = D.empleados.find((x) => x.id === empSel);
+  if (!el) return;
+  if (!e) return el.replaceChildren(vacio('Elige una persona para ver su ficha.'));
+  const th = puede(['Talento humano']);
+  const perfil = D.perfiles.find((p) => p.empleado === e.id);
+  const salario = D.nomina.find((n) => n.empleado === e.id);
+  const anios = (Date.now() - Date.parse(e.ingreso)) / (365.25 * DIAS);
+  const estado = sel('estado', ['Activo', 'Vacaciones', 'Incapacidad', 'Retirado'], e.estado);
+  estado.disabled = !th;
+  estado.addEventListener('change', () => guardar(sb!.from('empleados').update({ estado: estado.value }).eq('id', e.id), `${e.nombre}: ${estado.value.toLowerCase()}.`, 'empleados', 'integracion'));
+  const certs = certsDe(e.id).sort((x, y) => String(x.vence).localeCompare(String(y.vence)));
+  let acceso: Kid;
+  if (perfil) {
+    acceso = h('div', { class: 'acceso' }, h('span', {}, 'Usuario del portal · ', h('b', {}, perfil.rol), perfil.activo === false ? chipPedido('Anulado', 'Desactivado') : chipPedido('Recibida', 'Activo')),
+      th ? boton(perfil.activo === false ? 'Reactivar acceso' : 'Desactivar acceso', async () => {
+        const { error } = await sb!.rpc('cambiar_acceso', { p_perfil: perfil.id, p_activo: perfil.activo === false });
+        if (error) aviso(`No se pudo: ${error.message}`, true); else { aviso('Acceso actualizado.'); recargar('perfiles'); }
+      }, 'm-btn mini sec') : null);
+  } else if (th) {
+    const u = inp('usuario', { value: usuarioSugerido(e.nombre), autocomplete: 'off', 'aria-label': 'Usuario' });
+    const r = sel('rol', ROLES.filter((x) => x !== 'Administrador' || puede(['Administrador'])), e.rol_sugerido);
+    acceso = h('div', { class: 'acceso' }, h('span', { class: 'sub' }, 'Sin usuario en el portal.'), h('div', { class: 'm-form' }, campo('Usuario', u), campo('Rol', r),
+      boton('Dar acceso', async () => {
+        const { data, error } = await sb!.rpc('alta_usuario', { p_empleado: e.id, p_usuario: u.value, p_rol: r.value });
+        if (error) return aviso(`No se creó: ${error.message}`, true);
+        recargar('perfiles');
+        credenciales(data as Fila);
+      }, 'm-btn mini')));
+  } else acceso = h('span', { class: 'sub' }, 'Sin usuario en el portal.');
+  el.replaceChildren(h('h3', { class: 'm-card-t mono' }, 'Ficha del empleado'),
+    h('div', { class: 'traza-cab' }, h('b', {}, e.nombre), h('span', { class: 'mono' }, e.codigo)),
+    h('p', { class: 'sub' }, `${e.cargo} · ${e.area}${e.linea ? ` · ${e.linea}` : ''}`),
+    h('dl', { class: 'ficha-dl' },
+      h('dt', {}, 'Turno'), h('dd', {}, e.turno), h('dt', {}, 'Puesto'), h('dd', { class: 'mono' }, e.puesto || '—'),
+      h('dt', {}, 'Ingreso'), h('dd', {}, `${fechaCorta(e.ingreso)} ${new Date(e.ingreso).getFullYear()} · ${miles(anios, 1)} años`),
+      h('dt', {}, 'Estado'), h('dd', {}, estado),
+      salario ? [h('dt', {}, 'Salario'), h('dd', {}, cop(Number(salario.salario)))] : null),
+    h('h4', { class: 'mono sub' }, 'Certificaciones'),
+    certs.length ? h('ul', { class: 'pruebas' }, certs.map((x) => {
+      const st = certEstado(x.vence);
+      return h('li', {}, h('span', {}, x.competencia), chipPedido(st.e, st.t),
+        th && st.c !== 'ok' ? boton('Renovar 1 año', () => { const d = new Date(Date.now() + 365 * DIAS); guardar(sb!.from('competencias').update({ vence: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }).eq('id', x.id), 'Certificación renovada.', 'competencias'); }, 'm-btn mini sec') : null);
+    })) : vacio('Sin certificaciones registradas.'),
+    th ? (() => {
+      const f = h('form', { class: 'm-form' }) as HTMLFormElement;
+      f.append(campo('Nueva certificación', inp('competencia', { required: true, placeholder: e.puesto ? `Operación ${e.puesto}` : 'BPM · manipulación de alimentos' })), campo('Vence', inp('vence', { type: 'date', required: true })), h('button', { class: 'm-btn mini', type: 'submit' }, 'Agregar'));
+      f.addEventListener('submit', async (ev) => { ev.preventDefault(); const x = Object.fromEntries(new FormData(f)) as Fila; if (await guardar(sb!.from('competencias').insert({ empleado: e.id, ...x }), 'Certificación agregada.', 'competencias')) f.reset(); });
+      return f;
+    })() : null,
+    h('h4', { class: 'mono sub' }, 'Acceso al portal'), acceso);
+}
+// la clave temporal se muestra una sola vez
+function credenciales(d: Fila) {
+  dialogo.replaceChildren(h('form', { method: 'dialog', class: 'dlg' },
+    h('header', {}, h('div', {}, h('span', { class: 'mono gold' }, 'Acceso creado'), h('h3', {}, d.nombre)), h('button', { type: 'submit', class: 'cerrar', 'aria-label': 'Cerrar' }, '×')),
+    h('dl', { class: 'ficha-dl cred' }, h('dt', {}, 'Usuario'), h('dd', { class: 'mono' }, d.usuario), h('dt', {}, 'Clave temporal'), h('dd', { class: 'mono' }, d.clave), h('dt', {}, 'Rol'), h('dd', {}, d.rol)),
+    h('p', { class: 'dlg-nota' }, 'Entrégala en persona. Por seguridad no se vuelve a mostrar: si se pierde, se desactiva el acceso y se crea uno nuevo.'),
+    h('footer', {}, h('button', { type: 'submit', class: 'm-btn' }, 'Listo'))));
+  dialogo.showModal();
+}
+
+// ---------- Accesos al portal (administrador de la empresa y talento humano)
+const vAccesos: Vista = {
+  id: 'usuarios', mod: 'erp', titulo: 'Usuarios y permisos', grupo: 'Administración', roles: ['Talento humano'],
+  montar(c) {
+    c.append(nota('Cada persona entra con su usuario y ve solo lo de su rol. Los accesos se dan desde la ficha del empleado en Talento humano; aquí se ajusta el rol o se desactiva a quien se retira (no se borra: su historial queda).'),
+      h('div', { 'data-ac-tabla': '' }));
+  },
+  refrescar() {
+    const admin = miRol === 'Administrador' || pleno;
+    cont.querySelector('[data-ac-tabla]')!.replaceChildren(tabla([
+      ['nombre', 'Nombre', (p) => h('b', {}, p.nombre)], ['cargo', 'Cargo', (p) => D.empleados.find((e) => e.id === p.empleado)?.cargo ?? '—'],
+      ['rol', 'Rol', (p) => { const s2 = sel('rol', ROLES, p.rol); s2.disabled = !admin; s2.addEventListener('change', () => guardar(sb!.from('perfiles').update({ rol: s2.value }).eq('id', p.id), `${p.nombre}: ${s2.value}.`, 'perfiles')); return s2; }],
+      ['activo', 'Acceso', (p) => (p.activo === false ? chipPedido('Anulado', 'Desactivado') : chipPedido('Recibida', 'Activo'))], ['creado', 'Desde', (p) => fecha(p.creado)],
+    ], D.perfiles.filter((p) => p.empresa !== 'Mekvra'), (p) => p.id === yo ? null : boton(p.activo === false ? 'Reactivar' : 'Desactivar', async () => {
+      const { error } = await sb!.rpc('cambiar_acceso', { p_perfil: p.id, p_activo: p.activo === false });
+      if (error) aviso(`No se pudo: ${error.message}`, true); else { aviso('Acceso actualizado.'); recargar('perfiles'); }
+    }, 'm-btn mini sec')));
+  },
+};
+
+// ================================================================= MES · personal del turno (gestión de mano de obra)
+let turnoCuad = '';
+const vCuadrilla: Vista = {
+  id: 'cuadrilla', mod: 'mes', titulo: 'Personal del turno', grupo: 'Producción', roles: ['Supervisor', 'Jefe de planta'],
+  montar(c) {
+    if (!turnoCuad) turnoCuad = turnoDe().nombre;
+    const seg = h('div', { class: 'segmentos', role: 'group', 'aria-label': 'Turno' }, ['Mañana', 'Tarde', 'Noche'].map((t) => h('button', { type: 'button', 'aria-pressed': String(t === turnoCuad), onclick: (e: Event) => { turnoCuad = t; seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); vCuadrilla.refrescar(); } }, t)));
+    c.append(nota(sis('erp'), ' El personal, los turnos y las certificaciones vienen de Talento humano en el ERP (', h('b', { class: 'mono' }, 'Personnel'),
+      '). El MES revisa que quien opera cada máquina esté certificado para ese puesto, como pide ISA-95.'),
+      h('div', { class: 'barra' }, seg), h('div', { 'data-cu-kpi': '' }), h('div', { 'data-cu-staff': '' }), h('div', { class: 'puestos-grid', 'data-cu-puestos': '' }));
+  },
+  refrescar() {
+    const c = cont;
+    const t = turnoCuad || turnoDe().nombre;
+    const gente = D.empleados.filter((e) => e.turno === t && e.estado !== 'Retirado');
+    const puestos = [...new Set(D.empleados.map((e) => e.puesto).filter(Boolean))].sort((a, b) => (D.maquinas.find((m) => m.codigo === a)?.posicion ?? 99) - (D.maquinas.find((m) => m.codigo === b)?.posicion ?? 99) || a.localeCompare(b));
+    const habil = (e: Fila, puesto: string) => {
+      const cs = certsDe(e.id);
+      const need = [puesto === 'Bodega' ? 'Operación de montacargas' : `Operación ${puesto}`, 'BPM · manipulación de alimentos'];
+      const faltan = need.filter((n) => !cs.some((x) => x.competencia === n));
+      const venc = cs.filter((x) => need.includes(x.competencia) && certEstado(x.vence).c === 'vencida');
+      const pronto = cs.filter((x) => need.includes(x.competencia) && certEstado(x.vence).c === 'pronto');
+      return faltan.length ? { ok: false, t: `Sin certificación: ${faltan[0]}` } : venc.length ? { ok: false, t: `Vencida: ${venc[0].competencia}` } : pronto.length ? { ok: true, t: `${pronto[0].competencia}: ${certEstado(pronto[0].vence).t.toLowerCase()}`, aviso: true } : { ok: true, t: 'Habilitado' };
+    };
+    let cubiertos = 0, alertas = 0;
+    const operarios = gente.filter((e) => e.rol_sugerido === 'Operario' && e.estado === 'Activo');
+    const tarjetas = puestos.map((pu) => {
+      const m = D.maquinas.find((x) => x.codigo === pu);
+      const asig = gente.filter((e) => e.puesto === pu);
+      const activos = asig.filter((e) => e.estado === 'Activo');
+      if (activos.length) cubiertos++;
+      const chequeos = activos.map((e) => ({ e, hb: habil(e, pu) }));
+      if (chequeos.some((x) => !x.hb.ok)) alertas++;
+      const s2 = sel('asignar', [['', 'Asignar a…'], ...operarios.filter((e) => e.puesto !== pu).map((e) => [String(e.id), `${e.nombre} (${e.puesto || 'sin puesto'})`] as [string, string])]);
+      s2.disabled = !puede(['Supervisor', 'Jefe de planta']);
+      s2.addEventListener('change', async () => {
+        if (!s2.value) return;
+        const { error } = await sb!.rpc('asignar_puesto', { p_empleado: Number(s2.value), p_puesto: pu });
+        if (error) aviso(`No se pudo: ${error.message}`, true); else { aviso(`Asignado a ${pu}.`); recargar('empleados'); recargar('integracion'); }
+      });
+      return h('article', { class: `puesto ${!activos.length ? 'sin' : chequeos.some((x) => !x.hb.ok) ? 'alerta' : ''}` },
+        h('header', {}, h('b', { class: 'mono' }, pu), m ? chip(m.estado) : h('span', { class: 'sub' }, 'Bodega')),
+        h('span', { class: 'sub' }, m?.nombre ?? 'Montacargas y bodega de producto terminado'),
+        asig.length ? h('ul', {}, asig.map((e) => {
+          const hb = e.estado === 'Activo' ? habil(e, pu) : null;
+          return h('li', {}, h('span', {}, e.nombre), e.estado !== 'Activo' ? chipPedido(e.estado) : h('span', { class: `cert-txt ${hb!.ok ? (hb as any).aviso ? 'pronto' : 'ok' : 'vencida'}` }, hb!.t));
+        })) : null,
+        !activos.length ? h('p', { class: 'cert-txt vencida' }, 'Puesto sin cubrir') : null,
+        s2);
+    });
+    c.querySelector('[data-cu-kpi]')!.replaceChildren(h('div', { class: 'kpis' },
+      kpiN('cu-p', 'Personas en el turno', gente.filter((e) => e.estado === 'Activo').length, (n) => String(Math.round(n)), `${gente.length - gente.filter((e) => e.estado === 'Activo').length} con novedad`),
+      kpiN('cu-c', 'Puestos cubiertos', cubiertos, (n) => `${Math.round(n)} / ${puestos.length}`, '', cubiertos < puestos.length ? 'k-cambio' : 'k-marcha'),
+      kpiN('cu-a', 'Alertas de certificación', alertas, (n) => String(Math.round(n)), 'operando sin certificación vigente', alertas ? 'k-falla' : '')));
+    const staff = gente.filter((e) => !e.puesto);
+    c.querySelector('[data-cu-staff]')!.replaceChildren(h('div', { class: 'staff' }, staff.map((e) => h('div', { class: 'staff-p' }, h('span', { class: 'avatar' }, e.nombre[0]), h('span', {}, h('b', {}, e.nombre), h('small', { class: 'mono' }, e.cargo)), e.estado !== 'Activo' ? chipPedido(e.estado) : null))));
+    c.querySelector('[data-cu-puestos]')!.replaceChildren(...tarjetas);
+  },
+};
+
+// ================================================================= Integración ERP ↔ MES (ISA-95 / IEC 62264)
+const MENSAJES: Record<string, { s: string; t: string; antes: string }> = {
+  ProductionSchedule: { s: 'ERP → MES', t: 'Órdenes de producción liberadas por la planeación.', antes: 'El jefe de producción exportaba pedidos y existencias a Excel, armaba el programa e imprimía una orden por lote.' },
+  Personnel: { s: 'ERP → MES', t: 'Personal, turnos, puestos y certificaciones.', antes: 'Asignaciones habladas entre turnos; nadie verificaba la certificación de quien operaba.' },
+  ProductionPerformance: { s: 'MES → ERP', t: 'Producción real por lote y por orden, con sus consumos.', antes: 'El operario copiaba el contador al final del turno y la administración digitaba consumos y producto terminado.' },
+  MaterialLot: { s: 'MES → ERP', t: 'Leche recibida con su calidad y lotes liberados o retenidos.', antes: 'La leche se tomaba del reporte del SCADA y se digitaba; la liberación del laboratorio llegaba por escrito.' },
+};
+let filtroInt = '';
+const vIntegracion: Vista = {
+  id: 'integracion', mod: 'erp', titulo: 'Integración ERP ↔ MES', grupo: 'Integración ISA-95', roles: [...ROLES_ERP, 'Jefe de planta', 'Supervisor', 'Calidad'],
+  montar(c) {
+    c.append(h('section', { class: 'm-card int-diagrama' }, h('div', { 'data-int-svg': '' }),
+      h('p', { class: 'nota' }, 'Antes de Mekvra la planta tenía islas: un ERP en la oficina, PLC y pantallas sin red en las líneas, y el mismo dato escrito tres veces (registro del lote, Excel de producción y ERP), con uno a tres turnos de retraso. Ahora el ERP y el MES intercambian los mensajes de ISA-95 en el momento en que pasan las cosas.')),
+      h('div', { class: 'int-tipos', 'data-int-tipos': '' }),
+      h('div', { class: 'barra' }, h('h3', { class: 'm-card-t mono' }, 'Mensajes intercambiados'), (() => {
+        const s2 = sel('tipo', [['', 'Todos los mensajes'], ...Object.keys(MENSAJES).map((k) => [k, `${k} · ${MENSAJES[k].s}`] as [string, string])], filtroInt);
+        s2.addEventListener('change', () => { filtroInt = s2.value; vIntegracion.refrescar(); });
+        return campo('Filtrar', s2);
+      })()), h('div', { 'data-int-log': '' }));
+  },
+  refrescar() {
+    const c = cont;
+    const d24 = Date.now() - 864e5;
+    const n24 = (k: string) => D.integracion.filter((x) => x.mensaje === k && Date.parse(x.creado) >= d24).length;
+    const svg = s('svg', { viewBox: '0 0 900 250', class: 'int-svg', role: 'img', 'aria-label': 'Flujo de mensajes entre el ERP y el MES' });
+    const caja = (x: number, cls: string, titulo: string, sub: string, items: string[]) => s('g', { class: `int-caja ${cls}`, transform: `translate(${x},20)` },
+      s('rect', { width: 250, height: 210, rx: 10 }), s('text', { x: 18, y: 34, class: 'int-t' }, titulo), s('text', { x: 18, y: 54, class: 'int-s' }, sub),
+      ...items.map((it, i) => s('text', { x: 18, y: 88 + i * 22, class: 'int-i' }, `· ${it}`)));
+    svg.append(
+      caja(10, 'erp', 'ERP · Siesa Enterprise', 'Nivel 4 · negocio', ['Pedidos y facturación', 'Planeación', 'Compras y pago de leche', 'Inventarios y costos', 'Nómina y personal']),
+      caja(640, 'mes', 'MES · Mekvra', 'Nivel 3 · operaciones', ['Despacho de órdenes', 'Lotes y trazabilidad', 'Calidad y liberación', 'Mantenimiento', 'Personal del turno']));
+    const flujos: [string, number, boolean][] = [['ProductionSchedule', 62, true], ['Personnel', 98, true], ['ProductionPerformance', 162, false], ['MaterialLot', 198, false]];
+    flujos.forEach(([k, y, ida], i) => {
+      const x1 = ida ? 262 : 638, x2 = ida ? 638 : 262;
+      svg.append(s('path', { d: `M${x1},${y} L${x2},${y}`, class: `int-linea ${ida ? 'ida' : 'vuelta'}` }),
+        s('path', { d: ida ? `M${x2 - 8},${y - 5} L${x2},${y} L${x2 - 8},${y + 5}` : `M${x2 + 8},${y - 5} L${x2},${y} L${x2 + 8},${y + 5}`, class: 'int-punta' }),
+        s('text', { x: 450, y: y - 8, 'text-anchor': 'middle', class: 'int-msg' }, `${k} · ${n24(k)} en 24 h`),
+        reducido.matches ? null : s('circle', { r: 4, class: `int-dato ${ida ? 'ida' : 'vuelta'}`, style: `--d:${i * 0.6}s` }, s('animateMotion', { dur: '2.6s', repeatCount: 'indefinite', begin: `${i * 0.6}s`, path: `M${x1},${y} L${x2},${y}` })));
+    });
+    svg.append(s('text', { x: 450, y: 240, 'text-anchor': 'middle', class: 'int-s' }, 'Pasarela de planta (nivel 2): PLC + OPC UA → MES, cada 30 s'));
+    c.querySelector('[data-int-svg]')!.replaceChildren(svg);
+    const hoy = D.integracion.filter((x) => Date.parse(x.creado) >= inicioDia()).length;
+    c.querySelector('[data-int-tipos]')!.replaceChildren(h('div', { class: 'kpis' }, kpiN('int-h', 'Mensajes hoy', hoy, (n) => miles(n), 'registros que ya nadie digita', 'k-oee'),
+      kpi('Retraso', 'segundos', 'antes: uno a tres turnos'), kpi('Copias del dato', '1', 'antes: tres (lote, Excel y ERP)')),
+      ...Object.entries(MENSAJES).map(([k, m]) => {
+        const ult = D.integracion.find((x) => x.mensaje === k);
+        return h('article', { class: `int-tipo ${m.s.startsWith('ERP') ? 'ida' : 'vuelta'}` }, h('header', {}, h('b', { class: 'mono' }, k), h('span', { class: 'mono sub' }, m.s)),
+          h('p', {}, m.t), h('p', { class: 'sub' }, h('span', { class: 'mono' }, 'Antes: '), m.antes),
+          h('div', { class: 'int-n' }, h('b', {}, miles(n24(k))), h('span', { class: 'sub' }, ' en 24 h'), ult ? h('span', { class: 'sub mono' }, ` · último hace ${dur(Date.now() - Date.parse(ult.creado))}`) : null));
+      }));
+    const filas = D.integracion.filter((x) => !filtroInt || x.mensaje === filtroInt);
+    c.querySelector('[data-int-log]')!.replaceChildren(tabla([
+      ['creado', 'Hora', (x) => fecha(x.creado)], ['sentido', 'Sentido', (x) => h('span', { class: `sentido ${x.sentido.startsWith('ERP') ? 'ida' : 'vuelta'}` }, x.sentido)],
+      ['mensaje', 'Mensaje', (x) => h('b', { class: 'mono' }, x.mensaje)], ['objeto', 'Objeto', (x) => [h('span', { class: 'mono' }, x.objeto), tagSim(x)]], ['resumen', 'Contenido'],
+    ], filas, undefined, undefined, 120));
+  },
+};
+
+// ================================================================= Consola de Mekvra (solo el equipo integrador)
+const vConsola: Vista = {
+  id: 'consola', mod: 'mekvra', titulo: 'Consola del integrador', grupo: 'Integrador', roles: [],
+  montar(c) {
+    c.append(h('div', { 'data-cs-cliente': '' }), tarjeta('Pasarela de datos de planta', h('div', { 'data-cs-sim': '' })),
+      tarjeta('Usuarios de todas las empresas', h('p', { class: 'nota' }, 'El equipo de Mekvra entra con su nombre corto (crear_usuario, esquema-5). El personal del cliente recibe acceso desde Talento humano y entra con su usuario de la empresa. El acceso total deja usar todas las ventanas.'), h('div', { 'data-cs-users': '' })));
   },
   refrescar() {
     const sim = D.simulacion[0];
-    cont.querySelector('[data-u-sim]')!.replaceChildren(h('div', { class: 'pasarela' },
-      h('ol', { class: 'arquitectura mono' }, ['Pasarela (PLC + Node-RED simulados)', 'Supabase · PostgreSQL', 'Realtime', 'MES en cada portátil'].map((t, i) => h('li', { style: `--i:${i}` }, t))),
+    const h1 = Date.now() - 36e5;
+    const lat = D.perfiles.filter((p) => p.empresa !== 'Mekvra');
+    const entrar = sel('rol', ROLES.filter((r) => r !== 'Administrador'), 'Gerencia');
+    cont.querySelector('[data-cs-cliente]')!.replaceChildren(h('section', { class: 'm-card cliente-card' },
+      h('div', { class: 'cc-marca' }, logoLAT(), h('div', {}, h('span', { class: 'mono gold' }, 'Cliente · desde 2026'), h('h3', {}, 'Lácteos Altos de Teusacá'), h('p', { class: 'sub' }, 'Planta de 150.000 L/día · ERP Siesa Enterprise + MES Mekvra'))),
+      h('div', { class: 'kpis' },
+        kpi('Pasarela', sim?.activa ? 'En línea' : 'Apagada', sim?.ultimo ? `último ciclo hace ${dur(Date.now() - Date.parse(sim.ultimo))}` : '', sim?.activa ? 'k-marcha' : 'k-falla'),
+        kpi('Mensajes ERP ↔ MES', miles(D.integracion.filter((x) => Date.parse(x.creado) >= h1).length), 'en la última hora'),
+        kpi('Eventos de máquina', miles(D.eventos_maquina.filter((x) => Date.parse(x.inicio) >= h1).length), 'en la última hora'),
+        kpi('Usuarios del cliente', `${lat.filter((p) => p.activo !== false).length}`, `${D.empleados.length} empleados en el ERP`)),
+      h('div', { class: 'cc-acciones' }, campo('Entrar al portal como', entrar), boton('Abrir portal del cliente', () => verComo(entrar.value), 'm-btn'))));
+    cont.querySelector('[data-cs-sim]')!.replaceChildren(h('div', { class: 'pasarela' },
+      h('ol', { class: 'arquitectura mono' }, ['Pasarela (PLC + OPC UA simulados)', 'Supabase · PostgreSQL', 'ERP ↔ MES (ISA-95)', 'Portal en cada equipo'].map((t, i) => h('li', { style: `--i:${i}` }, t))),
       h('div', { class: 'pas-estado' },
         h('span', {}, h('span', { class: 'pulse', 'data-live': sim?.activa ? '' : null }), sim?.activa ? ' Encendida' : ' Apagada'),
         h('span', { class: 'mono sub' }, sim?.ultimo ? `Último ciclo hace ${dur(Date.now() - Date.parse(sim.ultimo))} · cada 30 s con pg_cron` : 'Sin ciclos todavía'),
@@ -1281,12 +2019,13 @@ const vUsuarios: Vista = {
           const { error } = await sb!.rpc('sim_control', { prender: !sim?.activa });
           if (error) aviso(`No se pudo: ${error.message}`, true); else { aviso(sim?.activa ? 'Pasarela apagada.' : 'Pasarela encendida.'); recargar('simulacion'); }
         }, sim?.activa ? 'm-btn sec' : 'm-btn')),
-      h('p', { class: 'nota' }, 'La pasarela corre dentro de la base de datos: cada 30 s mueve los estados de las máquinas, publica sus señales y genera recepciones, órdenes, lotes y controles. Todo lo que crea queda marcado SIM. En la planta real este papel lo cumplen los PLC y Node-RED/OPC UA escribiendo en las mismas tablas.')));
-    cont.querySelector('[data-u-tabla]')!.replaceChildren(tabla([
+      h('p', { class: 'nota' }, 'Cada 30 s la pasarela mueve las máquinas y publica sus señales, recibe cisternas, ejecuta órdenes, crea lotes y controles; el ERP simulado recibe pedidos, despacha, factura y compra insumos. Todo lo que genera queda marcado SIM.')));
+    cont.querySelector('[data-cs-users]')!.replaceChildren(tabla([
       ['nombre', 'Nombre', (p) => inp('nombre', { value: p.nombre, 'aria-label': 'Nombre' })],
+      ['empresa', 'Empresa', (p) => h('span', { class: 'mono' }, p.empresa)],
       ['rol', 'Rol', (p) => sel('rol', ROLES, p.rol)],
       ['pleno', 'Acceso total', (p) => h('label', { class: 'check' }, inp('pleno', { type: 'checkbox', checked: Boolean(p.pleno) }), h('span', { class: 'mono' }, 'sí'))],
-      ['creado', 'Desde', (p) => fecha(p.creado)],
+      ['activo', 'Estado', (p) => (p.activo === false ? chipPedido('Anulado', 'Desactivado') : chipPedido('Recibida', 'Activo'))],
     ], D.perfiles, (p) => boton('Guardar', (e) => {
       const tr = (e.currentTarget as HTMLElement).closest('tr')!;
       const n = (tr.querySelector('input[name=nombre]') as HTMLInputElement).value.trim();
@@ -1297,44 +2036,98 @@ const vUsuarios: Vista = {
   },
 };
 
-const VISTAS: Vista[] = [vNegocio, vInd, vPlanta, vTurno, vOrdenes, vLotes, vCalidad, vMant, vArchivos, vUsuarios];
-const INICIO: Record<string, string> = { Operario: 'turno', Supervisor: 'planta', Calidad: 'calidad', Mantenimiento: 'mantenimiento', 'Jefe de planta': 'indicadores', Gerencia: 'negocio', Administrador: 'planta' };
-const ORDEN_GRUPOS = ['Nivel 4 · Negocio', 'Nivel 3 · Gestión de planta', 'Nivel 3 · Operaciones', 'Nivel 2 · Piso de planta', 'General'];
+// logotipos (marca del cliente y del integrador)
+function logoLAT() {
+  return s('svg', { viewBox: '0 0 40 40', class: 'logo-lat', 'aria-hidden': 'true' },
+    s('path', { d: 'M20 3C20 3 7 17.5 7 25.5a13 13 0 0 0 26 0C33 17.5 20 3 20 3z', class: 'll-gota' }),
+    s('path', { d: 'M9.5 29l6.5-8l4 4.5l3.5-4l7 7.5', class: 'll-monte' }));
+}
+function logoMekvra() {
+  return s('svg', { viewBox: '0 0 40 40', class: 'logo-mk', 'aria-hidden': 'true' },
+    s('path', { d: 'M6 33V7h6l8 13l8-13h6v26h-6V18l-6 9.5h-4L12 18v15z', class: 'mk-m' }));
+}
+
+const VISTAS: Vista[] = [vTablero, vPedidos, vPlaneacion, vCompras, vInventario, vNegocio, vPersonal, vAccesos,
+  vPlanta, vTurno, vOrdenes, vCuadrilla, vLotes, vCalidad, vMant, vInd, vArchivos, vIntegracion, vConsola];
+const INICIO: Record<string, string> = {
+  Operario: 'turno', Supervisor: 'planta', Calidad: 'calidad', Mantenimiento: 'mantenimiento', 'Jefe de planta': 'indicadores',
+  Planeación: 'planeacion', Gerencia: 'tablero', Comercial: 'pedidos', Compras: 'compras', Finanzas: 'finanzas', 'Talento humano': 'personal', Administrador: 'planta',
+};
+const ORDEN_GRUPOS: Record<Modulo, string[]> = {
+  erp: ['Gerencia', 'Comercial y logística', 'Abastecimiento', 'Finanzas y personas', 'Administración', 'Integración ISA-95'],
+  mes: ['Piso de planta', 'Producción', 'Calidad y mantenimiento', 'Gestión de planta', 'Integración ISA-95'],
+  mekvra: ['Integrador'],
+};
 
 // ---------------------------------------------------------------- navegación
+// La integración se ve desde los dos sistemas: aparece en el menú del ERP y del MES.
+const enModulo = (v: Vista, m: Modulo) => v.mod === m || (v.id === 'integracion' && m === 'mes');
 function visibles() {
-  return VISTAS.filter((v) => v.roles.includes(rolVista) || (pleno && rolVista === miRol));
+  const libre = rolVista === 'Administrador' || (pleno && rolVista === miRol);
+  return VISTAS.filter((v) => (v.mod === 'mekvra' ? esMekvra() && rolVista === miRol : libre || v.roles.includes(rolVista)));
+}
+function modulosVisibles() {
+  return (['erp', 'mes', 'mekvra'] as Modulo[]).filter((m) => visibles().some((v) => enModulo(v, m)));
 }
 function pintarMenu() {
-  const grupos = ORDEN_GRUPOS.filter((g) => visibles().some((v) => v.grupo === g));
+  const mods = modulosVisibles();
+  if (!mods.includes(modulo)) modulo = mods[0] ?? 'mes';
+  raiz.querySelector('[data-modulos]')!.replaceChildren(...(mods.length > 1 ? mods.map((m) => h('button', {
+    type: 'button', class: `mod-btn ${m}`, 'aria-pressed': String(m === modulo), onclick: () => cambiarModulo(m),
+  }, h('b', {}, MODULOS[m].t), h('small', { class: 'mono' }, MODULOS[m].sub))) : []));
+  const vs = visibles().filter((v) => enModulo(v, modulo));
+  const grupos = ORDEN_GRUPOS[modulo].filter((g) => vs.some((v) => v.grupo === g));
   menu.replaceChildren(...grupos.map((g) => h('div', { class: 'grupo' }, h('span', { class: 'mono' }, g),
-    visibles().filter((v) => v.grupo === g).map((v) => h('a', { href: `#${v.id}`, 'aria-current': vista?.id === v.id ? 'page' : null },
-      s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: ICONOS[v.id] })), v.titulo)))));
+    vs.filter((v) => v.grupo === g).map((v) => h('a', { href: `#${v.id}`, 'aria-current': vista?.id === v.id ? 'page' : null },
+      s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: ICONOS[v.id] ?? ICONOS.negocio })), v.titulo)))));
+  pintarMarca();
   pintarPiramide();
 }
+function cambiarModulo(m: Modulo) {
+  modulo = m;
+  const vs = visibles().filter((v) => enModulo(v, m));
+  const ini = vs.find((v) => v.id === INICIO[rolVista]) ?? vs[0];
+  if (ini) irA(ini.id); else pintarMenu();
+}
+function pintarMarca() {
+  const marca = raiz.querySelector('[data-marca]')!;
+  const mk = modulo === 'mekvra';
+  marca.replaceChildren(mk ? logoMekvra() : logoLAT(), h('div', {},
+    h('span', { class: 'mono gold' }, mk ? 'Mekvra S.A.S' : 'Portal de planta'),
+    h('b', {}, mk ? 'Consola del integrador' : 'Lácteos Altos de Teusacá'),
+    h('span', { class: 'mono' }, mk ? 'Clientes, pasarela y usuarios' : modulo === 'erp' ? 'ERP · Siesa Enterprise' : 'MES · Planta 150.000 L/día')));
+  raiz.querySelector('.mes-app')?.setAttribute('data-modulo', modulo);
+  const sop = raiz.querySelector<HTMLElement>('[data-soporte]')!;
+  sop.hidden = !(esMekvra() && !mk);
+}
 function pintarPiramide() {
+  piramideEl.hidden = modulo === 'mekvra';
   piramideEl.replaceChildren(h('span', { class: 'mono' }, 'Pirámide ISA-95'),
     h('ol', {}, NIVELES.map((n, i) => {
       const activo = rolVista === 'Administrador' || n.roles.includes(rolVista);
-      const li = h('li', { class: activo ? 'activo' : '', style: `--i:${i}`, title: n.quien },
+      return h('li', { class: activo ? 'activo' : '', style: `--i:${i}`, title: n.quien },
         h('button', { type: 'button', disabled: !pleno, onclick: () => verComo(n.roles[0]) }, h('b', { class: 'mono' }, `N${n.n}`), h('span', {}, n.t)));
-      return li;
     })));
 }
 function verComo(rol: string) {
   rolVista = rol;
   const s2 = raiz.querySelector<HTMLSelectElement>('[data-como] select');
   if (s2) s2.value = rol;
+  const ini = INICIO[rolVista] ?? 'planta';
+  modulo = VISTAS.find((v) => v.id === ini)?.mod ?? 'mes';
   pintarMenu();
-  irA(INICIO[rolVista] ?? 'planta');
-  aviso(rolVista === miRol ? 'Vista normal.' : `Viendo el MES como ${rolVista}. Los permisos reales siguen siendo los tuyos.`);
+  irA(ini);
+  aviso(rolVista === miRol ? 'Vista normal.' : `Viendo el portal como ${rolVista}. Los permisos reales siguen siendo los tuyos.`);
 }
 function irA(id: string) {
-  const v = visibles().find((x) => x.id === id) ?? visibles().find((x) => x.id === (INICIO[rolVista] ?? 'planta')) ?? visibles()[0];
+  const vs = visibles();
+  const v = vs.find((x) => x.id === id) ?? vs.find((x) => x.id === (esMekvra() && rolVista === miRol ? 'consola' : INICIO[rolVista] ?? 'planta')) ?? vs[0];
+  if (!v) return;
+  if (!enModulo(v, modulo)) modulo = v.mod;
   vista = v;
+  pintarMenu();
   tituloEl.textContent = v.titulo;
-  grupoEl.textContent = v.grupo;
-  menu.querySelectorAll('a').forEach((a) => (a.getAttribute('href') === `#${v.id}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  grupoEl.replaceChildren(h('span', { class: `sis-chip ${modulo}` }, MODULOS[modulo].t), ` ${v.grupo}`);
   cont.replaceChildren();
   cont.classList.remove('entra');
   void cont.offsetWidth;
@@ -1350,7 +2143,7 @@ window.addEventListener('hashchange', () => { if (!pantallaApp.hidden) irA(locat
 function pintarUsuario() {
   const p = D.perfiles.find((x) => x.id === yo);
   raiz.querySelector('[data-u-nombre]')!.textContent = p?.nombre ?? '';
-  raiz.querySelector('[data-u-rol]')!.textContent = pleno && miRol !== 'Administrador' ? `${miRol} · acceso total` : miRol;
+  raiz.querySelector('[data-u-rol]')!.textContent = esMekvra() ? `Mekvra · ${pleno ? 'acceso total' : miRol}` : pleno && miRol !== 'Administrador' ? `${miRol} · acceso total` : miRol;
   raiz.querySelector('[data-u-ini]')!.textContent = (p?.nombre ?? '?').slice(0, 1).toUpperCase();
   const como = raiz.querySelector<HTMLElement>('[data-como]')!;
   como.hidden = !pleno;
@@ -1399,7 +2192,7 @@ setInterval(() => {
   const tn = raiz.querySelector('[data-turno]');
   if (tn) tn.textContent = `Turno ${turnoDe().nombre}`;
   if (++seg % 10 === 0) pintarSim();
-  if (seg % 60 === 0 && vista && montada === vista.id && ['planta', 'indicadores', 'mantenimiento', 'negocio'].includes(vista.id) && !dialogo.open) vista.refrescar();
+  if (seg % 60 === 0 && vista && montada === vista.id && ['planta', 'indicadores', 'mantenimiento', 'finanzas', 'tablero', 'cuadrilla', 'integracion', 'consola'].includes(vista.id) && !dialogo.open) vista.refrescar();
 }, 1000);
 
 async function entrar(uid: string) {
@@ -1409,15 +2202,18 @@ async function entrar(uid: string) {
   cont.replaceChildren(h('div', { class: 'cargando' }, h('span', { class: 'pulse', 'data-live': '' }), h('span', { class: 'mono' }, 'Conectando con la planta…')));
   await Promise.all([...TABLAS, 'archivos'].map(cargar));
   const yoP = D.perfiles.find((p) => p.id === yo);
+  if (yoP && yoP.activo === false) { await sb!.auth.signOut(); location.reload(); return; }
   miRol = yoP?.rol ?? 'Operario';
+  miEmpresa = yoP?.empresa ?? 'Lácteos Altos de Teusacá';
   pleno = Boolean(yoP?.pleno) || miRol === 'Administrador';
   rolVista = miRol;
+  modulo = esMekvra() ? 'mekvra' : VISTAS.find((v) => v.id === INICIO[miRol])?.mod ?? 'mes';
   pintarUsuario();
   pintarMenu();
   pintarSim();
-  irA(location.hash.slice(1));
+  irA(location.hash.slice(1) || (esMekvra() ? 'consola' : INICIO[miRol] ?? 'planta'));
   const canal = sb!.channel('mes-planta');
-  TABLAS.forEach((t) => canal.on('postgres_changes', { event: '*', schema: 'public', table: t }, (pl) => aplicar(t, pl)));
+  TABLAS.filter((t) => !SIN_VIVO.has(t)).forEach((t) => canal.on('postgres_changes', { event: '*', schema: 'public', table: t }, (pl) => aplicar(t, pl)));
   canal.subscribe((estado) => {
     const p = raiz.querySelector<HTMLElement>('.top-estado [data-live]');
     p?.toggleAttribute('data-off', estado !== 'SUBSCRIBED');
@@ -1431,10 +2227,16 @@ if (sb) {
     e.preventDefault();
     const f = new FormData(e.currentTarget as HTMLFormElement);
     loginMsg.textContent = 'Entrando…';
-    // Los usuarios del equipo entran con un nombre corto: "pablo" equivale a pablo@mekvra.test.
+    // Entrada con usuario corto: el personal de la empresa usa usuario@lat.test y el equipo de Mekvra usuario@mekvra.test.
     const u = String(f.get('correo')).trim().toLowerCase();
-    const { data, error } = await sb.auth.signInWithPassword({ email: u.includes('@') ? u : `${u}@mekvra.test`, password: String(f.get('clave')) });
-    if (error) { loginMsg.textContent = 'Usuario o contraseña incorrectos.'; return; }
+    const clave = String(f.get('clave'));
+    const correos = u.includes('@') ? [u] : [`${u}@lat.test`, `${u}@mekvra.test`];
+    let data: any = null, error: any = null;
+    for (const email of correos) {
+      ({ data, error } = await sb.auth.signInWithPassword({ email, password: clave }));
+      if (!error) break;
+    }
+    if (error) { loginMsg.textContent = /banned/i.test(error.message) ? 'Este usuario está desactivado. Habla con talento humano.' : 'Usuario o contraseña incorrectos.'; return; }
     loginMsg.textContent = '';
     entrar(data.user.id);
   });
