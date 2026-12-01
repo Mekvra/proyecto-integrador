@@ -1489,7 +1489,8 @@ const vTablero: Vista = {
     const ePrev = hayPrev ? economia(pa, pb) : null;
     // tendencia diaria desde que hay datos
     const dIni = Math.max(inicioDia() - 6 * 864e5, inicioDia(new Date(inicioDatos)) + 864e5);
-    const dias = Array.from({ length: Math.max(0, Math.round((inicioDia() - dIni) / 864e5) + 1) }, (_, i) => dIni + i * 864e5);
+    // solo días completos (el de hoy va por la mitad y haría caer la línea)
+    const dias = Array.from({ length: Math.max(0, Math.round((inicioDia() - dIni) / 864e5)) }, (_, i) => dIni + i * 864e5);
     const serie = (f: (x: number, y: number) => number | null) => dias.map((x) => f(x, Math.min(Date.now(), x + 864e5)) ?? NaN);
     const margenDia = serie((x, y) => economia(x, y).margen);
     c.querySelector('[data-tb-res]')!.replaceChildren(h('div', { class: 'resumen-ej' },

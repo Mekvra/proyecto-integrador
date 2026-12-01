@@ -39,5 +39,5 @@ Después:
 
 ## Pasarela
 
-- Recargar la historia: `select public.sim_sembrar(4);`
+- Recargar la historia: `select public.sim_sembrar(11);` (11 días: alcanza para comparar 5 días con los 5 anteriores)
 - Apagar o encender: desde la consola de Mekvra o `update public.simulacion set activa = false;`
