@@ -426,14 +426,72 @@ const chipLote = (e: string) => h('span', { class: `chip l-${e.toLowerCase().rep
 const vivo = (desde: string) => h('span', { class: 'vivo', 'data-desde': desde }, dur(Date.now() - Date.parse(desde)));
 const vacio = (t: string) => h('p', { class: 'vacio' }, t);
 const tarjeta = (titulo: string | null, ...kids: Kid[]) => h('section', { class: 'm-card' }, titulo ? h('h3', { class: 'm-card-t mono' }, titulo) : null, ...kids);
-function kpi(etq: string, valor: string, sub = '', clase = '') {
-  return h('div', { class: `kpi ${clase}` }, h('span', { class: 'mono' }, etq), h('b', {}, valor), sub ? h('small', {}, sub) : null);
+// Tarjeta de indicador: etiqueta, número grande, variación frente al periodo anterior y mini tendencia.
+interface KpiExtra { delta?: number | null; puntos?: boolean; invertir?: boolean; serie?: number[]; icono?: string; antes?: string }
+const KPI_ICO: Record<string, string> = {
+  dinero: 'M12 3v18M16.5 7H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H7',
+  pedido: 'M6 6h15l-1.5 9h-12zM6 6L5 3H2M9 20.5a1 1 0 1 0 0-2a1 1 0 0 0 0 2zM18 20.5a1 1 0 1 0 0-2a1 1 0 0 0 0 2z',
+  reloj: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2',
+  alerta: 'M12 4l9 16H3zM12 10v4M12 17v.5',
+  margen: 'M4 19l6-6l4 4l6-8M14 9h6v6',
+  caja: 'M3 7l9-4l9 4l-9 4zM3 7v10l9 4l9-4V7M12 11v10',
+  gota: 'M12 3c0 0-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z',
+  rayo: 'M13 3L5 13h6l-1 8l8-10h-6z',
+  personas: 'M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7zM3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 0 1 0 6.5M21 20c0-2.6-1.4-4.6-3.5-5.5',
+  check: 'M5 12l4.5 4.5L19 7',
+  fabrica: 'M3 21V10l5 3V10l5 3V6l8 4v11z',
+  engranaje: 'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
+};
+function deltaChip(x: KpiExtra) {
+  if (x.delta == null || !Number.isFinite(x.delta)) return null;
+  const d = x.delta;
+  const plano = Math.abs(d) < (x.puntos ? 0.001 : 0.005);
+  const bueno = x.invertir ? d < 0 : d > 0;
+  const txt = x.puntos ? `${miles(Math.abs(d) * 100, 1)} pts` : `${miles(Math.abs(d) * 100, 1)} %`;
+  return h('span', { class: `delta ${plano ? 'igual' : bueno ? 'sube' : 'baja'}`, title: x.antes ? `Periodo anterior: ${x.antes}` : 'Frente al periodo anterior' },
+    plano ? '→ igual' : `${d > 0 ? '↑' : '↓'} ${txt}`);
 }
-function kpiN(clave: string, etq: string, valor: number | null, fmt: (n: number) => string, sub: Kid = '', clase = '') {
+let sparkN = 0;
+function kpiSpark(serie: number[]) {
+  const vs = serie.filter((v) => Number.isFinite(v));
+  if (vs.length < 2) return null;
+  const W = 200, H = 40, mn = Math.min(...vs), mx = Math.max(...vs), r = mx - mn || 1;
+  const pts = vs.map((v, i) => [(i / (vs.length - 1)) * W, H - 4 - ((v - mn) / r) * (H - 10)] as [number, number]);
+  const linea = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
+  const id = `kg${++sparkN}`;
+  const [ux, uy] = pts[pts.length - 1];
+  return s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'kpi-spark', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+    s('defs', {}, s('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, s('stop', { offset: '0%', class: 'ks-a' }), s('stop', { offset: '100%', class: 'ks-b' }))),
+    s('path', { d: `${linea}L${W},${H}L0,${H}Z`, fill: `url(#${id})` }),
+    s('path', { d: linea, class: 'ks-l' }),
+    s('circle', { cx: ux, cy: uy, r: 2.6, class: 'ks-p' }));
+}
+// ícono según lo que mide la tarjeta (para no repetirlo en cada vista)
+const ICO_AUTO: [RegExp, string][] = [
+  [/margen/i, 'margen'], [/falla|atrasad|rechaz|retenid|vencid|alerta|bajo el|perdid|pérdida/i, 'alerta'], [/venta|ingreso|pagar|costo|nómina|valor/i, 'dinero'],
+  [/pedido|compra|despacho/i, 'pedido'], [/leche|agua/i, 'gota'], [/energ|gas/i, 'rayo'], [/person|empleado|usuario|novedad/i, 'personas'],
+  [/liberad|aprobad|cumplimiento|disponib|oee|calidad|cubiert|entregas/i, 'check'], [/mttr|mtbf|tiempo|retraso|turno/i, 'reloj'],
+  [/mantenimiento|máquina|marcha|engranaje/i, 'engranaje'], [/inventario|existenc|material|movimiento|silo/i, 'caja'],
+  [/producción|producido|litros|lote|orden|control|mensaje/i, 'fabrica'],
+];
+function kpiCaja(etq: string, b: HTMLElement, sub: Kid, clase: string, x: KpiExtra = {}) {
+  const ico = x.icono ?? ICO_AUTO.find(([r]) => r.test(etq))?.[1];
+  return h('div', { class: `kpi ${clase}${x.serie ? ' con-spark' : ''}` },
+    h('div', { class: 'kpi-cab' },
+      ico ? h('span', { class: 'kpi-ico' }, s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: KPI_ICO[ico] ?? ico }))) : null,
+      h('span', { class: 'kpi-etq' }, etq), deltaChip(x)),
+    b, sub ? h('small', {}, sub) : null, x.serie ? kpiSpark(x.serie) : null);
+}
+function kpi(etq: string, valor: string, sub = '', clase = '', x: KpiExtra = {}) {
+  return kpiCaja(etq, h('b', {}, valor), sub, clase, x);
+}
+function kpiN(clave: string, etq: string, valor: number | null, fmt: (n: number) => string, sub: Kid = '', clase = '', x: KpiExtra = {}) {
   const b = h('b', {}, '—');
   contar(b, clave, valor, fmt);
-  return h('div', { class: `kpi ${clase}` }, h('span', { class: 'mono' }, etq), b, sub ? h('small', {}, sub) : null);
+  return kpiCaja(etq, b, sub, clase, x);
 }
+// variación relativa entre dos valores (null si no hay base)
+const variacion = (ahora: number | null, antes: number | null) => (ahora == null || antes == null || !Number.isFinite(antes) || Math.abs(antes) < 1e-9 ? null : (ahora - antes) / Math.abs(antes));
 function campo(etq: string, control: HTMLElement, ancho = '') {
   return h('label', { class: `campo ${ancho}` }, h('span', { class: 'mono' }, etq), control);
 }
@@ -1421,19 +1479,35 @@ const vTablero: Vista = {
     const inv = D.materiales.reduce((x, m) => x + Number(m.stock) * Number(m.costo), 0);
     const e = economia(a, b);
     const bajos = D.materiales.filter((m) => Number(m.stock) < Number(m.minimo));
+    // periodo anterior del mismo largo (hoy se compara con ayer a la misma hora); solo si hay datos para todo ese periodo
+    const inicioDatos = Math.min(...D.pedidos.map((p) => Date.parse(p.creado)), Date.now());
+    const [pa, pb] = periodoT === 1 ? [a - 864e5, b - 864e5] : [a - (b - a), a];
+    const hayPrev = pa >= inicioDatos - 36e5;
+    const facturadoEn = (x: number, y: number) => D.pedidos.filter((p) => p.estado === 'Facturado' && Date.parse(p.actualizado) >= x && Date.parse(p.actualizado) < y);
+    const ventasEn = (x: number, y: number) => facturadoEn(x, y).reduce((s2, p) => s2 + Number(p.valor), 0);
+    const tiempoEn = (x: number, y: number) => { const d = D.pedidos.filter((p) => p.despachado && Date.parse(p.despachado) >= x && Date.parse(p.despachado) < y); return d.length ? d.filter((p) => diaLocal(p.despachado) <= p.entrega).length / d.length : null; };
+    const ePrev = hayPrev ? economia(pa, pb) : null;
+    // tendencia diaria desde que hay datos
+    const dIni = Math.max(inicioDia() - 6 * 864e5, inicioDia(new Date(inicioDatos)) + 864e5);
+    const dias = Array.from({ length: Math.max(0, Math.round((inicioDia() - dIni) / 864e5) + 1) }, (_, i) => dIni + i * 864e5);
+    const serie = (f: (x: number, y: number) => number | null) => dias.map((x) => f(x, Math.min(Date.now(), x + 864e5)) ?? NaN);
+    const margenDia = serie((x, y) => economia(x, y).margen);
     c.querySelector('[data-tb-res]')!.replaceChildren(h('div', { class: 'resumen-ej' },
-      h('span', { class: 'mono gold' }, periodoT === 1 ? 'Hoy, hasta ahora' : `Últimos ${periodoT} días`),
-      h('p', {}, 'Se facturaron ', h('b', {}, cop(ventas)), ` en ${miles(fact.length)} pedidos. `,
-        h('b', {}, pct(desp.length ? aTiempo / desp.length : null)), ' de los despachos salió a tiempo y hay ', h('b', { class: atr.length ? 'neg' : '' }, `${atr.length} pedidos atrasados`),
-        '. La planta dejó un margen de contribución de ', h('b', { class: e.margen >= 0 ? 'pos' : 'neg' }, cop(e.margen)),
-        bajos.length ? [' y ', h('b', { class: 'neg' }, `${bajos.length} materiales están bajo el mínimo`), '.'] : '.')));
+      h('div', { class: 'rj-cab' }, h('span', { class: 'rj-punto' }), h('span', { class: 'rj-t' }, periodoT === 1 ? 'Resumen de hoy, hasta ahora' : `Resumen de los últimos ${periodoT} días`)),
+      h('p', {}, 'Se facturaron ', h('b', {}, cop(ventas)), ` en ${miles(fact.length)} pedidos; `,
+        h('b', {}, pct(desp.length ? aTiempo / desp.length : null)), ' de los despachos salió a tiempo', atr.length ? [' y hay ', h('b', { class: 'neg' }, `${atr.length} pedidos atrasados`)] : ' y no hay pedidos atrasados',
+        '. La planta dejó un margen de contribución de ', h('b', { class: e.margen >= 0 ? 'pos' : 'neg' }, cop(e.margen)), '.'),
+      bajos.length ? h('a', { class: 'rj-alerta', href: '#inventario' }, h('span', { class: 'rj-ico' }, '!'), `${bajos.length} materiales están bajo el mínimo: ${bajos.slice(0, 3).map((m) => String(m.nombre).split(' · ').pop()).join(', ')}${bajos.length > 3 ? '…' : ''}`, h('span', { class: 'arrow' }, ' Ver inventario →')) : null));
     c.querySelector('[data-tb-kpi]')!.replaceChildren(h('div', { class: 'kpis grandes tres' },
-      kpiN('tb-v', 'Ventas facturadas', ventas, cop, `${miles(fact.length)} facturas electrónicas`, 'k-oee'),
-      kpiN('tb-a', 'Pedidos abiertos', abiertos.length, (n) => String(Math.round(n)), cop(abiertos.reduce((x, p) => x + Number(p.valor), 0)) + ' por entregar'),
-      kpiN('tb-o', 'Entregas a tiempo', desp.length ? aTiempo / desp.length : null, pct, `${aTiempo} de ${desp.length} despachos`, 'k-marcha'),
-      kpiN('tb-r', 'Pedidos atrasados', atr.length, (n) => String(Math.round(n)), 'fecha de entrega vencida', atr.length ? 'k-falla' : ''),
-      kpiN('tb-m', 'Margen de contribución', e.margen, cop, `${pct(e.ingresos ? e.margen / e.ingresos : null)} de lo producido`),
-      kpiN('tb-i', 'Inventario valorizado', inv, cop, `${bajos.length} materiales bajo el mínimo`, bajos.length ? 'k-cambio' : '')));
+      kpiN('tb-v', 'Ventas facturadas', ventas, cop, `${miles(fact.length)} facturas electrónicas`, 'k-oee',
+        { icono: 'dinero', delta: hayPrev ? variacion(ventas, ventasEn(pa, pb)) : null, antes: hayPrev ? cop(ventasEn(pa, pb)) : '', serie: serie(ventasEn) }),
+      kpiN('tb-a', 'Pedidos abiertos', abiertos.length, (n) => String(Math.round(n)), cop(abiertos.reduce((x, p) => x + Number(p.valor), 0)) + ' por entregar', '', { icono: 'pedido' }),
+      kpiN('tb-o', 'Entregas a tiempo', desp.length ? aTiempo / desp.length : null, pct, `${aTiempo} de ${desp.length} despachos`, '',
+        { icono: 'reloj', puntos: true, delta: hayPrev && tiempoEn(pa, pb) != null && desp.length ? aTiempo / desp.length - tiempoEn(pa, pb)! : null, serie: serie(tiempoEn) }),
+      kpiN('tb-r', 'Pedidos atrasados', atr.length, (n) => String(Math.round(n)), atr.length ? 'con la fecha de entrega vencida' : 'todo se entrega a tiempo', atr.length ? 'k-falla' : '', { icono: 'alerta' }),
+      kpiN('tb-m', 'Margen de contribución', e.margen, cop, `${pct(e.ingresos ? e.margen / e.ingresos : null)} de lo producido`, '',
+        { icono: 'margen', delta: ePrev ? variacion(e.margen, ePrev.margen) : null, antes: ePrev ? cop(ePrev.margen) : '', serie: margenDia }),
+      kpiN('tb-i', 'Inventario valorizado', inv, cop, `${bajos.length} materiales bajo el mínimo`, bajos.length ? 'k-cambio' : '', { icono: 'caja' })));
     const nd = Math.max(periodoT, 7);
     const d0 = inicioDia() - (nd - 1) * 864e5;
     c.querySelector('[data-tb-ventas]')!.replaceChildren(barrasDia(Array.from({ length: nd }, (_, i) => {
