@@ -102,7 +102,8 @@ const PRODUCTOS: Record<string, string[]> = {
   Quesos: ['QM · Mozzarella', 'QQ · Quesillo', 'QD · Doble crema'],
   'Leche UHT': ['LE · Leche entera', 'LD · Leche descremada', 'LC · Leche con chocolate'],
 };
-const COLOR_LINEA: Record<string, string> = { Yogurts: 'var(--gold)', Quesos: 'var(--green)', 'Leche UHT': 'var(--est-limpieza)' };
+// Colores de las líneas (validados para daltonismo en claro y oscuro): frambuesa, ámbar y azul.
+const COLOR_LINEA: Record<string, string> = { Yogurts: 'var(--viz-y)', Quesos: 'var(--viz-q)', 'Leche UHT': 'var(--viz-l)' };
 const ESTADOS = ['En marcha', 'Parada', 'Cambio', 'Limpieza', 'Falla', 'Mantenimiento'] as const;
 const CLASE: Record<string, string> = {
   'En marcha': 'e-marcha', Parada: 'e-parada', Cambio: 'e-cambio', Limpieza: 'e-limpieza', Falla: 'e-falla', Mantenimiento: 'e-mant',
@@ -482,7 +483,7 @@ function borrarPropio(t: string, f: Fila) {
     guardar(sb!.from(t).delete().eq('id', f.id), 'Registro borrado.', t);
   }, 'm-btn mini peligro');
 }
-function barras(datos: [string, number][], fmt: (n: number) => string, color = 'var(--orange)') {
+function barras(datos: [string, number][], fmt: (n: number) => string, color = 'var(--viz-acento)') {
   if (!datos.length) return vacio('Sin datos en el periodo.');
   const max = Math.max(...datos.map(([, v]) => v));
   const total = datos.reduce((x, [, v]) => x + v, 0);
@@ -658,7 +659,7 @@ const vPlanta: Vista = {
     c.append(h('div', { 'data-p-kpi': '' }),
       h('div', { class: 'planta-grid' },
         h('section', { class: 'm-card sn-card' }, h('div', { class: 'm-card-cab' }, h('h3', { class: 'm-card-t mono' }, 'Sinóptico de la planta'),
-          h('div', { class: 'leyenda mono' }, ESTADOS.map((e) => h('span', { class: CLASE[e] }, h('i', {}), e)))),
+          h('div', { class: 'leyenda' }, ESTADOS.map((e) => h('span', { class: CLASE[e] }, h('i', {}), e)))),
           h('div', { class: 'sn-scroll', 'data-p-sn': '' }), h('p', { class: 'nota mono' }, 'Las tuberías se animan cuando las dos máquinas están en marcha. Clic en una máquina para ver sus señales o cambiar su estado.')),
         h('aside', { class: 'm-card act-card' }, h('div', { class: 'm-card-cab' }, h('h3', { class: 'm-card-t mono' }, 'Actividad en vivo'), h('span', { class: 'en-vivo mono' }, h('span', { class: 'pulse', 'data-live': '' }), 'tiempo real')), h('div', { 'data-p-act': '' }))),
       h('div', { class: 'lineas-grid', 'data-p-lin': '' }),
@@ -1065,7 +1066,7 @@ const vMant: Vista = {
     c.querySelector('[data-m-pareto]')!.replaceChildren(barras(Object.entries(causas).sort((x, y) => y[1] - x[1]).slice(0, 8), (v) => dur(v)));
     const pc: Record<string, number> = {};
     D.paros.filter((p) => Date.parse(p.creado) >= Date.now() - 14 * 864e5).forEach((p) => (pc[p.causa] = (pc[p.causa] ?? 0) + Number(p.minutos)));
-    c.querySelector('[data-m-paros]')!.replaceChildren(barras(Object.entries(pc).sort((x, y) => y[1] - x[1]), (v) => `${miles(v)} min`, 'var(--gold)'));
+    c.querySelector('[data-m-paros]')!.replaceChildren(barras(Object.entries(pc).sort((x, y) => y[1] - x[1]), (v) => `${miles(v)} min`, 'var(--viz-neutro-f)'));
     c.querySelector('[data-m-tabla]')!.replaceChildren(tabla([
       ['codigo', 'Máquina', (f) => [h('b', { class: 'mono' }, f.m.codigo), ` ${f.m.nombre}`]], ['estado', 'Ahora', (f) => chip(f.m.estado)],
       ['disp', 'Disponibilidad', (f) => pct(f.t.disp)], ['nf', 'Fallas', (f) => String(f.nf)], ['tf', 'Tiempo en falla', (f) => (f.tf ? dur(f.tf) : '—')],
@@ -1127,7 +1128,7 @@ const vInd: Vista = {
       return { x0, r, tot: Object.values(r).reduce((p, q) => p + q, 0) };
     });
     c.querySelector('[data-i-litros]')!.replaceChildren(barrasDia(porDia.map((d) => ({ x0: d.x0, partes: LINEAS.map((l) => [l, d.r[l] ?? 0] as [string, number]) })), (v) => `${miles(v)} L`),
-      h('div', { class: 'leyenda mono' }, LINEAS.map((l) => h('span', { style: `--c:${COLOR_LINEA[l]}` }, h('i', {}), l))));
+      leyendaLineas());
     c.querySelector('[data-i-pareto]')!.replaceChildren(barras(Object.entries(t.causa).filter(([k]) => !NO_PROGRAMADO.has(k)).sort((x, y) => y[1] - x[1]).slice(0, 8), (v) => dur(v)));
     const h0 = inicioDia(), h1 = h0 + 864e5;
     const ahora = ((Date.now() - h0) / 864e5) * 100;
@@ -1135,7 +1136,7 @@ const vInd: Vista = {
       h('div', { class: 'g-horas mono' }, h('span', {}), h('div', {}, [0, 3, 6, 9, 12, 15, 18, 21].map((x) => h('span', { style: `left:${(x / 24) * 100}%` }, `${String(x).padStart(2, '0')}h`)))),
       D.maquinas.map((m) => h('div', { class: 'g-fila' }, h('span', { class: 'mono', title: m.nombre }, m.codigo),
         h('div', { class: 'g-pista' }, tira(m.codigo, h0, h1, 'tira g'), h('b', { class: 'g-ahora', style: `left:${ahora}%` }))))),
-    h('div', { class: 'leyenda mono' }, ESTADOS.map((e) => h('span', { class: CLASE[e] }, h('i', {}), e))));
+    h('div', { class: 'leyenda' }, ESTADOS.map((e) => h('span', { class: CLASE[e] }, h('i', {}), e))));
     c.querySelector('[data-i-lineas]')!.replaceChildren(tabla([
       ['linea', 'Línea'], ['disp', 'Disponibilidad'], ['litros', 'Litros'], ['lotes', 'Lotes'], ['ordenes', 'Órdenes terminadas'], ['cal', 'Calidad'],
     ], LINEAS.map((l) => {
@@ -1150,29 +1151,75 @@ const vInd: Vista = {
     })));
   },
 };
-// barras apiladas por día (SVG, crecen al aparecer)
+// ---------------------------------------------------------------- gráficas: tooltip compartido
+const tip = h('div', { class: 'viz-tip', role: 'tooltip', hidden: true });
+document.body.append(tip);
+function mostrarTip(e: MouseEvent | FocusEvent, titulo: string, filas: [string, string, string?][], total?: string) {
+  tip.replaceChildren(h('b', {}, titulo), ...filas.map(([c, k, v]) => h('div', { class: 'vt-fila' }, c ? h('i', { style: `--c:${c}` }) : h('i', { class: 'vacia' }), h('span', {}, k), h('span', { class: 'mono' }, v ?? ''))),
+    total ? h('div', { class: 'vt-total' }, h('span', {}, 'Total'), h('span', { class: 'mono' }, total)) : null);
+  tip.hidden = false;
+  const r = (e.currentTarget as Element).getBoundingClientRect();
+  const x = 'clientX' in e && e.clientX ? e.clientX : r.left + r.width / 2;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  tip.style.left = `${Math.min(window.innerWidth - tw - 8, Math.max(8, x - tw / 2))}px`;
+  tip.style.top = `${Math.max(8, r.top - th - 10)}px`;
+}
+const ocultarTip = () => (tip.hidden = true);
+window.addEventListener('scroll', ocultarTip, { passive: true });
+// rectángulo con las esquinas de arriba redondeadas (el extremo del dato), base recta sobre el eje
+function barraRedonda(x: number, y: number, w: number, hh: number, r = 4) {
+  const rr = Math.min(r, w / 2, hh);
+  return `M${x},${y + hh}V${y + rr}Q${x},${y} ${x + rr},${y}H${x + w - rr}Q${x + w},${y} ${x + w},${y + rr}V${y + hh}Z`;
+}
+// escala con números redondos para el eje
+function tope(max: number) {
+  const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, max))));
+  const m = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((k) => k * p >= max) ?? 10;
+  return m * p;
+}
+const corto = (fmt: (n: number) => string) => (v: number) => fmt(v).replace(/\$ /, '$').replace(/ L$/, '');
+// barras apiladas por día: segmentos separados por 2 px, extremo redondeado, total encima y detalle al pasar el mouse
 function barrasDia(dias: { x0: number; partes: [string, number][] }[], fmt: (n: number) => string, colores: Record<string, string> = COLOR_LINEA) {
-  const max = Math.max(1, ...dias.map((d) => d.partes.reduce((x, [, v]) => x + Math.max(0, v), 0)));
-  const W = 640, H = 220, pad = 40, bw = (W - pad - 8) / dias.length;
-  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'graf crece', role: 'img' });
-  [0, 0.5, 1].forEach((k) => {
-    const y = H - 24 - k * (H - 40);
-    svg.append(s('line', { x1: pad, x2: W, y1: y, y2: y, class: 'g-rej' }), s('text', { x: pad - 6, y: y + 4, 'text-anchor': 'end', class: 'g-txt' }, fmt(max * k).replace(/\$ /, '$')));
+  const totales = dias.map((d) => d.partes.reduce((x, [, v]) => x + Math.max(0, v), 0));
+  const max = tope(Math.max(1, ...totales));
+  const W = 640, H = 236, izq = 46, abajo = 26, arriba = 22, bw = (W - izq - 4) / dias.length, alto = H - abajo - arriba;
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'graf crece', role: 'img', 'aria-label': 'Barras por día' });
+  [0, 0.25, 0.5, 0.75, 1].forEach((k) => {
+    const y = H - abajo - k * alto;
+    svg.append(s('line', { x1: izq, x2: W, y1: y, y2: y, class: k === 0 ? 'g-base' : 'g-rej' }));
+    if (k === 0 || k === 0.5 || k === 1) svg.append(s('text', { x: izq - 8, y: y + 3.5, 'text-anchor': 'end', class: 'g-txt' }, corto(fmt)(max * k)));
   });
+  const etiqueta = (x0: number) => new Date(x0).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' }).replace('.', '');
+  const mostrarTotales = dias.length <= 10;
   dias.forEach((d, i) => {
-    let y = H - 24;
-    const g = s('g', { class: 'col-dia', style: `--d:${i * 40}ms` });
-    d.partes.forEach(([l, v]) => {
-      if (v <= 0) return;
-      const hh = (v / max) * (H - 40);
-      y -= hh;
-      g.append(s('rect', { x: pad + i * bw + bw * 0.18, y, width: bw * 0.64, height: hh, style: `fill:${colores[l] ?? 'var(--gold)'}` }, s('title', {}, `${new Date(d.x0).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })} · ${l}: ${fmt(v)}`)));
+    const x = izq + i * bw + bw * 0.2, w = bw * 0.6;
+    let y = H - abajo;
+    const g = s('g', { class: 'col-dia', style: `--d:${i * 45}ms`, tabindex: 0 });
+    g.append(s('rect', { x: izq + i * bw, y: arriba - 6, width: bw, height: alto + 6, class: 'g-hit' }));
+    const partes = d.partes.filter(([, v]) => v > 0);
+    partes.forEach(([l, v], k) => {
+      const hh = (v / max) * alto;
+      const ultima = k === partes.length - 1;
+      const top = y - hh;
+      const hv = Math.max(0.5, hh - (ultima ? 0 : 2)); // 2 px de separación con el segmento de arriba
+      g.append(ultima ? s('path', { d: barraRedonda(x, top, w, hh), style: `fill:${colores[l] ?? 'var(--viz-acento)'}` })
+        : s('rect', { x, y: top + (hh - hv), width: w, height: hv, style: `fill:${colores[l] ?? 'var(--viz-acento)'}` }));
+      y = top;
     });
+    if (mostrarTotales && totales[i] > 0) g.append(s('text', { x: x + w / 2, y: y - 6, 'text-anchor': 'middle', class: 'g-total' }, corto(fmt)(totales[i])));
+    const ver = (e: Event) => mostrarTip(e as MouseEvent, etiqueta(d.x0), [...d.partes].reverse().filter(([, v]) => v > 0).map(([l, v]) => [colores[l] ?? 'var(--viz-acento)', l, fmt(v)] as [string, string, string]), d.partes.length > 1 ? fmt(totales[i]) : undefined);
+    g.addEventListener('mouseenter', ver);
+    g.addEventListener('mousemove', ver);
+    g.addEventListener('focus', ver);
+    g.addEventListener('mouseleave', ocultarTip);
+    g.addEventListener('blur', ocultarTip);
     svg.append(g);
-    if (dias.length <= 10 || i % Math.ceil(dias.length / 10) === 0) svg.append(s('text', { x: pad + i * bw + bw / 2, y: H - 6, 'text-anchor': 'middle', class: 'g-txt' }, new Date(d.x0).toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })));
+    if (dias.length <= 10 || i % Math.ceil(dias.length / 10) === 0) svg.append(s('text', { x: izq + i * bw + bw / 2, y: H - 8, 'text-anchor': 'middle', class: 'g-txt' }, etiqueta(d.x0)));
   });
   return svg;
 }
+// leyenda de las líneas de producción
+const leyendaLineas = (extra?: Kid) => h('div', { class: 'leyenda' }, LINEAS.map((l) => h('span', { style: `--c:${COLOR_LINEA[l]}` }, h('i', {}), l)), extra ?? null);
 
 // costo de la nómina en un periodo (salario × factor prestacional; solo lo ven talento humano, finanzas y gerencia)
 function nominaPeriodo(dias: number) {
@@ -1244,8 +1291,8 @@ const vNegocio: Vista = {
       const ed = economia(x0, Math.min(Date.now(), x0 + 864e5));
       return { x0, partes: [['Costo', ed.costos], ['Margen', Math.max(0, ed.margen)]] as [string, number][] };
     });
-    c.querySelector('[data-n-dias]')!.replaceChildren(barrasDia(porDia, cop, { Costo: 'var(--cream-16)', Margen: 'var(--gold)' }),
-      h('div', { class: 'leyenda mono' }, h('span', { style: '--c:var(--cream-16)' }, h('i', {}), 'Costo variable'), h('span', { style: '--c:var(--gold)' }, h('i', {}), 'Margen'), h('span', { class: 'leyenda-n' }, 'La barra completa son los ingresos del día.')));
+    c.querySelector('[data-n-dias]')!.replaceChildren(barrasDia(porDia, cop, { Costo: 'var(--viz-neutro)', Margen: 'var(--viz-acento)' }),
+      h('div', { class: 'leyenda' }, h('span', { style: '--c:var(--viz-neutro)' }, h('i', {}), 'Costo variable'), h('span', { style: '--c:var(--viz-acento)' }, h('i', {}), 'Margen'), h('span', { class: 'leyenda-n' }, 'La barra completa son los ingresos del día.')));
     // por línea
     const maxL = Math.max(1, ...e.porLinea.map((x) => x.ingresos));
     c.querySelector('[data-n-lineas]')!.replaceChildren(h('ul', { class: 'neg-lineas' }, e.porLinea.map((x, i) => h('li', { style: `--c:${COLOR_LINEA[x.linea]};--i:${i}` },
@@ -1393,12 +1440,12 @@ const vTablero: Vista = {
       const x0 = d0 + i * 864e5;
       const xs = D.pedidos.filter((p) => p.estado === 'Facturado' && Date.parse(p.actualizado) >= x0 && Date.parse(p.actualizado) < x0 + 864e5);
       return { x0, partes: LINEAS.map((l) => [l, xs.filter((p) => lineaDe(p.producto) === l).reduce((s2, p) => s2 + Number(p.valor), 0)] as [string, number]) };
-    }), cop), h('div', { class: 'leyenda mono' }, LINEAS.map((l) => h('span', { style: `--c:${COLOR_LINEA[l]}` }, h('i', {}), l))));
+    }), cop), leyendaLineas());
     c.querySelector('[data-tb-embudo]')!.replaceChildren(barras(ESTADOS_PEDIDO.slice(0, 4).map((e2) => [e2, abiertos.filter((p) => p.estado === e2).reduce((x, p) => x + Number(p.litros), 0)] as [string, number]).filter(([, v]) => v > 0), (v) => `${miles(v)} L`, 'var(--erp)'),
       h('p', { class: 'nota mono' }, 'Litros por entregar en cada etapa. «En producción» espera una orden que corre en el MES.'));
     const porCli: Record<string, number> = {};
     fact.forEach((p) => (porCli[p.cliente] = (porCli[p.cliente] ?? 0) + Number(p.valor)));
-    c.querySelector('[data-tb-cli]')!.replaceChildren(barras(Object.entries(porCli).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, v]) => [cliente(k), v] as [string, number]), cop, 'var(--gold)'));
+    c.querySelector('[data-tb-cli]')!.replaceChildren(barras(Object.entries(porCli).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, v]) => [cliente(k), v] as [string, number]), cop));
     c.querySelector('[data-tb-pt]')!.replaceChildren(stockLista(D.materiales.filter((m) => m.tipo === 'Producto terminado')));
   },
 };
