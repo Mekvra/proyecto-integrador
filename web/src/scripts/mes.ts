@@ -1498,7 +1498,7 @@ const vTablero: Vista = {
       h('p', {}, 'Se facturaron ', h('b', {}, cop(ventas)), ` en ${miles(fact.length)} pedidos; `,
         h('b', {}, pct(desp.length ? aTiempo / desp.length : null)), ' de los despachos salió a tiempo', atr.length ? [' y hay ', h('b', { class: 'neg' }, `${atr.length} pedidos atrasados`)] : ' y no hay pedidos atrasados',
         '. La planta dejó un margen de contribución de ', h('b', { class: e.margen >= 0 ? 'pos' : 'neg' }, cop(e.margen)), '.'),
-      bajos.length ? h('a', { class: 'rj-alerta', href: '#inventario' }, h('span', { class: 'rj-ico' }, '!'), `${bajos.length} materiales están bajo el mínimo: ${bajos.slice(0, 3).map((m) => String(m.nombre).split(' · ').pop()).join(', ')}${bajos.length > 3 ? '…' : ''}`, h('span', { class: 'arrow' }, ' Ver inventario →')) : null));
+      bajos.length ? h('a', { class: 'rj-alerta', href: '#inventario' }, h('span', { class: 'rj-ico' }, '!'), `${bajos.length === 1 ? '1 material está' : `${bajos.length} materiales están`} bajo el mínimo: ${bajos.slice(0, 3).map((m) => String(m.nombre).split(' · ').pop()).join(', ')}${bajos.length > 3 ? '…' : ''}`, h('span', { class: 'arrow' }, ' Ver inventario →')) : null));
     c.querySelector('[data-tb-kpi]')!.replaceChildren(h('div', { class: 'kpis grandes tres' },
       kpiN('tb-v', 'Ventas facturadas', ventas, cop, `${miles(fact.length)} facturas electrónicas`, 'k-oee',
         { icono: 'dinero', delta: hayPrev ? variacion(ventas, ventasEn(pa, pb)) : null, antes: hayPrev ? cop(ventasEn(pa, pb)) : '', serie: serie(ventasEn) }),
@@ -1508,7 +1508,7 @@ const vTablero: Vista = {
       kpiN('tb-r', 'Pedidos atrasados', atr.length, (n) => String(Math.round(n)), atr.length ? 'con la fecha de entrega vencida' : 'todo se entrega a tiempo', atr.length ? 'k-falla' : '', { icono: 'alerta' }),
       kpiN('tb-m', 'Margen de contribución', e.margen, cop, `${pct(e.ingresos ? e.margen / e.ingresos : null)} de lo producido`, '',
         { icono: 'margen', delta: ePrev ? variacion(e.margen, ePrev.margen) : null, antes: ePrev ? cop(ePrev.margen) : '', serie: margenDia }),
-      kpiN('tb-i', 'Inventario valorizado', inv, cop, `${bajos.length} materiales bajo el mínimo`, bajos.length ? 'k-cambio' : '', { icono: 'caja' })));
+      kpiN('tb-i', 'Inventario valorizado', inv, cop, bajos.length === 1 ? '1 material bajo el mínimo' : `${bajos.length} materiales bajo el mínimo`, bajos.length ? 'k-cambio' : '', { icono: 'caja' })));
     const nd = Math.max(periodoT, 7);
     const d0 = inicioDia() - (nd - 1) * 864e5;
     c.querySelector('[data-tb-ventas]')!.replaceChildren(barrasDia(Array.from({ length: nd }, (_, i) => {
