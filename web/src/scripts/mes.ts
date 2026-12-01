@@ -143,9 +143,9 @@ const NIVELES = [
 ];
 type Modulo = 'erp' | 'mes' | 'mekvra';
 const MODULOS: Record<Modulo, { t: string; sub: string }> = {
-  erp: { t: 'ERP', sub: 'Siesa Enterprise · nivel 4' },
-  mes: { t: 'MES', sub: 'Mekvra · nivel 3' },
-  mekvra: { t: 'Mekvra', sub: 'Consola del integrador' },
+  erp: { t: 'ERP', sub: 'Nivel 4' },
+  mes: { t: 'MES', sub: 'Nivel 3' },
+  mekvra: { t: 'Mekvra', sub: 'Soporte' },
 };
 
 const ICONOS: Record<string, string> = {
@@ -1380,7 +1380,7 @@ const vTablero: Vista = {
         h('b', {}, pct(desp.length ? aTiempo / desp.length : null)), ' de los despachos salió a tiempo y hay ', h('b', { class: atr.length ? 'neg' : '' }, `${atr.length} pedidos atrasados`),
         '. La planta dejó un margen de contribución de ', h('b', { class: e.margen >= 0 ? 'pos' : 'neg' }, cop(e.margen)),
         bajos.length ? [' y ', h('b', { class: 'neg' }, `${bajos.length} materiales están bajo el mínimo`), '.'] : '.')));
-    c.querySelector('[data-tb-kpi]')!.replaceChildren(h('div', { class: 'kpis grandes' },
+    c.querySelector('[data-tb-kpi]')!.replaceChildren(h('div', { class: 'kpis grandes tres' },
       kpiN('tb-v', 'Ventas facturadas', ventas, cop, `${miles(fact.length)} facturas electrónicas`, 'k-oee'),
       kpiN('tb-a', 'Pedidos abiertos', abiertos.length, (n) => String(Math.round(n)), cop(abiertos.reduce((x, p) => x + Number(p.valor), 0)) + ' por entregar'),
       kpiN('tb-o', 'Entregas a tiempo', desp.length ? aTiempo / desp.length : null, pct, `${aTiempo} de ${desp.length} despachos`, 'k-marcha'),
@@ -1829,7 +1829,7 @@ function ficha() {
       h('dt', {}, 'Estado'), h('dd', {}, estado),
       salario ? [h('dt', {}, 'Salario'), h('dd', {}, cop(Number(salario.salario)))] : null),
     h('h4', { class: 'mono sub' }, 'Certificaciones'),
-    certs.length ? h('ul', { class: 'pruebas' }, certs.map((x) => {
+    certs.length ? h('ul', { class: 'ficha-cert' }, certs.map((x) => {
       const st = certEstado(x.vence);
       return h('li', {}, h('span', {}, x.competencia), chipPedido(st.e, st.t),
         th && st.c !== 'ok' ? boton('Renovar 1 año', () => { const d = new Date(Date.now() + 365 * DIAS); guardar(sb!.from('competencias').update({ vence: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }).eq('id', x.id), 'Certificación renovada.', 'competencias'); }, 'm-btn mini sec') : null);
@@ -1887,7 +1887,8 @@ const vCuadrilla: Vista = {
     const c = cont;
     const t = turnoCuad || turnoDe().nombre;
     const gente = D.empleados.filter((e) => e.turno === t && e.estado !== 'Retirado');
-    const puestos = [...new Set(D.empleados.map((e) => e.puesto).filter(Boolean))].sort((a, b) => (D.maquinas.find((m) => m.codigo === a)?.posicion ?? 99) - (D.maquinas.find((m) => m.codigo === b)?.posicion ?? 99) || a.localeCompare(b));
+    const orden = (c2: string) => { const m = D.maquinas.find((x) => String(x.codigo).startsWith(c2)); return m ? LINEAS_PLANTA.indexOf(m.linea) * 100 + Number(m.posicion) : 999; };
+    const puestos = [...new Set(D.empleados.map((e) => e.puesto).filter(Boolean))].sort((a, b) => orden(a) - orden(b) || a.localeCompare(b));
     const habil = (e: Fila, puesto: string) => {
       const cs = certsDe(e.id);
       const need = [puesto === 'Bodega' ? 'Operación de montacargas' : `Operación ${puesto}`, 'BPM · manipulación de alimentos'];
@@ -1899,7 +1900,7 @@ const vCuadrilla: Vista = {
     let cubiertos = 0, alertas = 0;
     const operarios = gente.filter((e) => e.rol_sugerido === 'Operario' && e.estado === 'Activo');
     const tarjetas = puestos.map((pu) => {
-      const m = D.maquinas.find((x) => x.codigo === pu);
+      const m = D.maquinas.find((x) => x.codigo === pu) ?? D.maquinas.find((x) => String(x.codigo).startsWith(pu));
       const asig = gente.filter((e) => e.puesto === pu);
       const activos = asig.filter((e) => e.estado === 'Activo');
       if (activos.length) cubiertos++;
@@ -1914,7 +1915,7 @@ const vCuadrilla: Vista = {
       });
       return h('article', { class: `puesto ${!activos.length ? 'sin' : chequeos.some((x) => !x.hb.ok) ? 'alerta' : ''}` },
         h('header', {}, h('b', { class: 'mono' }, pu), m ? chip(m.estado) : h('span', { class: 'sub' }, 'Bodega')),
-        h('span', { class: 'sub' }, m?.nombre ?? 'Montacargas y bodega de producto terminado'),
+        h('span', { class: 'sub' }, pu === 'U221' ? 'Tinas queseras U221A–C' : m?.nombre ?? 'Montacargas y bodega de producto terminado'),
         asig.length ? h('ul', {}, asig.map((e) => {
           const hb = e.estado === 'Activo' ? habil(e, pu) : null;
           return h('li', {}, h('span', {}, e.nombre), e.estado !== 'Activo' ? chipPedido(e.estado) : h('span', { class: `cert-txt ${hb!.ok ? (hb as any).aviso ? 'pronto' : 'ok' : 'vencida'}` }, hb!.t));
@@ -2064,7 +2065,7 @@ const ORDEN_GRUPOS: Record<Modulo, string[]> = {
 const enModulo = (v: Vista, m: Modulo) => v.mod === m || (v.id === 'integracion' && m === 'mes');
 function visibles() {
   const libre = rolVista === 'Administrador' || (pleno && rolVista === miRol);
-  return VISTAS.filter((v) => (v.mod === 'mekvra' ? esMekvra() && rolVista === miRol : libre || v.roles.includes(rolVista)));
+  return VISTAS.filter((v) => (v.mod === 'mekvra' ? esMekvra() : libre || v.roles.includes(rolVista)));
 }
 function modulosVisibles() {
   return (['erp', 'mes', 'mekvra'] as Modulo[]).filter((m) => visibles().some((v) => enModulo(v, m)));
@@ -2084,6 +2085,7 @@ function pintarMenu() {
   pintarPiramide();
 }
 function cambiarModulo(m: Modulo) {
+  if (m === 'mekvra' && rolVista !== miRol) { verComo(miRol); return; }
   modulo = m;
   const vs = visibles().filter((v) => enModulo(v, m));
   const ini = vs.find((v) => v.id === INICIO[rolVista]) ?? vs[0];
@@ -2113,7 +2115,7 @@ function verComo(rol: string) {
   rolVista = rol;
   const s2 = raiz.querySelector<HTMLSelectElement>('[data-como] select');
   if (s2) s2.value = rol;
-  const ini = INICIO[rolVista] ?? 'planta';
+  const ini = esMekvra() && rol === miRol ? 'consola' : INICIO[rolVista] ?? 'planta';
   modulo = VISTAS.find((v) => v.id === ini)?.mod ?? 'mes';
   pintarMenu();
   irA(ini);
