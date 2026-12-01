@@ -356,3 +356,12 @@ Los seis niveles del curso (N0 Proceso a N5 ERP) se dibujan como un solo triáng
 ## Tablero de evidencias (uso de equipos)
 
 Debajo de los indicadores, barras horizontales apiladas con el uso de cada equipo de la línea de yogurts en la simulación de 12 semanas: trabajo en champaña, cambios de formato y limpieza en `--ash` y fallas en naranja señal (es un dato de estado). Una marca discontinua marca el techo de operación del 85 %. El equipo más cargado se resalta con borde dorado y la etiqueta «Cuello de botella» en naranja. Las barras crecen desde la izquierda en cascada cuando el tablero entra en pantalla; sin animación si el usuario pidió reducir el movimiento. Datos en `src/data/uso-yogurt.json`.
+
+## Portal ERP · MES
+
+- **Dos sistemas, un portal.** El ERP del cliente (nivel 4) usa un verde azulado propio, `--erp` (`#6cc3b4` oscuro, `#1f7a6c` claro), y el MES de Mekvra (nivel 3) conserva el champaña. Un chip pequeño (`.sis-chip`, mono, 10 px) con «ERP» o «MES» acompaña el título de cada ventana y las notas que explican qué dato viene del otro sistema.
+- **Selector de sistema** arriba del menú lateral: botones segmentados ERP · MES (y Mekvra para el equipo integrador). El acento del menú activo toma el color del sistema.
+- **Marca del cliente**: en el portal la barra lateral y el ingreso muestran el logo de Lácteos Altos de Teusacá (gota con montañas, trazo `--erp`); en la consola del integrador, la M de Mekvra en champaña. Cuando el equipo de Mekvra entra al portal del cliente aparece la etiqueta «Sesión de soporte · Mekvra».
+- **Integración**: diagrama SVG con las dos cajas y cuatro flujos punteados animados (ida en `--erp`, vuelta en champaña) con un punto que viaja; sin animación con «reducir movimiento».
+- **Existencias**: barra horizontal con marca del mínimo; en naranja señal si está por debajo. Kardex con borde verde (entrada) o naranja (salida).
+- **Certificaciones**: verde vigente, champaña si vence en 30 días, naranja si venció o falta.
