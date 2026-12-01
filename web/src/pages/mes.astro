@@ -862,6 +862,7 @@ const conectado = Boolean(mes.url && mes.anonKey);
     --viz-neutro: #3d3a37;     /* costos, base */
     --viz-neutro-f: #7d7871;
     --viz-pos: #4fb89a;
+    --viz-perdida: #e66767;
     --viz-rej: rgb(240 239 236 / 0.06);
     --viz-eje: rgb(240 239 236 / 0.18);
   }
@@ -873,6 +874,7 @@ const conectado = Boolean(mes.url && mes.anonKey);
     --viz-neutro: #d9d4cb;
     --viz-neutro-f: #8f8a82;
     --viz-pos: #1f8a6d;
+    --viz-perdida: #d1453b;
     --viz-rej: rgb(28 25 21 / 0.06);
     --viz-eje: rgb(28 25 21 / 0.22);
   }
@@ -936,4 +938,8 @@ const conectado = Boolean(mes.url && mes.anonKey);
   @media (prefers-reduced-motion: reduce) {
     .graf .col-dia { transition: none; }
   }
+  /* notas explicativas en texto normal (las mayúsculas sostenidas cansan) */
+  .mes p.nota.mono, .mes .calc { font-family: inherit; text-transform: none; letter-spacing: 0; font-size: 12.5px; line-height: 1.5; color: var(--granite); }
+  :root[data-theme='light'] .mes .k-cambio b { color: var(--cream); }
+  :root[data-theme='light'] .mes .k-cambio > small { color: #9a6a00; }
 </style>

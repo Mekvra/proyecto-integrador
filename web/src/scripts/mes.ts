@@ -1304,7 +1304,7 @@ const vNegocio: Vista = {
       ...Object.entries(e.perdCausa).map(([k, v]) => [`Paro: ${k}`, v] as [string, number]),
       ['Lotes retenidos', e.perdRetenidos], ['Energía con máquinas detenidas', e.perdReposo],
     ];
-    c.querySelector('[data-n-perd]')!.replaceChildren(barras(perd.filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]).slice(0, 8), cop),
+    c.querySelector('[data-n-perd]')!.replaceChildren(barras(perd.filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]).slice(0, 8), cop, 'var(--viz-perdida)'),
       h('p', { class: 'nota mono' }, 'Paros: margen que se dejó de ganar en las llenadoras y cuellos de línea. Retenidos: costo de leche e insumos de lotes que no se venden.'));
     // consumos
     const porMil = (v: number) => (e.litros ? (v / e.litros) * 1000 : null);
