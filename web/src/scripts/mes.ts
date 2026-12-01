@@ -182,6 +182,7 @@ const cont = raiz.querySelector<HTMLElement>('[data-cont]')!;
 const menu = raiz.querySelector<HTMLElement>('[data-menu]')!;
 const tituloEl = raiz.querySelector<HTMLElement>('[data-titulo]')!;
 const grupoEl = raiz.querySelector<HTMLElement>('[data-grupo]')!;
+const acciones = raiz.querySelector<HTMLElement>('[data-acciones]')!;
 const avisoEl = raiz.querySelector<HTMLElement>('[data-aviso]')!;
 const simEl = raiz.querySelector<HTMLElement>('[data-sim]')!;
 const piramideEl = raiz.querySelector<HTMLElement>('[data-piramide]')!;
@@ -1458,14 +1459,44 @@ const sis = (s: 'erp' | 'mes') => h('span', { class: `sis-chip ${s}` }, s.toUppe
 
 // ---------- Tablero gerencial
 let periodoT = 5;
+let tabAten = 'atr';
+// medidor semicircular de rayitas (lo cumplido en el acento, lo que falta tenue)
+function medidor(frac: number | null, sub: string) {
+  const W = 240, H = 132, cx = 120, cy = 120, r1 = 90, r2 = 110, n = 44;
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'medidor', role: 'img', 'aria-label': `${pct(frac)} a tiempo` });
+  for (let i = 0; i <= n; i++) {
+    const a = Math.PI * (1 - i / n), c2 = Math.cos(a), s2 = Math.sin(a);
+    const largo = i % 11 === 0 ? 0 : 7;
+    svg.append(s('line', { x1: cx + (r1 + largo) * c2, y1: cy - (r1 + largo) * s2, x2: cx + r2 * c2, y2: cy - r2 * s2, class: frac != null && i / n <= frac + 1e-9 ? 'med-on' : 'med-off' }));
+  }
+  return h('div', { class: 'med-caja' }, svg, h('div', { class: 'med-centro' }, h('b', {}, frac == null ? '—' : miles(frac * 100, 0), h('small', {}, frac == null ? '' : '%')), h('span', { class: 'mono' }, sub)));
+}
+// columnas segmentadas (embudo): cada columna son rayitas llenas hasta el valor
+function columnas(datos: [string, number, number][]) {
+  if (!datos.some(([, v]) => v > 0)) return vacio('No hay pedidos abiertos.');
+  const max = Math.max(...datos.map(([, v]) => v)), N = 16;
+  return h('div', { class: 'columnas' }, datos.map(([k, v, n]) => {
+    const llenas = v ? Math.max(1, Math.round((v / max) * N)) : 0;
+    return h('div', { class: 'col', title: `${k}: ${miles(v)} L en ${n} pedidos` },
+      h('span', { class: 'col-v mono' }, `${miles(v / 1000, 1)} k L`),
+      h('div', { class: 'col-rayas' }, Array.from({ length: N }, (_, i) => h('i', { class: N - i <= llenas ? 'on' : '' }))),
+      h('span', { class: 'col-k' }, k), h('span', { class: 'col-n mono' }, `${n} ${n === 1 ? 'pedido' : 'pedidos'}`));
+  }));
+}
 const vTablero: Vista = {
   id: 'tablero', mod: 'erp', titulo: 'Tablero gerencial', grupo: 'Gerencia', roles: ['Gerencia', 'Finanzas', 'Planeación'],
   montar(c) {
-    c.append(h('div', { class: 'barra' }, segmentos(periodoT, (d) => { periodoT = d; vTablero.refrescar(); }),
-      h('p', { class: 'nota mono' }, 'Ventas, pedidos e inventario salen del ERP; producción, consumos y lotes liberados llegan del MES por la integración, sin digitar.')),
-      h('div', { 'data-tb-res': '' }), h('div', { 'data-tb-kpi': '' }),
-      h('div', { class: 'dos' }, tarjeta('Ventas facturadas por día y línea', h('div', { 'data-tb-ventas': '' })), tarjeta('Pedidos abiertos por etapa', h('div', { 'data-tb-embudo': '' }))),
-      h('div', { class: 'dos' }, tarjeta('Clientes con más ventas', h('div', { 'data-tb-cli': '' })), tarjeta('Producto terminado en bodega', h('div', { 'data-tb-pt': '' }))));
+    acciones.replaceChildren(segmentos(periodoT, (d) => { periodoT = d; vTablero.refrescar(); }));
+    const cab = (t: string, sub: string, ...extra: Kid[]) => h('div', { class: 'card-cab' }, h('div', {}, h('h3', { class: 'card-t' }, t), h('p', { class: 'card-s' }, sub)), ...extra);
+    c.append(h('div', { class: 'bento' },
+      h('div', { class: 'b-12', 'data-tb-kpi': '' }),
+      h('section', { class: 'm-card b-8' }, cab('Ventas facturadas', 'Por día y línea de producción · ERP', leyendaLineas()), h('div', { class: 'card-stats', 'data-tb-stats': '' }), h('div', { 'data-tb-ventas': '' })),
+      h('section', { class: 'm-card b-4' }, cab('Entregas a tiempo', 'Despachos del periodo frente a la fecha pactada'), h('div', { 'data-tb-gauge': '' })),
+      h('section', { class: 'm-card b-4' }, cab('Pedidos abiertos', 'Litros por entregar en cada etapa'), h('div', { 'data-tb-embudo': '' })),
+      h('section', { class: 'm-card b-5', 'data-tb-aten': '' }),
+      h('aside', { class: 'm-card b-3 lectura', 'data-tb-res': '' }),
+      h('section', { class: 'm-card b-6' }, cab('Clientes con más ventas', 'Facturado en el periodo'), h('div', { 'data-tb-cli': '' })),
+      h('section', { class: 'm-card b-6' }, cab('Producto terminado en bodega', 'Existencias frente al mínimo'), h('div', { 'data-tb-pt': '' }))));
   },
   refrescar() {
     const c = cont;
@@ -1493,22 +1524,58 @@ const vTablero: Vista = {
     const dias = Array.from({ length: Math.max(0, Math.round((inicioDia() - dIni) / 864e5)) }, (_, i) => dIni + i * 864e5);
     const serie = (f: (x: number, y: number) => number | null) => dias.map((x) => f(x, Math.min(Date.now(), x + 864e5)) ?? NaN);
     const margenDia = serie((x, y) => economia(x, y).margen);
-    c.querySelector('[data-tb-res]')!.replaceChildren(h('div', { class: 'resumen-ej' },
-      h('div', { class: 'rj-cab' }, h('span', { class: 'rj-punto' }), h('span', { class: 'rj-t' }, periodoT === 1 ? 'Resumen de hoy, hasta ahora' : `Resumen de los últimos ${periodoT} días`)),
-      h('p', {}, 'Se facturaron ', h('b', {}, cop(ventas)), ` en ${miles(fact.length)} pedidos; `,
-        h('b', {}, pct(desp.length ? aTiempo / desp.length : null)), ' de los despachos salió a tiempo', atr.length ? [' y hay ', h('b', { class: 'neg' }, `${atr.length} pedidos atrasados`)] : ' y no hay pedidos atrasados',
-        '. La planta dejó un margen de contribución de ', h('b', { class: e.margen >= 0 ? 'pos' : 'neg' }, cop(e.margen)), '.'),
-      bajos.length ? h('a', { class: 'rj-alerta', href: '#inventario' }, h('span', { class: 'rj-ico' }, '!'), `${bajos.length === 1 ? '1 material está' : `${bajos.length} materiales están`} bajo el mínimo: ${bajos.slice(0, 3).map((m) => String(m.nombre).split(' · ').pop()).join(', ')}${bajos.length > 3 ? '…' : ''}`, h('span', { class: 'arrow' }, ' Ver inventario →')) : null));
-    c.querySelector('[data-tb-kpi]')!.replaceChildren(h('div', { class: 'kpis grandes tres' },
-      kpiN('tb-v', 'Ventas facturadas', ventas, cop, `${miles(fact.length)} facturas electrónicas`, 'k-oee',
-        { icono: 'dinero', delta: hayPrev ? variacion(ventas, ventasEn(pa, pb)) : null, antes: hayPrev ? cop(ventasEn(pa, pb)) : '', serie: serie(ventasEn) }),
+    const nAt = atr.length, desc = periodoT === 1 ? 'hoy' : `en ${periodoT} días`;
+    c.querySelector('[data-tb-res]')!.replaceChildren(
+      h('div', { class: 'lec-orbe', 'aria-hidden': 'true' }),
+      h('div', { class: 'lec-cab' }, h('b', {}, 'Lectura del periodo'), h('span', { class: 'mono' }, 'calculada con los datos del portal')),
+      h('p', {}, 'Se facturaron ', h('b', {}, cop(ventas)), ` ${desc}; `, h('b', {}, pct(desp.length ? aTiempo / desp.length : null)), ' de los despachos salió a tiempo y el margen de la planta fue ',
+        h('b', { class: e.margen >= 0 ? 'pos' : 'neg' }, cop(e.margen)), '.'),
+      nAt || bajos.length ? h('ul', { class: 'lec-lista' },
+        nAt ? h('li', {}, h('span', { class: 'pop-punto malo' }), nAt === 1 ? '1 pedido atrasado' : `${nAt} pedidos atrasados`) : null,
+        bajos.length ? h('li', {}, h('span', { class: 'pop-punto' }), bajos.length === 1 ? '1 material bajo el mínimo' : `${bajos.length} materiales bajo el mínimo`) : null) : null,
+      h('div', { class: 'lec-btns' }, h('a', { class: 'm-btn mini', href: '#pedidos' }, nAt ? `Revisar ${nAt === 1 ? 'el pedido' : `${nAt} pedidos`}` : 'Ver pedidos'),
+        bajos.length ? h('a', { class: 'm-btn mini sec', href: '#inventario' }, 'Inventario') : null));
+    c.querySelector('[data-tb-kpi]')!.replaceChildren(h('div', { class: 'kpis tira' },
+      kpiN('tb-v', 'Ventas facturadas', ventas, cop, `${miles(fact.length)} facturas`, '',
+        { icono: 'dinero', delta: hayPrev ? variacion(ventas, ventasEn(pa, pb)) : null, antes: hayPrev ? cop(ventasEn(pa, pb)) : '' }),
       kpiN('tb-a', 'Pedidos abiertos', abiertos.length, (n) => String(Math.round(n)), cop(abiertos.reduce((x, p) => x + Number(p.valor), 0)) + ' por entregar', '', { icono: 'pedido' }),
-      kpiN('tb-o', 'Entregas a tiempo', desp.length ? aTiempo / desp.length : null, pct, `${aTiempo} de ${desp.length} despachos`, '',
-        { icono: 'reloj', puntos: true, delta: hayPrev && tiempoEn(pa, pb) != null && desp.length ? aTiempo / desp.length - tiempoEn(pa, pb)! : null, serie: serie(tiempoEn) }),
-      kpiN('tb-r', 'Pedidos atrasados', atr.length, (n) => String(Math.round(n)), atr.length ? 'con la fecha de entrega vencida' : 'todo se entrega a tiempo', atr.length ? 'k-falla' : '', { icono: 'alerta' }),
+      kpiN('tb-r', 'Atrasados', atr.length, (n) => String(Math.round(n)), atr.length ? 'fecha de entrega vencida' : 'todo a tiempo', atr.length ? 'k-falla' : '', { icono: 'alerta' }),
       kpiN('tb-m', 'Margen de contribución', e.margen, cop, `${pct(e.ingresos ? e.margen / e.ingresos : null)} de lo producido`, '',
-        { icono: 'margen', delta: ePrev ? variacion(e.margen, ePrev.margen) : null, antes: ePrev ? cop(ePrev.margen) : '', serie: margenDia }),
-      kpiN('tb-i', 'Inventario valorizado', inv, cop, bajos.length === 1 ? '1 material bajo el mínimo' : `${bajos.length} materiales bajo el mínimo`, bajos.length ? 'k-cambio' : '', { icono: 'caja' })));
+        { icono: 'margen', delta: ePrev ? variacion(e.margen, ePrev.margen) : null, antes: ePrev ? cop(ePrev.margen) : '' }),
+      kpiN('tb-i', 'Inventario valorizado', inv, cop, bajos.length === 1 ? '1 material bajo el mínimo' : `${bajos.length} bajo el mínimo`, '', { icono: 'caja' })));
+    void margenDia;
+    const litros = fact.reduce((x, p) => x + Number(p.litros), 0);
+    const dv = hayPrev ? variacion(ventas, ventasEn(pa, pb)) : null;
+    c.querySelector('[data-tb-stats]')!.replaceChildren(
+      h('div', {}, h('span', { class: 'mono' }, 'Facturado'), h('b', {}, cop(ventas))),
+      h('div', {}, h('span', { class: 'mono' }, 'Facturas'), h('b', {}, miles(fact.length))),
+      h('div', {}, h('span', { class: 'mono' }, 'Litros vendidos'), h('b', {}, `${miles(litros)} L`)),
+      h('div', {}, h('span', { class: 'mono' }, 'Frente al periodo anterior'), dv == null ? h('b', { class: 'tenue' }, 'sin base') : h('b', { class: dv >= 0 ? 'pos' : 'neg' }, `${dv >= 0 ? '+' : '−'}${miles(Math.abs(dv) * 100, 1)} %`)));
+    const tarde = desp.length - aTiempo;
+    c.querySelector('[data-tb-gauge]')!.replaceChildren(medidor(desp.length ? aTiempo / desp.length : null, `${aTiempo} de ${desp.length} despachos`),
+      h('ul', { class: 'med-ley' },
+        h('li', {}, h('i', { style: '--c:var(--viz-acento)' }), 'A tiempo', h('b', { class: 'mono' }, miles(aTiempo))),
+        h('li', {}, h('i', { style: '--c:var(--viz-q)' }), 'Despachados tarde', h('b', { class: 'mono' }, miles(tarde))),
+        h('li', {}, h('i', { style: '--c:var(--viz-perdida)' }), 'Abiertos vencidos', h('b', { class: 'mono' }, miles(atr.length)))));
+    // atención: pestañas
+    const hoy = hoyISO();
+    const tabs: [string, string, Fila[]][] = [['atr', 'Atrasados', atr], ['hoy', 'Entregan hoy', abiertos.filter((p) => p.entrega === hoy)], ['stock', 'Stock bajo', bajos]];
+    const [, , filas] = tabs.find(([k]) => k === tabAten) ?? tabs[0];
+    const st = tabAten === 'stock';
+    const cuerpo = st
+      ? filas.slice(0, 5).map((m) => h('tr', {}, h('td', {}, h('b', {}, String(m.nombre).split(' · ').pop()), h('small', { class: 'mono' }, m.codigo)),
+        h('td', { class: 'mono num' }, miles(Number(m.stock))), h('td', { class: 'mono num' }, miles(Number(m.minimo))), h('td', {}, h('span', { class: 'pill aviso' }, 'Bajo el mínimo'))))
+      : filas.slice(0, 5).map((p) => h('tr', {}, h('td', {}, h('b', {}, cliente(p.cliente)), h('small', { class: 'mono' }, p.codigo)),
+        h('td', {}, presentacion(p.presentacion)), h('td', {}, chipPedido(p.estado)), h('td', { class: 'mono num' }, fechaCorta(p.entrega))));
+    const cols = st ? ['Material', 'Existencia', 'Mínimo', 'Estado'] : ['Cliente', 'Presentación', 'Estado', 'Entrega'];
+    const numCol = (i: number) => (st ? i === 1 || i === 2 : i === 3);
+    c.querySelector('[data-tb-aten]')!.replaceChildren(
+      h('div', { class: 'tabs-mini', role: 'tablist', 'aria-label': 'Requiere atención' }, tabs.map(([k, t, xs]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === tabAten), onclick: () => { tabAten = k; vTablero.refrescar(); } }, t, h('span', { class: 'mono' }, String(xs.length))))),
+      filas.length ? h('div', { class: 'tabla-scroll' }, h('table', { class: 'tabla-limpia' },
+        h('thead', {}, h('tr', {}, cols.map((t, i) => h('th', { class: numCol(i) ? 'num' : '' }, t)))),
+        h('tbody', {}, cuerpo))) : h('p', { class: 'pop-vacio' }, st ? 'Todos los materiales están sobre el mínimo.' : 'Nada pendiente aquí.'),
+      h('div', { class: 'aten-pie' }, h('span', { class: 'mono' }, `Mostrando ${Math.min(5, filas.length)} de ${filas.length}`),
+        h('a', { href: st ? '#inventario' : '#pedidos' }, st ? 'Abrir inventario →' : 'Abrir pedidos →')));
     const nd = Math.max(periodoT, 7);
     const d0 = inicioDia() - (nd - 1) * 864e5;
     c.querySelector('[data-tb-ventas]')!.replaceChildren(barrasDia(Array.from({ length: nd }, (_, i) => {
@@ -1516,8 +1583,10 @@ const vTablero: Vista = {
       const xs = D.pedidos.filter((p) => p.estado === 'Facturado' && Date.parse(p.actualizado) >= x0 && Date.parse(p.actualizado) < x0 + 864e5);
       return { x0, partes: LINEAS.map((l) => [l, xs.filter((p) => lineaDe(p.producto) === l).reduce((s2, p) => s2 + Number(p.valor), 0)] as [string, number]) };
     }), cop), leyendaLineas());
-    c.querySelector('[data-tb-embudo]')!.replaceChildren(barras(ESTADOS_PEDIDO.slice(0, 4).map((e2) => [e2, abiertos.filter((p) => p.estado === e2).reduce((x, p) => x + Number(p.litros), 0)] as [string, number]).filter(([, v]) => v > 0), (v) => `${miles(v)} L`, 'var(--erp)'),
-      h('p', { class: 'nota mono' }, 'Litros por entregar en cada etapa. «En producción» espera una orden que corre en el MES.'));
+    c.querySelector('[data-tb-embudo]')!.replaceChildren(columnas(ESTADOS_PEDIDO.slice(0, 4).map((e2) => {
+      const xs = abiertos.filter((p) => p.estado === e2);
+      return [e2 === 'Listo para despacho' ? 'Listo' : e2 === 'En producción' ? 'Producción' : e2, xs.reduce((x, p) => x + Number(p.litros), 0), xs.length] as [string, number, number];
+    })), h('p', { class: 'nota' }, '«Producción» espera una orden que corre en el MES.'));
     const porCli: Record<string, number> = {};
     fact.forEach((p) => (porCli[p.cliente] = (porCli[p.cliente] ?? 0) + Number(p.valor)));
     c.querySelector('[data-tb-cli]')!.replaceChildren(barras(Object.entries(porCli).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, v]) => [cliente(k), v] as [string, number]), cop));
@@ -2202,7 +2271,9 @@ function pintarMenu() {
   const grupos = ORDEN_GRUPOS[modulo].filter((g) => vs.some((v) => v.grupo === g));
   menu.replaceChildren(...grupos.map((g) => h('div', { class: 'grupo' }, h('span', { class: 'mono' }, g),
     vs.filter((v) => v.grupo === g).map((v) => h('a', { href: `#${v.id}`, 'aria-current': vista?.id === v.id ? 'page' : null },
-      s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: ICONOS[v.id] ?? ICONOS.negocio })), v.titulo)))));
+      s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: ICONOS[v.id] ?? ICONOS.negocio })), h('span', { class: 'm-t' }, v.titulo),
+      h('span', { class: 'm-n mono', 'data-cuenta': v.id }))))));
+  pintarAlertas();
   pintarMarca();
   pintarPiramide();
 }
@@ -2253,6 +2324,7 @@ function irA(id: string) {
   tituloEl.textContent = v.titulo;
   grupoEl.replaceChildren(h('span', { class: `sis-chip ${modulo}` }, MODULOS[modulo].t), ` ${v.grupo}`);
   cont.replaceChildren();
+  acciones.replaceChildren();
   cont.classList.remove('entra');
   void cont.offsetWidth;
   cont.classList.add('entra');
@@ -2269,6 +2341,7 @@ function pintarUsuario() {
   raiz.querySelector('[data-u-nombre]')!.textContent = p?.nombre ?? '';
   raiz.querySelector('[data-u-rol]')!.textContent = esMekvra() ? `Mekvra · ${pleno ? 'acceso total' : miRol}` : pleno && miRol !== 'Administrador' ? `${miRol} · acceso total` : miRol;
   raiz.querySelector('[data-u-ini]')!.textContent = (p?.nombre ?? '?').slice(0, 1).toUpperCase();
+  raiz.querySelector('[data-u-ini2]')!.textContent = (p?.nombre ?? '?').slice(0, 1).toUpperCase();
   const como = raiz.querySelector<HTMLElement>('[data-como]')!;
   como.hidden = !pleno;
   if (!como.hidden) {
@@ -2283,6 +2356,98 @@ function pintarSim() {
   simEl.hidden = !sim?.activa;
   if (sim?.activa) simEl.querySelector('[data-sim-t]')!.textContent = sim.ultimo ? `último ciclo hace ${dur(Date.now() - Date.parse(sim.ultimo))}` : '';
 }
+
+// ---------------------------------------------------------------- alertas, saludo y buscador
+interface Alerta { t: string; d: string; vista: string; malo: boolean }
+function alertas(): Alerta[] {
+  const ids = new Set(visibles().map((v) => v.id));
+  const ir = (...xs: string[]) => xs.find((x) => ids.has(x)) ?? '';
+  const out: Alerta[] = [];
+  const atr = D.pedidos.filter(atrasado);
+  if (atr.length && ir('pedidos', 'tablero')) out.push({ t: atr.length === 1 ? '1 pedido atrasado' : `${atr.length} pedidos atrasados`, d: atr.slice(0, 3).map((p) => cliente(p.cliente)).join(' · '), vista: ir('pedidos', 'tablero'), malo: true });
+  const fallas = D.maquinas.filter((m) => m.estado === 'Falla');
+  if (fallas.length && ir('mantenimiento', 'planta')) out.push({ t: fallas.length === 1 ? '1 máquina en falla' : `${fallas.length} máquinas en falla`, d: fallas.map((m) => `${m.codigo} ${m.nombre}`).slice(0, 3).join(' · '), vista: ir('mantenimiento', 'planta'), malo: true });
+  const ret = D.lotes.filter((l) => l.estado === 'Retenido' && Date.parse(l.creado ?? l.inicio ?? '') >= inicioDia());
+  if (ret.length && ir('lotes', 'calidad')) out.push({ t: ret.length === 1 ? '1 lote retenido hoy' : `${ret.length} lotes retenidos hoy`, d: ret.slice(0, 3).map((l) => l.codigo).join(' · '), vista: ir('lotes', 'calidad'), malo: false });
+  const bajos = D.materiales.filter((m) => Number(m.stock) < Number(m.minimo));
+  if (bajos.length && ir('inventario', 'compras', 'tablero')) out.push({ t: bajos.length === 1 ? '1 material bajo el mínimo' : `${bajos.length} materiales bajo el mínimo`, d: bajos.slice(0, 3).map((m) => String(m.nombre).split(' · ').pop()).join(' · '), vista: ir('inventario', 'compras', 'tablero'), malo: false });
+  return out;
+}
+const CUENTAS: Record<string, () => number> = {
+  pedidos: () => D.pedidos.filter(atrasado).length,
+  inventario: () => D.materiales.filter((m) => Number(m.stock) < Number(m.minimo)).length,
+  mantenimiento: () => D.maquinas.filter((m) => m.estado === 'Falla').length,
+  lotes: () => D.lotes.filter((l) => l.estado === 'Retenido' && Date.parse(l.creado ?? l.inicio ?? '') >= inicioDia()).length,
+};
+function pintarAlertas() {
+  if (pantallaApp.hidden) return;
+  const al = alertas();
+  const n = raiz.querySelector<HTMLElement>('[data-campana-n]')!;
+  n.hidden = !al.length;
+  n.textContent = String(al.length);
+  raiz.querySelector('[data-alertas-pop]')!.replaceChildren(h('div', { class: 'pop-cab' }, h('b', {}, 'Alertas'), h('span', { class: 'mono' }, al.length ? `${al.length} activas` : 'sin novedades')),
+    al.length ? h('ul', {}, al.map((a) => h('li', {}, h('a', { href: `#${a.vista}` }, h('span', { class: `pop-punto${a.malo ? ' malo' : ''}` }), h('span', {}, h('b', {}, a.t), h('small', {}, a.d)))))) : h('p', { class: 'pop-vacio' }, 'Todo en orden por ahora.'));
+  raiz.querySelectorAll<HTMLElement>('[data-cuenta]').forEach((e) => {
+    const k = CUENTAS[e.dataset.cuenta!]?.() ?? 0;
+    e.textContent = k ? String(k) : '';
+  });
+  const p = D.perfiles.find((x) => x.id === yo);
+  const hr = new Date().getHours();
+  const nombreCorto = String(p?.nombre ?? '').split(' ')[0];
+  raiz.querySelector('[data-saludo]')!.replaceChildren(`${hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches'}${nombreCorto ? `, ${nombreCorto}` : ''}. `,
+    al.length ? h('span', {}, h('b', {}, al.length === 1 ? '1 cosa necesita' : `${al.length} cosas necesitan`), ' atención.') : 'Todo en orden por ahora.');
+}
+function popAbrir(pop: HTMLElement, abrir: boolean, btn?: HTMLElement) {
+  pop.hidden = !abrir;
+  btn?.setAttribute('aria-expanded', String(abrir));
+}
+const campana = raiz.querySelector<HTMLElement>('[data-campana]')!;
+const alertasPop = raiz.querySelector<HTMLElement>('[data-alertas-pop]')!;
+campana.addEventListener('click', (e) => { e.stopPropagation(); popAbrir(alertasPop, alertasPop.hidden, campana); });
+alertasPop.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) popAbrir(alertasPop, false, campana); });
+const buscarIn = raiz.querySelector<HTMLInputElement>('[data-buscar]')!;
+const buscarPop = raiz.querySelector<HTMLElement>('[data-buscar-pop]')!;
+function buscarPedido(codigo: string) {
+  irA('pedidos');
+  const b = (cont as any)._buscar as HTMLInputElement | undefined;
+  if (b && vista?.id === 'pedidos') { b.value = codigo; vPedidos.refrescar(); }
+}
+function resultados(q: string) {
+  const t = q.trim().toLowerCase();
+  if (!t) return [] as [string, string, () => void][];
+  const vs = visibles().filter((v) => `${v.titulo} ${v.grupo}`.toLowerCase().includes(t)).slice(0, 5)
+    .map((v) => ['Ventana', `${v.titulo} · ${v.grupo}`, () => irA(v.id)] as [string, string, () => void]);
+  const ids = new Set(visibles().map((v) => v.id));
+  const ls = ids.has('lotes') ? D.lotes.filter((l) => String(l.codigo).toLowerCase().includes(t)).slice(0, 4)
+    .map((l) => ['Lote', `${l.codigo} · ${l.producto} · ${l.estado}`, () => { trazaPendiente = l.codigo; location.hash = '#lotes'; if (vista?.id === 'lotes') irA('lotes'); }] as [string, string, () => void]) : [];
+  const ps = ids.has('pedidos') ? D.pedidos.filter((p) => `${p.codigo} ${cliente(p.cliente)}`.toLowerCase().includes(t)).slice(0, 4)
+    .map((p) => ['Pedido', `${p.codigo} · ${cliente(p.cliente)} · ${p.estado}`, () => buscarPedido(p.codigo)] as [string, string, () => void]) : [];
+  return [...vs, ...ps, ...ls];
+}
+let resAct = 0;
+function pintarBusqueda() {
+  const rs = resultados(buscarIn.value);
+  resAct = Math.min(resAct, Math.max(0, rs.length - 1));
+  buscarPop.replaceChildren(...(rs.length ? rs.map(([tipo, txt, fn], i) => h('button', { type: 'button', role: 'option', 'aria-selected': String(i === resAct), onmousedown: (e: Event) => { e.preventDefault(); fn(); cerrarBusqueda(); } },
+    h('span', { class: 'mono' }, tipo), h('span', {}, txt))) : [h('p', { class: 'pop-vacio' }, buscarIn.value.trim() ? 'Sin resultados.' : 'Escribe el nombre de una ventana, un pedido o un lote.')]));
+  popAbrir(buscarPop, true);
+  (buscarPop as any)._rs = rs;
+}
+function cerrarBusqueda() { buscarIn.value = ''; resAct = 0; popAbrir(buscarPop, false); buscarIn.blur(); }
+buscarIn.addEventListener('input', () => { resAct = 0; pintarBusqueda(); });
+buscarIn.addEventListener('focus', pintarBusqueda);
+buscarIn.addEventListener('blur', () => setTimeout(() => popAbrir(buscarPop, false), 120));
+buscarIn.addEventListener('keydown', (e) => {
+  const rs = ((buscarPop as any)._rs ?? []) as [string, string, () => void][];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); resAct = (resAct + (e.key === 'ArrowDown' ? 1 : -1) + rs.length) % Math.max(1, rs.length); pintarBusqueda(); }
+  else if (e.key === 'Enter' && rs[resAct]) { e.preventDefault(); rs[resAct][2](); cerrarBusqueda(); }
+  else if (e.key === 'Escape') cerrarBusqueda();
+});
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !pantallaApp.hidden) { e.preventDefault(); buscarIn.focus(); }
+  if (e.key === 'Escape') popAbrir(alertasPop, false, campana);
+});
+document.addEventListener('click', (e) => { if (!(e.target as Element).closest('.campana-caja')) popAbrir(alertasPop, false, campana); });
 
 // ---------------------------------------------------------------- reloj y tiempo real
 function pulsoVivo() {
@@ -2315,7 +2480,7 @@ setInterval(() => {
   if (reloj) reloj.textContent = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const tn = raiz.querySelector('[data-turno]');
   if (tn) tn.textContent = `Turno ${turnoDe().nombre}`;
-  if (++seg % 10 === 0) pintarSim();
+  if (++seg % 10 === 0) { pintarSim(); pintarAlertas(); }
   if (seg % 60 === 0 && vista && montada === vista.id && ['planta', 'indicadores', 'mantenimiento', 'finanzas', 'tablero', 'cuadrilla', 'integracion', 'consola'].includes(vista.id) && !dialogo.open) vista.refrescar();
 }, 1000);
 
