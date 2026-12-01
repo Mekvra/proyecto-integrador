@@ -1178,4 +1178,36 @@ const conectado = Boolean(mes.url && mes.anonKey);
     .top-estado { width: 100%; justify-content: flex-end; }
     .columnas { gap: 8px; }
   }
+  /* ============ Piel común de todas las ventanas (misma que el tablero) ============ */
+  .mes-cont { gap: 16px; }
+  .dos { gap: 16px; }
+  .mes .m-card { gap: 16px; padding: 20px 22px; border: 1px solid var(--cream-08); border-radius: 16px; background: var(--carbon); box-shadow: var(--sombra-tarjeta); }
+  .mes .m-card-t, .mes .m-card-t.mono { margin: 0; color: var(--cream); font-family: var(--sans); font-size: 15px; font-weight: 500; letter-spacing: -0.2px; text-transform: none; }
+  details.m-card > summary::before { color: var(--granite); }
+  .mes .kpis:not(.mini):not(.tira) { gap: 0; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); border: 1px solid var(--cream-08); border-radius: 16px; background: var(--carbon); box-shadow: var(--sombra-tarjeta); overflow: hidden; }
+  .mes .kpis:not(.mini):not(.tira) .kpi { border: 0; border-radius: 0; background: transparent; box-shadow: -1px 0 0 var(--cream-08), 0 -1px 0 var(--cream-08); padding: 18px 22px; }
+  .mes .kpis:not(.mini):not(.tira) .kpi:hover { translate: none; background: color-mix(in srgb, var(--cream) 2%, transparent); }
+  .mes .kpis:not(.mini):not(.tira) .kpi-spark { height: 34px; }
+  .mes .kpis:not(.mini):not(.tira) .k-oee { background: linear-gradient(180deg, color-mix(in srgb, var(--viz-acento) 6%, transparent), transparent 75%); }
+  .m-card .kpis:not(.mini) { box-shadow: none; }
+  .m-tabla { border: 1px solid var(--cream-08); border-radius: 16px; box-shadow: var(--sombra-tarjeta); }
+  .m-card .m-tabla { border: 0; border-radius: 0; box-shadow: none; background: transparent; margin: 0 -8px; }
+  .m-tabla th { padding: 12px 14px 10px; background: transparent; border-bottom: 1px solid var(--cream-08); }
+  .m-tabla td { padding: 11px 14px; color: var(--cream-70); }
+  .m-tabla td b { color: var(--cream); font-weight: 500; }
+  .m-tabla tbody tr { transition: background-color 150ms var(--ease-switch); }
+  .m-tabla tbody tr:hover td, .m-tabla tr.clic:hover td { background: color-mix(in srgb, var(--cream) 2.5%, transparent); }
+  .chip { padding: 3px 10px 3px 8px; border: 0; background: color-mix(in srgb, var(--c, var(--granite)) 14%, transparent); font-family: var(--sans); font-size: 11.5px; font-weight: 500; }
+  .m-btn { border-radius: 10px; }
+  .m-btn.mini { border-radius: 99px; padding: 4px 12px; }
+  .mes input, .mes select { border-color: var(--cream-08); border-radius: 10px; background: var(--carbon); }
+  .mes input:focus-visible, .mes select:focus-visible { outline: 0; border-color: var(--cream-24, var(--cream-16)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--viz-acento) 18%, transparent); }
+  .mes .campo > .mono { font-size: 10.5px; }
+  .segmentos { padding: 3px; gap: 2px; border: 1px solid var(--cream-08); border-radius: 99px; background: var(--carbon); }
+  .segmentos button { min-height: 30px; padding: 4px 14px; border-radius: 99px; font-size: 12.5px; }
+  .segmentos button + button { border-left: 0; }
+  .kanban .col { border-radius: 14px; background: color-mix(in srgb, var(--cream) 2%, var(--carbon)); }
+  .barra .nota { max-width: 70ch; }
+  .vacio { padding: 18px; border-radius: 12px; background: color-mix(in srgb, var(--cream) 2%, transparent); text-align: center; }
+  .m-dialog { border-radius: 18px; }
 </style>

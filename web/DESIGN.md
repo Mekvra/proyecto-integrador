@@ -367,3 +367,10 @@ Debajo de los indicadores, barras horizontales apiladas con el uso de cada equip
 - **Certificaciones**: verde vigente, champaña si vence en 30 días, naranja si venció o falta.
 - **Gráficas del portal**: líneas de producción con colores fijos validados para daltonismo (`validate_palette.js`, claro y oscuro): yogurts frambuesa (`#c2447a` / `#d55181`), quesos ámbar (`#e09200` / `#c98500`), leche UHT azul (`#2a78d6` / `#3987e5`). Una sola serie usa `--viz-acento` (azul tinta en claro, champaña en oscuro); costos en neutro; pérdidas en rojo suave. Barras con extremo redondeado de 4 px, 2 px de separación entre capas, total encima, rejilla casi invisible y tooltip al pasar el mouse (las demás columnas se atenúan). En el tema claro los botones y selectores van en tinta, no en champaña.
 - **Tarjetas de indicadores del portal**: tarjetas separadas (radio 14 px, borde `--cream-08`, sombra suave), siempre en el mismo orden: ícono en cuadro tintado, etiqueta en minúscula, número grande neutro, nota corta y, si aplica, chip de variación frente al periodo anterior (verde si mejora, rojo si empeora, gris si igual; solo se muestra cuando hay datos de todo el periodo anterior) y mini tendencia de días completos al pie. Solo las alertas pintan el número. El resumen ejecutivo va en tarjeta blanca con un punto verde y la alerta de inventario como enlace ámbar.
+
+### Piel de tarjetas (portal y páginas)
+
+- Toda superficie de contenido es una tarjeta: fondo `--carbon`, borde `--cream-08`, radio 16 px y `--sombra-tarjeta`; al pasar el mouse sube 2 px y el borde pasa a `--cream-16`.
+- Cifras en una sola tarjeta dividida por líneas finas (tira), no en cajas sueltas.
+- Listas de documentos: filas dentro de una tarjeta; tipo y acción en pastillas.
+- Portal: barra superior con buscador (Ctrl K), estado en pastillas y campana de alertas; saludo bajo el título; contadores en el menú; tablero en cuadrícula de 12 columnas (bento).

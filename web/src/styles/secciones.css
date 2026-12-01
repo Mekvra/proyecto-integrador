@@ -801,3 +801,51 @@
 :root[data-theme='light'] .visor-body {
   background: #ece7dd;
 }
+
+
+/* ============ Piel de tarjetas (la misma del portal ERP · MES): superficie, borde fino, sombra suave, radio 16 ============ */
+:root { --sombra-tarjeta: 0 1px 2px rgb(0 0 0 / 0.2), 0 12px 32px -24px rgb(0 0 0 / 0.6); }
+:root[data-theme='light'] { --sombra-tarjeta: 0 1px 2px rgb(28 25 21 / 0.04), 0 12px 32px -22px rgb(28 25 21 / 0.22); }
+main:not(.mes) :is(.card, .doc, .proposal, .shot, .sig-link) {
+  border-color: var(--cream-08);
+  border-radius: 16px;
+  background: var(--carbon);
+  box-shadow: var(--sombra-tarjeta);
+  transition: border-color 220ms var(--ease-switch), translate 320ms var(--ease-out-expo), box-shadow 320ms var(--ease-out-expo);
+}
+main:not(.mes) :is(.card, .doc, .sig-link):hover { border-color: var(--cream-16); translate: 0 -2px; }
+main:not(.mes) .card { padding: 26px 28px; }
+main:not(.mes) .card-top .mono:first-child { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 9px; background: color-mix(in srgb, var(--gold) 12%, transparent); color: var(--gold); }
+main:not(.mes) .card-foot { border-top-color: var(--cream-08); }
+main:not(.mes) .doc { padding: 18px 22px; }
+main:not(.mes) .doc > .mono:first-child { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: color-mix(in srgb, var(--gold) 12%, transparent); color: var(--gold); font-size: 10.5px; }
+main:not(.mes) .doc .arrow { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--cream-08); transition: background-color 200ms var(--ease-switch); }
+main:not(.mes) .doc:hover .arrow { background: var(--cream-12); }
+main:not(.mes) .sig-link { padding: 22px 26px; }
+main:not(.mes) .proposal { padding: clamp(24px, 4vw, 40px); }
+
+/* cifras: una sola tarjeta dividida en columnas */
+main:not(.mes) .facts { padding: 6px 0; border: 1px solid var(--cream-08); border-top: 1px solid var(--cream-08); border-radius: 16px; background: var(--carbon); box-shadow: var(--sombra-tarjeta); }
+main:not(.mes) .fact { padding: 20px 24px; }
+main:not(.mes) .fact + .fact { padding-left: 24px; border-left-color: var(--cream-08); }
+main:not(.mes) .kpi-grid { border: 1px solid var(--cream-08); border-radius: 16px; background: var(--carbon); box-shadow: var(--sombra-tarjeta); overflow: hidden; }
+main:not(.mes) .kpi-grid .kpi { padding: 20px 24px; border-bottom: 0; }
+main:not(.mes) .kpi-grid .kpi + .kpi { border-left-color: var(--cream-08); }
+
+/* listas de documentos: filas dentro de una tarjeta */
+main:not(.mes) .fichas { padding: 6px; border: 1px solid var(--cream-08); border-radius: 16px; background: var(--carbon); box-shadow: var(--sombra-tarjeta); }
+main:not(.mes) .ficha { padding: 18px 16px; border-radius: 12px; border-bottom-color: var(--cream-08); }
+main:not(.mes) .fichas > li:last-child .ficha { border-bottom: 0; }
+main:not(.mes) .ficha-tipo { justify-self: start; padding: 2px 9px; border-radius: 99px; background: color-mix(in srgb, var(--gold) 10%, transparent); font-size: 10.5px; }
+main:not(.mes) .ficha-ver { padding: 4px 10px; border-radius: 99px; background: var(--cream-08); }
+
+/* imágenes de la galería: el papel con esquinas suaves */
+main:not(.mes) .shot { overflow: hidden; }
+main:not(.mes) .sheet { border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  main:not(.mes) :is(.card, .doc, .sig-link):hover { translate: none; }
+}
+@media (max-width: 640px) {
+  main:not(.mes) .fact + .fact { margin-top: 0; padding-left: 24px; }
+}
