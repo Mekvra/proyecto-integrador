@@ -1222,7 +1222,7 @@ const conectado = Boolean(mes.url && mes.anonKey);
   /* ============ Riel lateral (icono + nombre debajo), modo aplicación a pantalla completa ============ */
   html[data-app] body > header.nav, html[data-app] footer.wrap { display: none; }
   html[data-app] { --nav-offset: 0px; }
-  .riel-btn { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; color: var(--granite); cursor: pointer; transition: background-color 180ms var(--ease-switch), color 180ms var(--ease-switch); }
+  .riel-btn { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 12px; background: transparent; color: var(--granite); cursor: pointer; transition: background-color 180ms var(--ease-switch), color 180ms var(--ease-switch); }
   .riel-btn:hover { background: var(--cream-08); color: var(--cream); }
   .riel-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .side-pie { position: relative; }
@@ -1241,7 +1241,7 @@ const conectado = Boolean(mes.url && mes.anonKey);
 
   @media (min-width: 961px) {
     .mes-app { grid-template-columns: 96px minmax(0, 1fr); min-height: 100vh; border-top: 0; }
-    .mes-side { width: 96px; align-items: center; gap: 10px; padding: 14px 8px 12px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+    .mes-side { width: 96px; align-items: center; gap: 6px; padding: 12px 8px 10px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
     .mes-side::-webkit-scrollbar { display: none; }
     html[data-app] .mes-side { top: 0; height: 100vh; }
     .side-marca { justify-content: center; padding: 0; border: 0; }
@@ -1263,7 +1263,7 @@ const conectado = Boolean(mes.url && mes.anonKey);
     .side-menu a[aria-current] .m-ico { background: var(--cream); color: var(--carbon); box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.5); }
     .side-menu svg, .side-menu a[aria-current] svg, .mes-app[data-modulo='erp'] .side-menu a[aria-current] svg { width: 19px; height: 19px; color: inherit; }
     .side-menu .m-t { flex: none; max-width: 80px; overflow: visible; white-space: normal; text-overflow: clip; hyphens: manual; }
-    .side-pie { display: grid; justify-items: center; gap: 8px; width: 100%; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--cream-08); }
+    .side-pie { display: grid; justify-items: center; gap: 6px; width: 100%; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--cream-08); }
     .yo-pop { left: calc(100% + 14px); top: auto; bottom: 0; }
   }
   @media (max-width: 960px) {
@@ -1301,6 +1301,7 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .top-fila .mod-btn[aria-pressed='true'] { background: var(--cream-08); }
   .top-fila .buscador { margin-right: auto; }
   .yo-pop .piramide { padding: 4px 0 0; }
+  .piramide .pc { display: none; }
   .yo-pop .piramide li { width: calc(52% + var(--i) * 16%); }
   @media (max-width: 960px) {
     .top-fila { flex-wrap: wrap; }
