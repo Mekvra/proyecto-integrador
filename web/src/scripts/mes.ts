@@ -2304,6 +2304,7 @@ function datosInicio(rol: string) {
   const tarjetas: Kid[] = [], pend: Pend[] = [];
   let foco: { t: string; sub: string; nodo: Kid } = { t: '', sub: '', nodo: null };
   let feed: FeedI[] = [];
+  let feedT = 'Lo último en tu área';
   const atenderFalla = (m: Fila) => ({ t: h('span', {}, h('b', { class: 'mono' }, m.codigo), ` ${m.nombre}`), d: `${m.linea} · ${m.causa || 'sin causa'} · hace ${dur(ahora - Date.parse(m.desde))}`, chip: chip('Falla'),
     acc: [boton('Atender', () => cambiarEstado(m.codigo, 'Mantenimiento', 'Correctivo'), 'm-btn mini'), h('button', { type: 'button', class: 'm-btn mini sec', onclick: () => abrirMaquina(m.codigo) }, 'Ver')] });
   const grupoMES = ['Supervisor', 'Jefe de planta', 'Administrador'];
@@ -2319,9 +2320,18 @@ function datosInicio(rol: string) {
       tIni('Paros hoy', String(paros), paros ? 'cambios, limpiezas y fallas' : 'sin paros', 'alerta', miniBarras(porHora(D.eventos_maquina.filter((e) => e.maquina === m.codigo && e.estado !== 'En marcha').map((e) => Date.parse(e.inicio))), 'var(--viz-q)')),
       tIni('Orden en curso', o ? o.codigo : '—', o ? `${o.producto} · ${pct(prod)}` : 'sin orden asignada', 'fabrica', o ? miniSeg(prod) : null));
     if (m.estado === 'Falla') pend.push({ t: 'Tu máquina está en falla', d: `${m.causa || 'causa por confirmar'} · mantenimiento ya recibió el aviso`, chip: chip('Falla'), acc: [h('button', { type: 'button', class: 'm-btn mini', onclick: () => abrirMaquina(m.codigo) }, 'Ver máquina')] });
-    D.ordenes.filter((x) => x.linea === m.linea && x.estado === 'Liberada').slice(0, 3).forEach((x) => pend.push({ t: h('span', {}, h('b', { class: 'mono' }, x.codigo), ` · ${x.producto}`), d: `${miles(x.litros_plan)} L · liberada por planeación`, chip: chipOrden('Liberada'), acc: [iniciarOrden(x)] }));
+    D.ordenes.filter((x) => x.estado === 'Liberada' && puestoDe(x.producto) === m.codigo).slice(0, 3).forEach((x) => pend.push({ t: h('span', {}, h('b', { class: 'mono' }, x.codigo), ` · ${x.producto}`), d: `${miles(x.litros_plan)} L · liberada por planeación`, chip: chipOrden('Liberada'), acc: [iniciarOrden(x)] }));
     foco = { t: 'Mi máquina ahora', sub: 'Toca la máquina para ver sus señales o cambiar su estado', nodo: h('div', { class: 'in-maq' }, tileMaquina(m), irBtn('Abrir mi turno', 'turno', false)) };
-    feed = eventosFeed((e) => e.maquina === m.codigo);
+    const hechas: FeedI[] = [
+      ...D.ordenes.filter((x) => x.maquina === m.codigo && ['Terminada', 'Cerrada'].includes(x.estado) && Date.parse(x.fin ?? '') >= hoy0)
+        .map((x) => ({ t: Date.parse(x.fin), x: h('span', {}, 'Terminaste ', h('b', { class: 'mono' }, x.codigo)), d: `${x.producto} · ${miles(x.litros_real)} L`, c: 'e-marcha' })),
+      ...D.lotes.filter((l) => Date.parse(l.creado) >= hoy0 && D.ordenes.some((x) => x.codigo === l.orden && x.maquina === m.codigo))
+        .map((l) => ({ t: Date.parse(l.creado), x: h('span', {}, 'Lote ', h('b', { class: 'mono' }, l.codigo)), d: `${miles(l.litros)} L · ${l.estado}`, c: 'f-orden' })),
+      ...D.eventos_maquina.filter((e) => e.maquina === m.codigo && Date.parse(e.inicio) >= hoy0 && e.estado !== 'En marcha')
+        .map((e) => ({ t: Date.parse(e.inicio), x: h('span', {}, e.estado), d: e.causa, c: CLASE[e.estado] ?? '' })),
+    ];
+    feed = hechas.sort((x, y) => y.t - x.t).slice(0, 10);
+    feedT = 'Hecho hoy en tu máquina';
   } else if (rol === 'Mantenimiento') {
     const t = tiempos(null, hoy0, ahora), t5 = tiempos(null, hoy0 - 4 * 864e5, ahora);
     const mttr = t5.fallas.length ? t5.fallas.reduce((x, y) => x + y, 0) / t5.fallas.length : null;
@@ -2444,7 +2454,7 @@ function datosInicio(rol: string) {
     }), cop), leyendaLineas()) };
     feed = D.integracion.slice(0, 7).map((x) => ({ t: Date.parse(x.creado), x: h('span', { class: 'mono' }, x.mensaje), d: x.resumen, c: x.sentido === 'ERP → MES' ? 'e-limpieza' : 'e-marcha' }));
   }
-  return { tarjetas, pend, foco, feed };
+  return { tarjetas, pend, foco, feed, feedT };
 }
 let pendInicio = 0;
 const vInicio: Vista = {
@@ -2459,7 +2469,7 @@ const vInicio: Vista = {
   },
   refrescar() {
     const c = cont;
-    const { tarjetas, pend, foco, feed } = datosInicio(rolVista);
+    const { tarjetas, pend, foco, feed, feedT } = datosInicio(rolVista);
     pendInicio = pend.length;
     pintarAlertas();
     c.querySelector('[data-in-cards]')!.replaceChildren(...tarjetas);
@@ -2469,7 +2479,7 @@ const vInicio: Vista = {
       pend.length ? h('ul', { class: 'in-pend-l' }, pend.slice(0, 7).map((x) => h('li', {}, h('div', { class: 'ip-txt' }, h('div', { class: 'ip-t' }, x.t, x.chip ?? null), h('small', {}, x.d)), x.acc.length ? h('div', { class: 'ip-acc' }, ...x.acc) : null)))
         : h('div', { class: 'in-vacio' }, h('span', { class: 'in-check' }, '✓'), h('b', {}, 'Todo al día'), h('small', {}, 'Cuando algo necesite de ti aparecerá aquí.')));
     c.querySelector('[data-in-feed]')!.replaceChildren(
-      h('div', { class: 'card-cab' }, h('div', {}, h('h3', { class: 'card-t' }, 'Lo último en tu área'), h('p', { class: 'card-s' }, 'Se actualiza en tiempo real'))),
+      h('div', { class: 'card-cab' }, h('div', {}, h('h3', { class: 'card-t' }, feedT), h('p', { class: 'card-s' }, 'Se actualiza en tiempo real'))),
       feed.length ? h('ol', { class: 'in-feed-l' }, feed.map((f) => h('li', { class: f.c }, h('span', { class: 'mono' }, Number.isFinite(f.t) ? hora(f.t) : ''), h('i', {}), h('span', {}, f.x, f.d ? h('small', {}, f.d) : null)))) : vacio('Sin movimientos todavía.'));
   },
 };
@@ -2505,7 +2515,7 @@ function modulosVisibles() {
 function pintarMenu() {
   const mods = modulosVisibles();
   if (!mods.includes(modulo)) modulo = mods[0] ?? 'mes';
-  raiz.querySelector('[data-modulos]')!.replaceChildren(...(mods.length > 1 ? mods.map((m) => h('button', {
+  raiz.querySelector('[data-modulos]')!.replaceChildren(...(mods.length > 1 && (pleno || esMekvra()) ? mods.map((m) => h('button', {
     type: 'button', class: `mod-btn ${m}`, 'aria-pressed': String(m === modulo), onclick: () => cambiarModulo(m),
   }, h('b', {}, MODULOS[m].t), h('small', { class: 'mono' }, MODULOS[m].sub))) : []));
   const vs = visibles().filter((v) => enModulo(v, modulo));
@@ -2570,7 +2580,7 @@ function irA(id: string) {
   const yoN = String(D.perfiles.find((x) => x.id === yo)?.nombre ?? '').split(' ')[0];
   tituloEl.textContent = v.id === 'inicio' ? `${hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches'}${yoN ? `, ${yoN}` : ''}` : v.titulo;
   raiz.querySelector('.mes-app')?.toggleAttribute('data-inicio', v.id === 'inicio');
-  grupoEl.replaceChildren(h('span', { class: `sis-chip ${modulo}` }, MODULOS[modulo].t), ` ${v.grupo}`);
+  grupoEl.replaceChildren(...(pleno || esMekvra() ? [h('span', { class: `sis-chip ${modulo}` }, MODULOS[modulo].t), ` ${v.grupo}`] : [v.grupo]));
   cont.replaceChildren();
   acciones.replaceChildren();
   cont.classList.remove('entra');
