@@ -1264,7 +1264,7 @@ const conectado = Boolean(mes.url && mes.anonKey);
     .side-menu svg, .side-menu a[aria-current] svg, .mes-app[data-modulo='erp'] .side-menu a[aria-current] svg { width: 19px; height: 19px; color: inherit; }
     .side-menu .m-t { flex: none; max-width: 80px; overflow: visible; white-space: normal; text-overflow: clip; hyphens: manual; }
     .side-pie { display: grid; justify-items: center; gap: 6px; width: 100%; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--cream-08); }
-    .yo-pop { left: calc(100% + 14px); top: auto; bottom: 0; }
+    .yo-pop { position: fixed; left: 108px; top: auto; bottom: 16px; z-index: 80; }
   }
   @media (max-width: 960px) {
     .side-menu a { flex-direction: column; gap: 4px; min-width: 64px; padding: 6px 6px; border: 0; font-size: 11px; text-align: center; }
