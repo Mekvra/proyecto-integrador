@@ -150,6 +150,7 @@ const MODULOS: Record<Modulo, { t: string; sub: string }> = {
 };
 
 const ICONOS: Record<string, string> = {
+  gemelo: 'M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0M12 12v9M2 12a10 10 0 0 1 20 0',
   inicio: 'M4 11l8-7l8 7v9h-5v-6H9v6H4z',
   planta: 'M3 21V10l5 3V10l5 3V6l8 4v11z',
   turno: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zm0 4v5l3 2',
@@ -2484,7 +2485,142 @@ const vInicio: Vista = {
   },
 };
 
-const VISTAS: Vista[] = [vInicio, vTablero, vPedidos, vPlaneacion, vCompras, vInventario, vNegocio, vPersonal, vAccesos,
+// ---------- Gemelo digital en vivo: señales del PLC de la línea de yogurts por MQTT (solo lectura)
+// Fuente: «Comunicación MQTT por Node-RED: gemelo digital MEVKRA» (01/12). El portátil 1 (NX + Logix Emulate + Node-RED)
+// publica 123 tags retenidos en MEVKRA/NX/<tag>; el robot en MEVKRA/ABB/# y APM_ROBOT/#. El portal solo se suscribe: nunca publica.
+const BROKER_GEMELO = 'wss://broker.hivemq.com:8884/mqtt'; // mismo broker que ws://mqtt-dashboard.com:8000/mqtt, con TLS para la página https
+const GM_BANDAS = ['Llenadora', 'B311', 'Indice', 'BC311', 'BC312', 'BC313', 'Producto_U312', 'Producto_U313'];
+const GM_SENSORES = ['Sensor_Entrada_B311', 'Sensor_Acumulacion_U311', 'Sensor_Cola_2_U311', 'Sensor_Cola_1_U311', 'Sensor_Grupo_Completo_U311', 'Sensor_Grupo_Medio_U311', 'Sensor_Grupo_En_Tope_U311', 'Grupo_Listo_U311',
+  'Sensor_Caja_Formada_B_U311', 'Sensor_Caja_Formada_A_U311', 'Sensor_Zona_Llenado_U311', 'Sensor_Paso_Cerradora_U311', 'Sensor_Caja_En_Cerradora_U311', 'Sensor_Caja_En_Cerradora_2_U311', 'Retiro_Activo_U311', 'Retiro_2_Activo_U311',
+  'Sensor_Caja_En_Etiquetadora_U311', 'Sensor_Caja_En_Etiquetadora_U312', 'Sensor_Caja_En_Etiquetadora_U313', 'Sensor_Salida_U312', 'Sensor_Llegada_U312', 'Sensor_Salida_U313', 'Sensor_Llegada_U313', 'Cerradora_Ocupada_U311',
+  'Sensor_Robot_U311', 'Sensor_Robot_U312', 'Sensor_Robot_U313'];
+const GM_ACTUADORES = ['Llenadora_Formar_Vasos', 'Llenadora_Entregar_Plantillas', 'Ventosas_Vacio', 'Formadora_Formar_Caja', 'Cerradora_Retirar_Caja_Abierta', 'Cerradora_Entregar_Caja_Cerrada', 'Cerradora_2_Retirar_Caja_Abierta',
+  'Cerradora_2_Entregar_Caja_Cerrada', 'Etiquetadora_311_Aplicar', 'Etiquetadora_312_Aplicar', 'Etiquetadora_313_Aplicar', 'Soltar_Botella_U312', 'Entregar_Caja_U312', 'Soltar_Pote_U313', 'Entregar_Caja_U313'];
+const GM_PASOS = ['Paso_Llenadora', 'Paso_Ventosas', 'Paso_Cajas', 'Paso_Cerradora', 'Paso_Cerradora_2', 'Paso_U312', 'Paso_U313'];
+const GM_SEGURIDAD: [string, boolean][] = [['Puerta_Llenadora_Cerrada', true], ['Puerta_Encajonadora_Cerrada', true], ['Puerta_Cerradoras_Cerrada', true], ['Paro_Emergencia', false], ['Guardas_OK', true], ['Disparo_Seguridad', false], ['Seguridad_OK', true]];
+const GM_EJES = ['Disco_Grados', 'Cabezal_Llenado_Posicion', 'Cabezal_Tapas_Posicion', 'Cabezal_Sellado_Posicion', 'Elevador_Posicion', 'Empujador_Posicion', 'Cabezal_Z_Posicion', 'Carro_X_Posicion', 'Cabezal_B_Posicion', 'Expulsor_Posicion', 'Cabezal_U313_Posicion'];
+const GM_ROBOT: [string, number, number][] = [['Robot_J1_NX', -180, 180], ['Robot_J2_NX', -42, 85], ['Robot_J3_NX', -20, 120], ['Robot_J6_NX', -300, 300]];
+const GM = { cli: null as any, estado: 'desconectado', err: '', v: new Map<string, { v: string; t: number; r: boolean }>(), log: [] as { t: number; k: string; v: string; r: boolean }[], n: 0, t0: 0, filtro: '', pintarT: 0 };
+const gmNombre = (t: string) => t.replace(/^Sensor_|^Banda_/, '').replace(/_/g, ' ');
+const gmV = (tag: string) => GM.v.get(`MEVKRA/NX/${tag}`);
+const gmB = (tag: string) => { const x = gmV(tag)?.v; return x === '1' || x === 'true'; };
+const gmN = (tag: string) => { const x = Number(gmV(tag)?.v); return Number.isFinite(x) ? x : null; };
+async function conectarGemelo() {
+  if (GM.cli) return;
+  GM.estado = 'conectando'; GM.err = ''; GM.t0 = Date.now();
+  try {
+    const mod: any = await import('mqtt');
+    const mqtt = mod.default ?? mod;
+    const cli = mqtt.connect(BROKER_GEMELO, { clean: true, connectTimeout: 8000, reconnectPeriod: 5000, keepalive: 60, clientId: `mekvra-portal-${Math.random().toString(16).slice(2, 10)}` });
+    GM.cli = cli;
+    cli.on('connect', () => { GM.estado = 'conectado'; GM.err = ''; cli.subscribe(['MEVKRA/NX/#', 'MEVKRA/ABB/#', 'APM_ROBOT/#'], { qos: 0 }); pedirGemelo(); });
+    cli.on('reconnect', () => { GM.estado = 'reconectando'; pedirGemelo(); });
+    cli.on('offline', () => { GM.estado = 'sin conexión'; pedirGemelo(); });
+    cli.on('error', (e: Error) => { GM.err = e.message; pedirGemelo(); });
+    cli.on('message', (k: string, buf: Uint8Array, pk: any) => {
+      const v = new TextDecoder().decode(buf), t = Date.now(), r = Boolean(pk?.retain);
+      GM.v.set(k, { v, t, r });
+      GM.log.unshift({ t, k, v, r });
+      if (GM.log.length > 80) GM.log.length = 80;
+      GM.n++;
+      pedirGemelo();
+    });
+  } catch (e) { GM.estado = 'error'; GM.err = String(e); pedirGemelo(); }
+}
+function cerrarGemelo() {
+  if (!GM.cli) return;
+  try { GM.cli.end(true); } catch { /* ya cerrado */ }
+  GM.cli = null; GM.estado = 'desconectado';
+}
+function pedirGemelo() {
+  if (GM.pintarT || vista?.id !== 'gemelo') return;
+  GM.pintarT = window.setTimeout(() => { GM.pintarT = 0; if (vista?.id === 'gemelo') vGemelo.refrescar(); }, 350);
+}
+const gmCab = (t: string, sub: string, ...extra: Kid[]) => h('div', { class: 'card-cab' }, h('div', {}, h('h3', { class: 'card-t' }, t), h('p', { class: 'card-s' }, sub)), ...extra);
+const vGemelo: Vista = {
+  id: 'gemelo', mod: 'mes', titulo: 'Gemelo digital en vivo', grupo: 'Piso de planta', roles: ['Operario', 'Supervisor', 'Jefe de planta', 'Mantenimiento', 'Calidad'],
+  montar(c) {
+    c.append(h('div', { class: 'bento gemelo' },
+      h('div', { class: 'b-12', 'data-gm-estado': '' }),
+      h('section', { class: 'm-card b-6' }, gmCab('Bandas', 'Velocidad en mm/s y si está en marcha'), h('div', { 'data-gm-bandas': '' })),
+      h('section', { class: 'm-card b-3' }, gmCab('Contadores', 'Cajas que salen de cada línea'), h('div', { 'data-gm-cont': '' })),
+      h('section', { class: 'm-card b-3' }, gmCab('Seguridad', 'Puertas, paro y guardas'), h('div', { 'data-gm-seg': '' })),
+      h('section', { class: 'm-card b-6' }, gmCab('Sensores', '27 señales del PLC · encendido = 1'), h('div', { 'data-gm-sen': '' })),
+      h('section', { class: 'm-card b-6' }, gmCab('Actuadores y pasos', 'Lo que el PLC manda a mover'), h('div', { 'data-gm-act': '' })),
+      h('section', { class: 'm-card b-6' }, gmCab('Robot ABB', 'Ejes en NX (grados) y tomas de caja'), h('div', { 'data-gm-rob': '' })),
+      h('section', { class: 'm-card b-6' }, gmCab('Ejes', 'Posición medida (máximo una vez cada 500 ms)'), h('div', { 'data-gm-ejes': '' })),
+      h('section', { class: 'm-card b-7' }, gmCab('Todos los tags', 'MEVKRA/NX/<tag> · retenidos', h('div', { class: 'gm-buscar' }, (() => {
+        const i = inp('gm-buscar', { type: 'search', placeholder: 'Filtrar tag' }) as HTMLInputElement;
+        i.value = GM.filtro;
+        i.addEventListener('input', () => { GM.filtro = i.value; vGemelo.refrescar(); });
+        return i;
+      })())), h('div', { 'data-gm-tags': '' })),
+      h('section', { class: 'm-card b-5' }, gmCab('Mensajes en vivo', 'Lo último que llega al broker'), h('div', { 'data-gm-log': '' })),
+      h('p', { class: 'b-12 nota' }, 'Solo lectura: el portal se suscribe al broker público (MEVKRA/NX/#, MEVKRA/ABB/#, APM_ROBOT/#) y nunca publica. Las órdenes a la línea se dan desde el SCADA del portátil 3. Contrato de tópicos: «Comunicación MQTT por Node-RED» del 1 de diciembre.')));
+    conectarGemelo();
+  },
+  refrescar() {
+    const c = cont, ahora = Date.now();
+    const q = (sel: string) => c.querySelector(sel);
+    if (!q('[data-gm-estado]')) return;
+    // estado
+    let plc: { estado?: string; t?: number } = {};
+    try { plc = JSON.parse(gmV('Estado_PLC')?.v ?? '{}'); } catch { plc = { estado: gmV('Estado_PLC')?.v }; }
+    const plcOn = plc.estado === 'online';
+    const ultimo = Math.max(0, ...[...GM.v.values()].filter((x) => !x.r).map((x) => x.t));
+    const abb = GM.v.get('MEVKRA/ABB/Estado')?.v ?? (gmB('Robot_Enlace_ABB') ? 'Enlazado' : gmV('Robot_Enlace_ABB') ? 'Sin enlace' : '—');
+    const brokerOk = GM.estado === 'conectado';
+    const est = (etq: string, val: string, sub: string, ok: boolean | null) => h('div', { class: `gm-est ${ok === true ? 'ok' : ok === false ? 'mal' : ''}` }, h('span', {}, h('i', {}), etq), h('b', {}, val), h('small', {}, sub));
+    q('[data-gm-estado]')!.replaceChildren(h('div', { class: 'gm-franja' },
+      est('Broker MQTT', brokerOk ? 'Conectado' : GM.estado.charAt(0).toUpperCase() + GM.estado.slice(1), GM.err || 'broker.hivemq.com · WebSocket seguro', brokerOk),
+      est('PLC de la línea', plc.estado ? (plcOn ? 'En línea' : plc.estado) : 'Sin dato', plc.t ? `reportó hace ${dur(ahora - Number(plc.t))}` : 'Estado_PLC', plc.estado ? plcOn : null),
+      est('Línea de yogurts', gmV('Produciendo') ? (gmB('Produciendo') ? 'Produciendo' : 'Detenida') : 'Sin dato', `receta ${gmN('Receta_Activa') ?? '—'} cajas/h`, gmV('Produciendo') ? gmB('Produciendo') : null),
+      est('Robot ABB', abb, gmV('Robot_Enlace_ABB') ? (gmB('Robot_Enlace_ABB') ? 'RobotStudio enviando ángulos' : 'sin ángulos hace más de 3 s') : 'MEVKRA/ABB/Estado', gmV('Robot_Enlace_ABB') ? gmB('Robot_Enlace_ABB') : null),
+      est('Datos recibidos', miles(GM.v.size), ultimo ? `último cambio hace ${dur(ahora - ultimo)}` : GM.v.size ? 'solo valores retenidos' : 'esperando datos', GM.v.size ? true : null)));
+    if (!GM.v.size) {
+      const msg = brokerOk ? 'Conectado al broker, pero todavía no llega nada de MEVKRA/. Cuando el portátil 1 (Node-RED + PLC) esté publicando, aquí aparecen los 123 tags; los retenidos llegan apenas se conecta.' : 'Conectando con el broker…';
+      ['[data-gm-bandas]', '[data-gm-cont]', '[data-gm-seg]', '[data-gm-sen]', '[data-gm-act]', '[data-gm-rob]', '[data-gm-ejes]', '[data-gm-tags]', '[data-gm-log]'].forEach((k, i) => q(k)!.replaceChildren(i === 0 ? vacio(msg) : vacio('Sin datos todavía.')));
+      return;
+    }
+    // bandas
+    q('[data-gm-bandas]')!.replaceChildren(h('ul', { class: 'gm-bandas' }, GM_BANDAS.map((b) => {
+      const vel = gmN(`Banda_${b}_Velocidad`), on = gmB(`Banda_${b}_Marcha`);
+      return h('li', { class: on ? 'on' : '' }, h('i', {}), h('span', {}, b.replace(/_/g, ' ')), h('span', { class: 'gm-barra' }, h('i', { style: `width:${Math.min(100, ((vel ?? 0) / 1000) * 100)}%` })), h('b', { class: 'mono' }, vel == null ? '—' : `${miles(vel)} mm/s`));
+    })));
+    // contadores
+    q('[data-gm-cont]')!.replaceChildren(h('ul', { class: 'gm-cont' },
+      ['Cajas_U311', 'Cajas_U312', 'Cajas_U313'].map((t) => h('li', {}, h('span', {}, t.replace('Cajas_', 'Cajas ')), h('b', {}, gmN(t) == null ? '—' : miles(gmN(t)!)))),
+      h('li', { class: 'sub' }, h('span', {}, 'Botellas en toma U312'), h('b', {}, String(gmN('Botellas_En_Toma_U312') ?? '—'))),
+      h('li', { class: 'sub' }, h('span', {}, 'Potes en toma U313'), h('b', {}, String(gmN('Potes_En_Toma_U313') ?? '—')))));
+    // seguridad
+    q('[data-gm-seg]')!.replaceChildren(h('ul', { class: 'gm-seg' }, GM_SEGURIDAD.map(([t, bueno]) => {
+      const x = gmV(t); const v = gmB(t); const ok = x ? v === bueno : null;
+      return h('li', { class: ok === true ? 'ok' : ok === false ? 'mal' : '' }, h('i', {}), h('span', {}, gmNombre(t)), h('b', { class: 'mono' }, x ? (v ? '1' : '0') : '—'));
+    })));
+    // sensores y actuadores
+    const luces = (tags: string[]) => h('ul', { class: 'gm-luces' }, tags.map((t) => h('li', { class: gmB(t) ? 'on' : gmV(t) ? '' : 'nd', title: `MEVKRA/NX/${t} = ${gmV(t)?.v ?? 'sin dato'}` }, h('i', {}), gmNombre(t))));
+    q('[data-gm-sen]')!.replaceChildren(luces(GM_SENSORES));
+    q('[data-gm-act]')!.replaceChildren(luces(GM_ACTUADORES), h('ul', { class: 'gm-pasos' }, GM_PASOS.map((t) => h('li', {}, h('span', {}, t.replace('Paso_', '').replace(/_/g, ' ')), h('b', { class: 'mono' }, String(gmN(t) ?? '—'))))));
+    // robot
+    q('[data-gm-rob]')!.replaceChildren(h('ul', { class: 'gm-ejes' }, GM_ROBOT.map(([t, mn, mx]) => {
+      const v = gmN(t);
+      return h('li', {}, h('span', {}, t.replace('Robot_', '').replace('_NX', '')), h('span', { class: 'gm-pista' }, v == null ? null : h('i', { style: `left:${((v - mn) / (mx - mn)) * 100}%` })), h('b', { class: 'mono' }, v == null ? '—' : `${miles(v, 1)}°`));
+    })), h('ul', { class: 'gm-luces tres' }, ['Sensor_Robot_U311', 'Sensor_Robot_U312', 'Sensor_Robot_U313'].map((t, i) => h('li', { class: gmB(t) ? 'on' : gmV(t) ? '' : 'nd' }, h('i', {}), ['Caja en toma U311 (vasos)', 'Caja en toma U312 (botellas)', 'Caja en toma U313 (potes)'][i]))));
+    // ejes
+    q('[data-gm-ejes]')!.replaceChildren(h('ul', { class: 'gm-pasos dos' }, GM_EJES.map((t) => h('li', {}, h('span', {}, gmNombre(t).replace(' Posicion', '')), h('b', { class: 'mono' }, gmN(t) == null ? '—' : miles(gmN(t)!, 1))))));
+    // todos los tags
+    const f = GM.filtro.trim().toLowerCase();
+    const filas = [...GM.v.entries()].filter(([k]) => !f || k.toLowerCase().includes(f)).sort((x, y) => x[0].localeCompare(y[0]));
+    q('[data-gm-tags]')!.replaceChildren(filas.length ? h('div', { class: 'gm-tabla' }, h('table', { class: 'tabla-limpia' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Tópico'), h('th', { class: 'num' }, 'Valor'), h('th', { class: 'num' }, 'Llegó'))),
+      h('tbody', {}, filas.slice(0, 200).map(([k, x]) => h('tr', {}, h('td', { class: 'mono' }, k.replace(/^MEVKRA\/NX\//, '')), h('td', { class: 'mono num' }, x.v.length > 40 ? `${x.v.slice(0, 40)}…` : x.v), h('td', { class: 'mono num' }, x.r ? 'retenido' : `hace ${dur(ahora - x.t)}`))))))
+      : vacio('Ningún tag coincide.'));
+    // mensajes
+    q('[data-gm-log]')!.replaceChildren(h('ol', { class: 'gm-log' }, GM.log.slice(0, 30).map((m) => h('li', { class: m.r ? 'ret' : '' }, h('span', { class: 'mono' }, new Date(m.t).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' })), h('span', { class: 'mono' }, m.k), h('b', { class: 'mono' }, m.v.length > 24 ? `${m.v.slice(0, 24)}…` : m.v)))));
+  },
+};
+
+const VISTAS: Vista[] = [vInicio, vGemelo, vTablero, vPedidos, vPlaneacion, vCompras, vInventario, vNegocio, vPersonal, vAccesos,
   vPlanta, vTurno, vOrdenes, vCuadrilla, vLotes, vCalidad, vMant, vInd, vArchivos, vIntegracion, vConsola];
 const INICIO: Record<string, string> = {
   Operario: 'inicio', Supervisor: 'inicio', Calidad: 'inicio', Mantenimiento: 'inicio', 'Jefe de planta': 'inicio',
@@ -2492,7 +2628,7 @@ const INICIO: Record<string, string> = {
 };
 // nombre corto para el riel lateral (el título completo queda en el encabezado y en el tooltip)
 const CORTO: Record<string, string> = {
-  inicio: 'Inicio', tablero: 'Tablero', pedidos: 'Pedidos', planeacion: 'Planeación', compras: 'Compras', inventario: 'Inventario', finanzas: 'Costos',
+  inicio: 'Inicio', gemelo: 'Gemelo', tablero: 'Tablero', pedidos: 'Pedidos', planeacion: 'Planeación', compras: 'Compras', inventario: 'Inventario', finanzas: 'Costos',
   personal: 'Personal', usuarios: 'Accesos', integracion: 'Integración', planta: 'Planta', turno: 'Mi turno', ordenes: 'Órdenes',
   cuadrilla: 'Cuadrilla', lotes: 'Lotes', calidad: 'Calidad', mantenimiento: 'Manteni­miento', indicadores: 'OEE', archivos: 'Archivos', consola: 'Consola',
 };
@@ -2574,6 +2710,7 @@ function irA(id: string) {
   const v = vs.find((x) => x.id === id) ?? vs.find((x) => x.id === (esMekvra() && rolVista === miRol ? 'consola' : INICIO[rolVista] ?? 'planta')) ?? vs[0];
   if (!v) return;
   if (!enModulo(v, modulo)) modulo = v.mod;
+  if (v.id !== 'gemelo') cerrarGemelo();
   vista = v;
   pintarMenu();
   sincronizarAvisos();

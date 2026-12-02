@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
-    "astro": "^7.3.5"
+    "astro": "^7.3.5",
+    "mqtt": "^5.17.0"
   }
 }
