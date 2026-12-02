@@ -2583,7 +2583,7 @@ function irA(id: string) {
   raiz.querySelector('.mes-app')?.toggleAttribute('data-inicio', v.id === 'inicio');
   const consulta = modulo === 'mes' && ROLES_ERP.includes(rolVista) && v.id !== 'inicio';
   grupoEl.replaceChildren(...(pleno || esMekvra() || raiz.querySelector('[data-modulos]')!.children.length ? [h('span', { class: `sis-chip ${modulo}` }, MODULOS[modulo].t), ` ${v.grupo}`] : [v.grupo]),
-    consulta ? h('span', { class: 'solo-consulta' }, 'Solo consulta') : null);
+    ...(consulta ? [h('span', { class: 'solo-consulta' }, 'Solo consulta')] : []));
   cont.replaceChildren();
   acciones.replaceChildren();
   cont.classList.remove('entra');
