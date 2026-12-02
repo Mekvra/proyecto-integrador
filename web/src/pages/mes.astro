@@ -1317,4 +1317,9 @@ const conectado = Boolean(mes.url && mes.anonKey);
   }
   .mes .kpis.mini { display: flex; flex-wrap: wrap; }
   .mes .kpis.mini > .kpi { flex: 1 1 130px; min-width: 0; }
+  /* trazabilidad: el panel se queda fijo al lado de la tabla y se desplaza por dentro */
+  @media (min-width: 1181px) {
+    .traza { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--cream-16) transparent; }
+    .traza > .m-card-t { position: sticky; top: -20px; z-index: 1; margin: -20px -22px 0; padding: 20px 22px 10px; background: var(--carbon); }
+  }
 </style>
