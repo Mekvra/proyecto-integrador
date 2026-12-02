@@ -1327,25 +1327,22 @@ const vNegocio: Vista = {
       kpiN('n-kwh', 'Energía', e.kwh, (n) => `${miles(n)} kWh`, cop(e.costoEnergia)),
       kpiN('n-agua', 'Agua', e.agua, (n) => `${miles(n, 0)} m³`, `${e.cips} limpiezas CIP`),
       nominaPeriodo(dias) != null ? kpiN('n-nom', 'Nómina del periodo', nominaPeriodo(dias), cop, `margen después de nómina ${cop(e.margen - (nominaPeriodo(dias) ?? 0))}`, e.margen - (nominaPeriodo(dias) ?? 0) >= 0 ? '' : 'k-falla') : null));
-    // cascada
-    const pasos: [string, number, string][] = [['Ingresos', e.ingresos, 'ing'], ['Leche', -e.costoLeche, 'cos'], ['Insumos y empaque', -e.costoOtros, 'cos'], ['Energía', -e.costoEnergia, 'cos'], ['Gas', -e.costoGas, 'cos'], ['Agua y CIP', -e.costoAgua, 'cos'], ['Margen', e.margen, e.margen >= 0 ? 'mar' : 'neg']];
-    const W = 640, H = 240, top = Math.max(1, e.ingresos), bw = W / pasos.length;
-    const y = (v: number) => 20 + (1 - v / top) * (H - 60);
-    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'graf cascada crece', role: 'img', 'aria-label': 'Cascada de ingresos a margen' });
+    // puente de ingresos a margen (horizontal: cada costo se ve aunque sea pequeño)
+    const pasos: [string, number, string][] = [['Ingresos', e.ingresos, 'ing'], ['Leche cruda', -e.costoLeche, 'cos'], ['Insumos y empaque', -e.costoOtros, 'cos'], ['Energía', -e.costoEnergia, 'cos'], ['Gas', -e.costoGas, 'cos'], ['Agua y CIP', -e.costoAgua, 'cos'], ['Margen de contribución', e.margen, e.margen >= 0 ? 'mar' : 'neg']];
+    const tope2 = Math.max(1, e.ingresos);
     let acum = 0;
-    pasos.forEach(([t, v, k], i) => {
-      const ini = k === 'ing' || k === 'mar' || k === 'neg' ? 0 : acum;
-      const fin = k === 'ing' ? v : k === 'mar' || k === 'neg' ? v : acum + v;
-      if (k === 'ing') acum = v; else if (k === 'cos') acum += v;
-      const y1 = y(Math.max(ini, fin)), y2 = y(Math.min(ini, fin));
-      const x = i * bw + bw * 0.16;
-      svg.append(s('g', { class: `col-dia c-${k}`, style: `--d:${i * 70}ms` },
-        s('rect', { x, y: y1, width: bw * 0.68, height: Math.max(1, y2 - y1), rx: 2 }, s('title', {}, `${t}: ${cop(v)}`)),
-        s('text', { x: x + bw * 0.34, y: y1 - 6, 'text-anchor': 'middle', class: 'g-txt g-v' }, cop(v).replace('$ ', '$'))),
-        s('text', { x: i * bw + bw / 2, y: H - 22, 'text-anchor': 'middle', class: 'g-txt' }, t.split(' ')[0]));
-      if (i < pasos.length - 1 && k !== 'neg') svg.append(s('line', { x1: x + bw * 0.68, x2: (i + 1) * bw + bw * 0.16, y1: y(acum), y2: y(acum), class: 'g-rej punteada' }));
+    const filas = pasos.map(([t, v, k], i) => {
+      let ini: number, fin: number;
+      if (k === 'ing') { ini = 0; fin = v; acum = v; } else if (k === 'cos') { ini = acum + v; fin = acum; acum += v; } else { ini = Math.min(0, v); fin = Math.max(0, v); }
+      const izq = (Math.max(0, ini) / tope2) * 100, ancho = Math.max(0.6, ((fin - Math.max(0, ini)) / tope2) * 100);
+      return h('li', { class: `pu-${k}`, style: `--i:${i}` },
+        h('span', { class: 'pu-t' }, t),
+        h('span', { class: 'pu-pista' }, h('i', { style: `left:${izq}%;width:${ancho}%`, title: `${t}: ${cop(v)}` }), k === 'cos' ? h('b', { class: 'pu-guia', style: `left:${izq}%` }) : null),
+        h('span', { class: 'pu-v mono' }, `${v < 0 ? '−' : ''}${cop(Math.abs(v))}`),
+        h('span', { class: 'pu-p mono' }, e.ingresos ? `${miles((Math.abs(v) / e.ingresos) * 100, 1)} %` : '—'));
     });
-    c.querySelector('[data-n-cascada]')!.replaceChildren(svg);
+    c.querySelector('[data-n-cascada]')!.replaceChildren(h('ol', { class: 'puente' }, filas),
+      h('p', { class: 'nota' }, 'Cada costo se resta de lo que queda; el porcentaje es sobre los ingresos del periodo.'));
     // margen por día
     const nd = Math.max(periodoN, 5);
     const d0 = inicioDia() - (nd - 1) * 864e5;
@@ -1355,7 +1352,7 @@ const vNegocio: Vista = {
       return { x0, partes: [['Costo', ed.costos], ['Margen', Math.max(0, ed.margen)]] as [string, number][] };
     });
     c.querySelector('[data-n-dias]')!.replaceChildren(barrasDia(porDia, cop, { Costo: 'var(--viz-neutro)', Margen: 'var(--viz-acento)' }),
-      h('div', { class: 'leyenda' }, h('span', { style: '--c:var(--viz-neutro)' }, h('i', {}), 'Costo variable'), h('span', { style: '--c:var(--viz-acento)' }, h('i', {}), 'Margen'), h('span', { class: 'leyenda-n' }, 'La barra completa son los ingresos del día.')));
+      h('div', { class: 'leyenda' }, h('span', { style: '--c:var(--viz-neutro)' }, h('i', {}), 'Costo variable'), h('span', { style: '--c:var(--viz-acento)' }, h('i', {}), 'Margen'), h('span', { class: 'leyenda-n' }, 'Costo variable + margen = ingresos del día.')));
     // por línea
     const maxL = Math.max(1, ...e.porLinea.map((x) => x.ingresos));
     c.querySelector('[data-n-lineas]')!.replaceChildren(h('ul', { class: 'neg-lineas' }, e.porLinea.map((x, i) => h('li', { style: `--c:${COLOR_LINEA[x.linea]};--i:${i}` },

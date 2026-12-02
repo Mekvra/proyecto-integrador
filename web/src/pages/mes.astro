@@ -1322,4 +1322,21 @@ const conectado = Boolean(mes.url && mes.anonKey);
     .traza { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--cream-16) transparent; }
     .traza > .m-card-t { position: sticky; top: -20px; z-index: 1; margin: -20px -22px 0; padding: 20px 22px 10px; background: var(--carbon); }
   }
+  /* puente de ingresos a margen */
+  .puente { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .puente li { display: grid; grid-template-columns: minmax(110px, 150px) minmax(0, 1fr) 86px 52px; align-items: center; gap: 12px; min-height: 34px; animation: mes-entra 500ms var(--ease-out-expo) both; animation-delay: calc(var(--i) * 50ms); }
+  .pu-t { color: var(--cream-70); font-size: 13px; }
+  .pu-ing .pu-t, .pu-mar .pu-t, .pu-neg .pu-t { color: var(--cream); font-weight: 500; }
+  .pu-pista { position: relative; height: 22px; border-radius: 6px; background: repeating-linear-gradient(90deg, var(--viz-rej) 0 1px, transparent 1px 25%); }
+  .pu-pista i { position: absolute; top: 0; bottom: 0; min-width: 3px; border-radius: 5px; }
+  .pu-ing .pu-pista i { background: var(--viz-acento); }
+  .pu-cos .pu-pista i { background: color-mix(in srgb, var(--viz-perdida) 55%, var(--viz-neutro)); }
+  .pu-mar .pu-pista i { background: var(--viz-pos); }
+  .pu-neg .pu-pista i { background: var(--viz-perdida); }
+  .pu-guia { position: absolute; top: -8px; bottom: -8px; width: 0; border-left: 1px dashed var(--viz-eje); }
+  .pu-v { color: var(--cream); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+  .pu-cos .pu-v { color: var(--cream-70); }
+  .pu-p { color: var(--granite); font-size: 11px; text-align: right; }
+  .puente li.pu-mar, .puente li.pu-neg { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--cream-08); }
+  @media (max-width: 560px) { .puente li { grid-template-columns: 1fr 76px; } .pu-pista { grid-column: 1 / -1; grid-row: 2; } .pu-p { display: none; } }
 </style>
