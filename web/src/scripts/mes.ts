@@ -1327,22 +1327,25 @@ const vNegocio: Vista = {
       kpiN('n-kwh', 'Energía', e.kwh, (n) => `${miles(n)} kWh`, cop(e.costoEnergia)),
       kpiN('n-agua', 'Agua', e.agua, (n) => `${miles(n, 0)} m³`, `${e.cips} limpiezas CIP`),
       nominaPeriodo(dias) != null ? kpiN('n-nom', 'Nómina del periodo', nominaPeriodo(dias), cop, `margen después de nómina ${cop(e.margen - (nominaPeriodo(dias) ?? 0))}`, e.margen - (nominaPeriodo(dias) ?? 0) >= 0 ? '' : 'k-falla') : null));
-    // puente de ingresos a margen (horizontal: cada costo se ve aunque sea pequeño)
-    const pasos: [string, number, string][] = [['Ingresos', e.ingresos, 'ing'], ['Leche cruda', -e.costoLeche, 'cos'], ['Insumos y empaque', -e.costoOtros, 'cos'], ['Energía', -e.costoEnergia, 'cos'], ['Gas', -e.costoGas, 'cos'], ['Agua y CIP', -e.costoAgua, 'cos'], ['Margen de contribución', e.margen, e.margen >= 0 ? 'mar' : 'neg']];
-    const tope2 = Math.max(1, e.ingresos);
-    let acum = 0;
-    const filas = pasos.map(([t, v, k], i) => {
-      let ini: number, fin: number;
-      if (k === 'ing') { ini = 0; fin = v; acum = v; } else if (k === 'cos') { ini = acum + v; fin = acum; acum += v; } else { ini = Math.min(0, v); fin = Math.max(0, v); }
-      const izq = (Math.max(0, ini) / tope2) * 100, ancho = Math.max(0.6, ((fin - Math.max(0, ini)) / tope2) * 100);
-      return h('li', { class: `pu-${k}`, style: `--i:${i}` },
-        h('span', { class: 'pu-t' }, t),
-        h('span', { class: 'pu-pista' }, h('i', { style: `left:${izq}%;width:${ancho}%`, title: `${t}: ${cop(v)}` }), k === 'cos' ? h('b', { class: 'pu-guia', style: `left:${izq}%` }) : null),
-        h('span', { class: 'pu-v mono' }, `${v < 0 ? '−' : ''}${cop(Math.abs(v))}`),
-        h('span', { class: 'pu-p mono' }, e.ingresos ? `${miles((Math.abs(v) / e.ingresos) * 100, 1)} %` : '—'));
-    });
-    c.querySelector('[data-n-cascada]')!.replaceChildren(h('ol', { class: 'puente' }, filas),
-      h('p', { class: 'nota' }, 'Cada costo se resta de lo que queda; el porcentaje es sobre los ingresos del periodo.'));
+    // de cada $100 que entran: una sola barra repartida en lo que se va en costos y lo que queda
+    const servicios = e.costoEnergia + e.costoGas + e.costoAgua;
+    const ing = Math.max(1, e.ingresos);
+    const partes: [string, number, string, string][] = [
+      ['Leche cruda', e.costoLeche, 'var(--rep-leche)', `${miles(e.lecheL)} L pagados a las fincas`],
+      ['Insumos y empaque', e.costoOtros, 'var(--rep-ins)', 'azúcar, cultivos, fruta, vasos, botellas, cajas'],
+      ['Energía, gas y agua', servicios, 'var(--rep-serv)', `energía ${cop(e.costoEnergia)} · gas ${cop(e.costoGas)} · agua ${cop(e.costoAgua)}`],
+      ['Margen de contribución', Math.max(0, e.margen), 'var(--viz-pos)', 'lo que queda para nómina, gastos fijos y utilidad'],
+    ];
+    const de100 = (v: number) => (v / ing) * 100;
+    c.querySelector('[data-n-cascada]')!.replaceChildren(h('div', { class: 'reparto' },
+      h('p', { class: 'rep-titular' }, 'De cada ', h('b', {}, '$100'), ' que vende la planta quedan ', h('b', { class: e.margen >= 0 ? 'pos' : 'neg' }, `$${miles(de100(e.margen), 0)}`), ' de margen.'),
+      h('div', { class: 'rep-barra', role: 'img', 'aria-label': partes.map(([t, v]) => `${t} ${miles(de100(v), 0)} %`).join(', ') },
+        partes.filter(([, v]) => v > 0).map(([t, v, col]) => h('i', { style: `flex:${v};--c:${col}`, title: `${t}: ${cop(v)} (${miles(de100(v), 1)} %)` }, de100(v) >= 8 ? h('span', {}, `$${miles(de100(v), 0)}`) : null))),
+      h('ul', { class: 'rep-lista' }, partes.map(([t, v, col, det]) => h('li', { style: `--c:${col}` },
+        h('i', {}), h('span', {}, h('b', {}, t), h('small', {}, det)),
+        h('span', { class: 'rep-100' }, h('b', {}, `$${miles(de100(v), de100(v) < 10 ? 1 : 0)}`), h('small', {}, 'de cada $100')),
+        h('span', { class: 'rep-v mono' }, cop(v))))),
+      h('p', { class: 'rep-total mono' }, `Ventas del periodo: ${cop(e.ingresos)}`)));
     // margen por día
     const nd = Math.max(periodoN, 5);
     const d0 = inicioDia() - (nd - 1) * 864e5;
