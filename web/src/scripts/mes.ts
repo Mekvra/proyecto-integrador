@@ -1323,7 +1323,7 @@ const vNegocio: Vista = {
           h('span', { class: 'ins-barra', title: `${pct(meta ? e.litros / meta : null)} de la meta de ${miles(meta)} L` }, h('i', { style: `width:${avance * 100}%` })),
           h('small', {}, `${pct(meta ? e.litros / meta : null)} de la meta`)),
         h('div', {}, h('span', {}, 'Ventas'), h('b', {}, cop(e.ingresos)), h('small', {}, 'producción liberada × precio')),
-        h('div', {}, h('span', {}, 'Pérdidas evitables'), h('b', { class: 'neg' }, cop(e.perdidas)), h('small', {}, `sobre todo ${causa.toLowerCase()}`)))));
+        h('div', {}, h('span', {}, 'Pérdidas evitables'), h('b', { class: 'neg' }, cop(e.perdidas)), h('small', {}, `sobre todo ${causa.charAt(0).toLowerCase()}${causa.slice(1)}`)))));
     c.querySelector('[data-n-kpi]')!.replaceChildren(h('div', { class: 'kpis grandes' },
       kpiN('n-ing', 'Ingresos', e.ingresos, cop, 'producción no retenida × precio', 'k-oee'),
       kpiN('n-cos', 'Costo variable', e.costos, cop, `${cop(e.litros ? e.costos / e.litros : null)} por litro`),
