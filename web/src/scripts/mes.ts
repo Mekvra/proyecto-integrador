@@ -1317,23 +1317,20 @@ const vNegocio: Vista = {
       h('div', { class: 'ins-txt' },
         h('span', { class: 'ins-et' }, h('i', {}), periodoN === 1 ? 'Resumen de hoy' : `Resumen · últimos ${periodoN} días`),
         h('h2', {}, 'Quedan ', h('b', { class: e.margen >= 0 ? 'pos' : 'neg' }, cop(e.margen)), ' de margen, el ', h('b', {}, pct(mPct)), ' de lo vendido.'),
-        h('p', {}, 'Es lo que sobra de las ventas después de pagar leche, insumos, energía, gas y agua.')),
-      h('div', { class: 'ins-datos' },
-        h('div', {}, h('span', {}, 'Producción'), h('b', {}, `${miles(e.litros)} L`),
-          h('span', { class: 'ins-barra', title: `${pct(meta ? e.litros / meta : null)} de la meta de ${miles(meta)} L` }, h('i', { style: `width:${avance * 100}%` })),
-          h('small', {}, `${pct(meta ? e.litros / meta : null)} de la meta`)),
-        h('div', {}, h('span', {}, 'Ventas'), h('b', {}, cop(e.ingresos)), h('small', {}, 'producción liberada × precio')),
-        h('div', {}, h('span', {}, 'Pérdidas evitables'), h('b', { class: 'neg' }, cop(e.perdidas)), h('small', {}, `sobre todo ${causa.charAt(0).toLowerCase()}${causa.slice(1)}`)))));
-    c.querySelector('[data-n-kpi]')!.replaceChildren(h('div', { class: 'kpis grandes' },
-      kpiN('n-ing', 'Ingresos', e.ingresos, cop, 'producción no retenida × precio', 'k-oee'),
-      kpiN('n-cos', 'Costo variable', e.costos, cop, `${cop(e.litros ? e.costos / e.litros : null)} por litro`),
-      kpiN('n-mar', 'Margen de contribución', e.margen, cop, `${pct(mPct)} de los ingresos`, e.margen >= 0 ? 'k-marcha' : 'k-falla'),
-      kpiN('n-per', 'Pérdidas evitables', e.perdidas, cop, 'paros, retenidos y energía en reposo', 'k-falla'),
-      kpiN('n-lit', 'Producción', e.litros, (n) => `${miles(n)} L`, `meta ${miles(meta)} L`),
-      kpiN('n-lec', 'Leche consumida', e.lecheL, (n) => `${miles(n)} L`, cop(e.costoLeche)),
-      kpiN('n-kwh', 'Energía', e.kwh, (n) => `${miles(n)} kWh`, cop(e.costoEnergia)),
-      kpiN('n-agua', 'Agua', e.agua, (n) => `${miles(n, 0)} m³`, `${e.cips} limpiezas CIP`),
-      nominaPeriodo(dias) != null ? kpiN('n-nom', 'Nómina del periodo', nominaPeriodo(dias), cop, `margen después de nómina ${cop(e.margen - (nominaPeriodo(dias) ?? 0))}`, e.margen - (nominaPeriodo(dias) ?? 0) >= 0 ? '' : 'k-falla') : null));
+        h('p', {}, 'Es lo que sobra de las ventas después de pagar leche, insumos, energía, gas y agua.'))));
+    const nomina = nominaPeriodo(dias);
+    c.querySelector('[data-n-kpi]')!.replaceChildren(
+      h('div', { class: 'kpi-grupo' }, h('h3', {}, 'Dinero del periodo'), h('div', { class: 'kpis grandes' },
+        kpiN('n-ing', 'Ventas', e.ingresos, cop, 'producción liberada × precio', 'k-oee'),
+        kpiN('n-cos', 'Costo variable', e.costos, cop, `${cop(e.litros ? e.costos / e.litros : null)} por litro producido`),
+        kpiN('n-mar', 'Margen de contribución', e.margen, cop, `${pct(mPct)} de las ventas`, e.margen >= 0 ? 'k-marcha' : 'k-falla'),
+        nomina != null ? kpiN('n-nom', 'Nómina del periodo', nomina, cop, `después de nómina quedan ${cop(e.margen - nomina)}`, e.margen - nomina >= 0 ? '' : 'k-falla') : null,
+        kpiN('n-per', 'Pérdidas evitables', e.perdidas, cop, `paros, lotes retenidos y equipos encendidos sin producir`, 'k-falla'))),
+      h('div', { class: 'kpi-grupo' }, h('h3', {}, 'Planta y consumos'), h('div', { class: 'kpis grandes' },
+        kpiCaja('Producción', h('b', {}, `${miles(e.litros)} L`), h('span', { class: 'kpi-meta' }, h('span', { class: 'ins-barra' }, h('i', { style: `width:${Math.min(100, meta ? (e.litros / meta) * 100 : 0)}%` })), `${pct(meta ? e.litros / meta : null)} de la meta de ${miles(meta)} L`), '', { icono: 'fabrica' }),
+        kpiN('n-lec', 'Leche cruda usada', e.lecheL, (n) => `${miles(n)} L`, `cuesta ${cop(e.costoLeche)}`),
+        kpiN('n-kwh', 'Energía', e.kwh, (n) => `${miles(n)} kWh`, `cuesta ${cop(e.costoEnergia)}`),
+        kpiN('n-agua', 'Agua', e.agua, (n) => `${miles(n, 0)} m³`, `${e.cips} limpiezas CIP`))));
     // a dónde va cada peso vendido: dona con el margen al centro y leyenda corta
     const ing = Math.max(1, e.ingresos);
     const partes: [string, number, string][] = [

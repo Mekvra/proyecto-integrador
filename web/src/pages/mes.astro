@@ -1405,4 +1405,10 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .ins-barra i { display: block; height: 100%; border-radius: 99px; background: var(--viz-pos); }
   @media (max-width: 1100px) { .insight { grid-template-columns: 1fr; } }
   @media (max-width: 560px) { .insight { padding: 20px; } .ins-datos { grid-template-columns: 1fr; gap: 12px; } .ins-datos > div { padding: 0 0 0 14px; } }
+  /* indicadores agrupados con título */
+  [data-n-kpi] { display: grid; gap: 18px; }
+  .kpi-grupo { display: grid; gap: 10px; }
+  .kpi-grupo > h3 { margin: 0 0 0 4px; color: var(--granite); font-size: 13px; font-weight: 500; }
+  .kpi-meta { display: grid; gap: 4px; }
+  .insight { grid-template-columns: 1fr; }
 </style>
