@@ -1226,6 +1226,7 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .riel-btn:hover { background: var(--cream-08); color: var(--cream); }
   .riel-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .side-pie { position: relative; }
+  .mes-side { z-index: 30; }
   .yo-btn { position: relative; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
   .yo-btn .avatar { width: 38px; height: 38px; transition: box-shadow 180ms var(--ease-switch); }
   .yo-btn:hover .avatar, .yo-btn[aria-expanded='true'] .avatar { box-shadow: 0 0 0 3px var(--cream-12); }
@@ -1244,6 +1245,7 @@ const conectado = Boolean(mes.url && mes.anonKey);
     .mes-side { width: 96px; align-items: center; gap: 6px; padding: 12px 8px 10px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
     .mes-side::-webkit-scrollbar { display: none; }
     html[data-app] .mes-side { top: 0; height: 100vh; }
+    .mes-side { z-index: 30; }
     .side-marca { justify-content: center; padding: 0; border: 0; }
     .side-marca > div { display: none; }
     .side-marca > svg { width: 44px; height: 44px; padding: 9px; border-radius: 14px; background: var(--cream); color: var(--carbon); box-shadow: var(--sombra-tarjeta); }
