@@ -1273,7 +1273,7 @@ const conectado = Boolean(mes.url && mes.anonKey);
     .side-menu a[aria-current] .m-ico { background: var(--cream); color: var(--carbon); }
     .side-menu .m-t { white-space: nowrap; }
     .side-pie { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-    .yo-pop { right: 0; left: auto; top: calc(100% + 8px); }
+    .yo-pop { position: fixed; right: 16px; left: auto; top: 64px; bottom: auto; z-index: 80; }
   }
   /* ============ Trazabilidad: el panel nunca se sale de la pantalla ============ */
   .mes-main { overflow-x: clip; }
