@@ -1411,4 +1411,32 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .kpi-grupo > h3 { margin: 0 0 0 4px; color: var(--granite); font-size: 13px; font-weight: 500; }
   .kpi-meta { display: grid; gap: 4px; }
   .insight { grid-template-columns: 1fr; }
+  /* avisos emergentes de falla (uno por máquina, arriba a la derecha) */
+  .avisos-falla { position: fixed; z-index: 70; top: 76px; right: 20px; display: grid; gap: 10px; width: min(380px, calc(100vw - 32px)); pointer-events: none; }
+  .aviso-falla { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 16px 16px 16px 14px; border: 1px solid color-mix(in srgb, var(--viz-perdida) 35%, var(--cream-08)); border-radius: 16px; background: var(--carbon); box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.45), var(--sombra-tarjeta); pointer-events: auto; overflow: hidden; animation: af-entra 420ms var(--ease-out-expo) both; }
+  .aviso-falla::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--viz-perdida); }
+  .aviso-falla.sale { animation: af-sale 260ms var(--ease-switch) both; }
+  .aviso-falla.resuelta { border-color: color-mix(in srgb, var(--viz-pos) 35%, var(--cream-08)); }
+  .aviso-falla.resuelta::before { background: var(--viz-pos); }
+  .aviso-falla.resuelta .af-ico { background: color-mix(in srgb, var(--viz-pos) 14%, transparent); color: var(--viz-pos); animation: none; }
+  .aviso-falla.resuelta .af-et { color: var(--viz-pos); }
+  .af-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--viz-perdida) 13%, transparent); color: var(--viz-perdida); animation: af-pulso 1.6s ease-in-out infinite; }
+  .af-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .af-cuerpo { display: grid; gap: 3px; min-width: 0; padding-right: 18px; }
+  .af-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .af-et { color: var(--viz-perdida); font-size: 11.5px; font-weight: 600; letter-spacing: 0.2px; text-transform: uppercase; }
+  .af-t { color: var(--granite); font-size: 10.5px; }
+  .aviso-falla b { color: var(--cream); font-size: 15px; font-weight: 600; letter-spacing: -0.2px; }
+  .aviso-falla p { margin: 0; color: var(--cream-70); font-size: 13px; line-height: 1.4; }
+  .aviso-falla .af-ops { color: var(--granite); font-size: 12px; }
+  .af-btns { display: flex; gap: 8px; margin-top: 8px; }
+  .af-x { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 8px; background: transparent; color: var(--granite); font-size: 18px; line-height: 1; cursor: pointer; }
+  .af-x:hover { background: var(--cream-08); color: var(--cream); }
+  .pop-escritorio { width: 100%; margin-top: 6px; padding: 9px 10px; border: 1px dashed var(--cream-16); border-radius: 10px; background: transparent; color: var(--cream-70); font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
+  .pop-escritorio:hover { border-color: var(--cream-24, var(--cream-16)); color: var(--cream); }
+  @keyframes af-entra { from { opacity: 0; transform: translateX(24px) scale(0.98); } }
+  @keyframes af-sale { to { opacity: 0; transform: translateX(24px); } }
+  @keyframes af-pulso { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--viz-perdida) 12%, transparent); } }
+  @media (prefers-reduced-motion: reduce) { .aviso-falla, .aviso-falla.sale, .af-ico { animation: none; } }
+  @media (max-width: 560px) { .avisos-falla { top: auto; bottom: 16px; right: 16px; } }
 </style>

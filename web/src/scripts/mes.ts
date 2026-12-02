@@ -293,6 +293,11 @@ function aplicar(t: string, pl: any) {
   } else {
     const n = pl.new;
     const i = D[t].findIndex((r) => r[pk] === n[pk]);
+    if (t === 'maquinas') {
+      const antes = i >= 0 ? D[t][i].estado : '';
+      if (n.estado === 'Falla' && antes !== 'Falla') setTimeout(() => avisoFalla(n), 0);
+      if (n.estado !== 'Falla' && antes === 'Falla') setTimeout(() => fallaResuelta(n), 0);
+    }
     if (i >= 0) D[t][i] = n;
     else if (ASC.has(t)) D[t].push(n);
     else D[t].unshift(n);
@@ -2390,7 +2395,7 @@ function alertas(): Alerta[] {
   const atr = D.pedidos.filter(atrasado);
   if (atr.length && ir('pedidos', 'tablero')) out.push({ t: atr.length === 1 ? '1 pedido atrasado' : `${atr.length} pedidos atrasados`, d: atr.slice(0, 3).map((p) => cliente(p.cliente)).join(' · '), vista: ir('pedidos', 'tablero'), malo: true });
   const fallas = D.maquinas.filter((m) => m.estado === 'Falla');
-  if (fallas.length && ir('mantenimiento', 'planta')) out.push({ t: fallas.length === 1 ? '1 máquina en falla' : `${fallas.length} máquinas en falla`, d: fallas.map((m) => `${m.codigo} ${m.nombre}`).slice(0, 3).join(' · '), vista: ir('mantenimiento', 'planta'), malo: true });
+  if (ir('mantenimiento', 'planta')) fallas.forEach((m) => out.push({ t: `Falla · ${m.codigo} ${m.nombre}`, d: `${m.linea} · ${m.causa || 'sin causa'} · hace ${dur(Date.now() - Date.parse(m.desde))}`, vista: ir('mantenimiento', 'planta'), malo: true }));
   const ret = D.lotes.filter((l) => l.estado === 'Retenido' && Date.parse(l.creado ?? l.inicio ?? '') >= inicioDia());
   if (ret.length && ir('lotes', 'calidad')) out.push({ t: ret.length === 1 ? '1 lote retenido hoy' : `${ret.length} lotes retenidos hoy`, d: ret.slice(0, 3).map((l) => l.codigo).join(' · '), vista: ir('lotes', 'calidad'), malo: false });
   const bajos = D.materiales.filter((m) => Number(m.stock) < Number(m.minimo));
@@ -2410,7 +2415,8 @@ function pintarAlertas() {
   n.hidden = !al.length;
   n.textContent = String(al.length);
   raiz.querySelector('[data-alertas-pop]')!.replaceChildren(h('div', { class: 'pop-cab' }, h('b', {}, 'Alertas'), h('span', { class: 'mono' }, al.length ? `${al.length} activas` : 'sin novedades')),
-    al.length ? h('ul', {}, al.map((a) => h('li', {}, h('a', { href: `#${a.vista}` }, h('span', { class: `pop-punto${a.malo ? ' malo' : ''}` }), h('span', {}, h('b', {}, a.t), h('small', {}, a.d)))))) : h('p', { class: 'pop-vacio' }, 'Todo en orden por ahora.'));
+    al.length ? h('ul', {}, al.map((a) => h('li', {}, h('a', { href: `#${a.vista}` }, h('span', { class: `pop-punto${a.malo ? ' malo' : ''}` }), h('span', {}, h('b', {}, a.t), h('small', {}, a.d)))))) : h('p', { class: 'pop-vacio' }, 'Todo en orden por ahora.'),
+    'Notification' in window && Notification.permission === 'default' && recibeFallas() ? h('button', { type: 'button', class: 'pop-escritorio', onclick: () => Notification.requestPermission().then(() => pintarAlertas()) }, 'Avisarme también en el escritorio cuando falle una máquina') : null);
   raiz.querySelectorAll<HTMLElement>('[data-cuenta]').forEach((e) => {
     const k = CUENTAS[e.dataset.cuenta!]?.() ?? 0;
     e.textContent = k ? String(k) : '';
@@ -2473,6 +2479,73 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('click', (e) => { if (!(e.target as Element).closest('.campana-caja')) popAbrir(alertasPop, false, campana); });
 
+// ---------------------------------------------------------------- avisos emergentes de falla
+// Le llegan a quien responde por la máquina: operarios de esa línea, mantenimiento, supervisión y jefatura de planta.
+function lineaPropia() {
+  const p = D.perfiles.find((x) => x.id === yo);
+  const emp = D.empleados.find((e) => e.codigo === p?.empleado || e.id === p?.empleado);
+  const cod = emp?.puesto || miMaquina;
+  const m = D.maquinas.find((x) => String(cod).startsWith(x.codigo) || x.codigo === cod);
+  return m?.linea ?? '';
+}
+function recibeFallas(m?: Fila) {
+  if (['Mantenimiento', 'Supervisor', 'Jefe de planta', 'Administrador'].includes(rolVista) || (pleno && rolVista === miRol)) return true;
+  if (rolVista === 'Operario') return !m || !lineaPropia() || m.linea === lineaPropia();
+  return false;
+}
+const avisos = h('div', { class: 'avisos-falla', 'aria-live': 'assertive' });
+raiz.append(avisos);
+function sonar() {
+  try {
+    const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    [0, 0.18].forEach((t, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = i ? 660 : 880;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.16);
+      o.connect(g).connect(ctx.destination);
+      o.start(ctx.currentTime + t);
+      o.stop(ctx.currentTime + t + 0.18);
+    });
+  } catch { /* sin audio */ }
+}
+function cerrarAviso(el: HTMLElement) {
+  el.classList.add('sale');
+  setTimeout(() => el.remove(), 260);
+}
+function avisoFalla(m: Fila) {
+  if (pantallaApp.hidden || !recibeFallas(m)) return;
+  avisos.querySelector(`[data-aviso-m="${m.codigo}"]`)?.remove();
+  const ops = D.empleados.filter((e) => (e.puesto === m.codigo || String(m.codigo).startsWith(e.puesto ?? '~')) && e.turno === turnoDe().nombre).map((e) => e.nombre);
+  const atender = ['Mantenimiento', 'Jefe de planta', 'Supervisor', 'Administrador'].includes(rolVista) || pleno;
+  const el: HTMLElement = h('article', { class: 'aviso-falla', 'data-aviso-m': m.codigo, role: 'alert' },
+    h('div', { class: 'af-ico', 'aria-hidden': 'true' }, s('svg', { viewBox: '0 0 24 24' }, s('path', { d: 'M12 4l9 16H3zM12 10v4M12 17v.5' }))),
+    h('div', { class: 'af-cuerpo' },
+      h('div', { class: 'af-cab' }, h('span', { class: 'af-et' }, 'Falla de máquina'), h('span', { class: 'af-t mono', 'data-desde': m.desde }, 'ahora')),
+      h('b', {}, `${m.codigo} · ${m.nombre}`),
+      h('p', {}, `${m.linea}${m.etapa ? ` · ${m.etapa}` : ''} · ${m.causa || 'causa por confirmar'}`),
+      ops.length ? h('p', { class: 'af-ops' }, `A cargo: ${ops.join(', ')}`) : null,
+      h('div', { class: 'af-btns' },
+        h('button', { type: 'button', class: 'm-btn mini', onclick: () => { abrirMaquina(m.codigo); cerrarAviso(el); } }, 'Ver máquina'),
+        atender ? h('button', { type: 'button', class: 'm-btn mini sec', onclick: () => { cambiarEstado(m.codigo, 'Mantenimiento', 'Correctivo'); cerrarAviso(el); } }, 'Atender') : null)),
+    h('button', { type: 'button', class: 'af-x', 'aria-label': 'Cerrar aviso', onclick: () => cerrarAviso(el) }, '×'));
+  avisos.prepend(el);
+  [...avisos.children].slice(3).forEach((x) => cerrarAviso(x as HTMLElement));
+  sonar();
+  pintarAlertas();
+  if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+    try { new Notification(`Falla · ${m.codigo} ${m.nombre}`, { body: `${m.linea} · ${m.causa || 'causa por confirmar'}`, tag: `falla-${m.codigo}` }); } catch { /* sin notificación */ }
+  }
+}
+function fallaResuelta(m: Fila) {
+  const el = avisos.querySelector<HTMLElement>(`[data-aviso-m="${m.codigo}"]`);
+  if (!el) return;
+  el.classList.add('resuelta');
+  el.querySelector('.af-et')!.textContent = `Atendida · ${m.estado}`;
+  setTimeout(() => cerrarAviso(el), 6000);
+}
+
 // ---------------------------------------------------------------- reloj y tiempo real
 function pulsoVivo() {
   const p = raiz.querySelector('.top-estado [data-live]');
@@ -2526,6 +2599,8 @@ async function entrar(uid: string) {
   pintarMenu();
   pintarSim();
   irA(location.hash.slice(1) || (esMekvra() ? 'consola' : INICIO[miRol] ?? 'planta'));
+  // las fallas que ya están abiertas al entrar también se avisan
+  setTimeout(() => D.maquinas.filter((m) => m.estado === 'Falla').forEach(avisoFalla), 900);
   const canal = sb!.channel('mes-planta');
   TABLAS.filter((t) => !SIN_VIVO.has(t)).forEach((t) => canal.on('postgres_changes', { event: '*', schema: 'public', table: t }, (pl) => aplicar(t, pl)));
   canal.subscribe((estado) => {
