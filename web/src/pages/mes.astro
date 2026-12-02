@@ -1286,4 +1286,29 @@ const conectado = Boolean(mes.url && mes.anonKey);
     .side-pie { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
     .yo-pop { right: 0; left: auto; top: calc(100% + 8px); }
   }
+  /* ============ Trazabilidad: el panel nunca se sale de la pantalla ============ */
+  .mes-main { overflow-x: clip; }
+  @media (min-width: 1181px) { .lotes-grid { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); gap: 16px; } }
+  .lotes-grid > * { min-width: 0; }
+  .traza { min-width: 0; overflow: hidden; overflow-wrap: anywhere; }
+  .traza-cab { flex-wrap: wrap; }
+  .traza-cab > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .traza-cab b { overflow-wrap: anywhere; }
+  .traza .cadena { grid-template-columns: repeat(9, minmax(0, 1fr)); margin: 2px 0 0; }
+  .traza .cadena li i { width: 12px; height: 12px; }
+  .traza .cadena li::before { top: 5.5px; }
+  .traza .cadena .mono { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cadena-res { margin: -4px 0 0; color: var(--granite); font-size: 12.5px; line-height: 1.5; }
+  .cadena-res b { color: var(--cream); font-weight: 500; }
+  .traza-pasos { padding-left: 16px; }
+  .traza-pasos > li > div { min-width: 0; }
+  .traza .chip { white-space: nowrap; }
+  .traza dl, .traza table { max-width: 100%; }
+  @media (min-width: 1181px) and (max-width: 1280px) { .lotes-grid { grid-template-columns: minmax(0, 1fr) 300px; } }
+  .piramide .pc { display: none; }
+  @media (min-width: 961px) {
+    .piramide li { width: calc(58% + var(--i) * 14%); }
+    .piramide button .pc { display: inline; font-size: 9px; }
+    .piramide button b { display: none; }
+  }
 </style>

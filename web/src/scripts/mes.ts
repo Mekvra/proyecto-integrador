@@ -137,10 +137,10 @@ const lineaDe = (producto: string) => (producto.startsWith('Y') ? 'Yogurts' : pr
 const PRODUCTOS_TODOS = Object.values(PRODUCTOS).flat();
 // Pirámide ISA-95 del portal
 const NIVELES = [
-  { n: 4, t: 'Negocio · ERP', roles: ['Gerencia', 'Planeación', 'Comercial', 'Compras', 'Finanzas', 'Talento humano'], quien: 'Gerencia, planeación, comercial, compras, finanzas y talento humano' },
-  { n: 3, t: 'Gestión de planta · MES', roles: ['Jefe de planta'], quien: 'Jefe de producción' },
-  { n: 3, t: 'Operaciones · MES', roles: ['Supervisor', 'Calidad', 'Mantenimiento'], quien: 'Supervisión, calidad y mantenimiento' },
-  { n: 2, t: 'Piso de planta', roles: ['Operario'], quien: 'Operarios' },
+  { n: 4, c: 'Negocio', t: 'Negocio · ERP', roles: ['Gerencia', 'Planeación', 'Comercial', 'Compras', 'Finanzas', 'Talento humano'], quien: 'Gerencia, planeación, comercial, compras, finanzas y talento humano' },
+  { n: 3, c: 'Gestión', t: 'Gestión de planta · MES', roles: ['Jefe de planta'], quien: 'Jefe de producción' },
+  { n: 3, c: 'Operación', t: 'Operaciones · MES', roles: ['Supervisor', 'Calidad', 'Mantenimiento'], quien: 'Supervisión, calidad y mantenimiento' },
+  { n: 2, c: 'Piso', t: 'Piso de planta', roles: ['Operario'], quien: 'Operarios' },
 ];
 type Modulo = 'erp' | 'mes' | 'mekvra';
 const MODULOS: Record<Modulo, { t: string; sub: string }> = {
@@ -1014,13 +1014,17 @@ function trazar(l: Fila) {
     ['Finca', ok(!!r)], ['Recepción', ok(!!r)], ['Pasteurización', ok(!!r)], ['Orden', ok(!!o)], ['Producción', ok(ev.length > 0 || !!o)],
     ['Lote', 'hecho'], ['Calidad', ok(pruebas.length > 0)], [l.estado === 'Retenido' ? 'Retenido' : 'Liberado', l.estado === 'Liberado' ? 'hecho' : l.estado === 'Retenido' ? 'malo' : ''],
     ['Cliente', ok(destinos.some((p) => ['Despachado', 'Facturado'].includes(p.estado)))],
-  ].map(([t, c], i) => h('li', { class: c, style: `--i:${i}` }, h('i', {}), h('span', { class: 'mono' }, t))));
+  ].map(([t, c], i) => h('li', { class: c, style: `--i:${i}`, title: t }, h('i', {}), h('span', { class: 'mono' }, t))));
+  const etapas = [...cadena.children] as HTMLElement[];
+  const hechas = etapas.filter((e) => e.classList.contains('hecho')).length;
+  const falta = etapas.filter((e) => !e.classList.contains('hecho')).map((e) => e.title);
+  const resumenCadena = h('p', { class: 'cadena-res' }, h('b', {}, `${hechas} de ${etapas.length} etapas`), falta.length ? ` · falta: ${falta.join(', ')}` : ' · completa, de la finca al cliente');
   const paso = (t: string, ...kids: Kid[]) => h('li', {}, h('span', { class: 'mono gold' }, t), h('div', {}, ...kids));
   cont.querySelector('[data-l-traza]')?.replaceChildren(
     h('h3', { class: 'm-card-t mono' }, 'Trazabilidad del lote'),
     h('div', { class: 'traza-cab' }, h('b', { class: 'mono' }, l.codigo), h('span', {}, tagSim(l), chipLote(l.estado))),
     h('p', { class: 'sub' }, `${l.producto} · ${miles(l.litros)} L · ${fecha(l.creado)}`),
-    cadena,
+    cadena, resumenCadena,
     h('ol', { class: 'traza-pasos' },
       paso('Leche cruda', r ? [h('b', {}, r.codigo), ` · ${r.proveedor}`, h('div', { class: 'sub' }, `${miles(r.litros)} L · ${r.temperatura} °C · acidez ${r.acidez} % · grasa ${r.grasa} % · antibióticos ${r.antibioticos}`)] : 'Sin recepción asociada'),
       paso('Pasteurización', r ? `U122 · HTST 75 °C / 15 s, desvío bajo 72 °C (PCC-2) · cisterna ${r.codigo}` : '—'),
@@ -2309,7 +2313,7 @@ function pintarPiramide() {
     h('ol', {}, NIVELES.map((n, i) => {
       const activo = rolVista === 'Administrador' || n.roles.includes(rolVista);
       return h('li', { class: activo ? 'activo' : '', style: `--i:${i}`, title: n.quien },
-        h('button', { type: 'button', disabled: !pleno, onclick: () => verComo(n.roles[0]) }, h('b', { class: 'mono' }, `N${n.n}`), h('span', {}, n.t)));
+        h('button', { type: 'button', disabled: !pleno, onclick: () => verComo(n.roles[0]) }, h('b', { class: 'mono' }, `N${n.n}`), h('span', {}, n.t), h('span', { class: 'pc' }, n.c)));
     })));
 }
 function verComo(rol: string) {
