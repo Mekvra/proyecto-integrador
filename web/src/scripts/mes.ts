@@ -2583,7 +2583,7 @@ const vGemelo: Vista = {
       h('section', { class: 'm-card b-3' }, gmCab('Seguridad', 'Puertas, paro y guardas'), h('div', { 'data-gm-seg': '' })),
       h('section', { class: 'm-card b-6' }, gmCab('Sensores', '27 señales del PLC · encendido = 1'), h('div', { 'data-gm-sen': '' })),
       h('section', { class: 'm-card b-6' }, gmCab('Actuadores y pasos', 'Lo que el PLC manda a mover'), h('div', { 'data-gm-act': '' })),
-      h('section', { class: 'm-card b-6' }, gmCab('Robot ABB', 'Ejes en NX (grados) y tomas de caja'), h('div', { 'data-gm-rob': '' })),
+      h('section', { class: 'm-card b-6' }, gmCab('Robot ABB', 'Ejes en NX, tomas de caja y lo que manda RobotStudio'), h('div', { 'data-gm-rob': '' })),
       h('section', { class: 'm-card b-6' }, gmCab('Ejes', 'Posición medida (máximo una vez cada 500 ms)'), h('div', { 'data-gm-ejes': '' })),
       h('section', { class: 'm-card b-7' }, gmCab('Todos los tags', 'MEVKRA/NX/<tag> · retenidos', h('div', { class: 'gm-buscar' }, (() => {
         const i = inp('gm-buscar', { type: 'search', placeholder: 'Filtrar tag' }) as HTMLInputElement;
@@ -2659,7 +2659,19 @@ const vGemelo: Vista = {
     q('[data-gm-rob]')!.replaceChildren(h('ul', { class: 'gm-ejes' }, GM_ROBOT.map(([t, mn, mx]) => {
       const v = gmN(t);
       return h('li', {}, h('span', {}, t.replace('Robot_', '').replace('_NX', '')), h('span', { class: 'gm-pista' }, v == null ? null : h('i', { style: `left:${((v - mn) / (mx - mn)) * 100}%` })), h('b', { class: 'mono' }, v == null ? '—' : `${miles(v, 1)}°`));
-    })), h('ul', { class: 'gm-luces tres' }, ['Sensor_Robot_U311', 'Sensor_Robot_U312', 'Sensor_Robot_U313'].map((t, i) => h('li', { class: gmB(t) ? 'on' : gmV(t) ? '' : 'nd' }, h('i', {}), ['Caja en toma U311 (vasos)', 'Caja en toma U312 (botellas)', 'Caja en toma U313 (potes)'][i]))));
+    })), h('ul', { class: 'gm-luces tres' }, ['Sensor_Robot_U311', 'Sensor_Robot_U312', 'Sensor_Robot_U313'].map((t, i) => h('li', { class: gmB(t) ? 'on' : gmV(t) ? '' : 'nd' }, h('i', {}), ['Caja en toma U311 (vasos)', 'Caja en toma U312 (botellas)', 'Caja en toma U313 (potes)'][i]))),
+      // lo que publica RobotStudio (portátil 2) en APM_ROBOT/#
+      (() => {
+        const ap = (k: string) => GM.v.get(`APM_ROBOT/${k}`);
+        const ult = Math.max(0, ...[...GM.v.entries()].filter(([k, x]) => k.startsWith('APM_ROBOT/') && !x.r).map(([, x]) => x.t));
+        const pinza = ap('Gripper');
+        return h('div', { class: 'gm-rs' },
+          h('div', { class: 'gm-rs-cab' }, h('b', {}, 'Desde RobotStudio'), h('span', { class: `gm-chip${ult && Date.now() - ult < 5000 ? ' ok' : ''}` }, ult && Date.now() - ult < 5000 ? [h('i', {}), 'en vivo'] : ult ? `hace ${dur(Date.now() - ult)}` : 'APM_ROBOT/#')),
+          h('ul', { class: 'gm-pasos' },
+            ['J1', 'J2', 'J3', 'J4'].map((j) => h('li', {}, h('span', {}, j === 'J4' ? 'J4 · muñeca' : j), h('b', { class: 'mono' }, ap(j) ? `${miles(Number(ap(j)!.v), 1)}°` : '—'))),
+            h('li', { class: pinza && gmSi(pinza.v) ? 'gm-on' : '' }, h('span', {}, 'Pinza'), h('b', {}, pinza ? (gmSi(pinza.v) ? 'Cerrada' : 'Abierta') : '—')),
+            ([['ESTIBA_VAS', 'Estiba vasos'], ['ESTIBA_BOT', 'Estiba botellas'], ['POT', 'Potes']] as [string, string][]).map(([k, t]) => h('li', {}, h('span', {}, t), h('b', { class: 'mono' }, ap(k)?.v ?? '—')))));
+      })());
     // ejes
     q('[data-gm-ejes]')!.replaceChildren(h('ul', { class: 'gm-pasos dos' }, GM_EJES.map((t) => h('li', {}, h('span', {}, gmNombre(t).replace(' Posicion', '')), h('b', { class: 'mono' }, gmN(t) == null ? '—' : miles(gmN(t)!, 1))))));
     // todos los tags
