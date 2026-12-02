@@ -80,9 +80,7 @@ const conectado = Boolean(mes.url && mes.anonKey);
     <div class="mes-app" data-vista="app" hidden>
       <aside class="mes-side">
         <div class="side-marca" data-marca></div>
-        <div class="mod-tabs" data-modulos role="group" aria-label="Sistema"></div>
         <nav class="side-menu" data-menu aria-label="Ventanas del portal"></nav>
-        <div class="piramide" data-piramide></div>
         <div class="side-pie">
           <button class="riel-btn" type="button" data-tema-riel aria-label="Cambiar tema" title="Cambiar tema">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
@@ -100,6 +98,7 @@ const conectado = Boolean(mes.url && mes.anonKey);
               <span class="mono">Ver como</span>
               <select></select>
             </label>
+            <div class="piramide" data-piramide></div>
             <a class="yo-link" href="../">← Volver a la página de Mekvra</a>
             <button class="m-btn sec mini" type="button" data-salir>Cerrar sesión</button>
           </div>
@@ -108,6 +107,7 @@ const conectado = Boolean(mes.url && mes.anonKey);
 
       <div class="mes-main">
         <div class="top-fila">
+          <div class="mod-tabs" data-modulos role="group" aria-label="Sistema"></div>
           <div class="buscador" data-buscador>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4-4"></path></svg>
             <input type="search" data-buscar placeholder="Buscar ventana, pedido o lote" aria-label="Buscar en el portal" autocomplete="off" />
@@ -1105,13 +1105,13 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .bento .nota { margin: 0; color: var(--granite); font-size: 12px; }
 
   /* tira de indicadores: una sola tarjeta dividida */
-  .kpis.tira { gap: 0; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); border: 1px solid var(--cream-08); border-radius: 16px; background: var(--carbon); box-shadow: var(--sombra-tarjeta); overflow: hidden; }
-  .kpis.tira .kpi { border: 0; border-radius: 0; background: transparent; box-shadow: -1px 0 0 var(--cream-08); padding: 18px 22px; }
-  .kpis.tira .kpi:hover { translate: none; background: color-mix(in srgb, var(--cream) 2%, transparent); }
-  .kpis.tira .kpi b { font-size: 28px; }
-  .kpis.tira .kpi-cab { margin-bottom: 6px; }
-  .kpis.tira .kpi-ico { width: 26px; height: 26px; border-radius: 8px; }
-  .kpis.tira .kpi-ico svg { width: 14px; height: 14px; }
+  .kpis.franja { gap: 0; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); border: 1px solid var(--cream-08); border-radius: 16px; background: var(--carbon); box-shadow: var(--sombra-tarjeta); overflow: hidden; }
+  .kpis.franja .kpi { border: 0; border-radius: 0; background: transparent; box-shadow: -1px 0 0 var(--cream-08); padding: 18px 22px; }
+  .kpis.franja .kpi:hover { translate: none; background: color-mix(in srgb, var(--cream) 2%, transparent); }
+  .kpis.franja .kpi b { font-size: 28px; }
+  .kpis.franja .kpi-cab { margin-bottom: 6px; }
+  .kpis.franja .kpi-ico { width: 26px; height: 26px; border-radius: 8px; }
+  .kpis.franja .kpi-ico svg { width: 14px; height: 14px; }
 
   /* medidor */
   .med-caja { position: relative; width: min(100%, 300px); margin: 4px auto 0; }
@@ -1193,11 +1193,11 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .mes .m-card { gap: 16px; padding: 20px 22px; border: 1px solid var(--cream-08); border-radius: 16px; background: var(--carbon); box-shadow: var(--sombra-tarjeta); }
   .mes .m-card-t, .mes .m-card-t.mono { margin: 0; color: var(--cream); font-family: var(--sans); font-size: 15px; font-weight: 500; letter-spacing: -0.2px; text-transform: none; }
   details.m-card > summary::before { color: var(--granite); }
-  .mes .kpis:not(.mini):not(.tira) { gap: 0; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); border: 1px solid var(--cream-08); border-radius: 16px; background: var(--carbon); box-shadow: var(--sombra-tarjeta); overflow: hidden; }
-  .mes .kpis:not(.mini):not(.tira) .kpi { border: 0; border-radius: 0; background: transparent; box-shadow: -1px 0 0 var(--cream-08), 0 -1px 0 var(--cream-08); padding: 18px 22px; }
-  .mes .kpis:not(.mini):not(.tira) .kpi:hover { translate: none; background: color-mix(in srgb, var(--cream) 2%, transparent); }
-  .mes .kpis:not(.mini):not(.tira) .kpi-spark { height: 34px; }
-  .mes .kpis:not(.mini):not(.tira) .k-oee { background: linear-gradient(180deg, color-mix(in srgb, var(--viz-acento) 6%, transparent), transparent 75%); }
+  .mes .kpis:not(.mini):not(.franja) { gap: 0; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); border: 1px solid var(--cream-08); border-radius: 16px; background: var(--carbon); box-shadow: var(--sombra-tarjeta); overflow: hidden; }
+  .mes .kpis:not(.mini):not(.franja) .kpi { border: 0; border-radius: 0; background: transparent; box-shadow: -1px 0 0 var(--cream-08), 0 -1px 0 var(--cream-08); padding: 18px 22px; }
+  .mes .kpis:not(.mini):not(.franja) .kpi:hover { translate: none; background: color-mix(in srgb, var(--cream) 2%, transparent); }
+  .mes .kpis:not(.mini):not(.franja) .kpi-spark { height: 34px; }
+  .mes .kpis:not(.mini):not(.franja) .k-oee { background: linear-gradient(180deg, color-mix(in srgb, var(--viz-acento) 6%, transparent), transparent 75%); }
   .m-card .kpis:not(.mini) { box-shadow: none; }
   .m-tabla { border: 1px solid var(--cream-08); border-radius: 16px; box-shadow: var(--sombra-tarjeta); }
   .m-card .m-tabla { border: 0; border-radius: 0; box-shadow: none; background: transparent; margin: 0 -8px; }
@@ -1250,10 +1250,6 @@ const conectado = Boolean(mes.url && mes.anonKey);
     .side-marca > svg .ll-gota { fill: none; stroke: currentColor; stroke-width: 2; }
     .side-marca > svg .ll-monte { stroke: currentColor; stroke-width: 2; }
     .side-marca > svg .mk-m { fill: currentColor; }
-    .mod-tabs { grid-auto-flow: row; width: 100%; gap: 2px; padding: 3px; border-color: var(--cream-08); border-radius: 12px; background: color-mix(in srgb, var(--cream) 3%, transparent); }
-    .mod-btn { justify-items: center; padding: 6px 2px; border-radius: 9px; }
-    .mod-btn small { display: none; }
-    .mod-btn b { font-size: 11px; letter-spacing: 0.3px; }
     .side-menu { width: 100%; gap: 0; }
     .side-menu .grupo { gap: 4px; padding: 7px 0; }
     .side-menu .grupo + .grupo { border-top: 1px solid var(--cream-08); }
@@ -1267,13 +1263,6 @@ const conectado = Boolean(mes.url && mes.anonKey);
     .side-menu a[aria-current] .m-ico { background: var(--cream); color: var(--carbon); box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.5); }
     .side-menu svg, .side-menu a[aria-current] svg, .mes-app[data-modulo='erp'] .side-menu a[aria-current] svg { width: 19px; height: 19px; color: inherit; }
     .side-menu .m-t { flex: none; max-width: 80px; overflow: visible; white-space: normal; text-overflow: clip; hyphens: manual; }
-    .piramide { width: 100%; padding: 0; gap: 0; }
-    .piramide > .mono { display: none; }
-    .piramide ol { gap: 2px; }
-    .piramide li { width: calc(46% + var(--i) * 15%); }
-    .piramide button { min-height: 16px; padding: 1px 2px; font-size: 9px; }
-    .piramide button span { display: none; }
-    .piramide b { font-size: 9px; }
     .side-pie { display: grid; justify-items: center; gap: 8px; width: 100%; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--cream-08); }
     .yo-pop { left: calc(100% + 14px); top: auto; bottom: 0; }
   }
@@ -1305,10 +1294,16 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .traza .chip { white-space: nowrap; }
   .traza dl, .traza table { max-width: 100%; }
   @media (min-width: 1181px) and (max-width: 1280px) { .lotes-grid { grid-template-columns: minmax(0, 1fr) 300px; } }
-  .piramide .pc { display: none; }
-  @media (min-width: 961px) {
-    .piramide li { width: calc(58% + var(--i) * 14%); }
-    .piramide button .pc { display: inline; font-size: 9px; }
-    .piramide button b { display: none; }
+  /* cambio de sistema en la barra superior; pirámide dentro del menú de la cuenta */
+  .top-fila .mod-tabs { display: inline-flex; flex: none; gap: 2px; padding: 3px; border: 1px solid var(--cream-08); border-radius: 12px; background: var(--carbon); box-shadow: var(--sombra-tarjeta); }
+  .top-fila .mod-btn { display: flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 9px; }
+  .top-fila .mod-btn small { font-size: 10px; }
+  .top-fila .mod-btn[aria-pressed='true'] { background: var(--cream-08); }
+  .top-fila .buscador { margin-right: auto; }
+  .yo-pop .piramide { padding: 4px 0 0; }
+  .yo-pop .piramide li { width: calc(52% + var(--i) * 16%); }
+  @media (max-width: 960px) {
+    .top-fila { flex-wrap: wrap; }
+    .top-fila .mod-btn small { display: none; }
   }
 </style>

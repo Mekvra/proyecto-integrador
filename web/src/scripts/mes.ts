@@ -1033,7 +1033,7 @@ function trazar(l: Fila) {
         const es = ev.filter((e) => e.maquina === mq);
         const marcha = es.filter((e) => e.estado === 'En marcha').reduce((x, e) => x + ((e.fin ? Date.parse(e.fin) : Date.now()) - Date.parse(e.inicio)), 0);
         const fallas = es.filter((e) => e.estado === 'Falla').length;
-        return h('li', {}, `${mq} · ${dur(marcha)} en marcha${fallas ? ` · ${fallas} fallas durante la orden` : ''}`);
+        return h('li', {}, `${mq} · ${dur(marcha)} en marcha${fallas ? ` · ${fallas} ${fallas === 1 ? 'falla' : 'fallas'} durante la orden` : ''}`);
       })) : 'Sin eventos de máquina con esta orden'),
       paso('Registro', `${fecha(l.creado)} · ${nombre(l.autor)}`, l.nota ? h('div', { class: 'sub' }, l.nota) : null),
       paso('Personal a cargo', operariosDe(o).length ? operariosDe(o).map((e) => h('div', {}, h('b', {}, e.nombre), h('span', { class: 'sub' }, ` · ${e.cargo} · ${e.puesto}`))) : 'Sin asignación registrada'),
@@ -1473,7 +1473,7 @@ function medidor(frac: number | null, sub: string) {
     const largo = i % 11 === 0 ? 0 : 7;
     svg.append(s('line', { x1: cx + (r1 + largo) * c2, y1: cy - (r1 + largo) * s2, x2: cx + r2 * c2, y2: cy - r2 * s2, class: frac != null && i / n <= frac + 1e-9 ? 'med-on' : 'med-off' }));
   }
-  return h('div', { class: 'med-caja' }, svg, h('div', { class: 'med-centro' }, h('b', {}, frac == null ? '—' : miles(frac * 100, 0), h('small', {}, frac == null ? '' : '%')), h('span', { class: 'mono' }, sub)));
+  return h('div', { class: 'med-caja' }, svg, h('div', { class: 'med-centro' }, h('b', {}, frac == null ? '—' : miles(frac * 100, frac < 1 && frac > 0.95 ? 1 : 0), h('small', {}, frac == null ? '' : '%')), h('span', { class: 'mono' }, sub)));
 }
 // columnas segmentadas (embudo): cada columna son rayitas llenas hasta el valor
 function columnas(datos: [string, number, number][]) {
@@ -1539,7 +1539,7 @@ const vTablero: Vista = {
         bajos.length ? h('li', {}, h('span', { class: 'pop-punto' }), bajos.length === 1 ? '1 material bajo el mínimo' : `${bajos.length} materiales bajo el mínimo`) : null) : null,
       h('div', { class: 'lec-btns' }, h('a', { class: 'm-btn mini', href: '#pedidos' }, nAt ? `Revisar ${nAt === 1 ? 'el pedido' : `${nAt} pedidos`}` : 'Ver pedidos'),
         bajos.length ? h('a', { class: 'm-btn mini sec', href: '#inventario' }, 'Inventario') : null));
-    c.querySelector('[data-tb-kpi]')!.replaceChildren(h('div', { class: 'kpis tira' },
+    c.querySelector('[data-tb-kpi]')!.replaceChildren(h('div', { class: 'kpis franja' },
       kpiN('tb-v', 'Ventas facturadas', ventas, cop, `${miles(fact.length)} facturas`, '',
         { icono: 'dinero', delta: hayPrev ? variacion(ventas, ventasEn(pa, pb)) : null, antes: hayPrev ? cop(ventasEn(pa, pb)) : '' }),
       kpiN('tb-a', 'Pedidos abiertos', abiertos.length, (n) => String(Math.round(n)), cop(abiertos.reduce((x, p) => x + Number(p.valor), 0)) + ' por entregar', '', { icono: 'pedido' }),
