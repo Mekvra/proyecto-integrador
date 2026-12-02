@@ -1307,4 +1307,10 @@ const conectado = Boolean(mes.url && mes.anonKey);
     .top-fila { flex-wrap: wrap; }
     .top-fila .mod-btn small { display: none; }
   }
+  /* franjas de indicadores: sin huecos cuando hay muchos (la fila incompleta se reparte el ancho) */
+  .mes .kpis:not(.mini) { display: flex; flex-wrap: wrap; }
+  .mes .kpis:not(.mini) > .kpi { flex: 1 1 170px; min-width: 0; }
+  .mes .kpis:not(.mini) .kpi b { font-size: clamp(22px, 1.9vw, 28px); white-space: nowrap; }
+  .mes .kpis.mini { display: flex; flex-wrap: wrap; }
+  .mes .kpis.mini > .kpi { flex: 1 1 130px; min-width: 0; }
 </style>
