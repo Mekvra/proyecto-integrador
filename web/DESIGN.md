@@ -374,3 +374,4 @@ Debajo de los indicadores, barras horizontales apiladas con el uso de cada equip
 - Cifras en una sola tarjeta dividida por líneas finas (tira), no en cajas sueltas.
 - Listas de documentos: filas dentro de una tarjeta; tipo y acción en pastillas.
 - Portal: barra superior con buscador (Ctrl K), estado en pastillas y campana de alertas; saludo bajo el título; contadores en el menú; tablero en cuadrícula de 12 columnas (bento).
+- Menú lateral tipo riel (PC ≥ 1140 px en la página, ≥ 961 px en el portal): 92–96 px de ancho, ícono en una pastilla de 46 × 32 con el nombre debajo (10.5 px), la página actual en pastilla de tinta invertida, contadores en burbuja sobre el ícono, divisiones finas entre grupos, tema y usuario abajo. En celular se conserva la barra superior. Con sesión iniciada, el portal ocupa toda la pantalla (sin la barra ni el pie del sitio).

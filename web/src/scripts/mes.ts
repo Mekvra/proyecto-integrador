@@ -2245,6 +2245,12 @@ const INICIO: Record<string, string> = {
   Operario: 'turno', Supervisor: 'planta', Calidad: 'calidad', Mantenimiento: 'mantenimiento', 'Jefe de planta': 'indicadores',
   Planeación: 'planeacion', Gerencia: 'tablero', Comercial: 'pedidos', Compras: 'compras', Finanzas: 'finanzas', 'Talento humano': 'personal', Administrador: 'planta',
 };
+// nombre corto para el riel lateral (el título completo queda en el encabezado y en el tooltip)
+const CORTO: Record<string, string> = {
+  tablero: 'Tablero', pedidos: 'Pedidos', planeacion: 'Planeación', compras: 'Compras', inventario: 'Inventario', finanzas: 'Costos',
+  personal: 'Personal', usuarios: 'Accesos', integracion: 'Integración', planta: 'Planta', turno: 'Mi turno', ordenes: 'Órdenes',
+  cuadrilla: 'Cuadrilla', lotes: 'Lotes', calidad: 'Calidad', mantenimiento: 'Manteni­miento', indicadores: 'OEE', archivos: 'Archivos', consola: 'Consola',
+};
 const ORDEN_GRUPOS: Record<Modulo, string[]> = {
   erp: ['Gerencia', 'Comercial y logística', 'Abastecimiento', 'Finanzas y personas', 'Administración', 'Integración ISA-95'],
   mes: ['Piso de planta', 'Producción', 'Calidad y mantenimiento', 'Gestión de planta', 'Integración ISA-95'],
@@ -2271,8 +2277,10 @@ function pintarMenu() {
   const grupos = ORDEN_GRUPOS[modulo].filter((g) => vs.some((v) => v.grupo === g));
   menu.replaceChildren(...grupos.map((g) => h('div', { class: 'grupo' }, h('span', { class: 'mono' }, g),
     vs.filter((v) => v.grupo === g).map((v) => h('a', { href: `#${v.id}`, 'aria-current': vista?.id === v.id ? 'page' : null },
-      s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: ICONOS[v.id] ?? ICONOS.negocio })), h('span', { class: 'm-t' }, v.titulo),
-      h('span', { class: 'm-n mono', 'data-cuenta': v.id }))))));
+      h('span', { class: 'm-ico' }, s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: ICONOS[v.id] ?? ICONOS.negocio })),
+        h('span', { class: 'm-n mono', 'data-cuenta': v.id })),
+      h('span', { class: 'm-t' }, CORTO[v.id] ?? v.titulo))))));
+  menu.querySelectorAll('a').forEach((a) => a.setAttribute('title', VISTAS.find((v) => `#${v.id}` === a.getAttribute('href'))?.titulo ?? ''));
   pintarAlertas();
   pintarMarca();
   pintarPiramide();
@@ -2350,6 +2358,11 @@ function pintarUsuario() {
     s2.value = rolVista;
   }
 }
+raiz.querySelector('[data-tema-riel]')!.addEventListener('click', () => document.querySelector<HTMLElement>('header [data-tema]')?.click());
+const yoBtn = raiz.querySelector<HTMLElement>('[data-yo]')!;
+const yoPop = raiz.querySelector<HTMLElement>('[data-yo-pop]')!;
+yoBtn.addEventListener('click', (e) => { e.stopPropagation(); yoPop.hidden = !yoPop.hidden; yoBtn.setAttribute('aria-expanded', String(!yoPop.hidden)); });
+document.addEventListener('click', (e) => { if (!(e.target as Element).closest('.side-pie')) { yoPop.hidden = true; yoBtn.setAttribute('aria-expanded', 'false'); } });
 raiz.querySelector<HTMLSelectElement>('[data-como] select')!.addEventListener('change', (e) => verComo((e.target as HTMLSelectElement).value));
 function pintarSim() {
   const sim = D.simulacion[0];
@@ -2488,6 +2501,7 @@ async function entrar(uid: string) {
   yo = uid;
   pantallaLogin.hidden = true;
   pantallaApp.hidden = false;
+  document.documentElement.setAttribute('data-app', '');
   cont.replaceChildren(h('div', { class: 'cargando' }, h('span', { class: 'pulse', 'data-live': '' }), h('span', { class: 'mono' }, 'Conectando con la planta…')));
   await Promise.all([...TABLAS, 'archivos'].map(cargar));
   const yoP = D.perfiles.find((p) => p.id === yo);

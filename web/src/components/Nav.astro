@@ -1,5 +1,6 @@
 ---
 import Lockup from './Lockup.astro';
+import Monogram from './Monogram.astro';
 import sitio from '../data/sitio.json';
 import { PAGINAS, url } from '../lib/paginas';
 
@@ -8,20 +9,36 @@ interface Props {
 }
 const { actual = 'inicio' } = Astro.props;
 // Cada sección es una página: el menú lleva a su dirección y marca la página actual.
-const links = PAGINAS.map((p) => ({ href: url(p.slug), label: p.label, actual: p.slug === actual }));
+const links = PAGINAS.map((p) => ({ href: url(p.slug), slug: p.slug, label: p.label, actual: p.slug === actual }));
+// Íconos del riel lateral (PC ancho): trazo de 1.7, 24 × 24.
+const ICO: Record<string, string> = {
+  inicio: 'M4 11l8-7l8 7v9h-5v-6H9v6H4z',
+  empresa: 'M4 21V5l8-2v18M12 8l8 3v10M8 8v.5M8 12v.5M8 16v.5M16 13v.5M16 17v.5M2 21h20',
+  automatizacion: 'M6 20h12M9 20v-4l-3-5l4-6l3 1M10 5a2 2 0 1 0 0 .1M13 6l5 2l-1 4M17 12a2 2 0 1 0 0 .1',
+  proceso: 'M5 6a2 2 0 1 0 0 .1M5 8v8M5 18a2 2 0 1 0 0 .1M7 6h5a3 3 0 0 1 3 3v6M19 18a2 2 0 1 0 0 .1M15 15l2 2M17 18h-4',
+  arquitectura: 'M12 3l9 5l-9 5l-9-5zM3 13l9 5l9-5M3 17l9 5l9-5',
+  evidencias: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  simulacion: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5',
+  planeacion: 'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 14h3M8 17h6',
+  modulos: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  equipo: 'M7 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM17 9a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM2 20c0-3 2-5 5-5s5 2 5 5M12 20c0-3 2-5 5-5s5 2 5 5',
+  mes: 'M3 4h18v12H3zM8 20h8M12 16v4M7 12l3-3l2 2l4-4',
+};
 ---
 
 <header class="nav" data-nav>
   <span class="progreso" aria-hidden="true"></span>
   <div class="nav-inner">
     <a class="nav-home" href={url('inicio')} aria-label="Inicio"><Lockup badge={false} /></a>
+    <a class="riel-marca" href={url('inicio')} aria-label="Mekvra S.A.S · Inicio"><Monogram size={26} /></a>
     <nav aria-label="Secciones">
       <ul>
         {
-          links.filter((l) => l.label !== 'Inicio').map((l) => (
-            <li>
-              <a href={l.href} aria-current={l.actual ? 'page' : undefined}>
-                {l.label}
+          links.map((l) => (
+            <li class={l.slug === 'inicio' ? 'solo-riel' : undefined}>
+              <a href={l.href} aria-current={l.actual ? 'page' : undefined} title={l.label}>
+                <span class="r-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={ICO[l.slug]} /></svg></span>
+                <span class="r-t">{l.label}</span>
               </a>
             </li>
           ))
@@ -390,11 +407,91 @@ const links = PAGINAS.map((p) => ({ href: url(p.slug), label: p.label, actual: p
       filter: none;
     }
   }
+  /* Riel lateral en PC ancho (≥ 1140 px): ícono con el nombre debajo, como el portal ERP · MES. */
+  .riel-marca, .r-ico, .solo-riel { display: none; }
+  @media (min-width: 1140px) {
+    :global(body) { padding-left: 92px; }
+    :global(html[data-app] body) { padding-left: 0; }
+    .nav {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 92px;
+      border-bottom: 0;
+      border-right: 1px solid var(--cream-08);
+      background: var(--carbon);
+    }
+    .nav[data-hidden] { transform: none; }
+    .nav[data-scrolled], .nav[data-open] { border-bottom-color: transparent; }
+    .progreso { inset: 0 -1px 0 auto; width: 2px; height: auto; background: linear-gradient(180deg, var(--gold-60), var(--gold)); transform-origin: top; transform: scaleY(0); }
+    @keyframes progreso-v { to { transform: scaleY(1); } }
+    @supports (animation-timeline: scroll()) {
+      .progreso { animation-name: progreso-v; }
+    }
+    .nav-inner {
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      max-width: none;
+      height: 100%;
+      min-height: 0;
+      margin: 0;
+      padding: 16px 8px 14px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .nav-home, .nav-inner > :global(.lockup) { display: none; }
+    .riel-marca {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      flex: none;
+      border-radius: 14px;
+      background: var(--black);
+      border: 1px solid var(--cream-08);
+      box-shadow: var(--sombra-tarjeta);
+      transition: border-color 180ms var(--ease-switch);
+    }
+    .riel-marca:hover { border-color: var(--gold-60); }
+    .nav-inner > nav { flex: none; width: 100%; justify-content: center; }
+    .nav-inner > nav ul { flex-direction: column; gap: 6px; width: 100%; }
+    .solo-riel { display: list-item; }
+    .nav-inner > nav a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 0 3px;
+      color: var(--granite);
+      font-size: 10.5px;
+      line-height: 1.2;
+      text-align: center;
+      white-space: normal;
+    }
+    .r-ico {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 32px;
+      border-radius: 11px;
+      color: var(--cream-70);
+      transition: background-color 180ms var(--ease-switch), color 180ms var(--ease-switch);
+    }
+    .r-ico svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-inner > nav a:hover { color: var(--cream); }
+    .nav-inner > nav a:hover .r-ico { background: var(--cream-08); color: var(--cream); }
+    .nav-inner > nav a[aria-current='page'] { color: var(--cream); font-weight: 500; }
+    .nav-inner > nav a[aria-current='page'] .r-ico { background: var(--cream); color: var(--carbon); box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.5); }
+    .tema-btn { margin: auto 0 0; width: 40px; height: 40px; border-radius: 12px; }
+    .tema-btn:hover { background: var(--cream-08); color: var(--cream); }
+  }
 </style>
 
 <script>
   const nav = document.querySelector<HTMLElement>('[data-nav]')!;
   const root = document.documentElement;
+  // En PC ancho la barra es un riel lateral: no ocupa alto arriba.
+  const riel = window.matchMedia('(min-width: 1140px)');
 
   // --- Barra que se esconde al bajar y aparece al subir (como en X) ---
   const THRESHOLD = 8; // px de movimiento antes de reaccionar (evita parpadeos)
@@ -405,7 +502,7 @@ const links = PAGINAS.map((p) => ({ href: url(p.slug), label: p.label, actual: p
     if (nav.hasAttribute('data-hidden') === hidden) return;
     nav.toggleAttribute('data-hidden', hidden);
     // Las pestañas fijas de la página se acomodan debajo de la barra cuando está visible.
-    root.style.setProperty('--nav-offset', hidden ? '0px' : `${nav.offsetHeight}px`);
+    root.style.setProperty('--nav-offset', hidden || riel.matches ? '0px' : `${nav.offsetHeight}px`);
   }
 
   function update() {
@@ -435,7 +532,9 @@ const links = PAGINAS.map((p) => ({ href: url(p.slug), label: p.label, actual: p
   );
   // Si alguien navega con teclado, la barra aparece al recibir el foco.
   nav.addEventListener('focusin', () => setHidden(false));
-  root.style.setProperty('--nav-offset', `${nav.offsetHeight}px`);
+  const fijarOffset = () => root.style.setProperty('--nav-offset', riel.matches ? '0px' : `${nav.offsetHeight}px`);
+  fijarOffset();
+  riel.addEventListener('change', fijarOffset);
   update();
 
   // --- Tema claro / oscuro ---
