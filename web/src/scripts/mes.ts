@@ -2550,7 +2550,7 @@ function verComo(rol: string) {
   const s2 = raiz.querySelector<HTMLSelectElement>('[data-como] select');
   if (s2) s2.value = rol;
   const ini = esMekvra() && rol === miRol ? 'consola' : INICIO[rolVista] ?? 'planta';
-  modulo = VISTAS.find((v) => v.id === ini)?.mod ?? 'mes';
+  modulo = ini === 'inicio' ? (ROLES_ERP.includes(rol) ? 'erp' : 'mes') : VISTAS.find((v) => v.id === ini)?.mod ?? 'mes';
   pintarMenu();
   irA(ini);
   aviso(rolVista === miRol ? 'Vista normal.' : `Viendo el portal como ${rolVista}. Los permisos reales siguen siendo los tuyos.`);
@@ -2827,7 +2827,7 @@ async function entrar(uid: string) {
   miEmpresa = yoP?.empresa ?? 'Lácteos Altos de Teusacá';
   pleno = Boolean(yoP?.pleno) || miRol === 'Administrador';
   rolVista = miRol;
-  modulo = esMekvra() ? 'mekvra' : VISTAS.find((v) => v.id === INICIO[miRol])?.mod ?? 'mes';
+  modulo = esMekvra() ? 'mekvra' : ROLES_ERP.includes(miRol) ? 'erp' : 'mes';
   pintarUsuario();
   pintarMenu();
   pintarSim();
