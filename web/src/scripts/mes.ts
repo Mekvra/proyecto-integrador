@@ -1299,7 +1299,7 @@ const vNegocio: Vista = {
       h('p', { class: 'nota mono' }, 'Pesos colombianos con la producción y los consumos que el MES reporta al ERP y los precios supuestos de abajo (editables por finanzas).')),
       h('div', { 'data-n-resumen': '' }),
       h('div', { 'data-n-kpi': '' }),
-      h('div', { class: 'dos' }, tarjeta('De ingresos a margen', h('div', { 'data-n-cascada': '' })), tarjeta('Margen por día', h('div', { 'data-n-dias': '' }))),
+      h('div', { class: 'dos' }, tarjeta('A dónde va cada peso vendido', h('div', { 'data-n-cascada': '' })), tarjeta('Margen por día', h('div', { 'data-n-dias': '' }))),
       h('div', { class: 'dos' }, tarjeta('Ingresos y margen por línea', h('div', { 'data-n-lineas': '' })), tarjeta('Dónde se pierde la plata', h('div', { 'data-n-perd': '' }))),
       tarjeta('Consumos e intensidad', h('div', { 'data-n-cons': '' })),
       h('details', { class: 'm-card' }, h('summary', { class: 'm-card-t mono' }, 'Supuestos de precios y costos'), h('div', { 'data-n-param': '' })));
@@ -1327,25 +1327,28 @@ const vNegocio: Vista = {
       kpiN('n-kwh', 'Energía', e.kwh, (n) => `${miles(n)} kWh`, cop(e.costoEnergia)),
       kpiN('n-agua', 'Agua', e.agua, (n) => `${miles(n, 0)} m³`, `${e.cips} limpiezas CIP`),
       nominaPeriodo(dias) != null ? kpiN('n-nom', 'Nómina del periodo', nominaPeriodo(dias), cop, `margen después de nómina ${cop(e.margen - (nominaPeriodo(dias) ?? 0))}`, e.margen - (nominaPeriodo(dias) ?? 0) >= 0 ? '' : 'k-falla') : null));
-    // de cada $100 que entran: una sola barra repartida en lo que se va en costos y lo que queda
-    const servicios = e.costoEnergia + e.costoGas + e.costoAgua;
+    // a dónde va cada peso vendido: dona con el margen al centro y leyenda corta
     const ing = Math.max(1, e.ingresos);
-    const partes: [string, number, string, string][] = [
-      ['Leche cruda', e.costoLeche, 'var(--rep-leche)', `${miles(e.lecheL)} L pagados a las fincas`],
-      ['Insumos y empaque', e.costoOtros, 'var(--rep-ins)', 'azúcar, cultivos, fruta, vasos, botellas, cajas'],
-      ['Energía, gas y agua', servicios, 'var(--rep-serv)', `energía ${cop(e.costoEnergia)} · gas ${cop(e.costoGas)} · agua ${cop(e.costoAgua)}`],
-      ['Margen de contribución', Math.max(0, e.margen), 'var(--viz-pos)', 'lo que queda para nómina, gastos fijos y utilidad'],
+    const partes: [string, number, string][] = [
+      ['Leche cruda', e.costoLeche, 'var(--rep-leche)'],
+      ['Insumos y empaque', e.costoOtros, 'var(--rep-ins)'],
+      ['Energía, gas y agua', e.costoEnergia + e.costoGas + e.costoAgua, 'var(--rep-serv)'],
+      ['Margen', Math.max(0, e.margen), 'var(--viz-pos)'],
     ];
-    const de100 = (v: number) => (v / ing) * 100;
-    c.querySelector('[data-n-cascada]')!.replaceChildren(h('div', { class: 'reparto' },
-      h('p', { class: 'rep-titular' }, 'De cada ', h('b', {}, '$100'), ' que vende la planta quedan ', h('b', { class: e.margen >= 0 ? 'pos' : 'neg' }, `$${miles(de100(e.margen), 0)}`), ' de margen.'),
-      h('div', { class: 'rep-barra', role: 'img', 'aria-label': partes.map(([t, v]) => `${t} ${miles(de100(v), 0)} %`).join(', ') },
-        partes.filter(([, v]) => v > 0).map(([t, v, col]) => h('i', { style: `flex:${v};--c:${col}`, title: `${t}: ${cop(v)} (${miles(de100(v), 1)} %)` }, de100(v) >= 8 ? h('span', {}, `$${miles(de100(v), 0)}`) : null))),
-      h('ul', { class: 'rep-lista' }, partes.map(([t, v, col, det]) => h('li', { style: `--c:${col}` },
-        h('i', {}), h('span', {}, h('b', {}, t), h('small', {}, det)),
-        h('span', { class: 'rep-100' }, h('b', {}, `$${miles(de100(v), de100(v) < 10 ? 1 : 0)}`), h('small', {}, 'de cada $100')),
-        h('span', { class: 'rep-v mono' }, cop(v))))),
-      h('p', { class: 'rep-total mono' }, `Ventas del periodo: ${cop(e.ingresos)}`)));
+    const R = 54, C = 2 * Math.PI * R, hueco = 2.5;
+    let off = 0;
+    const dona = s('svg', { viewBox: '0 0 140 140', class: 'dona', role: 'img', 'aria-label': partes.map(([t, v]) => `${t} ${miles((v / ing) * 100, 0)} %`).join(', ') },
+      s('circle', { cx: 70, cy: 70, r: R, class: 'dona-fondo' }),
+      ...partes.filter(([, v]) => v > 0).map(([t, v, col]) => {
+        const largo = Math.max(0.5, (v / ing) * C - hueco);
+        const arco = s('circle', { cx: 70, cy: 70, r: R, style: `stroke:${col}`, 'stroke-dasharray': `${largo} ${C - largo}`, 'stroke-dashoffset': String(-off), transform: 'rotate(-90 70 70)' }, s('title', {}, `${t}: ${cop(v)} (${miles((v / ing) * 100, 1)} %)`));
+        off += (v / ing) * C;
+        return arco;
+      }));
+    c.querySelector('[data-n-cascada]')!.replaceChildren(h('div', { class: 'dona-caja' },
+      h('div', { class: 'dona-fig' }, dona, h('div', { class: 'dona-centro' }, h('b', { class: e.margen >= 0 ? '' : 'neg' }, pct(e.margen / ing)), h('span', {}, 'margen'))),
+      h('ul', { class: 'dona-ley' }, partes.map(([t, v, col]) => h('li', { style: `--c:${col}` }, h('i', {}), h('span', {}, t), h('b', {}, `${miles((v / ing) * 100, 0)} %`), h('small', { class: 'mono' }, cop(v)))),
+        h('li', { class: 'dona-total' }, h('span', {}, 'Ventas'), h('b', {}, cop(e.ingresos))))));
     // margen por día
     const nd = Math.max(periodoN, 5);
     const d0 = inicioDia() - (nd - 1) * 864e5;
