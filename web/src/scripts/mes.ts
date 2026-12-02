@@ -2446,6 +2446,7 @@ function datosInicio(rol: string) {
   }
   return { tarjetas, pend, foco, feed };
 }
+let pendInicio = 0;
 const vInicio: Vista = {
   id: 'inicio', mod: 'mes', titulo: 'Inicio', grupo: 'Mi día', roles: [...ROLES],
   montar(c) {
@@ -2459,6 +2460,8 @@ const vInicio: Vista = {
   refrescar() {
     const c = cont;
     const { tarjetas, pend, foco, feed } = datosInicio(rolVista);
+    pendInicio = pend.length;
+    pintarAlertas();
     c.querySelector('[data-in-cards]')!.replaceChildren(...tarjetas);
     c.querySelector('[data-in-foco]')!.replaceChildren(h('div', { class: 'card-cab' }, h('div', {}, h('h3', { class: 'card-t' }, foco.t), h('p', { class: 'card-s' }, foco.sub))), foco.nodo ?? vacio('Sin datos.'));
     c.querySelector('[data-in-pend]')!.replaceChildren(
@@ -2646,7 +2649,8 @@ function pintarAlertas() {
   const hr = new Date().getHours();
   const nombreCorto = String(p?.nombre ?? '').split(' ')[0];
   raiz.querySelector('[data-saludo]')!.replaceChildren(vista?.id === 'inicio' ? `${rolVista} · turno ${turnoDe().nombre.toLowerCase()} · ${new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}. ` : `${hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches'}${nombreCorto ? `, ${nombreCorto}` : ''}. `,
-    al.length ? h('span', {}, h('b', {}, al.length === 1 ? '1 cosa necesita' : `${al.length} cosas necesitan`), ' atención.') : 'Todo en orden por ahora.');
+    vista?.id === 'inicio' ? (pendInicio ? h('span', {}, h('b', {}, pendInicio === 1 ? '1 cosa te espera' : `${pendInicio} cosas te esperan`), ' hoy.') : 'Nada pendiente por ahora.')
+      : al.length ? h('span', {}, h('b', {}, al.length === 1 ? '1 cosa necesita' : `${al.length} cosas necesitan`), ' atención.') : 'Todo en orden por ahora.');
 }
 function popAbrir(pop: HTMLElement, abrir: boolean, btn?: HTMLElement) {
   pop.hidden = !abrir;
