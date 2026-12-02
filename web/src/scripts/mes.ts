@@ -2330,6 +2330,7 @@ function pintarPiramide() {
 }
 function verComo(rol: string) {
   rolVista = rol;
+  moduloAvisos = '';
   const s2 = raiz.querySelector<HTMLSelectElement>('[data-como] select');
   if (s2) s2.value = rol;
   const ini = esMekvra() && rol === miRol ? 'consola' : INICIO[rolVista] ?? 'planta';
@@ -2345,6 +2346,7 @@ function irA(id: string) {
   if (!enModulo(v, modulo)) modulo = v.mod;
   vista = v;
   pintarMenu();
+  sincronizarAvisos();
   tituloEl.textContent = v.titulo;
   grupoEl.replaceChildren(h('span', { class: `sis-chip ${modulo}` }, MODULOS[modulo].t), ` ${v.grupo}`);
   cont.replaceChildren();
@@ -2486,12 +2488,24 @@ function lineaPropia() {
   const emp = D.empleados.find((e) => e.codigo === p?.empleado || e.id === p?.empleado);
   const cod = emp?.puesto || miMaquina;
   const m = D.maquinas.find((x) => String(cod).startsWith(x.codigo) || x.codigo === cod);
-  return m?.linea ?? '';
+  return (emp?.linea && emp.linea !== 'Planta' ? emp.linea : '') || m?.linea || '';
 }
+// Solo en el MES y solo para quien responde por la máquina: mantenimiento y jefatura de planta (todas),
+// supervisor y operarios de esa línea, y el administrador del sistema. En el ERP no salen.
 function recibeFallas(m?: Fila) {
-  if (['Mantenimiento', 'Supervisor', 'Jefe de planta', 'Administrador'].includes(rolVista) || (pleno && rolVista === miRol)) return true;
-  if (rolVista === 'Operario') return !m || !lineaPropia() || m.linea === lineaPropia();
+  if (modulo !== 'mes') return false;
+  if (['Mantenimiento', 'Jefe de planta', 'Administrador'].includes(rolVista)) return true;
+  if (rolVista === 'Supervisor' || rolVista === 'Operario') return !m || !lineaPropia() || m.linea === lineaPropia();
   return false;
+}
+// al cambiar de sistema: fuera del MES se quitan los avisos; al volver se muestran las fallas abiertas
+let moduloAvisos = '';
+function sincronizarAvisos() {
+  if (modulo === moduloAvisos) return;
+  moduloAvisos = modulo;
+  avisos.replaceChildren();
+  if (modulo !== 'mes') return;
+  D.maquinas.filter((m) => m.estado === 'Falla').forEach((m) => avisoFalla(m, false));
 }
 const avisos = h('div', { class: 'avisos-falla', 'aria-live': 'assertive' });
 raiz.append(avisos);
@@ -2514,11 +2528,11 @@ function cerrarAviso(el: HTMLElement) {
   el.classList.add('sale');
   setTimeout(() => el.remove(), 260);
 }
-function avisoFalla(m: Fila) {
+function avisoFalla(m: Fila, conSonido = true) {
   if (pantallaApp.hidden || !recibeFallas(m)) return;
   avisos.querySelector(`[data-aviso-m="${m.codigo}"]`)?.remove();
   const ops = D.empleados.filter((e) => e.puesto && (e.puesto === m.codigo || String(m.codigo).startsWith(e.puesto)) && e.turno === turnoDe().nombre).map((e) => e.nombre);
-  const atender = ['Mantenimiento', 'Jefe de planta', 'Supervisor', 'Administrador'].includes(rolVista) || pleno;
+  const atender = ['Mantenimiento', 'Jefe de planta', 'Supervisor', 'Administrador'].includes(rolVista);
   const el: HTMLElement = h('article', { class: 'aviso-falla', 'data-aviso-m': m.codigo, role: 'alert' },
     h('div', { class: 'af-ico', 'aria-hidden': 'true' }, s('svg', { viewBox: '0 0 24 24' }, s('path', { d: 'M12 4l9 16H3zM12 10v4M12 17v.5' }))),
     h('div', { class: 'af-cuerpo' },
@@ -2532,7 +2546,7 @@ function avisoFalla(m: Fila) {
     h('button', { type: 'button', class: 'af-x', 'aria-label': 'Cerrar aviso', onclick: () => cerrarAviso(el) }, '×'));
   avisos.prepend(el);
   [...avisos.children].slice(3).forEach((x) => cerrarAviso(x as HTMLElement));
-  sonar();
+  if (conSonido) sonar();
   pintarAlertas();
   if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
     try { new Notification(`Falla · ${m.codigo} ${m.nombre}`, { body: `${m.linea} · ${m.causa || 'causa por confirmar'}`, tag: `falla-${m.codigo}` }); } catch { /* sin notificación */ }
@@ -2599,8 +2613,6 @@ async function entrar(uid: string) {
   pintarMenu();
   pintarSim();
   irA(location.hash.slice(1) || (esMekvra() ? 'consola' : INICIO[miRol] ?? 'planta'));
-  // las fallas que ya están abiertas al entrar también se avisan
-  setTimeout(() => D.maquinas.filter((m) => m.estado === 'Falla').forEach(avisoFalla), 900);
   const canal = sb!.channel('mes-planta');
   TABLAS.filter((t) => !SIN_VIVO.has(t)).forEach((t) => canal.on('postgres_changes', { event: '*', schema: 'public', table: t }, (pl) => aplicar(t, pl)));
   canal.subscribe((estado) => {
