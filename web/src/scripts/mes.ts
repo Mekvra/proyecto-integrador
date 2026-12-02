@@ -2515,7 +2515,8 @@ function modulosVisibles() {
 function pintarMenu() {
   const mods = modulosVisibles();
   if (!mods.includes(modulo)) modulo = mods[0] ?? 'mes';
-  raiz.querySelector('[data-modulos]')!.replaceChildren(...(mods.length > 1 && (pleno || esMekvra()) ? mods.map((m) => h('button', {
+  const propios = mods.filter((m) => visibles().some((v) => enModulo(v, m) && !['inicio', 'integracion', 'archivos'].includes(v.id)));
+  raiz.querySelector('[data-modulos]')!.replaceChildren(...(mods.length > 1 && (pleno || esMekvra() || propios.length > 1) ? mods.map((m) => h('button', {
     type: 'button', class: `mod-btn ${m}`, 'aria-pressed': String(m === modulo), onclick: () => cambiarModulo(m),
   }, h('b', {}, MODULOS[m].t), h('small', { class: 'mono' }, MODULOS[m].sub))) : []));
   const vs = visibles().filter((v) => enModulo(v, modulo));
@@ -2580,7 +2581,9 @@ function irA(id: string) {
   const yoN = String(D.perfiles.find((x) => x.id === yo)?.nombre ?? '').split(' ')[0];
   tituloEl.textContent = v.id === 'inicio' ? `${hr < 12 ? 'Buenos días' : hr < 19 ? 'Buenas tardes' : 'Buenas noches'}${yoN ? `, ${yoN}` : ''}` : v.titulo;
   raiz.querySelector('.mes-app')?.toggleAttribute('data-inicio', v.id === 'inicio');
-  grupoEl.replaceChildren(...(pleno || esMekvra() ? [h('span', { class: `sis-chip ${modulo}` }, MODULOS[modulo].t), ` ${v.grupo}`] : [v.grupo]));
+  const consulta = modulo === 'mes' && ROLES_ERP.includes(rolVista) && v.id !== 'inicio';
+  grupoEl.replaceChildren(...(pleno || esMekvra() || raiz.querySelector('[data-modulos]')!.children.length ? [h('span', { class: `sis-chip ${modulo}` }, MODULOS[modulo].t), ` ${v.grupo}`] : [v.grupo]),
+    consulta ? h('span', { class: 'solo-consulta' }, 'Solo consulta') : null);
   cont.replaceChildren();
   acciones.replaceChildren();
   cont.classList.remove('entra');
