@@ -2517,7 +2517,7 @@ function cerrarAviso(el: HTMLElement) {
 function avisoFalla(m: Fila) {
   if (pantallaApp.hidden || !recibeFallas(m)) return;
   avisos.querySelector(`[data-aviso-m="${m.codigo}"]`)?.remove();
-  const ops = D.empleados.filter((e) => (e.puesto === m.codigo || String(m.codigo).startsWith(e.puesto ?? '~')) && e.turno === turnoDe().nombre).map((e) => e.nombre);
+  const ops = D.empleados.filter((e) => e.puesto && (e.puesto === m.codigo || String(m.codigo).startsWith(e.puesto)) && e.turno === turnoDe().nombre).map((e) => e.nombre);
   const atender = ['Mantenimiento', 'Jefe de planta', 'Supervisor', 'Administrador'].includes(rolVista) || pleno;
   const el: HTMLElement = h('article', { class: 'aviso-falla', 'data-aviso-m': m.codigo, role: 'alert' },
     h('div', { class: 'af-ico', 'aria-hidden': 'true' }, s('svg', { viewBox: '0 0 24 24' }, s('path', { d: 'M12 4l9 16H3zM12 10v4M12 17v.5' }))),
