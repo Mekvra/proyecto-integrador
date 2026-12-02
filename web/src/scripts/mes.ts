@@ -2573,7 +2573,8 @@ const vGemelo: Vista = {
     const est = (etq: string, val: string, sub: string, ok: boolean | null) => h('div', { class: `gm-est ${ok === true ? 'ok' : ok === false ? 'mal' : ''}` }, h('span', {}, h('i', {}), etq), h('b', {}, val), h('small', {}, sub));
     q('[data-gm-estado]')!.replaceChildren(h('div', { class: 'gm-franja' },
       est('Broker MQTT', brokerOk ? 'Conectado' : GM.estado.charAt(0).toUpperCase() + GM.estado.slice(1), GM.err || 'broker.hivemq.com · WebSocket seguro', brokerOk),
-      est('PLC de la línea', plc.estado ? (plcOn ? 'En línea' : plc.estado) : 'Sin dato', plc.t ? `reportó hace ${dur(ahora - Number(plc.t))}` : 'Estado_PLC', plc.estado ? plcOn : null),
+      // el gateway publica Estado_PLC cada 5 s: si el último tiene más de un minuto, el portátil 1 está apagado y lo que se ve es el valor retenido
+      (() => { const viejo = !plc.t || ahora - Number(plc.t) > 60000; return est('PLC de la línea', !plc.estado ? 'Sin dato' : viejo ? 'Sin señal' : plcOn ? 'En línea' : plc.estado, plc.t ? (viejo ? `último aviso hace ${dur(ahora - Number(plc.t))} (${plcOn ? 'en línea' : plc.estado})` : 'aviso cada 5 s') : 'Estado_PLC', !plc.estado ? null : viejo ? false : plcOn); })(),
       est('Línea de yogurts', gmV('Produciendo') ? (gmB('Produciendo') ? 'Produciendo' : 'Detenida') : 'Sin dato', `receta ${gmN('Receta_Activa') ?? '—'} cajas/h`, gmV('Produciendo') ? gmB('Produciendo') : null),
       est('Robot ABB', abb, gmV('Robot_Enlace_ABB') ? (gmB('Robot_Enlace_ABB') ? 'RobotStudio enviando ángulos' : 'sin ángulos hace más de 3 s') : 'MEVKRA/ABB/Estado', gmV('Robot_Enlace_ABB') ? gmB('Robot_Enlace_ABB') : null),
       est('Datos recibidos', miles(GM.v.size), ultimo ? `último cambio hace ${dur(ahora - ultimo)}` : GM.v.size ? 'solo valores retenidos' : 'esperando datos', GM.v.size ? true : null)));

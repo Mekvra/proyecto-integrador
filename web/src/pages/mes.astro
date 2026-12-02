@@ -1564,4 +1564,7 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .gm-log li.ret { opacity: 0.6; }
   @media (max-width: 1100px) { .gm-franja { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .gm-franja { grid-template-columns: 1fr; } .gm-bandas li { grid-template-columns: 10px 1fr 80px; } .gm-barra { display: none; } }
+  .gm-tabla td.mono, .gm-log .mono { text-transform: none; letter-spacing: 0; }
+  .gm-log li { grid-template-columns: 74px minmax(0, 1fr) auto; }
+  .gm-log li > span:first-child { white-space: nowrap; }
 </style>
