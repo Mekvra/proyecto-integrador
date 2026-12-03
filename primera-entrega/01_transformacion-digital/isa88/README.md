@@ -34,13 +34,13 @@ flowchart TD
 
 | Dato | Valor |
 |---|---|
-| Leche recibida | 150.000 L/día (acta del 9 de octubre de 2026) |
+| Leche recibida | 160.000 L/día (guía técnica del 1 de diciembre de 2026; el acta del 9 de octubre decía 150.000) |
 | Días de producción | 6 por semana |
 | Tamaño de lote | 10.000 L de leche estandarizada en las tres líneas |
 | Lotes por semana | 91: 35 de yogurts, 30 de quesos y 26 de leche UHT |
 | Leche por línea | Yogurts ≈ 58.300 L/día · quesos 50.000 L/día · leche UHT ≈ 43.300 L/día |
 | Referencias | 9: tres por línea |
-| Ampliación prevista | Contrato a un año para recibir 30.000 L/día más, destinados a yogurts o quesos |
+| Ampliación prevista | Contrato firmado para recibir 30.000 L/día más (190.000 L/día en total) y un silo nuevo de leche cruda de 30.000 L (propuesta, guía del 1 de diciembre de 2026) |
 
 ## Norma de referencia
 

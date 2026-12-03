@@ -1,6 +1,6 @@
 # Tronco común y líneas de producto (ISA-88)
 
-La planta arranca con un **tronco común** que recibe los 150.000 L/día de leche, la estandariza y la pasteuriza en continuo, y la deja en silos separados por línea. Cada línea toma un lote de leche base liberado de su silo, así que la trazabilidad queda encadenada desde la cisterna hasta el producto terminado.
+La planta arranca con un **tronco común** que recibe 160.000 L/día de leche (190.000 con el contrato firmado), la estandariza y la pasteuriza en continuo, y la deja en silos separados por línea. Cada línea toma un lote de leche base liberado de su silo, así que la trazabilidad queda encadenada desde la cisterna hasta el producto terminado.
 
 ```mermaid
 flowchart TB

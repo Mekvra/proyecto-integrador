@@ -221,7 +221,7 @@ Cada lote es de 10.000 L de U125A (entera y chocolate) o U125B (descremada). Ant
 
 ## 6. Fin de línea y limpieza
 
-**Fin de línea (U341 y U342).** Las cajas se arman a la salida de cada llenadora o empacadora y se paletizan a mano, con 2 operarios por línea; la envolvedora U342 envuelve las estibas. Yogurts y quesos van a cámara fría; la leche UHT va a bodega a temperatura ambiente.
+**Fin de línea (U341 y U342).** Las cajas se arman a la salida de cada llenadora o empacadora y se paletizan con la celda robotizada U341 (propuesta del 1 de diciembre de 2026; antes era manual, con 2 operarios por línea); la envolvedora U342 envuelve las estibas. Yogurts y quesos van a cámara fría; la leche UHT va a bodega a temperatura ambiente.
 
 **Limpieza (U901).** Es un procedimiento propio que se ejecuta entre lotes. El operador conecta el circuito con codos en el panel y elige el programa.
 
