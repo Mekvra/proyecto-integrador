@@ -2667,9 +2667,9 @@ function gaFerm() {
     svg.append(s('defs', {}, s('clipPath', { id: clip }, s('path', { d: `M${x},30 H${x + 130} V170 L${x + 65},205 L${x},170 Z` }))),
       gaReg(`liq:${p}`, s('rect', { x, y: 205, width: 130, height: 0, 'clip-path': `url(#${clip})`, class: `ga-yog ${p}` })),
       s('path', { d: `M${x},30 H${x + 130} V170 L${x + 65},205 L${x},170 Z`, class: 'ga-ferm-t' }),
-      gaReg(`agit:${p}`, s('g', { class: 'ga-agit', style: `transform-origin:${x + 65}px 120px` }, s('line', { x1: x + 65, y1: 20, x2: x + 65, y2: 150, class: 'ga-eje-l' }), s('line', { x1: x + 45, y1: 150, x2: x + 85, y2: 150, class: 'ga-eje-l' }))),
-      gaReg(`txt:${p}`, s('text', { x: x + 65, y: 95, class: 'ga-v', 'text-anchor': 'middle' }, '—')),
-      gaReg(`ph:${p}`, s('text', { x: x + 65, y: 118, class: 'ga-s', 'text-anchor': 'middle' }, '')),
+      gaReg(`agit:${p}`, s('g', { class: 'ga-agit', style: `transform-origin:${x + 28}px 120px` }, s('line', { x1: x + 28, y1: 20, x2: x + 28, y2: 150, class: 'ga-eje-l' }), s('line', { x1: x + 14, y1: 150, x2: x + 42, y2: 150, class: 'ga-eje-l' }))),
+      gaReg(`txt:${p}`, s('text', { x: x + 84, y: 100, class: 'ga-v ga-big', 'text-anchor': 'middle' }, '—')),
+      gaReg(`ph:${p}`, s('text', { x: x + 84, y: 122, class: 'ga-s', 'text-anchor': 'middle' }, '')),
       s('text', { x: x + 65, y: 225, class: 'ga-t', 'text-anchor': 'middle' }, nombre),
       gaReg(`fase:${p}`, s('text', { x: x + 65, y: 243, class: 'ga-s', 'text-anchor': 'middle' }, 'sin datos')));
   });
