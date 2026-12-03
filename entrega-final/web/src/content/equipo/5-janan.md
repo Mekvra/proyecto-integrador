@@ -25,9 +25,9 @@ Aprendí que ISA-95 no es un dibujo de una pirámide, sino una decisión sobre d
 
 El alcance cambió varias veces, de tres líneas con quesos y kéfir a la línea de yogurts, y con él las cifras de capacidad; cada cambio obligaba a rehacer modelos, documentos y página. Coordinar cinco frentes que corren en computadores distintos exigió un broker público, porque la red de la universidad bloquea el puerto habitual de MQTT. La licencia estudiantil de Tecnomatix limita el tamaño del modelo, y un error de versionamiento nos hizo perder parte del historial del repositorio, que logramos restaurar por completo.
 
-#### El uso de inteligencia artificial
+#### La inteligencia artificial
 
-Usé IA generativa como asistente para programar, automatizar el modelo de Tecnomatix y redactar. Me hizo más rápido, pero también más responsable: cada cifra la contrasté con la guía técnica, cada pantalla la probé en el navegador y las decisiones de alcance y de diseño fueron del equipo. La herramienta propone; el criterio sigue siendo nuestro.
+Más que un atajo, la inteligencia artificial fue para mí una herramienta de apoyo y una segunda perspectiva. Me ayudó a programar, a automatizar el modelo de Tecnomatix y a ordenar ideas, pero sobre todo a mirar los problemas desde otro ángulo: a cuestionar una cifra, a encontrar una alternativa de diseño o a detectar un error que yo no veía. Las decisiones y la verificación siguieron siendo nuestras; cada número lo contrastamos con la guía técnica y cada pantalla la probé antes de publicarla.
 
 #### Lo que recomiendo
 
