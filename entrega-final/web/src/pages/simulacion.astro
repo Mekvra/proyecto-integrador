@@ -78,6 +78,37 @@ const recetas = [
           visor.addEventListener('click', (e) => { if (e.target === visor) visor.close(); });
         }
       </script>
+      <div class="setup">
+        <div class="section-head">
+          <span class="mono">Tiempos de preparación</span>
+          <h3>Las máquinas no cambian de producto en cero segundos.</h3>
+          <p>El modelo de hoy en Tecnomatix incluye los tiempos que se pierden en limpiezas, cambios de formato y arranques, tomados de las recetas y de la guía técnica del 1 de diciembre de 2026.</p>
+        </div>
+        <table class="tabla-setup">
+          <thead><tr><th>Equipo</th><th>Qué se hace</th><th>Tiempo</th></tr></thead>
+          <tbody>
+            <tr><td>U202 tratamiento de la base</td><td>CIP-C al cambiar de producto</td><td class="mono">1,4 h por cambio</td></tr>
+            <tr><td>Fermentadores U211–U218</td><td>Llenado, vaciado y CIP de cada lote</td><td class="mono">0,75 h de CIP por lote</td></tr>
+            <tr><td>Llenadoras U311, U312 y U313</td><td>CIP, arranque y relevos de turno</td><td class="mono">3,5 h por día</td></tr>
+            <tr><td>Llenadora de botellas U312</td><td>Cambios de formato (1 kg ↔ 1,75 kg y de producto)</td><td class="mono">1,5 h por día</td></tr>
+          </tbody>
+        </table>
+        <div class="section-head">
+          <span class="mono">Indicadores de hoy</span>
+          <h3>Lo que mide la simulación de 12 semanas.</h3>
+        </div>
+        <table class="tabla-setup">
+          <thead><tr><th>Indicador</th><th>Guía técnica (hoy)</th><th>Simulación</th></tr></thead>
+          <tbody>
+            <tr><td>Leche cruda a yogurts</td><td class="mono">59.963 L/día</td><td class="mono">59.253 L/día</td></tr>
+            <tr><td>Cajas por día</td><td class="mono">9.132</td><td class="mono">8.920</td></tr>
+            <tr><td>Uso del día de la llenadora de vasos U311 (cuello de botella)</td><td class="mono">84,5 %</td><td class="mono">83,3 %</td></tr>
+            <tr><td>Uso del día de U312 · U313</td><td class="mono">64,1 % · 43,6 %</td><td class="mono">63,9 % · 43,8 %</td></tr>
+            <tr><td>Ocupación de los fermentadores</td><td class="mono">52 %</td><td class="mono">51 %</td></tr>
+          </tbody>
+        </table>
+        <p class="nota-fuente mono">El VSM y la simulación del después (con la propuesta) se publican aquí cuando estén listos, para comparar antes y después.</p>
+      </div>
       <div class="docs">
         {
           recetas.map((r) => (

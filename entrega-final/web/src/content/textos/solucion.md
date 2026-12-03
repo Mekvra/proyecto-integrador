@@ -7,7 +7,7 @@ niveles:
     capa: Gestión
     icono: erp
     nombre: ERP
-    herramienta: SAP
+    herramienta: Siesa Enterprise del cliente (simulado en el portal)
     funcion: Gestiona la empresa. Pedidos, inventarios, compras, costos, ventas y logística. Horizonte de días a meses.
     sube:
       - "Producción real por orden"
@@ -21,7 +21,7 @@ niveles:
     capa: Operación
     icono: mes
     nombre: MES
-    herramienta: Base de datos · Node-RED · Power BI
+    herramienta: Portal web propio de Mekvra (Astro + Supabase)
     funcion: Gestiona la ejecución de la producción. Órdenes, lotes, calidad, paradas, trazabilidad y OEE. Horizonte de turno o día.
     sube:
       - "Cumplimiento de órdenes"
@@ -34,7 +34,7 @@ niveles:
     capa: Supervisión
     icono: scada
     nombre: SCADA
-    herramienta: Ignition · OPC
+    herramienta: Node-RED Dashboard 2.0 · MQTT
     funcion: Supervisa el proceso bajo ISA-101. Estados de equipos, variables, alarmas, tendencias, receta activa y estado del lote.
     sube:
       - "Variables de proceso"
@@ -48,7 +48,7 @@ niveles:
     capa: Control
     icono: plc
     nombre: PLC
-    herramienta: Logix Emulate (PLC)
+    herramienta: Logix Emulate 5570 · Studio 5000 · EtherNet/IP
     funcion: Ejecuta la lógica secuencial (Grafcet y Ladder) y la regulación de temperatura, nivel, caudal y presión.
     sube:
       - "Estados de las fases"
@@ -60,7 +60,7 @@ niveles:
     capa: Campo
     icono: campo
     nombre: Sensores y actuadores
-    herramienta: Sensores y actuadores virtuales
+    herramienta: Sensores y actuadores virtuales en Siemens NX MCD (OPC DA al PLC)
     funcion: Mide y actúa sobre el proceso. Transmisores de temperatura, caudal, nivel, presión y pH; válvulas, bombas, agitadores y el brazo robot.
     sube:
       - "Señales de 4–20 mA y digitales"

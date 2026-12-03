@@ -5,6 +5,13 @@ import Footer from '../components/Footer.astro';
 import sitio from '../data/sitio.json';
 import ParticleLogo from '../components/ParticleLogo.astro';
 import { PAGINAS, url } from '../lib/paginas';
+import { getCollection } from 'astro:content';
+
+const equipo = (await getCollection('equipo')).sort((a, b) => a.data.numero - b.data.numero);
+const P = sitio.proyecto;
+const maxRubro = Math.max(...P.rubros.map((r) => r[1] as number));
+const mil = (n: number) => n.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 
 const sinHuerfanas = (t: string) => t.replace(/\s(\p{L}{1,2})\s/gu, ' $1\u00a0');
 ---
@@ -31,6 +38,64 @@ const sinHuerfanas = (t: string) => t.replace(/\s(\p{L}{1,2})\s/gu, ' $1\u00a0')
         <h1>{sinHuerfanas(sitio.lema)}</h1>
         <ParticleLogo />
       </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="mirada-t">
+      <div class="section-head">
+        <span class="mono">El proyecto en una mirada</span>
+        <h2 id="mirada-t">Alcance, tiempo y costo.</h2>
+        <p>Lo que Mekvra le propone a Lácteos Altos de Teusacá, cuánto tarda y cuánto cuesta. El detalle está en cada página y en los anexos del repositorio.</p>
+      </div>
+      <div class="mirada">
+        <article class="card mirada-alcance">
+          <span class="mono gold">Alcance</span>
+          <p>{P.alcance}</p>
+        </article>
+        <article class="card">
+          <span class="mono gold">Tiempo</span>
+          <h3 class="mirada-cifra">{P.tiempo}</h3>
+          <p>{P.tiempo_nota}</p>
+          <a class="ghost-link" href={url('planeacion')}>EDT y cronograma <span class="arrow" aria-hidden="true">→</span></a>
+        </article>
+        <article class="card mirada-costo">
+          <span class="mono gold">Costo</span>
+          <h3 class="mirada-cifra">{P.costo}</h3>
+          <p>{P.costo_nota}</p>
+          <ul class="rubros">
+            {P.rubros.map(([t, v]) => (
+              <li><span>{t}</span><span class="rubro-barra"><i style={`width:${Math.max(1.2, ((v as number) / maxRubro) * 100)}%`} /></span><span class="mono">{mil(v as number)}</span></li>
+            ))}
+          </ul>
+          <a class="ghost-link" href={`${sitio.repositorio}/blob/main/${P.costo_doc}`} target="_blank" rel="noopener">Cotización detallada en Excel <span class="arrow" aria-hidden="true">→</span></a>
+        </article>
+      </div>
+      <ul class="mirada-equipo">
+        {equipo.map(({ data }) => (
+          <li>
+            {data.foto ? <img src={`${BASE}equipo/${data.foto}`} alt="" width="56" height="56" loading="lazy" /> : <span class="ini" />}
+            <span><b>{data.nombre}</b><small>{data.rol}</small></span>
+          </li>
+        ))}
+        <li class="mirada-mas"><a class="ghost-link" href={url('equipo')}>Qué hace cada uno y sus reflexiones <span class="arrow" aria-hidden="true">→</span></a></li>
+      </ul>
+    </section>
+
+    <section class="section wrap" aria-labelledby="valor-t">
+      <div class="section-head">
+        <span class="mono">Valor agregado</span>
+        <h2 id="valor-t">Lo que Mekvra suma.</h2>
+        <p>Además de automatizar la línea, el proyecto conecta la planta con la gestión y deja los simuladores trabajando como un solo sistema.</p>
+      </div>
+      <ol class="valor">
+        {P.valor.map((v, i) => (
+          <li class="card">
+            <span class="mono gold">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{v.t}</h3>
+            <p>{v.d}</p>
+            {v.ir ? <a class="ghost-link" href={url(v.ir)}>{v.boton} <span class="arrow" aria-hidden="true">→</span></a> : null}
+          </li>
+        ))}
+      </ol>
     </section>
 
     <section class="section wrap" aria-labelledby="indice-t">

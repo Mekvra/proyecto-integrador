@@ -24,6 +24,20 @@ import AutomationCell from '../components/AutomationCell.astro';
         </p>
       </div>
       <AutomationCell />
+      <div class="gemelo-cifras">
+        <div class="section-head">
+          <span class="mono">Gemelo digital</span>
+          <h3>La línea de yogurts en NX, conectada al PLC, al robot y al SCADA.</h3>
+          <p>La escena de NX (llenadora R-LINE, banda B311, índice, encajonadora, dos cerradoras, etiquetadoras, tres líneas de salida y el robot IRB 660 con tres estibas) intercambia sus señales con el PLC virtual por OPC DA. Un gateway en Node-RED lee el PLC por EtherNet/IP y publica todo por MQTT para el SCADA, RobotStudio y el portal.</p>
+        </div>
+        <dl class="facts">
+          <div class="fact"><dt class="fact-value">36</dt><dd>señales de sensores que NX envía al PLC</dd></div>
+          <div class="fact"><dt class="fact-value">58</dt><dd>señales de mando del PLC a NX, entre ellas 16 bandas y los ejes de las máquinas</dd></div>
+          <div class="fact"><dt class="fact-value">123</dt><dd>tags del PLC publicados por MQTT, leídos por 6 conexiones EtherNet/IP</dd></div>
+          <div class="fact"><dt class="fact-value">4</dt><dd>ejes del robot que llegan de RobotStudio y mueven el robot de NX</dd></div>
+        </dl>
+        <p class="nota-fuente mono">Cifras del gemelo y del flujo de comunicación MQTT al 1 de diciembre de 2026.</p>
+      </div>
     </section>
     <Siguiente actual="automatizacion" />
   </main>

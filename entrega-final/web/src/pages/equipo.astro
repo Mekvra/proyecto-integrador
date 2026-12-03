@@ -4,9 +4,14 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Siguiente from '../components/Siguiente.astro';
 import sitio from '../data/sitio.json';
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 
 const equipo = (await getCollection('equipo')).sort((a, b) => a.data.numero - b.data.numero);
+const reflexiones = await Promise.all(equipo.map(async (e) => ({ e, R: (await render(e)).Content, vacia: !e.body?.trim() })));
+const grupal = await getEntry('textos', 'aprendizaje');
+const Grupal = grupal ? (await render(grupal)).Content : null;
+const ia = await getEntry('textos', 'ia');
+const IA = ia ? (await render(ia)).Content : null;
 const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 // Nombre + primer apellido (con cuatro palabras, el primer apellido es la penúltima).
 const iniciales = (n: string) => {
@@ -71,6 +76,34 @@ const iniciales = (n: string) => {
         }
       </ul>
       <p class="team-nota mono">Responsabilidades según la matriz RACI del proyecto (responsable o aprobador).</p>
+    </section>
+    <section id="reflexiones" class="section wrap">
+      <div class="section-head">
+        <span class="mono">Reflexiones</span>
+        <h2>Lo que aprendimos construyendo.</h2>
+        <p>Cada integrante cuenta su proceso de aprendizaje: qué aprendió, qué fue difícil, qué logró y qué recomienda. Abajo, la reflexión del equipo y la del uso de IA generativa en el proyecto.</p>
+      </div>
+      <ul class="reflexiones">
+        {reflexiones.map(({ e, R, vacia }) => (
+          <li class="card reflexion">
+            <div class="ref-cab">
+              {e.data.foto ? <img src={`${BASE}equipo/${e.data.foto}`} alt="" width="48" height="48" loading="lazy" /> : null}
+              <span><b>{e.data.nombre}</b><small>{e.data.rol}</small></span>
+            </div>
+            {vacia ? <p class="ref-pendiente">Reflexión pendiente.</p> : <div class="prose ref-texto"><R /></div>}
+          </li>
+        ))}
+      </ul>
+      <div class="reflexion-grupo">
+        <article class="card">
+          <span class="mono gold">Reflexión del equipo</span>
+          {Grupal ? <div class="prose"><Grupal /></div> : <p class="ref-pendiente">Reflexión pendiente.</p>}
+        </article>
+        <article class="card">
+          <span class="mono gold">Uso de IA generativa</span>
+          {IA ? <div class="prose"><IA /></div> : <p class="ref-pendiente">Reflexión pendiente.</p>}
+        </article>
+      </div>
     </section>
     <Siguiente actual="equipo" />
   </main>
