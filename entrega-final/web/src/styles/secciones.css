@@ -872,17 +872,6 @@ main:not(.mes) .sheet { border-radius: 6px; }
 .valor { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .valor .card { grid-template-rows: auto auto 1fr auto; gap: 12px; }
 .valor p { margin: 0; color: var(--cream-70); }
-.reflexiones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-.reflexion { display: grid; gap: 12px; align-content: start; }
-.ref-cab { display: flex; align-items: center; gap: 12px; }
-.ref-cab img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
-.ref-cab span { display: grid; }
-.ref-cab b { color: var(--cream); font-weight: 500; }
-.ref-cab small { color: var(--granite); font-size: 12.5px; }
-.ref-pendiente { margin: 0; color: var(--granite); font-style: italic; }
-.ref-texto { color: var(--cream-70); font-size: 15px; }
-.reflexion-grupo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
-.reflexion-grupo .card { display: grid; gap: 12px; align-content: start; }
 .gemelo-cifras, .setup { margin-top: 56px; display: grid; gap: 18px; }
 .gemelo-cifras .section-head, .setup .section-head { margin: 0; }
 .gemelo-cifras h3, .setup h3 { font-size: 22px; letter-spacing: -0.5px; }
@@ -894,7 +883,7 @@ main:not(.mes) .sheet { border-radius: 6px; }
 .tabla-setup td:first-child { color: var(--cream); }
 .tabla-setup .mono { font-size: 13px; white-space: nowrap; }
 @media (max-width: 960px) {
-  .mirada, .valor, .reflexion-grupo { grid-template-columns: 1fr; }
+  .mirada, .valor { grid-template-columns: 1fr; }
   .mirada-equipo .mirada-mas { margin-left: 0; }
   .tabla-setup { display: block; overflow-x: auto; }
 }

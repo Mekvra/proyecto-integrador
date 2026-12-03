@@ -7,7 +7,7 @@ import sitio from '../data/sitio.json';
 import { getCollection, getEntry, render } from 'astro:content';
 
 const equipo = (await getCollection('equipo')).sort((a, b) => a.data.numero - b.data.numero);
-const reflexiones = await Promise.all(equipo.map(async (e) => ({ e, R: (await render(e)).Content, vacia: !e.body?.trim() })));
+const reflexiones = await Promise.all(equipo.map(async (e) => ({ R: (await render(e)).Content, vacia: !e.body?.trim() })));
 const grupal = await getEntry('textos', 'aprendizaje');
 const Grupal = grupal ? (await render(grupal)).Content : null;
 const ia = await getEntry('textos', 'ia');
@@ -37,8 +37,10 @@ const iniciales = (n: string) => {
 
       <ul class="team" data-equipo>
         {
-          equipo.map(({ data }, i) => (
-            <li class="member" style={`--i:${i}`}>
+          equipo.map(({ data }, i) => {
+            const { R, vacia } = reflexiones[i];
+            return (
+            <li class="member" style={`--i:${i}`} data-vista="tareas">
               <button class="flip" type="button" aria-pressed="false" aria-label={`${data.nombre}: ver de qué se encarga`} data-flip>
                 <span class="cara frente">
                   <span class="brillo" aria-hidden="true" />
@@ -62,17 +64,27 @@ const iniciales = (n: string) => {
                     <span class="gold">{data.sigla}</span>
                     <span>{data.nombre.split(' ')[0]}</span>
                   </span>
+                  <span class="vista-tareas">
                   <span class="reverso-t">Se encarga de</span>
                   <span class="tareas">
                     {data.tareas.map((t, k) => (
                       <span class="tarea" style={`--k:${k}`}>{t}</span>
                     ))}
                   </span>
+                  </span>
+                  <span class="vista-ref">
+                    <span class="reverso-t">Reflexión</span>
+                    {vacia ? <span class="ref-pendiente">Reflexión pendiente.</span> : <span class="ref-texto"><R /></span>}
+                  </span>
                   <span class="gh mono">@{data.github}</span>
                 </span>
               </button>
+              <button class="ver-ref" type="button" data-ref aria-label={`${data.nombre}: ver su reflexión`}>
+                <span class="a-ref">Reflexión</span><span class="a-tar">Se encarga de</span>
+              </button>
             </li>
-          ))
+            );
+          })
         }
       </ul>
       <p class="team-nota mono">Responsabilidades según la matriz RACI del proyecto (responsable o aprobador).</p>
@@ -81,19 +93,8 @@ const iniciales = (n: string) => {
       <div class="section-head">
         <span class="mono">Reflexiones</span>
         <h2>Lo que aprendimos construyendo.</h2>
-        <p>Cada integrante cuenta su proceso de aprendizaje: qué aprendió, qué fue difícil, qué logró y qué recomienda. Abajo, la reflexión del equipo y la del uso de IA generativa en el proyecto.</p>
+        <p>La reflexión de cada integrante está en su tarjeta, en «Reflexión». Aquí, la del equipo y la del uso de IA generativa en el proyecto.</p>
       </div>
-      <ul class="reflexiones">
-        {reflexiones.map(({ e, R, vacia }) => (
-          <li class="card reflexion">
-            <div class="ref-cab">
-              {e.data.foto ? <img src={`${BASE}equipo/${e.data.foto}`} alt="" width="48" height="48" loading="lazy" /> : null}
-              <span><b>{e.data.nombre}</b><small>{e.data.rol}</small></span>
-            </div>
-            {vacia ? <p class="ref-pendiente">Reflexión pendiente.</p> : <div class="prose ref-texto"><R /></div>}
-          </li>
-        ))}
-      </ul>
       <div class="reflexion-grupo">
         <article class="card">
           <span class="mono gold">Reflexión del equipo</span>
@@ -115,7 +116,17 @@ const iniciales = (n: string) => {
   // Voltear al tocar; inclinación 3D que sigue al puntero (solo con mouse y sin "reducir movimiento").
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll<HTMLButtonElement>('[data-flip]').forEach((b) => {
-    b.addEventListener('click', () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')));
+    const li = b.closest('li')!;
+    b.addEventListener('click', () => {
+      const abrir = b.getAttribute('aria-pressed') !== 'true';
+      if (abrir) li.dataset.vista = 'tareas';
+      b.setAttribute('aria-pressed', String(abrir));
+    });
+    li.querySelector('[data-ref]')!.addEventListener('click', () => {
+      const ver = !(b.getAttribute('aria-pressed') === 'true' && li.dataset.vista === 'ref');
+      li.dataset.vista = ver ? 'ref' : 'tareas';
+      b.setAttribute('aria-pressed', 'true');
+    });
     if (quieto) return;
     b.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
@@ -366,8 +377,103 @@ const iniciales = (n: string) => {
     transition-delay: calc(300ms + var(--k) * 70ms);
   }
 
+  .reverso {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .ref-pendiente {
+    font-size: 12.5px;
+    font-style: italic;
+    color: var(--granite);
+  }
+
+  .ref-texto,
+  .ref-texto :global(p) {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--cream-70);
+  }
+
+  .member {
+    position: relative;
+  }
+
+  .vista-tareas,
+  .vista-ref {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .member[data-vista='ref'] .vista-tareas,
+  .member[data-vista='tareas'] .vista-ref {
+    display: none;
+  }
+
+  .vista-ref .ref-texto {
+    padding-bottom: 36px;
+  }
+
+  .ver-ref {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2;
+    padding: 5px 12px;
+    border: 1px solid var(--gold-60);
+    border-radius: 99px;
+    background: var(--carbon);
+    color: var(--gold);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 200ms var(--ease-switch), color 200ms var(--ease-switch);
+  }
+
+  .ver-ref:hover,
+  .ver-ref:focus-visible {
+    background: var(--gold);
+    color: var(--black);
+    outline: none;
+  }
+
+  .ver-ref .a-tar,
+  .member[data-vista='ref']:has(.flip[aria-pressed='true']) .ver-ref .a-ref {
+    display: none;
+  }
+
+  .member[data-vista='ref']:has(.flip[aria-pressed='true']) .ver-ref .a-tar {
+    display: inline;
+  }
+
+  .reflexion-grupo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .reflexion-grupo .card {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+
+  .reflexion-grupo .ref-pendiente {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  @media (max-width: 720px) {
+    .reflexion-grupo {
+      grid-template-columns: 1fr;
+    }
+  }
+
   .gh {
     margin-top: auto;
+    flex-shrink: 0;
     font-size: 11px;
     color: var(--gold);
   }
