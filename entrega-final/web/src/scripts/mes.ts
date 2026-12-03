@@ -2575,14 +2575,183 @@ function gmProceso(topico: string, cada: number, vacioTxt: string, cuerpo: (d: R
   const est = !x ? h('span', { class: 'gm-chip' }, 'Esperando datos') : vivo ? h('span', { class: 'gm-chip ok' }, h('i', {}), `en vivo · cada ${cada} s`) : h('span', { class: 'gm-chip' }, x.r ? 'valor retenido' : `sin datos hace ${dur(ahora - x.t)}`);
   return [est, x ? cuerpo(x.d, x.hist) : vacio(vacioTxt)] as Kid[];
 }
+
+// ---------- Animación del gemelo: línea de yogurts (NX/PLC de Pablo, SCADA de Daniel), robot ABB (Pinzón) y proceso (Simulink de Beto).
+// Se dibuja una vez y en cada mensaje solo se cambian atributos, para que las animaciones CSS no se reinicien.
+const GA: Record<string, SVGElement> = {};
+const gaReg = (k: string, el: SVGElement) => (GA[k] = el, el);
+const GA_BANDAS: [string, string, string][] = [   // tag de banda, trazo, rótulo (posiciones como la escena de NX y el SCADA de Daniel)
+  ['Llenadora', 'M150,130 H330', 'Banda llenadora'], ['B311', 'M330,130 H515', 'B311'], ['Indice', 'M645,130 H760', 'Índice'],
+  ['BC311', 'M930,130 H1150 V215', 'BC311'], ['Producto_U312', 'M150,300 H560', 'Producto U312'], ['BC312', 'M930,300 H1140', 'BC312'],
+  ['Producto_U313', 'M150,450 H560', 'Producto U313'], ['BC313', 'M930,450 H1150 V385', 'BC313'],
+];
+const GA_SENS: [string, number, number][] = [
+  ['Sensor_Entrada_B311', 345, 130], ['Sensor_Acumulacion_U311', 495, 130], ['Sensor_Zona_Llenado_U311', 580, 162], ['Sensor_Caja_En_Cerradora_U311', 800, 98],
+  ['Sensor_Caja_En_Cerradora_2_U311', 800, 162], ['Sensor_Caja_En_Etiquetadora_U311', 895, 130], ['Sensor_Robot_U311', 1150, 205],
+  ['Sensor_Salida_U312', 330, 300], ['Sensor_Llegada_U312', 545, 300], ['Sensor_Caja_En_Etiquetadora_U312', 895, 300], ['Sensor_Robot_U312', 1132, 300],
+  ['Sensor_Salida_U313', 330, 450], ['Sensor_Llegada_U313', 545, 450], ['Sensor_Caja_En_Etiquetadora_U313', 895, 450], ['Sensor_Robot_U313', 1150, 395],
+];
+function gaMaquina(k: string, x: number, y: number, w: number, hh: number, titulo: string, sub = '') {
+  return gaReg(k, s('g', { class: 'ga-maq' }, s('rect', { x, y, width: w, height: hh, rx: 10 }),
+    s('text', { x: x + w / 2, y: y + hh / 2 - (sub ? 3 : -4), class: 'ga-t', 'text-anchor': 'middle' }, titulo),
+    sub ? s('text', { x: x + w / 2, y: y + hh / 2 + 12, class: 'ga-s', 'text-anchor': 'middle' }, sub) : null));
+}
+function gaLinea() {
+  const svg = s('svg', { viewBox: '0 0 1420 530', class: 'ga ga-linea', role: 'img', 'aria-label': 'Línea de yogurts en vivo' });
+  // fondo de zonas
+  svg.append(s('rect', { x: 10, y: 60, width: 1100, height: 140, rx: 16, class: 'ga-zona' }), s('rect', { x: 10, y: 240, width: 1100, height: 120, rx: 16, class: 'ga-zona' }),
+    s('rect', { x: 10, y: 390, width: 1100, height: 120, rx: 16, class: 'ga-zona' }), s('rect', { x: 1125, y: 60, width: 285, height: 450, rx: 16, class: 'ga-zona robot' }),
+    s('text', { x: 26, y: 84, class: 'ga-z' }, 'U311 · VASOS (R-LINE)'), s('text', { x: 26, y: 264, class: 'ga-z' }, 'U312 · BOTELLAS'), s('text', { x: 26, y: 414, class: 'ga-z' }, 'U313 · GRIEGO'),
+    s('text', { x: 1141, y: 84, class: 'ga-z' }, 'U341 · CELDA ROBOTIZADA IRB 660'));
+  // bandas: base + rodillos que se mueven + cajas que avanzan
+  for (const [b, d, t] of GA_BANDAS) {
+    svg.append(s('path', { d, class: 'ga-banda' }), gaReg(`rod:${b}`, s('path', { d, class: 'ga-rod' })), gaReg(`caj:${b}`, s('path', { d, class: 'ga-cajas' })));
+    const m = d.match(/M(\d+),(\d+) H(\d+)/)!;
+    svg.append(gaReg(`vel:${b}`, s('text', { x: (Number(m[1]) + Number(m[3])) / 2, y: Number(m[2]) + 30, class: 'ga-v', 'text-anchor': 'middle' }, `${t} · — mm/s`)));
+  }
+  // R-LINE: disco con 8 vasos que gira cuando la llenadora forma vasos
+  const disco = gaReg('disco', s('g', { class: 'ga-disco' }, s('circle', { cx: 90, cy: 130, r: 50, class: 'ga-disco-b' }),
+    ...Array.from({ length: 8 }, (_, i) => s('circle', { cx: 90 + 32 * Math.cos((i * Math.PI) / 4), cy: 130 + 32 * Math.sin((i * Math.PI) / 4), r: 8, class: 'ga-vaso' })),
+    s('circle', { cx: 90, cy: 130, r: 9, class: 'ga-eje' })));
+  svg.append(disco, s('text', { x: 90, y: 196, class: 'ga-s', 'text-anchor': 'middle' }, 'Llenadora R-LINE'));
+  svg.append(gaMaquina('maq:enc', 515, 95, 130, 70, 'Encajonadora', 'ventosas'), gaReg('ventosa', s('rect', { x: 560, y: 98, width: 40, height: 10, rx: 3, class: 'ga-ventosa' })),
+    gaMaquina('maq:c1', 770, 76, 60, 44, 'C1'), gaMaquina('maq:c2', 770, 140, 60, 44, 'C2'), s('text', { x: 800, y: 198, class: 'ga-s', 'text-anchor': 'middle' }, 'Cerradoras'),
+    gaMaquina('maq:e311', 860, 108, 70, 44, 'Etiq.'),
+    gaMaquina('maq:u312', 40, 275, 110, 50, 'U312', 'botellas'), gaMaquina('maq:e312', 860, 278, 70, 44, 'Etiq.'),
+    gaMaquina('maq:u313', 40, 425, 110, 50, 'U313', 'vasos y potes'), gaMaquina('maq:e313', 860, 428, 70, 44, 'Etiq.'));
+  for (const [t, x, y] of GA_SENS) svg.append(gaReg(`sen:${t}`, s('circle', { cx: x, cy: y, r: 5, class: 'ga-sen' }, s('title', {}, t.replace(/_/g, ' ')))));
+  // contadores de cajas por línea
+  [['Cajas_U311', 130], ['Cajas_U312', 340], ['Cajas_U313', 490]].forEach(([t, y]) => svg.append(gaReg(`cnt:${t}`, s('text', { x: 1095, y: Number(y) - 8, class: 'ga-cnt', 'text-anchor': 'end' }, '— cajas'))));
+  // robot visto desde arriba: base, brazo que gira con J1 y pinza; tres estibas de 2 × 3 cajas por capa
+  const rc = [1235, 300];
+  [[1340, 165, 'U311'], [1340, 300, 'U312'], [1340, 435, 'U313']].forEach(([x, y, l]) => {
+    const g = s('g', {}, s('rect', { x: Number(x) - 42, y: Number(y) - 50, width: 84, height: 100, rx: 6, class: 'ga-estiba' }));
+    for (let i = 0; i < 6; i++) g.append(gaReg(`slot:${l}:${i}`, s('rect', { x: Number(x) - 36 + (i % 2) * 38, y: Number(y) - 44 + Math.floor(i / 2) * 30, width: 34, height: 26, rx: 3, class: 'ga-slot' })));
+    g.append(gaReg(`capa:${l}`, s('text', { x: Number(x), y: Number(y) + 66, class: 'ga-s', 'text-anchor': 'middle' }, `${l} · capa —`)));
+    svg.append(g);
+  });
+  svg.append(s('circle', { cx: rc[0], cy: rc[1], r: 34, class: 'ga-rbase' }),
+    gaReg('brazo', s('g', { class: 'ga-brazo', style: `transform-origin:${rc[0]}px ${rc[1]}px` },
+      s('line', { x1: rc[0], y1: rc[1], x2: rc[0] + 95, y2: rc[1], class: 'ga-arm' }),
+      gaReg('pinza', s('rect', { x: rc[0] + 88, y: rc[1] - 16, width: 30, height: 32, rx: 5, class: 'ga-pinza' })))),
+    s('circle', { cx: rc[0], cy: rc[1], r: 12, class: 'ga-eje' }),
+    gaReg('rob:txt', s('text', { x: rc[0], y: 498, class: 'ga-s', 'text-anchor': 'middle' }, 'J1 — · pinza —')));
+  // franja superior con el estado (lo mismo que muestra el SCADA)
+  svg.append(gaReg('estado', s('text', { x: 26, y: 38, class: 'ga-estado' }, 'Esperando datos del PLC…')));
+  return svg;
+}
+function gaProceso() {
+  const svg = s('svg', { viewBox: '0 0 820 250', class: 'ga ga-tronco', role: 'img', 'aria-label': 'Tronco común en vivo' });
+  svg.append(s('rect', { x: 40, y: 50, width: 90, height: 160, rx: 12, class: 'ga-tanque' }), gaReg('niv:tanque', s('rect', { x: 44, y: 206, width: 82, height: 0, rx: 8, class: 'ga-leche' })),
+    s('text', { x: 85, y: 232, class: 'ga-s', 'text-anchor': 'middle' }, 'Tanque de balance'), gaReg('niv:tanque:t', s('text', { x: 85, y: 40, class: 'ga-v', 'text-anchor': 'middle' }, '—')),
+    s('rect', { x: 660, y: 40, width: 100, height: 170, rx: 14, class: 'ga-tanque' }), gaReg('niv:silo', s('rect', { x: 664, y: 206, width: 92, height: 0, rx: 10, class: 'ga-leche' })),
+    s('text', { x: 710, y: 232, class: 'ga-s', 'text-anchor': 'middle' }, 'Silo'), gaReg('niv:silo:t', s('text', { x: 710, y: 30, class: 'ga-v', 'text-anchor': 'middle' }, '—')));
+  // tuberías: alimentación, pasteurizador, tubo de retención, a silos o de vuelta (desvío)
+  const tubo = (k: string, d: string) => [s('path', { d, class: 'ga-tubo' }), gaReg(k, s('path', { d, class: 'ga-flujo' }))];
+  svg.append(...tubo('f:ali', 'M130,180 H260'), ...tubo('f:pas', 'M420,140 H470 V110 H500 V170 H530 V110 H560 V140 H585'),
+    ...tubo('f:silo', 'M615,140 H660'), ...tubo('f:desvio', 'M600,125 V20 H85 V50'));
+  svg.append(s('circle', { cx: 200, cy: 180, r: 16, class: 'ga-bomba' }), s('text', { x: 200, y: 214, class: 'ga-s', 'text-anchor': 'middle' }, 'FT-1214'),
+    gaReg('ft', s('text', { x: 200, y: 160, class: 'ga-v', 'text-anchor': 'middle' }, '—')),
+    gaMaquina('maq:u122', 260, 95, 160, 110, 'Pasteurizador U122', 'HTST 75 °C × 15 s'),
+    gaReg('tt1211', s('text', { x: 340, y: 228, class: 'ga-v', 'text-anchor': 'middle' }, 'TT-1211 —')), gaReg('tt1212', s('text', { x: 515, y: 95, class: 'ga-v', 'text-anchor': 'middle' }, 'TT-1212 —')),
+    gaReg('tcv', s('text', { x: 340, y: 84, class: 'ga-s', 'text-anchor': 'middle' }, 'TCV-1211 —')),
+    gaReg('fdv', s('g', { class: 'ga-fdv' }, s('path', { d: 'M600,124 L616,140 L600,156 L584,140 Z' }))), s('text', { x: 600, y: 178, class: 'ga-s', 'text-anchor': 'middle' }, 'FDV-1212'),
+    gaReg('fdv:t', s('text', { x: 340, y: 14, class: 'ga-v', 'text-anchor': 'middle' }, '')));
+  return svg;
+}
+function gaFerm() {
+  const svg = s('svg', { viewBox: '0 0 600 250', class: 'ga ga-ferm', role: 'img', 'aria-label': 'Fermentadores en vivo' });
+  GM_PRODUCTOS.forEach(([p, nombre], i) => {
+    const x = 40 + i * 190;
+    const clip = `gaclip${p}`;
+    svg.append(s('defs', {}, s('clipPath', { id: clip }, s('path', { d: `M${x},30 H${x + 130} V170 L${x + 65},205 L${x},170 Z` }))),
+      gaReg(`liq:${p}`, s('rect', { x, y: 205, width: 130, height: 0, 'clip-path': `url(#${clip})`, class: `ga-yog ${p}` })),
+      s('path', { d: `M${x},30 H${x + 130} V170 L${x + 65},205 L${x},170 Z`, class: 'ga-ferm-t' }),
+      gaReg(`agit:${p}`, s('g', { class: 'ga-agit', style: `transform-origin:${x + 65}px 120px` }, s('line', { x1: x + 65, y1: 20, x2: x + 65, y2: 150, class: 'ga-eje-l' }), s('line', { x1: x + 45, y1: 150, x2: x + 85, y2: 150, class: 'ga-eje-l' }))),
+      gaReg(`txt:${p}`, s('text', { x: x + 65, y: 95, class: 'ga-v', 'text-anchor': 'middle' }, '—')),
+      gaReg(`ph:${p}`, s('text', { x: x + 65, y: 118, class: 'ga-s', 'text-anchor': 'middle' }, '')),
+      s('text', { x: x + 65, y: 225, class: 'ga-t', 'text-anchor': 'middle' }, nombre),
+      gaReg(`fase:${p}`, s('text', { x: x + 65, y: 243, class: 'ga-s', 'text-anchor': 'middle' }, 'sin datos')));
+  });
+  return svg;
+}
+const gaOn = (k: string, on: boolean) => GA[k]?.classList.toggle('on', on);
+function gaActualizar() {
+  if (!GA.estado || !GA.estado.isConnected) return;
+  const vivoPLC = (() => { try { const e = JSON.parse(gmV('Estado_PLC')?.v ?? '{}'); return e.estado === 'online' && Date.now() - Number(e.t) < 60000; } catch { return false; } })();
+  // bandas
+  for (const [b, , t] of GA_BANDAS) {
+    const v = gmN(`Banda_${b}_Velocidad`) ?? 0, marcha = gmB(`Banda_${b}_Marcha`) && vivoPLC;
+    const dur = v > 0 ? Math.max(0.25, 40 / (v / 10)) : 0;
+    for (const k of [`rod:${b}`, `caj:${b}`]) { GA[k].style.setProperty('--dur', `${dur || 1}s`); gaOn(k, marcha && v > 0); }
+    GA[`vel:${b}`].textContent = `${t} · ${gmN(`Banda_${b}_Velocidad`) == null ? '—' : miles(v)} mm/s`;
+  }
+  gaOn('disco', vivoPLC && (gmB('Llenadora_Formar_Vasos') || gmB('Banda_Llenadora_Marcha')));
+  gaOn('ventosa', gmB('Ventosas_Vacio')); gaOn('maq:enc', gmB('Formadora_Formar_Caja') || gmB('Ventosas_Vacio'));
+  gaOn('maq:c1', gmB('Cerradora_Retirar_Caja_Abierta') || gmB('Cerradora_Entregar_Caja_Cerrada') || gmB('Cerradora_Ocupada_U311'));
+  gaOn('maq:c2', gmB('Cerradora_2_Retirar_Caja_Abierta') || gmB('Cerradora_2_Entregar_Caja_Cerrada'));
+  gaOn('maq:e311', gmB('Etiquetadora_311_Aplicar')); gaOn('maq:e312', gmB('Etiquetadora_312_Aplicar')); gaOn('maq:e313', gmB('Etiquetadora_313_Aplicar'));
+  gaOn('maq:u312', gmB('Soltar_Botella_U312') || gmB('Banda_Producto_U312_Marcha')); gaOn('maq:u313', gmB('Soltar_Pote_U313') || gmB('Banda_Producto_U313_Marcha'));
+  for (const [t] of GA_SENS) gaOn(`sen:${t}`, gmB(t));
+  for (const l of ['U311', 'U312', 'U313']) {
+    const n = gmN(`Cajas_${l}`);
+    GA[`cnt:Cajas_${l}`].textContent = n == null ? '— cajas' : `${miles(n)} cajas`;
+    const enEstiba = n == null ? 0 : n % 42, capa = Math.floor(enEstiba / 6) + 1, enCapa = enEstiba % 6;
+    for (let i = 0; i < 6; i++) gaOn(`slot:${l}:${i}`, i < enCapa);
+    GA[`capa:${l}`].textContent = n == null ? `${l} · capa —` : `${l} · capa ${capa} de 7`;
+  }
+  // robot: el brazo gira con J1 (NX o RobotStudio) y la pinza se enciende al tomar la caja
+  const j1 = gmN('Robot_J1_NX') ?? (GM.v.get('APM_ROBOT/J1') ? Number(GM.v.get('APM_ROBOT/J1')!.v) + 180 : null);
+  const pinza = GM.v.get('APM_ROBOT/Gripper');
+  if (j1 != null && Number.isFinite(j1)) (GA.brazo as SVGElement).style.transform = `rotate(${-j1}deg)`;
+  gaOn('pinza', pinza ? gmSi(pinza.v) : false);
+  GA['rob:txt'].textContent = `J1 ${j1 == null ? '—' : `${miles(j1, 1)}°`} · pinza ${pinza ? (gmSi(pinza.v) ? 'cerrada' : 'abierta') : '—'}`;
+  GA.estado.textContent = `PLC ${vivoPLC ? 'en línea' : 'sin señal'} · línea ${gmB('Produciendo') ? 'produciendo' : 'detenida'} · receta ${gmN('Receta_Activa') ?? '—'} cajas/h${gmB('Paro_Emergencia') ? ' · PARO DE EMERGENCIA' : ''}`;
+  GA.estado.classList.toggle('mal', !vivoPLC || gmB('Paro_Emergencia'));
+  // tronco común (Simulink)
+  const tr = GM_PROC.get('MEVKRA/TRONCO/variables');
+  if (tr && GA['niv:tanque']) {
+    const d = tr.d, vivo = Date.now() - tr.t < 5000;
+    const nivel = (k: string, top: number, alto: number, pct: number) => { const hh = (Math.max(0, Math.min(100, pct)) / 100) * alto; GA[k].setAttribute('y', String(top + alto - hh)); GA[k].setAttribute('height', String(hh)); };
+    nivel('niv:tanque', 54, 152, Number(d.nivel_tanque_pct)); nivel('niv:silo', 44, 162, Number(d.nivel_silo_pct));
+    GA['niv:tanque:t'].textContent = `${miles(Number(d.nivel_tanque_pct), 1)} %`; GA['niv:silo:t'].textContent = `${miles(Number(d.nivel_silo_pct), 1)} %`;
+    const desvia = gmSi(d.FDV_1212), fluye = vivo && Number(d.FT_1214) > 0;
+    gaOn('f:ali', fluye); gaOn('f:pas', fluye); gaOn('f:silo', fluye && !desvia); gaOn('f:desvio', fluye && desvia);
+    GA['f:desvio'].classList.add('rojo');
+    gaOn('fdv', desvia); gaOn('maq:u122', fluye);
+    GA.ft.textContent = `${miles(Number(d.FT_1214))} L/h`;
+    GA.tt1211.textContent = `TT-1211 ${miles(Number(d.TT_1211), 1)} °C`;
+    GA.tt1212.textContent = `TT-1212 ${miles(Number(d.TT_1212), 1)} °C`;
+    GA.tt1212.classList.toggle('mal', Number(d.TT_1212) < 72);
+    GA.tcv.textContent = `TCV-1211 ${miles(Number(d.TCV_1211), 0)} %`;
+    GA['fdv:t'].textContent = desvia ? 'Desvío: la leche vuelve al tanque (TT-1212 bajo 72 °C)' : 'Leche pasteurizada hacia los silos';
+    GA['fdv:t'].classList.toggle('mal', desvia);
+  }
+  // fermentadores (Simulink)
+  for (const [p, , phCorte] of GM_PRODUCTOS) {
+    const x = GM_PROC.get(`MEVKRA/YOGUR/variables#${p}`);
+    if (!x || !GA[`liq:${p}`]) continue;
+    const d = x.d, fase = Number(d.fase), ph = Number(d.pH);
+    const lleno = fase === 1 ? 0.55 : fase >= 2 ? 0.92 : 0;
+    const hh = 175 * lleno;
+    GA[`liq:${p}`].setAttribute('y', String(205 - hh)); GA[`liq:${p}`].setAttribute('height', String(hh));
+    const avance = Number.isFinite(ph) ? Math.max(0, Math.min(1, (6.6 - ph) / (6.6 - phCorte))) : 0;   // 0 leche fresca → 1 en el pH de corte
+    (GA[`liq:${p}`] as SVGElement).style.setProperty('--av', String(avance));
+    gaOn(`agit:${p}`, fase === 1 || fase === 3);
+    GA[`txt:${p}`].textContent = `${miles(Number(d.T_fermentador), 1)} °C`;
+    GA[`ph:${p}`].textContent = Number.isFinite(ph) ? `pH ${miles(ph, 2)}` : '';
+    GA[`fase:${p}`].textContent = GM_FASES[fase - 1] ?? 'en espera';
+  }
+}
 const gmCab = (t: string, sub: string, ...extra: Kid[]) => h('div', { class: 'card-cab' }, h('div', {}, h('h3', { class: 'card-t' }, t), h('p', { class: 'card-s' }, sub)), ...extra);
 const vGemelo: Vista = {
   id: 'gemelo', mod: 'mes', titulo: 'Gemelo digital en vivo', grupo: 'Piso de planta', roles: ['Operario', 'Supervisor', 'Jefe de planta', 'Mantenimiento', 'Calidad'],
   montar(c) {
     c.append(h('div', { class: 'bento gemelo' },
       h('div', { class: 'b-12', 'data-gm-estado': '' }),
-      h('section', { class: 'm-card b-12' }, gmCab('Tronco común · pasteurización U122', 'Simulink · MEVKRA/TRONCO/variables · un mensaje por segundo', h('span', { 'data-gm-tr-est': '' })), h('div', { 'data-gm-tronco': '' })),
-      h('section', { class: 'm-card b-12' }, gmCab('Fermentación de yogurt', 'Simulink · MEVKRA/YOGUR/variables · un mensaje cada 10 s por producto', h('span', { 'data-gm-yo-est': '' })), h('div', { 'data-gm-yogur': '' })),
+      h('section', { class: 'm-card b-12 ga-card' }, gmCab('Línea de yogurts en vivo', 'NX + PLC (Pablo) · SCADA (Daniel) · robot ABB (Pinzón): las bandas se mueven a su velocidad real y cada máquina se enciende cuando el PLC la activa'), gaLinea()),
+      h('section', { class: 'm-card b-12' }, gmCab('Tronco común · pasteurización U122', 'Simulink · MEVKRA/TRONCO/variables · un mensaje por segundo', h('span', { 'data-gm-tr-est': '' })), h('div', { class: 'ga-wrap' }, gaProceso()), h('div', { 'data-gm-tronco': '' })),
+      h('section', { class: 'm-card b-12' }, gmCab('Fermentación de yogurt', 'Simulink · MEVKRA/YOGUR/variables · un mensaje cada 10 s por producto', h('span', { 'data-gm-yo-est': '' })), h('div', { class: 'ga-wrap' }, gaFerm()), h('div', { 'data-gm-yogur': '' })),
       h('section', { class: 'm-card b-6' }, gmCab('Bandas', 'Velocidad en mm/s y si está en marcha'), h('div', { 'data-gm-bandas': '' })),
       h('section', { class: 'm-card b-3' }, gmCab('Contadores', 'Cajas que salen de cada línea'), h('div', { 'data-gm-cont': '' })),
       h('section', { class: 'm-card b-3' }, gmCab('Seguridad', 'Puertas, paro y guardas'), h('div', { 'data-gm-seg': '' })),
@@ -2650,6 +2819,7 @@ const vGemelo: Vista = {
         });
         return h('section', { class: 'gm-ferm-p' }, h('div', { class: 'gm-ferm-cab' }, h('div', {}, h('b', {}, nombre), h('span', { class: 'mono' }, p)), est), cuerpo);
       })));
+    gaActualizar();
     if (!GM.v.size) {
       const msg = brokerOk ? 'Conectado al broker, pero todavía no llega nada de MEVKRA/. Cuando el portátil 1 (Node-RED + PLC) esté publicando, aquí aparecen los 123 tags; los retenidos llegan apenas se conecta.' : 'Conectando con el broker…';
       ['[data-gm-bandas]', '[data-gm-cont]', '[data-gm-seg]', '[data-gm-sen]', '[data-gm-act]', '[data-gm-rob]', '[data-gm-ejes]', '[data-gm-tags]', '[data-gm-log]'].forEach((k, i) => q(k)!.replaceChildren(i === 0 ? vacio(msg) : vacio('Sin datos todavía.')));

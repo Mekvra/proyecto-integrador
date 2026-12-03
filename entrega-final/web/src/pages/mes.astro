@@ -1612,4 +1612,66 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .gm-proc small.gm-nota { color: var(--granite); }
   @media (max-width: 1100px) { .gm-ferm { grid-template-columns: 1fr; } }
   @media (min-width: 900px) { [data-gm-tronco] .gm-proc { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  /* ============ Animación del gemelo ============ */
+  .ga { display: block; width: 100%; height: auto; font-family: var(--sans); }
+  .ga-wrap { margin: 0 0 4px; padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--cream) 2.5%, var(--carbon)); border: 1px solid var(--cream-08); }
+  .ga-card .ga { padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--cream) 2.5%, var(--carbon)); border: 1px solid var(--cream-08); }
+  .ga-zona { fill: color-mix(in srgb, var(--cream) 3%, transparent); stroke: var(--cream-08); }
+  .ga-zona.robot { fill: color-mix(in srgb, var(--viz-q) 5%, transparent); stroke: color-mix(in srgb, var(--viz-q) 30%, var(--cream-08)); stroke-dasharray: 6 5; }
+  .ga-z { fill: var(--granite); font-size: 11px; font-family: var(--mono); letter-spacing: 0.6px; }
+  .ga-t { fill: var(--cream); font-size: 12px; font-weight: 500; }
+  .ga-s { fill: var(--granite); font-size: 10.5px; }
+  .ga-v { fill: var(--cream-70); font-size: 11px; font-family: var(--mono); }
+  .ga-v.mal, .ga-estado.mal { fill: var(--viz-perdida); }
+  .ga-estado { fill: var(--cream); font-size: 14px; font-weight: 500; }
+  .ga-cnt { fill: var(--cream); font-size: 13px; font-family: var(--mono); }
+  .ga-banda { fill: none; stroke: color-mix(in srgb, var(--cream) 18%, var(--carbon)); stroke-width: 22; stroke-linejoin: round; stroke-linecap: round; }
+  .ga-rod { fill: none; stroke: var(--cream-12); stroke-width: 18; stroke-dasharray: 2 8; stroke-linejoin: round; }
+  .ga-cajas { fill: none; stroke: transparent; stroke-width: 14; stroke-dasharray: 16 40; stroke-linejoin: round; }
+  .ga-rod.on { animation: ga-mueve var(--dur, 1s) linear infinite; stroke: var(--cream-24, var(--cream-16)); }
+  .ga-cajas.on { stroke: #c79a5b; animation: ga-mueve2 calc(var(--dur, 1s) * 1.6) linear infinite; }
+  @keyframes ga-mueve { to { stroke-dashoffset: -10; } }
+  @keyframes ga-mueve2 { to { stroke-dashoffset: -56; } }
+  .ga-disco { transform-box: fill-box; transform-origin: center; }
+  .ga-disco.on { animation: ga-gira 2.4s linear infinite; }
+  @keyframes ga-gira { to { transform: rotate(360deg); } }
+  .ga-disco-b { fill: color-mix(in srgb, var(--cream) 8%, var(--carbon)); stroke: var(--cream-16); stroke-width: 2; }
+  .ga-vaso { fill: var(--cream-12); stroke: var(--cream-24, var(--cream-16)); }
+  .ga-disco.on .ga-vaso { fill: color-mix(in srgb, var(--viz-y) 55%, var(--cream)); }
+  .ga-eje { fill: var(--granite); }
+  .ga-maq rect { fill: color-mix(in srgb, var(--cream) 6%, var(--carbon)); stroke: var(--cream-16); stroke-width: 1.5; transition: fill 250ms, stroke 250ms; }
+  .ga-maq.on rect { fill: color-mix(in srgb, var(--viz-pos) 22%, var(--carbon)); stroke: var(--viz-pos); }
+  .ga-ventosa { fill: var(--granite); transition: transform 300ms var(--ease-out-expo), fill 300ms; }
+  .ga-ventosa.on { fill: var(--viz-acento); transform: translateY(46px); }
+  .ga-sen { fill: var(--carbon); stroke: var(--cream-24, var(--cream-16)); stroke-width: 1.5; transition: fill 150ms; }
+  .ga-sen.on { fill: #f5c542; stroke: #f5c542; filter: drop-shadow(0 0 4px #f5c542); }
+  .ga-estiba { fill: color-mix(in srgb, #a77b46 22%, var(--carbon)); stroke: color-mix(in srgb, #a77b46 50%, var(--cream-08)); }
+  .ga-slot { fill: transparent; stroke: var(--cream-08); stroke-dasharray: 3 3; transition: fill 250ms; }
+  .ga-slot.on { fill: #c79a5b; stroke: #8a6435; stroke-dasharray: none; }
+  .ga-rbase { fill: color-mix(in srgb, var(--viz-q) 18%, var(--carbon)); stroke: var(--viz-q); stroke-width: 2; }
+  .ga-brazo { transition: transform 450ms var(--ease-out-expo); }
+  .ga-arm { stroke: color-mix(in srgb, var(--viz-q) 80%, var(--cream)); stroke-width: 16; stroke-linecap: round; }
+  .ga-pinza { fill: var(--carbon); stroke: var(--cream-24, var(--cream-16)); stroke-width: 2; transition: fill 200ms; }
+  .ga-pinza.on { fill: var(--viz-pos); stroke: var(--viz-pos); }
+  .ga-tanque, .ga-ferm-t { fill: none; stroke: var(--cream-24, var(--cream-16)); stroke-width: 2; }
+  .ga-leche { fill: color-mix(in srgb, #ffffff 70%, #9fc3e8); opacity: 0.85; transition: y 600ms, height 600ms; }
+  .ga-tubo { fill: none; stroke: color-mix(in srgb, var(--cream) 14%, var(--carbon)); stroke-width: 10; stroke-linejoin: round; stroke-linecap: round; }
+  .ga-flujo { fill: none; stroke: transparent; stroke-width: 5; stroke-dasharray: 8 10; stroke-linejoin: round; }
+  .ga-flujo.on { stroke: #7fb3e6; animation: ga-mueve3 0.8s linear infinite; }
+  .ga-flujo.rojo.on { stroke: var(--viz-perdida); }
+  @keyframes ga-mueve3 { to { stroke-dashoffset: -18; } }
+  .ga-bomba { fill: color-mix(in srgb, var(--cream) 8%, var(--carbon)); stroke: var(--cream-24, var(--cream-16)); stroke-width: 2; }
+  .ga-fdv path { fill: var(--viz-pos); stroke: var(--carbon); stroke-width: 2; transition: fill 200ms; }
+  .ga-fdv.on path { fill: var(--viz-perdida); }
+  .ga-yog { --av: 0; transition: y 900ms, height 900ms, fill 900ms; }
+  .ga-yog.YN { fill: color-mix(in srgb, #9fc3e8 calc(30% + var(--av) * 50%), #ffffff); }
+  .ga-yog.YF { fill: color-mix(in srgb, var(--viz-y) calc(20% + var(--av) * 60%), #ffffff); }
+  .ga-yog.YG { fill: color-mix(in srgb, var(--viz-q) calc(20% + var(--av) * 60%), #ffffff); }
+  .ga-eje-l { stroke: var(--granite); stroke-width: 3; stroke-linecap: round; }
+  .ga-agit.on { animation: ga-agita 1.2s ease-in-out infinite alternate; }
+  @keyframes ga-agita { from { transform: scaleX(1); } to { transform: scaleX(-1); } }
+  .ga-ferm .ga-v { fill: #1c1915; font-weight: 600; }
+  .ga-ferm .ga-s { fill: #3d3a37; }
+  .ga-ferm text.ga-t, .ga-ferm text:nth-last-of-type(1) { }
+  @media (prefers-reduced-motion: reduce) { .ga-rod.on, .ga-cajas.on, .ga-disco.on, .ga-flujo.on, .ga-agit.on { animation: none; } }
 </style>
