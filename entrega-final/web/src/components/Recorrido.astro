@@ -2,12 +2,12 @@
 // Un lote de yogurt de punta a punta: el visor de la izquierda se queda fijo y cambia con cada paso
 // que entra en pantalla. Cifras de la guía técnica (hoy), las recetas y la simulación en Tecnomatix.
 const pasos = [
-  { k: 'Recepción', t: 'Llega la leche', d: 'La planta recibe la leche cruda y la enfría en silos. De lo que entra, 59.253 L al día van a la línea de yogurts según la simulación de hoy.', dato: '59.253 L/día' },
-  { k: 'Pasteurización', t: 'Se pasteuriza', d: 'El tronco común la calienta a 72 °C o más. Si la temperatura cae por debajo, la válvula de desvío la devuelve: es el punto crítico PCC-2.', dato: '≥ 72 °C' },
-  { k: 'Fermentación', t: 'Fermenta', d: 'Cada lote de 10.000 L incuba a 43 °C hasta que el pH baja a 4,5 (4,55 en el griego). Ahí se corta, se enfría y pasa al tanque pulmón.', dato: 'pH 6,6 → 4,5' },
-  { k: 'Llenado', t: 'Se llena y se encaja', d: 'Tres llenadoras: vasos, botellas y potes. En la de vasos, ventosas encajan los grupos y dos cerradoras cierran las cajas.', dato: '8.920 cajas/día' },
-  { k: 'Paletizado', t: 'El robot paletiza', d: 'La propuesta reemplaza el estibado a mano por un robot IRB 660 que arma las estibas de las tres líneas, capa por capa.', dato: '212 estibas/día' },
-  { k: 'Gestión', t: 'Queda en el MES y en el ERP', d: 'Cada lote queda registrado con su receta, consumos, calidad y cajas producidas. El MES lo reporta al ERP según ISA-95, sin digitar nada.', dato: 'ISA-95' },
+  { k: 'Recepción', t: 'Recepción de la leche', d: 'La planta recibe la leche cruda y la enfría en silos. De lo que entra, 59.253 L al día van a la línea de yogurts según la simulación de hoy.', dato: '59.253 L/día' },
+  { k: 'Pasteurización', t: 'Pasteurización controlada', d: 'El tronco común la calienta a 72 °C o más. Si la temperatura cae por debajo, la válvula de desvío la devuelve: es el punto crítico PCC-2.', dato: '≥ 72 °C' },
+  { k: 'Fermentación', t: 'Fermentación', d: 'Cada lote de 10.000 L incuba a 43 °C hasta que el pH baja a 4,5 (4,55 en el griego). Ahí se corta, se enfría y pasa al tanque pulmón.', dato: 'pH 6,6 → 4,5' },
+  { k: 'Llenado', t: 'Llenado y encajonado', d: 'Tres llenadoras: vasos, botellas y potes. En la de vasos, ventosas encajan los grupos y dos cerradoras cierran las cajas.', dato: '8.920 cajas/día' },
+  { k: 'Paletizado', t: 'Paletizado robotizado', d: 'La propuesta reemplaza el estibado a mano por un robot IRB 660 que arma las estibas de las tres líneas, capa por capa.', dato: '212 estibas/día' },
+  { k: 'Gestión', t: 'Registro en el MES y el ERP', d: 'Cada lote queda registrado con su receta, consumos, calidad y cajas producidas. El MES lo reporta al ERP según ISA-95, sin digitar nada.', dato: 'ISA-95' },
 ];
 ---
 

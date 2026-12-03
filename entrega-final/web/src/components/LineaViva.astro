@@ -42,13 +42,13 @@ const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, 
     <div class="lv-cifra"><span class="mono">Yogurt</span><b data-contar="55657">0</b><small>kg por día</small></div>
     <div class="lv-cifra"><span class="mono">Cajas</span><b data-contar="8920">0</b><small>por día</small></div>
     <div class="lv-cifra"><span class="mono">Estibas</span><b data-contar="212">0</b><small>por día</small></div>
-    <div class="lv-cifra reloj"><span class="mono">Un día en 40 s</span><b data-reloj>00:00</b><small><span data-cajas-hoy>0</span> cajas a ritmo promedio</small></div>
+    <div class="lv-cifra reloj"><span class="mono">Jornada simulada</span><b data-reloj>00:00</b><small><span data-cajas-hoy>0</span> cajas al ritmo promedio</small></div>
   </div>
 
   <div class="lv-cuerpo">
     <div class="lv-lienzo">
-      <span class="lv-desliza mono" aria-hidden="true">Desliza para ver toda la línea →</span>
-      <svg viewBox="18 40 1190 320" role="img" aria-label="Diagrama animado de la línea de yogurts con el uso de cada equipo según la simulación">
+      <span class="lv-desliza mono" aria-hidden="true">Desplace para ver la línea completa →</span>
+      <svg viewBox="18 50 1190 340" role="img" aria-label="Diagrama animado de la línea de yogurts con el uso de cada equipo según la simulación">
         <defs>
           <radialGradient id="lv-brillo"><stop offset="0" stop-color="var(--gold)" stop-opacity="0.35" /><stop offset="1" stop-color="var(--gold)" stop-opacity="0" /></radialGradient>
         </defs>
@@ -99,7 +99,7 @@ const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, 
     <aside class="lv-detalle" data-detalle aria-live="polite">
       <span class="mono lv-d-cod" data-d="codigo"></span>
       <h4 data-d="nombre"></h4>
-      <div class="lv-d-total"><b data-d="total"></b><span>del día ocupado</span></div>
+      <div class="lv-d-total"><b data-d="total"></b><span>de ocupación diaria</span></div>
       <div class="lv-d-barra" aria-hidden="true"><i class="t" data-b="trabajo"></i><i class="c" data-b="cambio"></i><i class="f" data-b="falla"></i></div>
       <ul class="lv-d-ley mono">
         <li><i class="t"></i>Trabajo <b data-v="trabajo"></b></li>
@@ -107,10 +107,10 @@ const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, 
         <li><i class="f"></i>Fallas <b data-v="falla"></b></li>
       </ul>
       <p data-d="nota"></p>
-      <span class="mono lv-d-pista">Toca cualquier equipo del diagrama</span>
+      <span class="mono lv-d-pista">Seleccione un equipo del diagrama para ver su detalle</span>
     </aside>
   </div>
-  <p class="lv-nota mono">Uso en % del día según la simulación de 12 semanas de la línea de hoy en Tecnomatix. El techo de operación es {uso.techo} %. El movimiento es ilustrativo.</p>
+  <p class="lv-nota mono">Ocupación diaria de cada equipo · simulación de doce semanas en Tecnomatix, escenario actual · techo de operación {uso.techo} % · animación ilustrativa.</p>
 </div>
 
 <script>
@@ -233,6 +233,8 @@ const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, 
   }
 
   .lv-lienzo {
+    display: grid;
+    align-content: center;
     overflow-x: auto;
     scrollbar-width: thin;
   }
@@ -247,6 +249,10 @@ const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, 
   .lv svg text {
     font-family: var(--sans);
     font-size: 12px;
+    fill: var(--cream-70);
+  }
+
+  .lv svg .lv-fijo text {
     fill: var(--cream-70);
   }
 
