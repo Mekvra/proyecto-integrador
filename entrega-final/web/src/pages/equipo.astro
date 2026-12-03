@@ -72,16 +72,22 @@ const iniciales = (n: string) => {
                     ))}
                   </span>
                   </span>
-                  <span class="vista-ref">
-                    <span class="reverso-t">Reflexión</span>
-                    {vacia ? <span class="ref-pendiente">Reflexión pendiente.</span> : <span class="ref-texto"><R /></span>}
-                  </span>
                   <span class="gh mono">@{data.github}</span>
                 </span>
               </button>
-              <button class="ver-ref" type="button" data-ref aria-label={`${data.nombre}: ver su reflexión`}>
-                <span class="a-ref">Reflexión</span><span class="a-tar">Se encarga de</span>
-              </button>
+              <button class="ver-ref" type="button" data-ref aria-haspopup="dialog" aria-label={`${data.nombre}: leer su reflexión`}>Reflexión</button>
+              <dialog class="ref-dlg" aria-label={`Reflexión de ${data.nombre}`}>
+                <div class="ref-dlg-cab">
+                  {data.foto ? <img src={`${BASE}equipo/${data.foto}`} alt="" width="56" height="56" loading="lazy" /> : null}
+                  <div>
+                    <span class="mono gold">Reflexión individual</span>
+                    <h3>{data.nombre}</h3>
+                    <p>{data.rol}</p>
+                  </div>
+                  <button type="button" class="ref-dlg-x" data-cerrar aria-label="Cerrar">×</button>
+                </div>
+                {vacia ? <p class="ref-pendiente">Reflexión pendiente.</p> : <div class="prose ref-dlg-texto"><R /></div>}
+              </dialog>
             </li>
             );
           })
@@ -122,11 +128,10 @@ const iniciales = (n: string) => {
       if (abrir) li.dataset.vista = 'tareas';
       b.setAttribute('aria-pressed', String(abrir));
     });
-    li.querySelector('[data-ref]')!.addEventListener('click', () => {
-      const ver = !(b.getAttribute('aria-pressed') === 'true' && li.dataset.vista === 'ref');
-      li.dataset.vista = ver ? 'ref' : 'tareas';
-      b.setAttribute('aria-pressed', 'true');
-    });
+    const dlg = li.querySelector<HTMLDialogElement>('.ref-dlg')!;
+    li.querySelector('[data-ref]')!.addEventListener('click', () => dlg.showModal());
+    dlg.querySelector('[data-cerrar]')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
     if (quieto) return;
     b.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
@@ -526,5 +531,112 @@ const iniciales = (n: string) => {
       opacity: 1;
       translate: none;
     }
+  }
+
+  .ref-dlg {
+    width: min(680px, calc(100vw - 32px));
+    max-height: min(82vh, 860px);
+    padding: clamp(24px, 4vw, 40px);
+    border: 1px solid var(--cream-12);
+    border-radius: 20px;
+    background: var(--carbon);
+    color: var(--cream);
+    box-shadow: 0 60px 120px -40px rgb(0 0 0 / 0.7);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .ref-dlg[open] {
+    animation: ref-entra 420ms var(--ease-out-expo);
+  }
+
+  .ref-dlg::backdrop {
+    background: rgb(0 0 0 / 0.55);
+    backdrop-filter: blur(6px);
+  }
+
+  @keyframes ref-entra {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  }
+
+  .ref-dlg-cab {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+    align-items: center;
+    padding-bottom: 22px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--cream-12);
+  }
+
+  .ref-dlg-cab img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .ref-dlg-cab .mono {
+    font-size: 10.5px;
+  }
+
+  .ref-dlg-cab h3 {
+    margin: 4px 0 2px;
+    font-size: 21px;
+    font-weight: 500;
+    letter-spacing: -0.4px;
+  }
+
+  .ref-dlg-cab p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--granite);
+  }
+
+  .ref-dlg-x {
+    align-self: start;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--cream-12);
+    border-radius: 50%;
+    background: none;
+    color: var(--cream-70);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .ref-dlg-x:hover {
+    border-color: var(--gold-60);
+    color: var(--cream);
+  }
+
+  .ref-dlg-texto :global(p) {
+    margin: 0 0 1.05em;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--cream-70);
+  }
+
+  .ref-dlg-texto :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .ref-dlg-texto :global(h4) {
+    margin: 1.6em 0 0.5em;
+    font-size: 12px;
+    font-family: var(--mono);
+    font-weight: 400;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .ref-dlg-texto :global(h4:first-child) {
+    margin-top: 0;
+  }
+
+  .ref-dlg .ref-pendiente {
+    margin: 0;
   }
 </style>
