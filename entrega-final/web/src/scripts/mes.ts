@@ -2586,10 +2586,10 @@ const GA_BANDAS: [string, string, string][] = [   // tag de banda, trazo, rótul
   ['Producto_U313', 'M150,450 H560', 'Producto U313'], ['BC313', 'M930,450 H1150 V385', 'BC313'],
 ];
 const GA_SENS: [string, number, number][] = [
-  ['Sensor_Entrada_B311', 345, 130], ['Sensor_Acumulacion_U311', 495, 130], ['Sensor_Zona_Llenado_U311', 580, 162], ['Sensor_Caja_En_Cerradora_U311', 800, 98],
-  ['Sensor_Caja_En_Cerradora_2_U311', 800, 162], ['Sensor_Caja_En_Etiquetadora_U311', 895, 130], ['Sensor_Robot_U311', 1150, 205],
-  ['Sensor_Salida_U312', 330, 300], ['Sensor_Llegada_U312', 545, 300], ['Sensor_Caja_En_Etiquetadora_U312', 895, 300], ['Sensor_Robot_U312', 1132, 300],
-  ['Sensor_Salida_U313', 330, 450], ['Sensor_Llegada_U313', 545, 450], ['Sensor_Caja_En_Etiquetadora_U313', 895, 450], ['Sensor_Robot_U313', 1150, 395],
+  ['Sensor_Entrada_B311', 345, 130], ['Sensor_Acumulacion_U311', 495, 130], ['Sensor_Zona_Llenado_U311', 580, 162], ['Sensor_Caja_En_Cerradora_U311', 762, 98],
+  ['Sensor_Caja_En_Cerradora_2_U311', 762, 162], ['Sensor_Caja_En_Etiquetadora_U311', 850, 130], ['Sensor_Robot_U311', 1150, 205],
+  ['Sensor_Salida_U312', 330, 300], ['Sensor_Llegada_U312', 545, 300], ['Sensor_Caja_En_Etiquetadora_U312', 850, 300], ['Sensor_Robot_U312', 1132, 300],
+  ['Sensor_Salida_U313', 330, 450], ['Sensor_Llegada_U313', 545, 450], ['Sensor_Caja_En_Etiquetadora_U313', 850, 450], ['Sensor_Robot_U313', 1150, 395],
 ];
 function gaMaquina(k: string, x: number, y: number, w: number, hh: number, titulo: string, sub = '') {
   return gaReg(k, s('g', { class: 'ga-maq' }, s('rect', { x, y, width: w, height: hh, rx: 10 }),
@@ -2621,7 +2621,7 @@ function gaLinea() {
     gaMaquina('maq:u313', 40, 425, 110, 50, 'U313', 'vasos y potes'), gaMaquina('maq:e313', 860, 428, 70, 44, 'Etiq.'));
   for (const [t, x, y] of GA_SENS) svg.append(gaReg(`sen:${t}`, s('circle', { cx: x, cy: y, r: 5, class: 'ga-sen' }, s('title', {}, t.replace(/_/g, ' ')))));
   // contadores de cajas por línea
-  [['Cajas_U311', 130], ['Cajas_U312', 340], ['Cajas_U313', 490]].forEach(([t, y]) => svg.append(gaReg(`cnt:${t}`, s('text', { x: 1095, y: Number(y) - 8, class: 'ga-cnt', 'text-anchor': 'end' }, '— cajas'))));
+  [['Cajas_U311', 104], ['Cajas_U312', 276], ['Cajas_U313', 426]].forEach(([t, y]) => svg.append(gaReg(`cnt:${t}`, s('text', { x: 1095, y: Number(y), class: 'ga-cnt', 'text-anchor': 'end' }, '— cajas'))));
   // robot visto desde arriba: base, brazo que gira con J1 y pinza; tres estibas de 2 × 3 cajas por capa
   const rc = [1235, 300];
   [[1340, 165, 'U311'], [1340, 300, 'U312'], [1340, 435, 'U313']].forEach(([x, y, l]) => {
