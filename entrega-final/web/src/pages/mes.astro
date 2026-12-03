@@ -1686,4 +1686,19 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .ga-rbase { fill: color-mix(in srgb, #ee7d22 25%, var(--carbon)); stroke: #ee7d22; }
   .ga-arm { stroke: #ee7d22; }
   .ga-zona.robot { fill: color-mix(in srgb, #ee7d22 5%, transparent); stroke: color-mix(in srgb, #ee7d22 40%, var(--cream-08)); }
+  /* animación de la línea: leyenda, luces de las máquinas y tipografía sin mayúsculas forzadas */
+  .ga text { text-transform: none; letter-spacing: 0; }
+  .ga-z { font-family: var(--sans); font-size: 12px; font-weight: 500; fill: var(--cream-70); letter-spacing: 0.2px; }
+  .ga-v { font-size: 10.5px; fill: var(--granite); }
+  .ga-estado { font-size: 12.5px; font-weight: 500; fill: var(--granite); }
+  .ga-estado.mal { fill: var(--viz-perdida); }
+  .ga-cnt { font-size: 12px; fill: var(--cream-70); }
+  .ga-led { fill: var(--cream-12); transition: fill 200ms; }
+  .ga-maq.on .ga-led { fill: var(--viz-pos); }
+  .ga-l-banda { fill: color-mix(in srgb, var(--cream) 32%, var(--carbon)); }
+  .ga-l-maq { fill: var(--viz-pos); }
+  .ga-l-sen { fill: #f5c542; }
+  .ga-l-caja { fill: #c79a5b; }
+  .gm-ferm { align-items: start; }
+  .gm-bandas b, .gm-cont b, .gm-seg b, .gm-pasos b, .gm-ejes b { text-transform: none; letter-spacing: 0; }
 </style>
