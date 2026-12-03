@@ -1785,4 +1785,12 @@ const conectado = Boolean(mes.url && mes.anonKey);
     .mq-danos li { grid-template-columns: 1fr auto; }
     .mq-d-f { grid-column: 1 / -1; }
   }
+  /* avisos de falla por destinatario y espera de mantenimiento */
+  .aviso-falla.t-reporto { border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
+  .aviso-falla.t-reporto .af-ico { color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, transparent); }
+  .aviso-falla.t-puesto .af-ico, .aviso-falla.t-informar .af-ico { opacity: 0.85; }
+  .dlg-espera { margin: 0; padding: 12px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--est-falla) 35%, transparent); background: color-mix(in srgb, var(--est-falla) 8%, transparent); font-size: 13.5px; color: var(--cream-70); }
+  .est-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .mq-espera { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px; background: color-mix(in srgb, var(--est-falla) 10%, transparent); color: var(--cream-70); font-size: 12.5px; }
+  .mq-espera i { width: 8px; height: 8px; border-radius: 50%; background: var(--est-falla); animation: mes-latido 1.2s ease-in-out infinite; }
 </style>

@@ -4,6 +4,7 @@
 // lo que genera la pasarela simulada viene marcado con origen = 'Simulación' y se muestra con la etiqueta SIM.
 // Los textos se pintan con textContent (sin HTML de usuarios).
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { tipoAviso, puedeAtender, estadosPermitidos, type TipoAviso } from './avisos';
 
 type Fila = Record<string, any>;
 type Kid = Node | string | number | null | undefined | false | Kid[];
@@ -280,8 +281,16 @@ function programarRefresco() {
     pulsoVivo();
   }, 700);
 }
+// avisos al cambiar el estado de una máquina (por tiempo real o por recarga, lo que llegue primero)
+function transicion(antes: string, n: Fila) {
+  if (n.estado === 'Falla' && antes !== 'Falla') setTimeout(() => avisoFalla(n), 0);
+  if (n.estado !== 'Falla' && antes === 'Falla') setTimeout(() => fallaResuelta(n), 0);
+  if (antes === 'Mantenimiento' && n.estado !== 'Mantenimiento') setTimeout(() => fallaResuelta(n), 0);
+}
 async function recargar(t: string) {
+  const antes = t === 'maquinas' ? new Map(D.maquinas.map((m) => [m.codigo, m.estado])) : null;
   await cargar(t);
+  if (antes) D.maquinas.forEach((m) => antes.has(m.codigo) && antes.get(m.codigo) !== m.estado && transicion(antes.get(m.codigo)!, m));
   if (t === 'perfiles') revisarRol();
   programarRefresco();
 }
@@ -297,9 +306,7 @@ function aplicar(t: string, pl: any) {
     const n = pl.new;
     const i = D[t].findIndex((r) => r[pk] === n[pk]);
     if (t === 'maquinas') {
-      const antes = i >= 0 ? D[t][i].estado : '';
-      if (n.estado === 'Falla' && antes !== 'Falla') setTimeout(() => avisoFalla(n), 0);
-      if (n.estado !== 'Falla' && antes === 'Falla') setTimeout(() => fallaResuelta(n), 0);
+      transicion(i >= 0 ? D[t][i].estado : '', n);
     }
     if (i >= 0) D[t][i] = n;
     else if (ASC.has(t)) D[t].push(n);
@@ -589,8 +596,10 @@ function abrirMaquina(codigo: string) {
     .filter((o) => o.linea === m.linea && ['Liberada', 'En ejecución'].includes(o.estado))
     .map((o) => [o.codigo, `${o.codigo} · ${o.producto} · ${miles(o.litros_plan)} L`] as [string, string])];
   const orden = sel('orden', ordenesLinea(), m.orden);
+  const permitidos = estadosPermitidos(rolVista, m.estado, ESTADOS);
+  const bloqueado = !permitidos.length;
   const botones = h('div', { class: 'estados-btn' }, ESTADOS.map((e) => h('button', {
-    type: 'button', class: `est-btn ${CLASE[e]}`, 'aria-pressed': String(e === estado),
+    type: 'button', class: `est-btn ${CLASE[e]}`, 'aria-pressed': String(e === estado), disabled: !permitidos.includes(e),
     onclick: (ev: Event) => {
       estado = e;
       botones.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === ev.currentTarget)));
@@ -615,10 +624,11 @@ function abrirMaquina(codigo: string) {
     h('p', { class: 'dlg-nota mono' }, `Hoy: ${pct(t.disp)} en marcha del tiempo programado · ${t.fallas.length} fallas · ${t.cips} limpiezas CIP`),
     h('span', { class: 'mono etq' }, 'Nuevo estado'),
     botones,
-    h('div', { class: 'm-form' }, campo('Causa', causa), campo('Orden en la máquina', orden)),
+    bloqueado ? h('p', { class: 'dlg-espera' }, m.estado === 'Falla' ? 'Falla reportada. Mantenimiento ya fue notificado y es quien la atiende y la cierra.' : `En reparación por ${nombre(m.actualizado_por)}. Mantenimiento devolverá la máquina a producción.`) : null,
+    bloqueado ? null : h('div', { class: 'm-form' }, campo('Causa', causa), campo('Orden en la máquina', orden)),
     h('footer', {},
-      h('button', { type: 'submit', value: 'cancelar', class: 'm-btn sec' }, 'Cancelar'),
-      h('button', { type: 'button', class: 'm-btn', onclick: async () => {
+      h('button', { type: 'submit', value: 'cancelar', class: 'm-btn sec' }, bloqueado ? 'Cerrar' : 'Cancelar'),
+      bloqueado ? null : h('button', { type: 'button', class: 'm-btn', onclick: async () => {
         const ok = await guardar(sb!.from('maquinas').update({ estado, causa: causa.value, orden: orden.value }).eq('codigo', codigo),
           `${codigo}: ${estado} · ${causa.value}`, 'maquinas', 'eventos_maquina');
         if (ok) dialogo.close();
@@ -1131,8 +1141,8 @@ const vMant: Vista = {
     c.querySelector('[data-m-alertas]')!.replaceChildren(al.length ? h('ul', { class: 'lista' }, al.map((m) => h('li', { class: `alerta ${CLASE[m.estado]}` },
       h('div', {}, h('b', { class: 'mono' }, m.codigo), ` ${m.nombre} `, chip(m.estado), h('div', { class: 'sub' }, `${m.causa} · ${m.linea} · hace `, vivo(m.desde))),
       h('div', { class: 'btns' },
-        m.estado === 'Falla' ? boton('Atender', () => cambiarEstado(m.codigo, 'Mantenimiento', 'Correctivo'), 'm-btn mini sec') : null,
-        boton('Reparada · arrancar', () => cambiarEstado(m.codigo, 'En marcha', 'Producción'), 'm-btn mini'))))) : vacio('Ninguna máquina en falla ni en mantenimiento.'));
+        m.estado === 'Falla' && puedeAtender(rolVista) ? boton('Atender', () => cambiarEstado(m.codigo, 'Mantenimiento', 'Correctivo'), 'm-btn mini sec') : null,
+        puedeAtender(rolVista) ? boton('Reparada · arrancar', () => cambiarEstado(m.codigo, 'En marcha', 'Producción'), 'm-btn mini') : boton('Ver', () => abrirMaquina(m.codigo), 'm-btn mini sec'))))) : vacio('Ninguna máquina en falla ni en mantenimiento.'));
     const causas: Record<string, number> = {};
     filas.forEach((f) => Object.entries(f.t.causa).forEach(([k, v]) => { if (!NO_PROGRAMADO.has(k)) causas[k] = (causas[k] ?? 0) + v; }));
     c.querySelector('[data-m-pareto]')!.replaceChildren(barras(Object.entries(causas).sort((x, y) => y[1] - x[1]).slice(0, 8), (v) => dur(v)));
@@ -2323,7 +2333,7 @@ function datosInicio(rol: string) {
   let feed: FeedI[] = [];
   let feedT = 'Lo último en tu área';
   const atenderFalla = (m: Fila) => ({ t: h('span', {}, h('b', { class: 'mono' }, m.codigo), ` ${m.nombre}`), d: `${m.linea} · ${m.causa || 'sin causa'} · hace ${dur(ahora - Date.parse(m.desde))}`, chip: chip('Falla'),
-    acc: [boton('Atender', () => cambiarEstado(m.codigo, 'Mantenimiento', 'Correctivo'), 'm-btn mini'), h('button', { type: 'button', class: 'm-btn mini sec', onclick: () => abrirMaquina(m.codigo) }, 'Ver')] });
+    acc: [puedeAtender(rolVista) ? boton('Atender', () => cambiarEstado(m.codigo, 'Mantenimiento', 'Correctivo'), 'm-btn mini') : null, h('button', { type: 'button', class: 'm-btn mini sec', onclick: () => abrirMaquina(m.codigo) }, 'Ver')] });
   const grupoMES = ['Supervisor', 'Jefe de planta', 'Administrador'];
   if (rol === 'Operario') {
     const m = maquinaPropia()!;
@@ -2952,12 +2962,13 @@ function fichaMaquina(m: Fila) {
   const mttr = t30.fallas.length ? t30.fallas.reduce((x, y) => x + y, 0) / t30.fallas.length : null;
   const mtbf = t30.fallas.length ? t30.marcha / t30.fallas.length : null;
   const propia = rolVista === 'Operario';
-  const tecnico = ['Mantenimiento', 'Supervisor', 'Jefe de planta', 'Administrador'].includes(rolVista) || pleno;
+  const tecnico = puedeAtender(rolVista);
   const o = D.ordenes.find((x) => x.codigo === m.orden);
   // acciones según quién mira
   const causaF = sel('causa', CAUSAS_ESTADO.Falla);
   const acc: Kid[] = [];
-  if (propia && m.estado !== 'Falla') acc.push(h('div', { class: 'mq-reporta' }, causaF, boton('Reportar falla', () => cambiarEstado(m.codigo, 'Falla', causaF.value), 'm-btn mini peligro')));
+  if (!tecnico && ['Falla', 'Mantenimiento'].includes(m.estado)) acc.push(h('span', { class: 'mq-espera' }, h('i', {}), m.estado === 'Falla' ? `${m.actualizado_por ? `Reportada por ${nombre(m.actualizado_por)}` : 'Detectada por la pasarela'} · esperando a mantenimiento` : `En reparación · ${nombre(m.actualizado_por)}`));
+  else if (propia) acc.push(h('div', { class: 'mq-reporta' }, causaF, boton('Reportar falla', () => cambiarEstado(m.codigo, 'Falla', causaF.value), 'm-btn mini peligro')));
   if (tecnico) {
     if (m.estado === 'Falla') acc.push(boton('Atender falla', () => cambiarEstado(m.codigo, 'Mantenimiento', 'Correctivo'), 'm-btn mini'));
     else if (m.estado === 'Mantenimiento') acc.push(boton('Terminar y arrancar', () => cambiarEstado(m.codigo, 'En marcha', 'Producción'), 'm-btn mini'));
@@ -3305,11 +3316,16 @@ function lineaPropia() {
 }
 // Solo en el MES y solo para quien responde por la máquina: mantenimiento y jefatura de planta (todas),
 // supervisor y operarios de esa línea, y el administrador del sistema. En el ERP no salen.
+function persona() {
+  const emp = miEmpleado();
+  return { id: yo, rol: rolVista, puesto: rolVista === 'Operario' ? (emp?.puesto || maquinaPropia()?.codigo || '') : emp?.puesto, linea: lineaPropia() };
+}
+function avisoPara(m: Fila): TipoAviso {
+  return tipoAviso(persona(), { codigo: m.codigo, linea: m.linea, estado: m.estado, actualizado_por: m.actualizado_por }, modulo);
+}
 function recibeFallas(m?: Fila) {
-  if (modulo !== 'mes') return false;
-  if (['Mantenimiento', 'Jefe de planta', 'Administrador'].includes(rolVista)) return true;
-  if (rolVista === 'Supervisor' || rolVista === 'Operario') return !m || !lineaPropia() || m.linea === lineaPropia();
-  return false;
+  if (!m) return modulo === 'mes' && ['Mantenimiento', 'Jefe de planta', 'Administrador', 'Supervisor', 'Operario'].includes(rolVista);
+  return avisoPara(m) !== 'ninguno';
 }
 // al cambiar de sistema: fuera del MES se quitan los avisos; al volver se muestran las fallas abiertas
 let moduloAvisos = '';
@@ -3341,36 +3357,57 @@ function cerrarAviso(el: HTMLElement) {
   el.classList.add('sale');
   setTimeout(() => el.remove(), 260);
 }
+const TEXTO_AVISO: Record<string, { et: string; pie: string }> = {
+  reporto: { et: 'Falla reportada', pie: 'Mantenimiento ya fue notificado. Recibirás un aviso cuando la atiendan.' },
+  atender: { et: 'Falla de máquina', pie: '' },
+  informar: { et: 'Falla de máquina', pie: 'Mantenimiento fue notificado.' },
+  puesto: { et: 'Falla en tu puesto', pie: 'Mantenimiento fue notificado y va en camino.' },
+};
 function avisoFalla(m: Fila, conSonido = true) {
-  if (pantallaApp.hidden || !recibeFallas(m)) return;
+  if (pantallaApp.hidden) return;
+  const tipo = avisoPara(m);
+  if (tipo === 'ninguno') return;
   avisos.querySelector(`[data-aviso-m="${m.codigo}"]`)?.remove();
   const ops = D.empleados.filter((e) => e.puesto && (e.puesto === m.codigo || String(m.codigo).startsWith(e.puesto)) && e.turno === turnoDe().nombre).map((e) => e.nombre);
-  const atender = ['Mantenimiento', 'Jefe de planta', 'Supervisor', 'Administrador'].includes(rolVista);
-  const el: HTMLElement = h('article', { class: 'aviso-falla', 'data-aviso-m': m.codigo, role: 'alert' },
+  const txt = TEXTO_AVISO[tipo];
+  const origen = m.actualizado_por ? `Reportada por ${nombre(m.actualizado_por)}` : 'Detectada por la pasarela de planta';
+  const el: HTMLElement = h('article', { class: `aviso-falla t-${tipo}`, 'data-aviso-m': m.codigo, 'data-tipo': tipo, role: 'alert' },
     h('div', { class: 'af-ico', 'aria-hidden': 'true' }, s('svg', { viewBox: '0 0 24 24' }, s('path', { d: 'M12 4l9 16H3zM12 10v4M12 17v.5' }))),
     h('div', { class: 'af-cuerpo' },
-      h('div', { class: 'af-cab' }, h('span', { class: 'af-et' }, 'Falla de máquina'), h('span', { class: 'af-t mono', 'data-desde': m.desde }, 'ahora')),
+      h('div', { class: 'af-cab' }, h('span', { class: 'af-et' }, txt.et), h('span', { class: 'af-t mono', 'data-desde': m.desde }, 'ahora')),
       h('b', {}, `${m.codigo} · ${m.nombre}`),
       h('p', {}, `${m.linea}${m.etapa ? ` · ${m.etapa}` : ''} · ${m.causa || 'causa por confirmar'}`),
-      ops.length ? h('p', { class: 'af-ops' }, `A cargo: ${ops.join(', ')}`) : null,
+      h('p', { class: 'af-ops' }, tipo === 'reporto' ? txt.pie : [origen, ops.length && tipo !== 'puesto' ? ` · a cargo: ${ops.join(', ')}` : '', txt.pie ? ` · ${txt.pie}` : '']),
       h('div', { class: 'af-btns' },
-        h('button', { type: 'button', class: 'm-btn mini', onclick: () => { abrirMaquina(m.codigo); cerrarAviso(el); } }, 'Ver máquina'),
-        atender ? h('button', { type: 'button', class: 'm-btn mini sec', onclick: () => { cambiarEstado(m.codigo, 'Mantenimiento', 'Correctivo'); cerrarAviso(el); } }, 'Atender') : null)),
+        tipo === 'atender' ? h('button', { type: 'button', class: 'm-btn mini', onclick: () => { cambiarEstado(m.codigo, 'Mantenimiento', 'Correctivo'); } }, 'Atender') : null,
+        h('button', { type: 'button', class: `m-btn mini${tipo === 'atender' ? ' sec' : ''}`, onclick: () => { abrirMaquina(m.codigo); if (tipo !== 'reporto') cerrarAviso(el); } }, 'Ver máquina'))),
     h('button', { type: 'button', class: 'af-x', 'aria-label': 'Cerrar aviso', onclick: () => cerrarAviso(el) }, '×'));
   avisos.prepend(el);
   [...avisos.children].slice(3).forEach((x) => cerrarAviso(x as HTMLElement));
-  if (conSonido) sonar();
+  if (conSonido && tipo !== 'reporto') sonar();
   pintarAlertas();
-  if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
-    try { new Notification(`Falla · ${m.codigo} ${m.nombre}`, { body: `${m.linea} · ${m.causa || 'causa por confirmar'}`, tag: `falla-${m.codigo}` }); } catch { /* sin notificación */ }
+  if (tipo !== 'reporto' && 'Notification' in window && Notification.permission === 'granted' && document.hidden) {
+    try { new Notification(`${txt.et} · ${m.codigo} ${m.nombre}`, { body: `${m.linea} · ${m.causa || 'causa por confirmar'}`, tag: `falla-${m.codigo}` }); } catch { /* sin notificación */ }
   }
 }
+// la falla cambia de estado: mantenimiento la tomó (en reparación) o la máquina volvió a producción
 function fallaResuelta(m: Fila) {
   const el = avisos.querySelector<HTMLElement>(`[data-aviso-m="${m.codigo}"]`);
   if (!el) return;
+  const tipo = el.dataset.tipo ?? '';
+  const quien = nombre(m.actualizado_por);
   el.classList.add('resuelta');
-  el.querySelector('.af-et')!.textContent = `Atendida · ${m.estado}`;
-  setTimeout(() => cerrarAviso(el), 6000);
+  el.querySelector('.af-btns')?.querySelectorAll('button').forEach((b) => { if (b.textContent === 'Atender') b.remove(); });
+  if (m.estado === 'Mantenimiento') {
+    el.querySelector('.af-et')!.textContent = m.actualizado_por === yo ? 'La estás atendiendo' : 'En reparación';
+    el.querySelector('.af-ops')!.textContent = m.actualizado_por === yo ? 'Cuando termines, usa «Terminar y arrancar» en la hoja de vida de la máquina.' : `Atiende ${quien} · mantenimiento`;
+    // quien no espera la reparación (otros técnicos) deja de verla
+    if (tipo === 'atender' && m.actualizado_por !== yo) setTimeout(() => cerrarAviso(el), 6000);
+  } else {
+    el.querySelector('.af-et')!.textContent = m.estado === 'En marcha' ? 'Máquina reparada' : `Falla cerrada · ${m.estado}`;
+    el.querySelector('.af-ops')!.textContent = m.estado === 'En marcha' ? `De vuelta en producción${m.actualizado_por ? ` · cerró ${quien}` : ''}` : (m.causa || '');
+    setTimeout(() => cerrarAviso(el), 8000);
+  }
 }
 
 // ---------------------------------------------------------------- reloj y tiempo real
