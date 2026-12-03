@@ -5,6 +5,8 @@ import Footer from '../components/Footer.astro';
 import Siguiente from '../components/Siguiente.astro';
 import sitio from '../data/sitio.json';
 import AutomationCell from '../components/AutomationCell.astro';
+import GemeloPasos from '../components/GemeloPasos.astro';
+import RobotSync from '../components/RobotSync.astro';
 
 ---
 
@@ -30,6 +32,13 @@ import AutomationCell from '../components/AutomationCell.astro';
           <h3>La línea de yogurts en NX, conectada al PLC, al robot y al SCADA.</h3>
           <p>La escena de NX (llenadora R-LINE, banda B311, índice, encajonadora, dos cerradoras, etiquetadoras, tres líneas de salida y el robot IRB 660 con tres estibas) intercambia sus señales con el PLC virtual por OPC DA. Un gateway en Node-RED lee el PLC por EtherNet/IP y publica todo por MQTT para el SCADA, RobotStudio y el portal.</p>
         </div>
+        <GemeloPasos />
+        <div class="section-head">
+          <span class="mono">Robot sincronizado</span>
+          <h3>Dos simuladores, una sola celda.</h3>
+          <p>Cuando una caja llega a la celda, NX avisa por MQTT. RobotStudio calcula la trayectoria y publica los ángulos J1 a J4; Node-RED se los entrega a las juntas del robot de NX, que repite el movimiento.</p>
+        </div>
+        <RobotSync />
         <dl class="facts">
           <div class="fact"><dt class="fact-value">36</dt><dd>señales de sensores que NX envía al PLC</dd></div>
           <div class="fact"><dt class="fact-value">58</dt><dd>señales de mando del PLC a NX, entre ellas 16 bandas y los ejes de las máquinas</dd></div>

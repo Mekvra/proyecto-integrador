@@ -1,0 +1,548 @@
+---
+// La línea de yogurts de hoy, viva: el producto fluye entre los equipos, cada anillo es el uso del día
+// que mide la simulación de 12 semanas en Tecnomatix (src/data/uso-yogurt.json) y al tocar un equipo se ve su detalle.
+import uso from '../data/uso-yogurt.json';
+
+const E = Object.fromEntries(uso.equipos.map((e) => [e.codigo, e]));
+const notas: Record<string, string> = {
+  U201: 'Prepara la base de cada lote según la receta del producto.',
+  U202: 'Homogeniza y trata térmicamente la base. Cada cambio de producto exige un CIP-C de 1,4 h.',
+  'U211–U218': 'Ocho fermentadores de 10.000 L. Cada lote los ocupa ≈ 8,5 h, con 0,75 h de CIP.',
+  U215: 'Rompe el coágulo y enfría el yogurt al terminar la fermentación.',
+  U216: 'Separa el suero del yogurt griego.',
+  U311: 'Cuello de botella de la línea. Pierde 3,5 h al día en CIP, arranque y relevos de turno.',
+  U312: 'Además de las 3,5 h de CIP y relevos, pierde 1,5 h al día en cambios de formato (1 kg ↔ 1,75 kg).',
+  U313: 'Llena vasos y potes de yogurt griego. 3,5 h al día de CIP, arranque y relevos.',
+  U341: 'Dos personas estiban a mano las 8.920 cajas del día. Es lo que reemplaza la celda robotizada.',
+  U342: 'Envuelve con film las 212 estibas del día.',
+};
+// nodos del diagrama: [código, x, y, rótulo corto]
+const N: [string, number, number, string][] = [
+  ['U201', 250, 200, 'Formulación'], ['U202', 360, 200, 'Tratamiento'],
+  ['U215', 700, 140, 'Ruptura'], ['U216', 700, 270, 'Separador'],
+  ['U311', 840, 90, 'Vasos'], ['U312', 840, 200, 'Botellas'], ['U313', 840, 310, 'Griego'],
+  ['U341', 990, 200, 'Paletizado'], ['U342', 1100, 200, 'Envolvedora'],
+];
+const tanques = Array.from({ length: 8 }, (_, i) => ({ x: 470 + (i % 4) * 44, y: i < 4 ? 150 : 236, k: i }));
+const flujos = [
+  'M60,200 H140', 'M190,200 H220', 'M280,200 H330', 'M390,200 H452',
+  'M630,200 C650,200 650,140 670,140', 'M630,200 C650,200 650,270 670,270',
+  'M730,140 C770,140 780,90 810,90', 'M730,140 C770,140 780,200 810,200', 'M730,270 C770,270 780,310 810,310',
+  'M870,90 C920,90 930,200 960,200', 'M870,200 H960', 'M870,310 C920,310 930,200 960,200',
+  'M1020,200 H1070', 'M1130,200 H1170',
+];
+const cuello = uso.equipos.reduce((a, b) => (b.total > a.total ? b : a));
+const datos = JSON.stringify(Object.fromEntries(uso.equipos.map((e) => [e.codigo, { ...e, nota: notas[e.codigo] ?? '' }])));
+const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+---
+
+<div class="lv" data-lv data-datos={datos} data-cuello={cuello.codigo}>
+  <div class="lv-cifras">
+    <div class="lv-cifra"><span class="mono">Leche cruda</span><b data-contar="59253">0</b><small>L por día</small></div>
+    <div class="lv-cifra"><span class="mono">Yogurt</span><b data-contar="55657">0</b><small>kg por día</small></div>
+    <div class="lv-cifra"><span class="mono">Cajas</span><b data-contar="8920">0</b><small>por día</small></div>
+    <div class="lv-cifra"><span class="mono">Estibas</span><b data-contar="212">0</b><small>por día</small></div>
+    <div class="lv-cifra reloj"><span class="mono">Un día en 40 s</span><b data-reloj>00:00</b><small><span data-cajas-hoy>0</span> cajas a ritmo promedio</small></div>
+  </div>
+
+  <div class="lv-cuerpo">
+    <div class="lv-lienzo">
+      <span class="lv-desliza mono" aria-hidden="true">Desliza para ver toda la línea →</span>
+      <svg viewBox="18 40 1190 320" role="img" aria-label="Diagrama animado de la línea de yogurts con el uso de cada equipo según la simulación">
+        <defs>
+          <radialGradient id="lv-brillo"><stop offset="0" stop-color="var(--gold)" stop-opacity="0.35" /><stop offset="1" stop-color="var(--gold)" stop-opacity="0" /></radialGradient>
+        </defs>
+        {flujos.map((d) => <path d={d} class="lv-flujo-b" />)}
+        {flujos.map((d, i) => <path d={d} class="lv-flujo" style={`--d:${(i % 5) * -0.3}s`} />)}
+        <!-- entrada: leche cruda y tronco común -->
+        <g class="lv-fijo">
+          <rect x="28" y="168" width="32" height="64" rx="10" />
+          <rect x="31" y="200" width="26" height="29" rx="7" class="lv-leche" />
+          <text x="44" y="250" text-anchor="middle">Leche</text>
+          <rect x="140" y="178" width="50" height="44" rx="10" />
+          <text x="165" y="204" text-anchor="middle" class="lv-cod">U121</text>
+          <text x="165" y="240" text-anchor="middle">Pasteurización</text>
+        </g>
+        <!-- fermentadores -->
+        <g class="lv-ferm" data-equipo="U211–U218" tabindex="0" role="button" aria-label={`Fermentadores U211 a U218: ${f1(E['U211–U218'].total)} % de uso`}>
+          <rect x="452" y="118" width="178" height="168" rx="16" class="lv-zona" />
+          {tanques.map((t) => (
+            <g>
+              <rect x={t.x} y={t.y} width="30" height="46" rx="8" class="lv-tanque" />
+              <rect x={t.x + 3} y={t.y + 3} width="24" height="40" rx="6" class="lv-nivel" style={`--k:${t.k}`} />
+            </g>
+          ))}
+          <text x="541" y="138" text-anchor="middle" class="lv-cod">U211–U218</text>
+          <text x="541" y="306" text-anchor="middle">Fermentadores · {f1(E['U211–U218'].total)} %</text>
+        </g>
+        {N.map(([c, x, y, t]) => {
+          const e = E[c];
+          return (
+            <g class:list={['lv-nodo', { cuello: c === cuello.codigo }]} data-equipo={c} tabindex="0" role="button" aria-label={`${c} ${e.nombre}: ${f1(e.total)} % de uso`} style={`--u:${e.total}`}>
+              {c === cuello.codigo && <circle cx={x} cy={y} r="56" fill="url(#lv-brillo)" class="lv-halo" />}
+              <circle cx={x} cy={y} r="30" class="lv-fondo" />
+              <circle cx={x} cy={y} r="30" class="lv-pista" pathLength="100" />
+              <circle cx={x} cy={y} r="30" class="lv-arco" pathLength="100" transform={`rotate(-90 ${x} ${y})`} />
+              <text x={x} y={y + 5} text-anchor="middle" class="lv-pct">{Math.round(e.total)}%</text>
+              <text x={x} y={y + 48} text-anchor="middle" class="lv-cod">{c}</text>
+              <text x={x} y={y + 62} text-anchor="middle">{t}</text>
+            </g>
+          );
+        })}
+        <g class="lv-fijo">
+          <rect x="1170" y="182" width="16" height="36" rx="4" />
+          <text x="1178" y="240" text-anchor="middle">Despacho</text>
+        </g>
+      </svg>
+    </div>
+
+    <aside class="lv-detalle" data-detalle aria-live="polite">
+      <span class="mono lv-d-cod" data-d="codigo"></span>
+      <h4 data-d="nombre"></h4>
+      <div class="lv-d-total"><b data-d="total"></b><span>del día ocupado</span></div>
+      <div class="lv-d-barra" aria-hidden="true"><i class="t" data-b="trabajo"></i><i class="c" data-b="cambio"></i><i class="f" data-b="falla"></i></div>
+      <ul class="lv-d-ley mono">
+        <li><i class="t"></i>Trabajo <b data-v="trabajo"></b></li>
+        <li><i class="c"></i>Cambios y limpieza <b data-v="cambio"></b></li>
+        <li><i class="f"></i>Fallas <b data-v="falla"></b></li>
+      </ul>
+      <p data-d="nota"></p>
+      <span class="mono lv-d-pista">Toca cualquier equipo del diagrama</span>
+    </aside>
+  </div>
+  <p class="lv-nota mono">Uso en % del día según la simulación de 12 semanas de la línea de hoy en Tecnomatix. El techo de operación es {uso.techo} %. El movimiento es ilustrativo.</p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lv]').forEach((lv) => {
+    const datos = JSON.parse(lv.dataset.datos!);
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const nodos = [...lv.querySelectorAll<SVGGElement>('[data-equipo]')];
+    const elegir = (c: string) => {
+      const e = datos[c];
+      nodos.forEach((n) => n.classList.toggle('sel', n.dataset.equipo === c));
+      const d = (k: string) => lv.querySelector<HTMLElement>(`[data-d="${k}"]`)!;
+      d('codigo').textContent = e.codigo + (c === lv.dataset.cuello ? ' · cuello de botella' : '');
+      d('nombre').textContent = e.nombre;
+      d('total').textContent = `${f1(e.total)} %`;
+      d('nota').textContent = e.nota;
+      for (const k of ['trabajo', 'cambio', 'falla']) {
+        lv.querySelector<HTMLElement>(`[data-b="${k}"]`)!.style.width = `${e[k]}%`;
+        lv.querySelector<HTMLElement>(`[data-v="${k}"]`)!.textContent = `${f1(e[k])} %`;
+      }
+      const det = lv.querySelector<HTMLElement>('[data-detalle]')!;
+      if (!quieto) det.animate([{ opacity: 0.4, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'cubic-bezier(.16,1,.3,1)' });
+    };
+    nodos.forEach((n) => {
+      n.addEventListener('click', () => elegir(n.dataset.equipo!));
+      n.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(n.dataset.equipo!); } });
+    });
+    elegir(lv.dataset.cuello!);
+
+    // al entrar en pantalla: anillos que se llenan y cifras que cuentan
+    const contar = () => {
+      lv.classList.add('vivo');
+      lv.querySelectorAll<HTMLElement>('[data-contar]').forEach((b) => {
+        const fin = Number(b.dataset.contar);
+        if (quieto) { b.textContent = fin.toLocaleString('es-CO'); return; }
+        const t0 = performance.now();
+        const paso = (now: number) => { const t = Math.min(1, (now - t0) / 1600); b.textContent = Math.round(fin * (1 - Math.pow(1 - t, 3))).toLocaleString('es-CO'); if (t < 1) requestAnimationFrame(paso); };
+        requestAnimationFrame(paso);
+      });
+    };
+    let vis = false, t0 = 0, desde = 0;
+    const reloj = lv.querySelector<HTMLElement>('[data-reloj]')!, hoy = lv.querySelector<HTMLElement>('[data-cajas-hoy]')!;
+    const DIA = 40000;
+    const tic = (now: number) => {
+      if (vis) {
+        const fr = ((now - t0 + desde) % DIA) / DIA, min = Math.floor(fr * 1440);
+        reloj.textContent = `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+        hoy.textContent = Math.round(8920 * fr).toLocaleString('es-CO');
+      }
+      requestAnimationFrame(tic);
+    };
+    let primera = true;
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { if (primera) { contar(); primera = false; } vis = true; t0 = performance.now(); }
+      else if (vis) { desde += performance.now() - t0; vis = false; }
+      lv.classList.toggle('pausa', !e.isIntersecting);
+    }, { threshold: 0.2 }).observe(lv);
+    if (!quieto) requestAnimationFrame(tic);
+  });
+</script>
+
+<style>
+  .lv {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid var(--cream-12);
+    border-radius: 16px;
+    background: radial-gradient(90% 70% at 30% 0%, var(--gold-08), transparent 60%), var(--carbon);
+  }
+
+  .lv-cifras {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .lv-cifra {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1px solid var(--cream-08);
+    border-radius: 12px;
+    background: var(--black);
+  }
+
+  .lv-cifra span {
+    font-size: 10.5px;
+    color: var(--granite);
+  }
+
+  .lv-cifra b {
+    font-size: clamp(22px, 2.2vw, 30px);
+    font-weight: 400;
+    letter-spacing: -0.8px;
+    color: var(--cream);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lv-cifra small {
+    font-size: 12px;
+    color: var(--cream-70);
+  }
+
+  .lv-cifra.reloj {
+    border-color: var(--gold-60);
+  }
+
+  .lv-cifra.reloj b {
+    color: var(--gold);
+    font-family: var(--mono);
+    letter-spacing: 0;
+  }
+
+  .lv-cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 270px;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .lv-lienzo {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .lv svg {
+    display: block;
+    width: 100%;
+    min-width: 760px;
+    height: auto;
+  }
+
+  .lv svg text {
+    font-family: var(--sans);
+    font-size: 12px;
+    fill: var(--cream-70);
+  }
+
+  .lv svg .lv-cod {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    fill: var(--granite);
+  }
+
+  .lv-flujo-b {
+    fill: none;
+    stroke: var(--cream-08);
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  .lv-flujo {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 14;
+    animation: fluir 1.1s linear infinite;
+    animation-delay: var(--d);
+    opacity: 0.9;
+  }
+
+  @keyframes fluir {
+    to { stroke-dashoffset: -14.1; }
+  }
+
+  .lv-fijo rect {
+    fill: var(--black);
+    stroke: var(--cream-16);
+  }
+
+  .lv-fijo .lv-leche {
+    fill: var(--cream-40);
+    stroke: none;
+  }
+
+  .lv-zona {
+    fill: var(--black);
+    stroke: var(--cream-12);
+  }
+
+  .lv-tanque {
+    fill: none;
+    stroke: var(--cream-40);
+  }
+
+  .lv-nivel {
+    fill: var(--gold);
+    opacity: 0.75;
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: fermentar 8s var(--ease-switch) infinite;
+    animation-delay: calc(var(--k) * -1s);
+  }
+
+  @keyframes fermentar {
+    0% { transform: scaleY(0.05); }
+    25% { transform: scaleY(1); }
+    80% { transform: scaleY(1); opacity: 0.95; }
+    100% { transform: scaleY(0.05); }
+  }
+
+  .lv-nodo,
+  .lv-ferm {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .lv-fondo {
+    fill: var(--black);
+    transition: fill 200ms;
+  }
+
+  .lv-pista {
+    fill: none;
+    stroke: var(--cream-12);
+    stroke-width: 5;
+  }
+
+  .lv-arco {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 0 100;
+    transition: stroke-dasharray 1.6s var(--ease-out-expo);
+  }
+
+  .lv.vivo .lv-arco {
+    stroke-dasharray: var(--u) 100;
+  }
+
+  .lv-nodo.cuello .lv-arco {
+    stroke: var(--orange);
+  }
+
+  .lv-halo {
+    animation: latir 2.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @keyframes latir {
+    50% { transform: scale(1.15); opacity: 0.5; }
+  }
+
+  .lv svg .lv-pct {
+    font-family: var(--mono);
+    font-size: 13px;
+    fill: var(--cream);
+  }
+
+  .lv-nodo:hover .lv-fondo,
+  .lv-nodo:focus-visible .lv-fondo,
+  .lv-nodo.sel .lv-fondo {
+    fill: var(--gold-08);
+  }
+
+  .lv-nodo.sel .lv-pista {
+    stroke: var(--gold-60);
+  }
+
+  .lv-ferm:hover .lv-zona,
+  .lv-ferm:focus-visible .lv-zona,
+  .lv-ferm.sel .lv-zona {
+    stroke: var(--gold-60);
+    fill: var(--gold-08);
+  }
+
+  .lv.pausa .lv-flujo,
+  .lv.pausa .lv-nivel,
+  .lv.pausa .lv-halo {
+    animation-play-state: paused;
+  }
+
+  .lv-detalle {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--cream-12);
+    border-radius: 12px;
+    background: var(--black);
+  }
+
+  .lv-d-cod {
+    font-size: 10.5px;
+    color: var(--gold);
+  }
+
+  .lv-detalle h4 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: -0.3px;
+  }
+
+  .lv-d-total {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .lv-d-total b {
+    font-size: 34px;
+    font-weight: 400;
+    letter-spacing: -1px;
+  }
+
+  .lv-d-total span {
+    font-size: 12.5px;
+    color: var(--granite);
+  }
+
+  .lv-d-barra {
+    display: flex;
+    gap: 2px;
+    height: 10px;
+    border-radius: 99px;
+    background: var(--cream-08);
+    overflow: hidden;
+  }
+
+  .lv-d-barra i {
+    display: block;
+    height: 100%;
+    transition: width 700ms var(--ease-out-expo);
+  }
+
+  .t { background: var(--gold); }
+  .c { background: #6f8fb3; }
+  .f { background: var(--orange); }
+
+  .lv-d-ley {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--cream-70);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .lv-d-ley li {
+    display: grid;
+    grid-template-columns: 10px 1fr auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lv-d-ley i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .lv-d-ley b {
+    font-weight: 400;
+    color: var(--cream);
+  }
+
+  .lv-detalle p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--cream-70);
+  }
+
+  .lv-d-pista {
+    font-size: 10px;
+    color: var(--granite);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .lv-desliza {
+    display: none;
+    margin-bottom: 6px;
+    font-size: 10.5px;
+    color: var(--granite);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  @media (max-width: 800px) {
+    .lv-desliza {
+      display: block;
+      position: sticky;
+      left: 0;
+    }
+  }
+
+  .lv-nota {
+    margin: 0;
+    font-size: 11px;
+    color: var(--granite);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  @media (max-width: 1000px) {
+    .lv-cifras {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .lv-cuerpo {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .lv {
+      padding: 14px;
+    }
+    .lv-cifras {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .lv-cifra.reloj {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lv-flujo,
+    .lv-nivel,
+    .lv-halo {
+      animation: none;
+    }
+    .lv-arco {
+      transition: none;
+    }
+  }
+</style>

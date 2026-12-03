@@ -1,0 +1,516 @@
+---
+// Cómo se sincronizan NX y RobotStudio: la caja llega, el sensor avisa por MQTT, RobotStudio calcula la
+// trayectoria y publica J1–J4, y el robot de NX copia esos ángulos. Animación ilustrativa (no son datos en vivo).
+---
+
+<div class="rs" data-rs>
+  <div class="rs-cadena" aria-hidden="true">
+    <div class="rs-nodo" data-n="nx"><span class="mono">Portátil 1</span><b>NX MCD + PLC</b></div>
+    <div class="rs-via" data-via="a"><i class="rs-paq" /></div>
+    <div class="rs-nodo broker" data-n="mq"><span class="mono">Broker</span><b>MQTT</b></div>
+    <div class="rs-via" data-via="b"><i class="rs-paq" /></div>
+    <div class="rs-nodo" data-n="rs"><span class="mono">Portátil 2</span><b>RobotStudio</b></div>
+  </div>
+
+  <div class="rs-escena">
+    <svg viewBox="0 0 760 340" role="img" aria-label="Robot de paletizado de cuatro ejes que toma cajas de una banda y las apila en una estiba, sincronizado por MQTT">
+      <defs>
+        <linearGradient id="rs-piso" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="currentColor" stop-opacity="0.07" />
+          <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <rect x="0" y="300" width="760" height="40" fill="url(#rs-piso)" class="rs-pisof" />
+      <line x1="20" y1="300.5" x2="740" y2="300.5" class="rs-linea-piso" />
+      <!-- banda -->
+      <g class="rs-banda">
+        <rect x="24" y="250" width="186" height="12" rx="6" />
+        <line x1="44" y1="262" x2="44" y2="300" /><line x1="190" y1="262" x2="190" y2="300" />
+        <path d="M30 256 H204" class="rs-rodillos" data-rodillos />
+      </g>
+      <text x="24" y="322" class="rs-tag mono">BC311 · banda de cajas · sensor Sensor_Robot_U311</text>
+      <!-- sensor -->
+      <g class="rs-sensor">
+        <rect x="178" y="196" width="10" height="10" rx="2" />
+        <line x1="183" y1="206" x2="183" y2="249" class="rs-haz" data-haz />
+        <circle cx="194" cy="201" r="3" class="rs-led" data-led />
+      </g>
+      <!-- estiba -->
+      <g class="rs-estiba">
+        <rect x="520" y="290" width="130" height="8" rx="1.5" />
+        <line x1="528" y1="298" x2="528" y2="300" /><line x1="585" y1="298" x2="585" y2="300" /><line x1="642" y1="298" x2="642" y2="300" />
+      </g>
+      <text x="650" y="322" class="rs-tag mono" text-anchor="end">Estiba U311 · vasos</text>
+      <g data-apiladas></g>
+      <!-- robot -->
+      <ellipse cx="380" cy="300" rx="62" ry="7" class="rs-sombra" />
+      <path d="M352 300 L358 262 H402 L408 300 Z" class="rs-pedestal" />
+      <ellipse cx="380" cy="262" rx="30" ry="6" class="rs-giro" />
+      <g data-brazo>
+        <line data-col class="rs-col" />
+        <line data-l1 class="rs-arm-o" /><line data-l1b class="rs-arm-i" />
+        <line data-l2 class="rs-arm-o" /><line data-l2b class="rs-arm-i" />
+        <circle data-hombro r="9" class="rs-junta" />
+        <circle data-codo r="7" class="rs-junta" />
+        <g data-mano>
+          <line x1="0" y1="0" x2="0" y2="10" class="rs-muneca" />
+          <rect x="-20" y="10" width="40" height="6" rx="2" class="rs-pinza" data-pinza />
+        </g>
+      </g>
+      <g data-caja-mov></g>
+      <g data-banda-cajas></g>
+    </svg>
+    <div class="rs-panel">
+      <div class="rs-ejes mono" aria-hidden="true">
+        <span>J1<b data-j="1">—</b></span><span>J2<b data-j="2">—</b></span><span>J3<b data-j="3">—</b></span><span>J4<b data-j="4">—</b></span>
+      </div>
+      <ol class="rs-log mono" data-log aria-live="off"></ol>
+    </div>
+  </div>
+  <p class="rs-nota mono">Animación ilustrativa del intercambio entre los dos portátiles. Los valores en vivo están en la ventana Gemelo del portal.</p>
+</div>
+
+<script>
+  type P = { j1: number; r: number; y: number };
+  document.querySelectorAll<HTMLElement>('[data-rs]').forEach((raiz) => {
+    const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const NS = 'http://www.w3.org/2000/svg';
+    const BX = 380, SY = 228, SR = 16, L1 = 118, L2 = 150, GR = 16, CW = 40, CH = 26;
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const el = (n: string, a: Record<string, string | number>) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, String(a[k])); return e; };
+    const caja = () => { const g = el('g', { class: 'rs-caja' }); g.append(el('rect', { x: -CW / 2, y: 0, width: CW, height: CH, rx: 2 }), el('line', { x1: -CW / 2, y1: 8, x2: CW / 2, y2: 8 })); return g; };
+    const set = (e: Element, a: Record<string, number>) => { for (const k in a) e.setAttribute(k, a[k].toFixed(1)); };
+
+    // cinemática inversa en el plano (r, y) con el codo arriba; x en pantalla = r·cos(J1) (vista lateral de un giro 3D)
+    const ik = (r: number, y: number) => {
+      const dx = r - SR, dy = SY - y, d = Math.min(Math.hypot(dx, dy), L1 + L2 - 1);
+      const a = Math.atan2(dy, dx), b = Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
+      const t1 = a + b;
+      return { t1, er: SR + L1 * Math.cos(t1), ey: SY - L1 * Math.sin(t1) };
+    };
+    const col = q('[data-col]'), l1 = q('[data-l1]'), l1b = q('[data-l1b]'), l2 = q('[data-l2]'), l2b = q('[data-l2b]');
+    const hombro = q('[data-hombro]'), codo = q('[data-codo]'), mano = q<SVGGElement>('[data-mano]'), pinza = q('[data-pinza]');
+    const cajaMov = q<SVGGElement>('[data-caja-mov]'), apiladas = q<SVGGElement>('[data-apiladas]'), enBanda = q<SVGGElement>('[data-banda-cajas]');
+    const J = [1, 2, 3, 4].map((i) => q(`[data-j="${i}"]`));
+    let actual: P = { j1: 90, r: 150, y: 150 };
+    const pose = (p: P) => {
+      actual = p;
+      const c = Math.cos((p.j1 * Math.PI) / 180);
+      const { t1, er, ey } = ik(p.r, p.y);
+      const sx = BX + SR * c, ex = BX + er * c, wx = BX + p.r * c;
+      for (const l of [l1, l1b]) set(l, { x1: sx, y1: SY, x2: ex, y2: ey });
+      for (const l of [l2, l2b]) set(l, { x1: ex, y1: ey, x2: wx, y2: p.y });
+      set(col, { x1: BX, y1: 262, x2: sx, y2: SY });
+      set(hombro, { cx: sx, cy: SY }); set(codo, { cx: ex, cy: ey });
+      mano.setAttribute('transform', `translate(${wx.toFixed(1)} ${p.y.toFixed(1)})`);
+      const t2 = Math.atan2(SY - p.y - (SY - ey), p.r - er);
+      const j2 = 90 - (t1 * 180) / Math.PI, j3 = (t2 * 180) / Math.PI;
+      J[0].textContent = `${(p.j1 - 90).toFixed(1)}°`; J[1].textContent = `${j2.toFixed(1)}°`;
+      J[2].textContent = `${j3.toFixed(1)}°`; J[3].textContent = `${(90 - p.j1).toFixed(1)}°`;
+      return { wx, j2, j3 };
+    };
+    pose(actual);
+    if (quieto) return;
+
+    // registro de mensajes y paquetes entre portátiles
+    const log = q('[data-log]');
+    const msg = (t: string, cls = '') => {
+      const li = document.createElement('li'); li.className = cls; li.textContent = t; log.prepend(li);
+      while (log.children.length > 6) log.lastElementChild!.remove();
+    };
+    const vias = { a: q<HTMLElement>('[data-via="a"]'), b: q<HTMLElement>('[data-via="b"]') };
+    const nodos = { nx: q<HTMLElement>('[data-n="nx"]'), mq: q<HTMLElement>('[data-n="mq"]'), rs: q<HTMLElement>('[data-n="rs"]') };
+    const paquete = (via: HTMLElement, ida: boolean, tipo: string) => {
+      const p = document.createElement('i'); p.className = `rs-paq ${tipo}`; via.append(p);
+      p.animate([{ left: ida ? '0%' : '100%', opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.85 }, { left: ida ? '100%' : '0%', opacity: 0 }], { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => p.remove();
+    };
+    const destello = (n: HTMLElement) => n.animate([{ boxShadow: '0 0 0 0 rgb(200 173 134 / 0.6)' }, { boxShadow: '0 0 0 10px rgb(200 173 134 / 0)' }], { duration: 600 });
+    const deNX = () => { destello(nodos.nx); paquete(vias.a, true, 'sen'); setTimeout(() => { destello(nodos.mq); paquete(vias.b, true, 'sen'); }, 650); setTimeout(() => destello(nodos.rs), 1300); };
+    const deRS = () => { paquete(vias.b, false, 'eje'); setTimeout(() => paquete(vias.a, false, 'eje'), 650); };
+
+    // ciclo de paletizado: 2 columnas × 3 capas
+    const huecos: [number, number][] = [];
+    for (let capa = 0; capa < 3; capa++) for (const r of [170, 225]) huecos.push([r, 290 - CH * (capa + 1)]);
+    let n = 0, vis = false, corriendo = false;
+    const esperar = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    let ultimoEje = 0;
+    const mover = (a: P, ms: number, cargada: SVGGElement | null) => new Promise<void>((ok) => {
+      const b = { ...actual }, t0 = performance.now();
+      const paso = (now: number) => {
+        const t = Math.min(1, (now - t0) / ms), k = ease(t);
+        const p = { j1: b.j1 + (a.j1 - b.j1) * k, r: b.r + (a.r - b.r) * k, y: b.y + (a.y - b.y) * k };
+        const { wx } = pose(p);
+        if (cargada) cargada.setAttribute('transform', `translate(${wx.toFixed(1)} ${(p.y + GR).toFixed(1)})`);
+        if (now - ultimoEje > 420 && t < 1) {
+          ultimoEje = now; deRS();
+          msg(`RS → APM_ROBOT/J1 = ${(p.j1 - 90).toFixed(1)}`, 'eje');
+        }
+        t < 1 ? requestAnimationFrame(paso) : ok();
+      };
+      requestAnimationFrame(paso);
+    });
+    const ciclo = async () => {
+      corriendo = true;
+      while (vis) {
+        // la caja avanza por la banda hasta el sensor
+        const c = caja(); enBanda.append(c);
+        const xs = 40, xf = BX - 200;
+        await new Promise<void>((ok) => {
+          const t0 = performance.now();
+          const paso = (now: number) => { const t = Math.min(1, (now - t0) / 1500); c.setAttribute('transform', `translate(${(xs + (xf - xs) * t).toFixed(1)} ${250 - CH})`); t < 1 ? requestAnimationFrame(paso) : ok(); };
+          requestAnimationFrame(paso);
+        });
+        raiz.classList.add('detecta');
+        msg('NX → MEVKRA/NX/Sensor_Robot_U311 = 1', 'sen'); deNX();
+        await esperar(1300);
+        msg('RobotStudio: trayectoria a la capa ' + (Math.floor((n % huecos.length) / 2) + 1), 'info');
+        raiz.classList.remove('detecta');
+        await mover({ j1: 180, r: 200, y: 160 }, 900, null);
+        await mover({ j1: 180, r: 200, y: 250 - CH - GR }, 500, null);
+        pinza.classList.add('on'); msg('RS → APM_ROBOT/Gripper = 1', 'eje'); deRS();
+        c.remove(); cajaMov.append(c);
+        await esperar(220);
+        await mover({ j1: 180, r: 200, y: 120 }, 500, c);
+        const [hr, hy] = huecos[n % huecos.length];
+        await mover({ j1: 0, r: hr, y: 120 }, 1300, c);
+        await mover({ j1: 0, r: hr, y: hy - GR }, 600, c);
+        pinza.classList.remove('on'); msg('RS → APM_ROBOT/Gripper = 0', 'eje'); deRS();
+        c.remove(); c.setAttribute('transform', `translate(${BX + hr} ${hy})`); apiladas.append(c);
+        n++;
+        await mover({ j1: 0, r: hr, y: 130 }, 450, null);
+        if (n % huecos.length === 0) {
+          msg('Estiba completa: sale en montacargas', 'info');
+          apiladas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: 'forwards' }).onfinish = () => { apiladas.replaceChildren(); apiladas.getAnimations().forEach((a) => a.cancel()); };
+        }
+        await mover({ j1: 90, r: 150, y: 150 }, 700, null);
+      }
+      corriendo = false;
+    };
+    new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !corriendo) ciclo(); }, { threshold: 0.25 }).observe(raiz);
+  });
+</script>
+
+<style>
+  .rs {
+    display: grid;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid var(--cream-12);
+    border-radius: 16px;
+    background: radial-gradient(120% 90% at 50% 0%, var(--gold-08), transparent 60%), var(--carbon);
+  }
+
+  .rs-cadena {
+    display: grid;
+    grid-template-columns: auto 1fr auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .rs-nodo {
+    display: grid;
+    gap: 2px;
+    padding: 10px 14px;
+    border: 1px solid var(--cream-12);
+    border-radius: 12px;
+    background: var(--black);
+    text-align: center;
+  }
+
+  .rs-nodo span {
+    font-size: 10px;
+    color: var(--granite);
+  }
+
+  .rs-nodo b {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--cream);
+  }
+
+  .rs-nodo.broker {
+    border-color: var(--gold-60);
+  }
+
+  .rs-via {
+    position: relative;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--cream-16) 0 6px, transparent 6px 12px);
+  }
+
+  .rs-via > .rs-paq:first-child {
+    display: none;
+  }
+
+  .rs-via :global(.rs-paq) {
+    position: absolute;
+    top: -4px;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 12px var(--gold);
+  }
+
+  .rs-via :global(.rs-paq.sen) {
+    background: #f5c542;
+    box-shadow: 0 0 12px #f5c542;
+  }
+
+  .rs-escena {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 250px;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .rs svg {
+    width: 100%;
+    height: auto;
+    color: var(--cream);
+    overflow: visible;
+  }
+
+  .rs-linea-piso {
+    stroke: var(--cream-16);
+  }
+
+  .rs-banda rect {
+    fill: var(--cream-12);
+    stroke: var(--cream-40);
+  }
+
+  .rs-banda line {
+    stroke: var(--cream-40);
+    stroke-width: 2;
+  }
+
+  .rs-rodillos {
+    stroke: var(--cream-40);
+    stroke-width: 2;
+    stroke-dasharray: 2 10;
+    animation: rodar 0.6s linear infinite;
+  }
+
+  @keyframes rodar {
+    to { stroke-dashoffset: -12; }
+  }
+
+  .rs-tag {
+    font-size: 10px;
+    fill: var(--granite);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .rs-sensor rect {
+    fill: var(--cream-40);
+  }
+
+  .rs-haz {
+    stroke: #f5c542;
+    stroke-width: 1.5;
+    stroke-dasharray: 3 3;
+    opacity: 0.25;
+    transition: opacity 200ms;
+  }
+
+  .rs-led {
+    fill: var(--cream-16);
+    transition: fill 200ms;
+  }
+
+  .rs.detecta .rs-haz {
+    opacity: 1;
+  }
+
+  .rs.detecta .rs-led {
+    fill: #f5c542;
+  }
+
+  .rs-estiba rect {
+    fill: #3a6ea5;
+    opacity: 0.85;
+  }
+
+  .rs-estiba line {
+    stroke: #3a6ea5;
+    stroke-width: 3;
+  }
+
+  .rs-sombra {
+    fill: var(--cream-08);
+  }
+
+  .rs-pedestal {
+    fill: var(--cream-12);
+    stroke: var(--cream-40);
+  }
+
+  .rs-giro {
+    fill: var(--carbon);
+    stroke: var(--gold-60);
+  }
+
+  .rs-col {
+    stroke: var(--cream-40);
+    stroke-width: 18;
+    stroke-linecap: round;
+  }
+
+  .rs-arm-o {
+    stroke: var(--cream);
+    stroke-width: 16;
+    stroke-linecap: round;
+  }
+
+  .rs-arm-i {
+    stroke: var(--carbon);
+    stroke-width: 8;
+    stroke-linecap: round;
+  }
+
+  .rs-junta {
+    fill: var(--carbon);
+    stroke: var(--gold);
+    stroke-width: 3;
+  }
+
+  .rs-muneca {
+    stroke: var(--cream);
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  .rs-pinza {
+    fill: var(--cream-40);
+    transition: fill 200ms;
+  }
+
+  .rs-pinza.on {
+    fill: var(--gold);
+  }
+
+  .rs :global(.rs-caja rect) {
+    fill: #c79a5b;
+    stroke: #8a6235;
+  }
+
+  .rs :global(.rs-caja line) {
+    stroke: #8a6235;
+    stroke-dasharray: 3 3;
+  }
+
+  .rs-panel {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .rs-ejes {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .rs-ejes span {
+    display: grid;
+    gap: 2px;
+    padding: 8px 10px;
+    border: 1px solid var(--cream-12);
+    border-radius: 10px;
+    font-size: 10px;
+    color: var(--granite);
+  }
+
+  .rs-ejes b {
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--cream);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rs-log {
+    list-style: none;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--black);
+    border: 1px solid var(--cream-08);
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    min-height: 150px;
+    overflow: hidden;
+    font-size: 10.5px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .rs-log :global(li) {
+    color: var(--cream-70);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    animation: entra 400ms var(--ease-out-expo);
+  }
+
+  .rs-log :global(li:not(:first-child)) {
+    opacity: 0.55;
+  }
+
+  .rs-log :global(li.sen)::before { content: '● '; color: #f5c542; }
+  .rs-log :global(li.eje)::before { content: '● '; color: var(--gold); }
+  .rs-log :global(li.info)::before { content: '◆ '; color: var(--green); }
+
+  @keyframes entra {
+    from { transform: translateY(-6px); opacity: 0; }
+  }
+
+  .rs-nota {
+    margin: 0;
+    font-size: 11px;
+    color: var(--granite);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  @media (max-width: 860px) {
+    .rs-escena {
+      grid-template-columns: 1fr;
+    }
+    .rs-ejes {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .rs-log {
+      min-height: 120px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .rs {
+      padding: 14px;
+    }
+    .rs-cadena {
+      gap: 6px;
+    }
+    .rs-nodo {
+      padding: 8px;
+    }
+    .rs-nodo b {
+      font-size: 12px;
+    }
+    .rs-ejes b {
+      font-size: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rs-rodillos {
+      animation: none;
+    }
+  }
+</style>

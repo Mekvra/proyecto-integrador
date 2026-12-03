@@ -1,0 +1,294 @@
+---
+// Cómo se armó el gemelo digital en NX, paso a paso, con capturas reales de la escena
+// (cuadros del video del reto de comunicaciones industriales del equipo).
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const pasos = [
+  { img: 'gemelo-escena.webp', t: 'La escena completa', d: 'En Siemens NX MCD modelamos las tres llenadoras de la línea de yogurts (vasos, botellas y potes) y sus bandas hasta la celda de paletizado. La línea de vasos es la que se automatiza; en las otras dos, mesas con operarios encajonan a mano.' },
+  { img: 'gemelo-rline.webp', t: 'Llenadora R-LINE', d: 'La llenadora de vasos se replicó a partir de videos públicos del equipo real: forma, llena y sella los vasos. Unas guías los llevan por la banda B311 hasta el índice, donde se arma cada grupo.' },
+  { img: 'gemelo-cerradoras.webp', t: 'Encajonadora con ventosas', d: 'Cuando un sensor confirma el grupo completo, las ventosas bajan, toman los vasos, el carro se desplaza y los suelta dentro de la caja. Como la línea es rápida, tiene dos cerradoras de cajas y después la etiquetadora.' },
+  { img: 'gemelo-robot.webp', t: 'El robot IRB 660 en NX', d: 'El robot se armó en NX con cuatro juntas (J1 a J4), cada una con su control de posición, y tres estibas: vasos, botellas y potes. No calcula trayectorias: copia los ángulos que le llegan de RobotStudio.' },
+  { img: 'gemelo-robotstudio.webp', t: 'La celda en RobotStudio', d: 'IRB 660 de 180 kg, tres estibas, cerca de seguridad con paso para el montacargas y columnas de señalización. El programa en RAPID es paramétrico: calcula cada posición según la línea, la capa y el número de caja, sobre un sistema de coordenadas de la celda girado 180°.' },
+  { img: 'gemelo-nodered.webp', t: 'Las señales por MQTT', d: 'Node-RED lee el PLC por EtherNet/IP y publica cada tag en MQTT; el SCADA devuelve arranque, paro, reposo, receta y velocidades. Cuando una caja llega a la celda, el sensor avisa a RobotStudio, y Node-RED reparte J1–J4 a las juntas de NX.' },
+];
+---
+
+<div class="gp" data-gp>
+  <ol class="gp-lista">
+    {
+      pasos.map((p, i) => (
+        <li>
+          <button type="button" class="gp-paso" data-paso={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <span class="gp-n mono">{String(i + 1).padStart(2, '0')}</span>
+            <span class="gp-t">{p.t}</span>
+            <span class="gp-d"><span>{p.d}</span></span>
+            <span class="gp-barra" aria-hidden="true"><i /></span>
+          </button>
+        </li>
+      ))
+    }
+  </ol>
+  <figure class="gp-marco">
+    <div class="gp-fotos">
+      {
+        pasos.map((p, i) => (
+          <a href={`${base}evidencias/${p.img}`} target="_blank" rel="noopener" class:list={['gp-foto', { on: i === 0 }]} data-foto={i} tabindex={i === 0 ? 0 : -1} aria-label={`Abrir captura: ${p.t}`}>
+            <img src={`${base}evidencias/${p.img}`} alt={`${p.t}: captura del gemelo digital`} loading={i === 0 ? 'eager' : 'lazy'} width="1250" height="760" />
+          </a>
+        ))
+      }
+      <span class="gp-chip mono"><i />Gemelo digital · captura real</span>
+      <span class="gp-cont mono" data-cont>01 / {String(pasos.length).padStart(2, '0')}</span>
+    </div>
+    <figcaption class="mono">Capturas del video del reto de comunicaciones industriales del equipo (NX MCD y RobotStudio).</figcaption>
+  </figure>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gp]').forEach((gp) => {
+    const botones = [...gp.querySelectorAll<HTMLButtonElement>('[data-paso]')];
+    const fotos = [...gp.querySelectorAll<HTMLElement>('[data-foto]')];
+    const cont = gp.querySelector('[data-cont]')!;
+    const n = botones.length;
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let act = 0, t0 = performance.now(), pausa = false, visible = false;
+    const DUR = 7000;
+    const ir = (i: number) => {
+      act = (i + n) % n; t0 = performance.now();
+      botones.forEach((b, k) => { b.setAttribute('aria-pressed', String(k === act)); b.style.setProperty('--p', '0'); });
+      fotos.forEach((f, k) => { f.classList.toggle('on', k === act); f.tabIndex = k === act ? 0 : -1; });
+      cont.textContent = `${String(act + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+    };
+    botones.forEach((b, i) => b.addEventListener('click', () => ir(i)));
+    gp.addEventListener('pointerenter', () => (pausa = true));
+    gp.addEventListener('pointerleave', () => { pausa = false; t0 = performance.now() - Number(botones[act].style.getPropertyValue('--p') || 0) * DUR; });
+    gp.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { ir(act + 1); botones[act].focus(); e.preventDefault(); }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { ir(act - 1); botones[act].focus(); e.preventDefault(); }
+    });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) t0 = performance.now(); }, { threshold: 0.3 }).observe(gp);
+    if (quieto) return;
+    const tick = (now: number) => {
+      if (visible && !pausa) {
+        const p = Math.min(1, (now - t0) / DUR);
+        botones[act].style.setProperty('--p', String(p));
+        if (p >= 1) ir(act + 1);
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+</script>
+
+<style>
+  .gp {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .gp-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+
+  .gp-paso {
+    position: relative;
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 2px 10px;
+    width: 100%;
+    padding: 14px 16px 16px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    transition: background 300ms var(--ease-switch), border-color 300ms var(--ease-switch);
+  }
+
+  .gp-paso:hover {
+    background: var(--cream-08);
+  }
+
+  .gp-paso[aria-pressed='true'] {
+    background: var(--carbon);
+    border-color: var(--cream-12);
+  }
+
+  .gp-paso:focus-visible {
+    outline: 1px solid var(--gold);
+  }
+
+  .gp-n {
+    font-size: 11px;
+    color: var(--granite);
+    padding-top: 3px;
+  }
+
+  .gp-paso[aria-pressed='true'] .gp-n {
+    color: var(--gold);
+  }
+
+  .gp-t {
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.3px;
+    color: var(--cream-70);
+  }
+
+  .gp-paso[aria-pressed='true'] .gp-t {
+    color: var(--cream);
+  }
+
+  .gp-d {
+    grid-column: 2;
+    display: grid;
+    grid-template-rows: 0fr;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--cream-70);
+    opacity: 0;
+    transition: grid-template-rows 500ms var(--ease-out-expo), opacity 400ms var(--ease-switch), margin 500ms var(--ease-out-expo);
+    overflow: hidden;
+  }
+
+  .gp-d > span {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .gp-paso[aria-pressed='true'] .gp-d {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: 6px;
+  }
+
+  .gp-barra {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 0;
+    height: 2px;
+    background: transparent;
+  }
+
+  .gp-barra i {
+    display: block;
+    height: 100%;
+    width: calc(var(--p, 0) * 100%);
+    background: var(--gold);
+    opacity: 0;
+  }
+
+  .gp-paso[aria-pressed='true'] .gp-barra i {
+    opacity: 1;
+  }
+
+  .gp-marco {
+    margin: 0;
+    position: sticky;
+    top: 24px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .gp-fotos {
+    position: relative;
+    aspect-ratio: 1250 / 760;
+    border: 1px solid var(--cream-12);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #dfe2e4;
+    box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.6);
+  }
+
+  .gp-foto {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 900ms var(--ease-switch);
+  }
+
+  .gp-foto.on {
+    opacity: 1;
+  }
+
+  .gp-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.02);
+  }
+
+  .gp-foto.on img {
+    animation: acercar 9s linear forwards;
+  }
+
+  @keyframes acercar {
+    from { transform: scale(1.02); }
+    to { transform: scale(1.1); }
+  }
+
+  .gp-chip,
+  .gp-cont {
+    position: absolute;
+    top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    border-radius: 99px;
+    background: rgb(10 10 10 / 0.72);
+    color: #fff7dd;
+    font-size: 10.5px;
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+  }
+
+  .gp-chip {
+    left: 14px;
+  }
+
+  .gp-chip i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #a0ca92;
+    box-shadow: 0 0 0 3px rgb(160 202 146 / 0.25);
+  }
+
+  .gp-cont {
+    right: 14px;
+  }
+
+  .gp-marco figcaption {
+    font-size: 11px;
+    color: var(--granite);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  @media (max-width: 960px) {
+    .gp {
+      grid-template-columns: 1fr;
+    }
+    .gp-marco {
+      position: relative;
+      top: 0;
+      order: -1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gp-foto.on img {
+      animation: none;
+    }
+  }
+</style>
