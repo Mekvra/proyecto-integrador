@@ -4,6 +4,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import sitio from '../data/sitio.json';
 import ParticleLogo from '../components/ParticleLogo.astro';
+import Recorrido from '../components/Recorrido.astro';
 import { PAGINAS, url } from '../lib/paginas';
 import { getCollection } from 'astro:content';
 
@@ -78,6 +79,15 @@ const sinHuerfanas = (t: string) => t.replace(/\s(\p{L}{1,2})\s/gu, ' $1\u00a0')
         ))}
         <li class="mirada-mas"><a class="ghost-link" href={url('equipo')}>Qué hace cada uno y sus reflexiones <span class="arrow" aria-hidden="true">→</span></a></li>
       </ul>
+    </section>
+
+    <section class="section wrap" aria-labelledby="recorrido-t">
+      <div class="section-head">
+        <span class="mono">Un lote, de punta a punta</span>
+        <h2 id="recorrido-t">De la leche al ERP.</h2>
+        <p>Sigue un lote de yogurt por la planta: cada paso muestra lo que pasa y el dato que lo controla.</p>
+      </div>
+      <Recorrido />
     </section>
 
     <section class="section wrap" aria-labelledby="valor-t">

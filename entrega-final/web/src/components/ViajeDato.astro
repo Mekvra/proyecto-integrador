@@ -1,0 +1,262 @@
+---
+// El viaje de un dato: del sensor del gemelo al ERP. Un paquete recorre la cadena y en cada salto
+// muestra cómo se ve el dato y por qué protocolo viaja. Se puede tocar cualquier eslabón.
+const saltos = [
+  { n: 'N1', t: 'Sensor', h: 'Siemens NX MCD', p: 'OPC DA', dato: 'Sensor_Robot_U311 = TRUE', d: 'Una caja corta el haz del sensor en la entrada de la celda. NX cambia la señal y la expone al PLC.' },
+  { n: 'N2', t: 'PLC', h: 'Logix Emulate 5570', p: 'EtherNet/IP', dato: 'Local:1:I.Data.12 → BOOL', d: 'El programa en Studio 5000 recibe la señal, decide el siguiente paso de la secuencia y actualiza sus tags.' },
+  { n: 'N2', t: 'Gateway', h: 'Node-RED', p: 'MQTT', dato: '{ "v": true, "t": 1764710000 }', d: 'Node-RED lee los tags del PLC y publica solo los que cambian, cada uno en su tópico y retenido.' },
+  { n: 'N2', t: 'Broker', h: 'HiveMQ', p: 'MQTT', dato: 'MEVKRA/NX/Sensor_Robot_U311', d: 'El broker reparte el mensaje a quien esté suscrito: el SCADA, RobotStudio y el portal. Así hablan portátiles distintos.' },
+  { n: 'N2', t: 'SCADA', h: 'Node-RED Dashboard 2.0', p: 'WebSocket', dato: 'Mímico: caja en celda ●', d: 'El operador ve la caja llegar en el mímico, con alarmas, históricos y OEE, y desde ahí da arranque, paro y receta.' },
+  { n: 'N3', t: 'MES', h: 'Portal Mekvra · Supabase', p: 'ISA-95', dato: 'Lote YF-01 · +1 caja', d: 'El MES suma la caja al lote en curso con su receta, consumos y calidad. El portal muestra la línea en vivo en la ventana Gemelo.' },
+  { n: 'N4', t: 'ERP', h: 'Siesa Enterprise (simulado)', p: '', dato: 'Producción reportada ✓', d: 'Al cerrar el lote, el MES reporta al ERP la producción real, los consumos y el personal, sin digitar nada.' },
+];
+---
+
+<div class="vd" data-vd>
+  <ol class="vd-cadena">
+    {
+      saltos.map((s, i) => (
+        <li class="vd-esl">
+          <button type="button" class:list={['vd-nodo', { on: i === 0 }]} data-i={i}>
+            <span class="mono vd-n">{s.n}</span>
+            <b>{s.t}</b>
+            <small>{s.h}</small>
+          </button>
+          {s.p && (
+            <span class="vd-via" aria-hidden="true">
+              <i />
+              <span class="mono">{s.p}</span>
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  <div class="vd-detalle" aria-live="polite">
+    <div class="vd-paquete">
+      <span class="mono">Así va el dato</span>
+      <code data-vd-dato>{saltos[0].dato}</code>
+    </div>
+    <div class="vd-texto">
+      <span class="mono gold" data-vd-k>{saltos[0].t} · {saltos[0].h}</span>
+      <p data-vd-d>{saltos[0].d}</p>
+    </div>
+  </div>
+  <script type="application/json" data-vd-json set:html={JSON.stringify(saltos)} />
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-vd]').forEach((vd) => {
+    const S = JSON.parse(vd.querySelector('[data-vd-json]')!.textContent!);
+    const nodos = [...vd.querySelectorAll<HTMLButtonElement>('.vd-nodo')];
+    const vias = [...vd.querySelectorAll<HTMLElement>('.vd-via')];
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let act = 0, vis = false, pausa = false, reloj = 0;
+    const ir = (i: number, desdeAnterior: boolean) => {
+      act = i;
+      nodos.forEach((n, k) => { n.classList.toggle('on', k === i); n.classList.toggle('paso', k < i); });
+      vias.forEach((v, k) => v.classList.toggle('lleno', k < i));
+      if (desdeAnterior && i > 0 && !quieto) vias[i - 1]?.classList.add('corre');
+      setTimeout(() => vias.forEach((v) => v.classList.remove('corre')), 700);
+      const code = vd.querySelector<HTMLElement>('[data-vd-dato]')!;
+      code.textContent = S[i].dato;
+      vd.querySelector('[data-vd-k]')!.textContent = `${S[i].t} · ${S[i].h}`;
+      vd.querySelector('[data-vd-d]')!.textContent = S[i].d;
+      if (!quieto) code.animate([{ opacity: 0, transform: 'translateY(6px)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' });
+    };
+    nodos.forEach((n, i) => n.addEventListener('click', () => { ir(i, false); reloj = performance.now(); }));
+    vd.addEventListener('pointerenter', () => (pausa = true));
+    vd.addEventListener('pointerleave', () => (pausa = false));
+    new IntersectionObserver(([e]) => (vis = e.isIntersecting), { threshold: 0.4 }).observe(vd);
+    if (quieto) return;
+    const tic = (now: number) => {
+      if (vis && !pausa && now - reloj > 2600) { reloj = now; ir((act + 1) % S.length, act + 1 < S.length); }
+      requestAnimationFrame(tic);
+    };
+    requestAnimationFrame(tic);
+  });
+</script>
+
+<style>
+  .vd {
+    display: grid;
+    gap: 18px;
+    padding: 20px;
+    border: 1px solid var(--cream-12);
+    border-radius: 16px;
+    background: radial-gradient(90% 80% at 50% 0%, var(--gold-08), transparent 60%), var(--carbon);
+  }
+
+  .vd-cadena {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .vd-esl {
+    position: relative;
+    display: grid;
+  }
+
+  .vd-nodo {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    margin: 0 8px;
+    padding: 12px 6px;
+    border: 1px solid var(--cream-12);
+    border-radius: 12px;
+    background: var(--black);
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 300ms var(--ease-switch), background 300ms var(--ease-switch), transform 400ms var(--ease-out-expo);
+  }
+
+  .vd-nodo:hover {
+    border-color: var(--gold-60);
+  }
+
+  .vd-nodo.paso {
+    border-color: var(--gold-60);
+  }
+
+  .vd-nodo.on {
+    border-color: var(--gold);
+    background: var(--gold-08);
+    transform: translateY(-4px);
+    box-shadow: 0 0 0 4px var(--gold-08), 0 18px 40px -20px var(--gold);
+  }
+
+  .vd-n {
+    font-size: 10px;
+    color: var(--granite);
+  }
+
+  .vd-nodo b {
+    font-size: 14.5px;
+    font-weight: 500;
+  }
+
+  .vd-nodo small {
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--granite);
+  }
+
+  .vd-via {
+    position: absolute;
+    top: 50%;
+    left: calc(100% - 8px);
+    width: 16px;
+    height: 2px;
+    background: var(--cream-16);
+  }
+
+  .vd-via i {
+    position: absolute;
+    inset: 0;
+    width: 0;
+    background: var(--gold);
+  }
+
+  .vd-via.lleno i {
+    width: 100%;
+  }
+
+  .vd-via.corre i {
+    animation: vd-correr 600ms var(--ease-out-expo);
+  }
+
+  @keyframes vd-correr {
+    from { width: 0; box-shadow: none; }
+    to { width: 100%; box-shadow: 0 0 10px var(--gold); }
+  }
+
+  .vd-via span {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+    font-size: 9.5px;
+    color: var(--granite);
+    text-transform: none;
+    letter-spacing: 0;
+    display: none;
+  }
+
+  .vd-detalle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .vd-paquete {
+    display: grid;
+    gap: 8px;
+    align-content: center;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--black);
+    border: 1px solid var(--cream-08);
+  }
+
+  .vd-paquete span {
+    font-size: 10.5px;
+    color: var(--granite);
+  }
+
+  .vd-paquete code {
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--gold);
+    overflow-wrap: anywhere;
+  }
+
+  .vd-texto {
+    display: grid;
+    gap: 8px;
+    align-content: center;
+  }
+
+  .vd-texto .mono {
+    font-size: 11px;
+  }
+
+  .vd-texto p {
+    margin: 0;
+    color: var(--cream-70);
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 960px) {
+    .vd-cadena {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      row-gap: 12px;
+    }
+    .vd-via {
+      display: none;
+    }
+    .vd-detalle {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .vd {
+      padding: 14px;
+    }
+    .vd-cadena {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

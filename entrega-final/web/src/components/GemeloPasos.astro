@@ -3,12 +3,12 @@
 // (cuadros del video del reto de comunicaciones industriales del equipo).
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const pasos = [
-  { img: 'gemelo-escena.webp', t: 'La escena completa', d: 'En Siemens NX MCD modelamos las tres llenadoras de la línea de yogurts (vasos, botellas y potes) y sus bandas hasta la celda de paletizado. La línea de vasos es la que se automatiza; en las otras dos, mesas con operarios encajonan a mano.' },
-  { img: 'gemelo-rline.webp', t: 'Llenadora R-LINE', d: 'La llenadora de vasos se replicó a partir de videos públicos del equipo real: forma, llena y sella los vasos. Unas guías los llevan por la banda B311 hasta el índice, donde se arma cada grupo.' },
-  { img: 'gemelo-cerradoras.webp', t: 'Encajonadora con ventosas', d: 'Cuando un sensor confirma el grupo completo, las ventosas bajan, toman los vasos, el carro se desplaza y los suelta dentro de la caja. Como la línea es rápida, tiene dos cerradoras de cajas y después la etiquetadora.' },
-  { img: 'gemelo-robot.webp', t: 'El robot IRB 660 en NX', d: 'El robot se armó en NX con cuatro juntas (J1 a J4), cada una con su control de posición, y tres estibas: vasos, botellas y potes. No calcula trayectorias: copia los ángulos que le llegan de RobotStudio.' },
-  { img: 'gemelo-robotstudio.webp', t: 'La celda en RobotStudio', d: 'IRB 660 de 180 kg, tres estibas, cerca de seguridad con paso para el montacargas y columnas de señalización. El programa en RAPID es paramétrico: calcula cada posición según la línea, la capa y el número de caja, sobre un sistema de coordenadas de la celda girado 180°.' },
-  { img: 'gemelo-nodered.webp', t: 'Las señales por MQTT', d: 'Node-RED lee el PLC por EtherNet/IP y publica cada tag en MQTT; el SCADA devuelve arranque, paro, reposo, receta y velocidades. Cuando una caja llega a la celda, el sensor avisa a RobotStudio, y Node-RED reparte J1–J4 a las juntas de NX.' },
+  { img: 'gemelo-escena.webp', app: 'Siemens NX MCD · Linea_Yogures_MCD', t: 'La escena completa', d: 'En Siemens NX MCD modelamos las tres llenadoras de la línea de yogurts (vasos, botellas y potes) y sus bandas hasta la celda de paletizado. La línea de vasos es la que se automatiza; en las otras dos, mesas con operarios encajonan a mano.' },
+  { img: 'gemelo-rline.webp', app: 'Siemens NX MCD · Llenadora R-LINE', t: 'Llenadora R-LINE', d: 'La llenadora de vasos se replicó a partir de videos públicos del equipo real: forma, llena y sella los vasos. Unas guías los llevan por la banda B311 hasta el índice, donde se arma cada grupo.' },
+  { img: 'gemelo-cerradoras.webp', app: 'Siemens NX MCD · Encajonadora U311', t: 'Encajonadora con ventosas', d: 'Cuando un sensor confirma el grupo completo, las ventosas bajan, toman los vasos, el carro se desplaza y los suelta dentro de la caja. Como la línea es rápida, tiene dos cerradoras de cajas y después la etiquetadora.' },
+  { img: 'gemelo-robot.webp', app: 'Siemens NX MCD · Celda IRB 660', t: 'El robot IRB 660 en NX', d: 'El robot se armó en NX con cuatro juntas (J1 a J4), cada una con su control de posición, y tres estibas: vasos, botellas y potes. No calcula trayectorias: copia los ángulos que le llegan de RobotStudio.' },
+  { img: 'gemelo-robotstudio.webp', app: 'ABB RobotStudio · Celda de paletizado', t: 'La celda en RobotStudio', d: 'IRB 660 de 180 kg, tres estibas, cerca de seguridad con paso para el montacargas y columnas de señalización. El programa en RAPID es paramétrico: calcula cada posición según la línea, la capa y el número de caja, sobre un sistema de coordenadas de la celda girado 180°.' },
+  { img: 'gemelo-nodered.webp', app: 'Node-RED · Gateway MEVKRA', t: 'Las señales por MQTT', d: 'Node-RED lee el PLC por EtherNet/IP y publica cada tag en MQTT; el SCADA devuelve arranque, paro, reposo, receta y velocidades. Cuando una caja llega a la celda, el sensor avisa a RobotStudio, y Node-RED reparte J1–J4 a las juntas de NX.' },
 ];
 ---
 
@@ -17,7 +17,7 @@ const pasos = [
     {
       pasos.map((p, i) => (
         <li>
-          <button type="button" class="gp-paso" data-paso={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <button type="button" class="gp-paso" data-paso={i} data-app={p.app} aria-pressed={i === 0 ? 'true' : 'false'}>
             <span class="gp-n mono">{String(i + 1).padStart(2, '0')}</span>
             <span class="gp-t">{p.t}</span>
             <span class="gp-d"><span>{p.d}</span></span>
@@ -28,16 +28,18 @@ const pasos = [
     }
   </ol>
   <figure class="gp-marco">
+    <div class="gp-ventana">
+    <div class="gp-barra-v" aria-hidden="true"><span class="gp-puntos"><i /><i /><i /></span><span class="mono gp-app" data-app-t>{pasos[0].app}</span><span class="mono gp-cont" data-cont>01 / {String(pasos.length).padStart(2, '0')}</span></div>
     <div class="gp-fotos">
       {
         pasos.map((p, i) => (
           <a href={`${base}evidencias/${p.img}`} target="_blank" rel="noopener" class:list={['gp-foto', { on: i === 0 }]} data-foto={i} tabindex={i === 0 ? 0 : -1} aria-label={`Abrir captura: ${p.t}`}>
-            <img src={`${base}evidencias/${p.img}`} alt={`${p.t}: captura del gemelo digital`} loading={i === 0 ? 'eager' : 'lazy'} width="1250" height="760" />
+            <img src={`${base}evidencias/${p.img}`} alt={`${p.t}: captura del gemelo digital`} loading={i === 0 ? 'eager' : 'lazy'} width="1440" height="900" />
           </a>
         ))
       }
-      <span class="gp-chip mono"><i />Gemelo digital · captura real</span>
-      <span class="gp-cont mono" data-cont>01 / {String(pasos.length).padStart(2, '0')}</span>
+      <span class="gp-chip mono"><i />Captura real · ampliar ↗</span>
+    </div>
     </div>
     <figcaption class="mono">Capturas del video del reto de comunicaciones industriales del equipo (NX MCD y RobotStudio).</figcaption>
   </figure>
@@ -56,6 +58,7 @@ const pasos = [
       act = (i + n) % n; t0 = performance.now();
       botones.forEach((b, k) => { b.setAttribute('aria-pressed', String(k === act)); b.style.setProperty('--p', '0'); });
       fotos.forEach((f, k) => { f.classList.toggle('on', k === act); f.tabIndex = k === act ? 0 : -1; });
+      gp.querySelector('[data-app-t]')!.textContent = botones[act].dataset.app!;
       cont.textContent = `${String(act + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
     };
     botones.forEach((b, i) => b.addEventListener('click', () => ir(i)));
@@ -199,21 +202,64 @@ const pasos = [
     gap: 10px;
   }
 
+  .gp-ventana {
+    border: 1px solid var(--cream-16);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--black);
+    box-shadow: 0 50px 90px -45px rgb(0 0 0 / 0.7), 0 0 0 1px var(--gold-08);
+  }
+
+  .gp-barra-v {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--cream-12);
+    background: var(--carbon);
+  }
+
+  .gp-puntos {
+    display: flex;
+    gap: 6px;
+  }
+
+  .gp-puntos i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--cream-16);
+  }
+
+  .gp-app {
+    justify-self: center;
+    font-size: 11px;
+    color: var(--cream-70);
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .gp-cont {
+    font-size: 10.5px;
+    color: var(--granite);
+  }
+
   .gp-fotos {
     position: relative;
-    aspect-ratio: 1250 / 760;
-    border: 1px solid var(--cream-12);
-    border-radius: 16px;
-    overflow: hidden;
-    background: #dfe2e4;
-    box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.6);
+    aspect-ratio: 16 / 10;
+    background: linear-gradient(#e9ebec, #d5d9dc);
   }
 
   .gp-foto {
     position: absolute;
     inset: 0;
     opacity: 0;
-    transition: opacity 900ms var(--ease-switch);
+    transition: opacity 700ms var(--ease-switch);
   }
 
   .gp-foto.on {
@@ -223,23 +269,23 @@ const pasos = [
   .gp-foto img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    transform: scale(1.02);
+    object-fit: contain;
+    image-rendering: auto;
   }
 
   .gp-foto.on img {
-    animation: acercar 9s linear forwards;
+    animation: asentar 900ms var(--ease-out-expo);
   }
 
-  @keyframes acercar {
-    from { transform: scale(1.02); }
-    to { transform: scale(1.1); }
+  @keyframes asentar {
+    from { transform: scale(1.025); filter: blur(3px); }
+    to { transform: none; filter: none; }
   }
 
-  .gp-chip,
-  .gp-cont {
+  .gp-chip {
     position: absolute;
-    top: 14px;
+    left: 14px;
+    bottom: 14px;
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -250,10 +296,8 @@ const pasos = [
     font-size: 10.5px;
     backdrop-filter: blur(6px);
     pointer-events: none;
-  }
-
-  .gp-chip {
-    left: 14px;
+    text-transform: none;
+    letter-spacing: 0;
   }
 
   .gp-chip i {
@@ -262,10 +306,6 @@ const pasos = [
     border-radius: 50%;
     background: #a0ca92;
     box-shadow: 0 0 0 3px rgb(160 202 146 / 0.25);
-  }
-
-  .gp-cont {
-    right: 14px;
   }
 
   .gp-marco figcaption {

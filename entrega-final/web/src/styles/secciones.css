@@ -903,3 +903,6 @@ main:not(.mes) .sheet { border-radius: 6px; }
 .linea-viva .section-head { margin: 0; }
 .linea-viva h3 { font-size: 22px; letter-spacing: -0.5px; }
 .gemelo-cifras > .section-head:not(:first-child) { margin-top: 36px; }
+.viaje { display: grid; gap: 18px; margin-top: 64px; }
+.viaje .section-head { margin: 0; }
+.viaje h3 { font-size: 22px; letter-spacing: -0.5px; }

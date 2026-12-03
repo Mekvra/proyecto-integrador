@@ -1,0 +1,296 @@
+---
+// Un lote de yogurt de punta a punta: el visor de la izquierda se queda fijo y cambia con cada paso
+// que entra en pantalla. Cifras de la guía técnica (hoy), las recetas y la simulación en Tecnomatix.
+const pasos = [
+  { k: 'Recepción', t: 'Llega la leche', d: 'La planta recibe la leche cruda y la enfría en silos. De lo que entra, 59.253 L al día van a la línea de yogurts según la simulación de hoy.', dato: '59.253 L/día' },
+  { k: 'Pasteurización', t: 'Se pasteuriza', d: 'El tronco común la calienta a 72 °C o más. Si la temperatura cae por debajo, la válvula de desvío la devuelve: es el punto crítico PCC-2.', dato: '≥ 72 °C' },
+  { k: 'Fermentación', t: 'Fermenta', d: 'Cada lote de 10.000 L incuba a 43 °C hasta que el pH baja a 4,5 (4,55 en el griego). Ahí se corta, se enfría y pasa al tanque pulmón.', dato: 'pH 6,6 → 4,5' },
+  { k: 'Llenado', t: 'Se llena y se encaja', d: 'Tres llenadoras: vasos, botellas y potes. En la de vasos, ventosas encajan los grupos y dos cerradoras cierran las cajas.', dato: '8.920 cajas/día' },
+  { k: 'Paletizado', t: 'El robot paletiza', d: 'La propuesta reemplaza el estibado a mano por un robot IRB 660 que arma las estibas de las tres líneas, capa por capa.', dato: '212 estibas/día' },
+  { k: 'Gestión', t: 'Queda en el MES y en el ERP', d: 'Cada lote queda registrado con su receta, consumos, calidad y cajas producidas. El MES lo reporta al ERP según ISA-95, sin digitar nada.', dato: 'ISA-95' },
+];
+---
+
+<div class="rc" data-rc>
+  <div class="rc-visor-col">
+    <div class="rc-visor" data-visor data-paso="0">
+      <div class="rc-cab mono"><span data-rc-k>01 · Recepción</span><span data-rc-dato>{pasos[0].dato}</span></div>
+      <svg viewBox="0 0 400 260" aria-hidden="true">
+        <!-- 1 recepción: silo que se llena -->
+        <g class="v v0">
+          <rect x="150" y="40" width="100" height="170" rx="22" class="c-borde" />
+          <clipPath id="rc-silo"><rect x="154" y="44" width="92" height="162" rx="18" /></clipPath>
+          <g clip-path="url(#rc-silo)"><rect x="150" y="44" width="100" height="166" class="c-leche llenar" /><path d="M140 120 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 v100 h-150z" class="c-leche ola" /></g>
+          <path d="M40 150 H150" class="c-tubo" /><path d="M40 150 H150" class="c-flujo" />
+          <circle cx="40" cy="150" r="14" class="c-borde" />
+          <text x="40" y="186" text-anchor="middle">Cisterna</text><text x="200" y="232" text-anchor="middle">Silo de leche cruda</text>
+        </g>
+        <!-- 2 pasteurización: termómetro -->
+        <g class="v v1">
+          <rect x="182" y="30" width="36" height="170" rx="18" class="c-borde" />
+          <circle cx="200" cy="206" r="28" class="c-calor" />
+          <rect x="192" y="60" width="16" height="146" rx="8" class="c-calor sube" />
+          <line x1="230" y1="78" x2="300" y2="78" class="c-limite" /><text x="306" y="82">72 °C</text>
+          <text x="306" y="98" class="sub">PCC-2</text>
+          <path d="M60 120 h90" class="c-tubo" /><path d="M60 120 h90" class="c-flujo" />
+          <path d="M250 150 h90" class="c-tubo" /><path d="M250 150 h90" class="c-flujo" />
+          <text x="200" y="252" text-anchor="middle">Pasteurizador U121 · desvío FDV-1212</text>
+        </g>
+        <!-- 3 fermentación: curva de pH -->
+        <g class="v v2">
+          <line x1="60" y1="200" x2="360" y2="200" class="c-eje" /><line x1="60" y1="40" x2="60" y2="200" class="c-eje" />
+          <text x="54" y="58" text-anchor="end">6,6</text><text x="54" y="184" text-anchor="end">4,5</text>
+          <line x1="60" y1="180" x2="360" y2="180" class="c-limite" />
+          <path d="M60 54 C150 56 200 120 250 160 C290 178 315 180 340 180" class="c-curva" pathLength="1" />
+          <circle cx="340" cy="180" r="6" class="c-corte" />
+          <text x="340" y="168" text-anchor="end" class="sub">corte</text>
+          <text x="210" y="228" text-anchor="middle">pH del lote durante la incubación a 43 °C</text>
+        </g>
+        <!-- 4 llenado: tres líneas con envases -->
+        <g class="v v3">
+          {[70, 130, 190].map((y, i) => (
+            <g>
+              <text x="20" y={y - 14}>{['Vasos · R-LINE', 'Botellas', 'Potes · griego'][i]}</text>
+              <rect x="20" y={y} width="360" height="8" rx="4" class="c-banda" />
+              {[0, 1, 2, 3, 4, 5].map((k) => <rect x="0" y={y - 18} width="14" height="18" rx="3" class={`c-envase e${i}`} style={`--k:${k}`} />)}
+            </g>
+          ))}
+        </g>
+        <!-- 5 paletizado: cajas que se apilan -->
+        <g class="v v4">
+          <rect x="110" y="214" width="180" height="10" rx="2" class="c-estiba" />
+          {Array.from({ length: 12 }, (_, i) => <rect x={114 + (i % 4) * 44} y={176 - Math.floor(i / 4) * 38} width="40" height="34" rx="3" class="c-caja" style={`--k:${i}`} />)}
+          <text x="200" y="250" text-anchor="middle">Estiba armada capa por capa</text>
+        </g>
+        <!-- 6 gestión: registros que suben -->
+        <g class="v v5">
+          {['Orden de producción', 'Receta y lote', 'Consumos de materiales', 'Calidad y PCC', 'Cajas producidas'].map((t, i) => (
+            <g class="c-fila" style={`--k:${i}`}>
+              <rect x="50" y={28 + i * 40} width="300" height="32" rx="8" class="c-borde" />
+              <circle cx="72" cy={44 + i * 40} r="5" class="c-ok" />
+              <text x="88" y={48 + i * 40}>{t}</text>
+              <text x="336" y={48 + i * 40} text-anchor="end" class="sub">MES → ERP</text>
+            </g>
+          ))}
+        </g>
+      </svg>
+      <ol class="rc-puntos" aria-hidden="true">{pasos.map((_, i) => <li class:list={{ on: i === 0 }} />)}</ol>
+    </div>
+  </div>
+
+  <ol class="rc-pasos">
+    {
+      pasos.map((p, i) => (
+        <li class:list={['rc-paso', { on: i === 0 }]} data-i={i} data-k={`${String(i + 1).padStart(2, '0')} · ${p.k}`} data-dato={p.dato}>
+          <span class="mono gold">{String(i + 1).padStart(2, '0')} · {p.k}</span>
+          <h3>{p.t}</h3>
+          <p>{p.d}</p>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-rc]').forEach((rc) => {
+    const visor = rc.querySelector<HTMLElement>('[data-visor]')!;
+    const pasos = [...rc.querySelectorAll<HTMLElement>('.rc-paso')];
+    const puntos = [...rc.querySelectorAll('.rc-puntos li')];
+    const activar = (i: number) => {
+      if (visor.dataset.paso === String(i)) return;
+      visor.dataset.paso = String(i);
+      pasos.forEach((p, k) => p.classList.toggle('on', k === i));
+      puntos.forEach((p, k) => p.classList.toggle('on', k <= i));
+      rc.querySelector('[data-rc-k]')!.textContent = pasos[i].dataset.k!;
+      rc.querySelector('[data-rc-dato]')!.textContent = pasos[i].dataset.dato!;
+      // reinicia las animaciones del cuadro que entra
+      visor.querySelectorAll<SVGElement>(`.v${i} *`).forEach((e) => e.getAnimations().forEach((a) => { a.cancel(); a.play(); }));
+    };
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && activar(Number((e.target as HTMLElement).dataset.i))), { rootMargin: '-45% 0px -45% 0px' });
+    pasos.forEach((p) => io.observe(p));
+  });
+</script>
+
+<style>
+  .rc {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(24px, 5vw, 64px);
+  }
+
+  .rc-visor-col {
+    display: contents;
+  }
+
+  .rc-visor {
+    position: sticky;
+    top: calc(50vh - 210px);
+    align-self: start;
+    display: grid;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid var(--cream-12);
+    border-radius: 18px;
+    background: radial-gradient(100% 80% at 50% 0%, var(--gold-08), transparent 65%), var(--carbon);
+    box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.55);
+  }
+
+  .rc-cab {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--granite);
+  }
+
+  .rc-cab span:last-child {
+    color: var(--gold);
+    font-size: 13px;
+    text-transform: none;
+  }
+
+  .rc svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .rc svg text {
+    font-family: var(--sans);
+    font-size: 12px;
+    fill: var(--cream-70);
+  }
+
+  .rc svg text.sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    fill: var(--granite);
+  }
+
+  .v {
+    opacity: 0;
+    transition: opacity 500ms var(--ease-switch);
+  }
+
+  [data-paso='0'] .v0, [data-paso='1'] .v1, [data-paso='2'] .v2, [data-paso='3'] .v3, [data-paso='4'] .v4, [data-paso='5'] .v5 {
+    opacity: 1;
+  }
+
+  .c-borde { fill: var(--black); stroke: var(--cream-16); }
+  .c-leche { fill: var(--cream); opacity: 0.85; }
+  .c-tubo { fill: none; stroke: var(--cream-12); stroke-width: 10; stroke-linecap: round; }
+  .c-flujo { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.1 12; animation: rc-fluir 0.9s linear infinite; }
+  .c-eje { stroke: var(--cream-16); }
+  .c-limite { stroke: var(--orange); stroke-dasharray: 4 4; }
+  .c-calor { fill: var(--orange); }
+  .c-curva { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .c-corte { fill: var(--orange); opacity: 0; }
+  .c-banda { fill: var(--cream-12); }
+  .c-envase.e0 { fill: #e8a3b5; } .c-envase.e1 { fill: var(--cream); } .c-envase.e2 { fill: #9fc3e6; }
+  .c-estiba { fill: #3a6ea5; }
+  .c-caja { fill: #c79a5b; stroke: #8a6235; opacity: 0; }
+  .c-ok { fill: var(--green); }
+  .c-fila { opacity: 0; }
+
+  @keyframes rc-fluir { to { stroke-dashoffset: -12.1; } }
+
+  .v0 .llenar { transform-box: fill-box; transform-origin: bottom; animation: rc-llenar 3.5s var(--ease-out-expo) forwards; }
+  .v0 .ola { animation: rc-ola 2.4s ease-in-out infinite alternate, rc-subir 3.5s var(--ease-out-expo) forwards; }
+  @keyframes rc-llenar { from { transform: scaleY(0); } to { transform: scaleY(0.55); } }
+  @keyframes rc-ola { to { translate: -30px 0; } }
+  @keyframes rc-subir { from { transform: translateY(90px); } to { transform: translateY(0); } }
+
+  .v1 .sube { transform-box: fill-box; transform-origin: bottom; animation: rc-term 2.2s var(--ease-out-expo) forwards; }
+  @keyframes rc-term { from { transform: scaleY(0.1); } to { transform: scaleY(0.88); } }
+
+  .v2 .c-curva { animation: rc-trazo 3s var(--ease-switch) forwards; }
+  .v2 .c-corte { animation: rc-aparece 400ms 2.8s forwards; }
+  @keyframes rc-trazo { to { stroke-dashoffset: 0; } }
+  @keyframes rc-aparece { to { opacity: 1; } }
+
+  .v3 .c-envase { animation: rc-envase 4s linear infinite; animation-delay: calc(var(--k) * -0.66s); }
+  .v3 g:nth-of-type(2) .c-envase { animation-duration: 5.2s; }
+  .v3 g:nth-of-type(3) .c-envase { animation-duration: 6.4s; }
+  @keyframes rc-envase { from { transform: translateX(10px); } to { transform: translateX(370px); } }
+
+  .v4 .c-caja { animation: rc-caja 500ms var(--ease-out-expo) forwards; animation-delay: calc(var(--k) * 0.35s); }
+  @keyframes rc-caja { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: none; } }
+
+  .v5 .c-fila { animation: rc-fila 500ms var(--ease-out-expo) forwards; animation-delay: calc(var(--k) * 0.3s); }
+  @keyframes rc-fila { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+
+  .rc-puntos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 6px;
+  }
+
+  .rc-puntos li {
+    flex: 1;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--cream-12);
+    transition: background 400ms var(--ease-switch);
+  }
+
+  .rc-puntos li.on {
+    background: var(--gold);
+  }
+
+  .rc-pasos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .rc-paso {
+    min-height: 62vh;
+    display: grid;
+    align-content: center;
+    gap: 12px;
+    opacity: 0.3;
+    transition: opacity 500ms var(--ease-switch);
+  }
+
+  .rc-paso.on {
+    opacity: 1;
+  }
+
+  .rc-paso h3 {
+    margin: 0;
+    font-size: clamp(26px, 3vw, 38px);
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+
+  .rc-paso p {
+    margin: 0;
+    max-width: 44ch;
+    color: var(--cream-70);
+    font-size: 16.5px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 860px) {
+    .rc {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .rc-visor {
+      top: 72px;
+      padding: 14px;
+      z-index: 2;
+    }
+    .rc-paso {
+      min-height: 55vh;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rc *, .rc *::before {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+</style>

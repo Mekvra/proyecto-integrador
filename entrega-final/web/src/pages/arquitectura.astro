@@ -6,6 +6,7 @@ import Siguiente from '../components/Siguiente.astro';
 import sitio from '../data/sitio.json';
 import { getEntry } from 'astro:content';
 import Isa95 from '../components/Isa95.astro';
+import ViajeDato from '../components/ViajeDato.astro';
 
 const solucion = await getEntry('textos', 'solucion');
 if (!solucion) throw new Error('Falta un texto');
@@ -23,6 +24,14 @@ if (!solucion) throw new Error('Falta un texto');
         <p>{solucion.data.resumen}</p>
       </div>
       <Isa95 />
+      <div class="viaje">
+        <div class="section-head">
+          <span class="mono">El viaje de un dato</span>
+          <h3>Del sensor al ERP en siete saltos.</h3>
+          <p>Así sube por la pirámide la señal de una caja que llega a la celda de paletizado. Toca cualquier eslabón para detenerte en él.</p>
+        </div>
+        <ViajeDato />
+      </div>
     </section>
     <Siguiente actual="arquitectura" />
   </main>
