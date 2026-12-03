@@ -7,6 +7,14 @@ import sitio from '../data/sitio.json';
 import Edt from '../components/Edt.astro';
 import Gantt from '../components/Gantt.astro';
 
+const P = sitio.proyecto;
+const total = P.rubros.reduce((x, r) => x + (r[1] as number), 0);
+const principales = P.rubros.slice(0, 3).map(([t, v]) => ({ t: t as string, v: v as number }));
+const otros = { t: 'Diagnóstico, gestión, programación, soporte y contingencia', v: total - principales.reduce((x, r) => x + r.v, 0) };
+const partes = [...principales, otros];
+const mil = (n: number) => n.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const por = (n: number) => `${((n / total) * 100).toLocaleString('es-CO', { maximumFractionDigits: 1 })} %`;
+
 ---
 
 <Base title={`Planeación · ${sitio.nombre}`}>
@@ -35,6 +43,30 @@ import Gantt from '../components/Gantt.astro';
           <a class="ghost-link" href="https://github.com/Mekvra/proyecto-integrador/blob/main/primera-entrega/03_planeacion-proyecto/edt-cronograma/Cronograma_Planta_Lactea_v1.0.pdf" target="_blank" rel="noopener">Ver PDF <span class="arrow" aria-hidden="true">→</span></a>
         </div>
         <Gantt />
+      </div>
+
+      <div class="plan-block inversion">
+        <div class="plan-head">
+          <h3>Inversión</h3>
+          <a class="ghost-link" href={`${sitio.repositorio}/blob/main/${P.costo_doc}`} target="_blank" rel="noopener">Cotización detallada <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <div class="inv">
+          <div class="inv-cifra">
+            <span class="mono">Antes de IVA · pesos colombianos</span>
+            <p class="inv-valor">$3.645,7<span> millones</span></p>
+            <p class="inv-nota">$4.338,4 millones con IVA · cotización del 10 de octubre de 2026</p>
+          </div>
+          <div class="inv-reparto">
+            <div class="inv-barra" role="img" aria-label="Reparto de la inversión por rubro">
+              {partes.map((r, i) => <i class={`p${i}`} style={`width:${(r.v / total) * 100}%`} />)}
+            </div>
+            <ul class="inv-ley">
+              {partes.map((r, i) => (
+                <li><i class={`p${i}`} /><span>{r.t}</span><span class="mono">{por(r.v)}</span><span class="mono inv-m">{mil(r.v)}</span></li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
     <Siguiente actual="planeacion" />

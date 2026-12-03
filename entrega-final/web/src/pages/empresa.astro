@@ -47,6 +47,22 @@ const { Content: RetoTexto } = await render(reto);
           ))
         }
       </dl>
+
+      <div class="aporte">
+        <div class="aporte-cab">
+          <span class="mono">Valor agregado</span>
+          <h2>Más allá de automatizar la línea.</h2>
+        </div>
+        <ol class="aporte-lista">
+          {sitio.proyecto.valor.map((v, i) => (
+            <li>
+              <span class="mono aporte-n">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{v.t}</h3>
+              <p>{v.d}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
     <Siguiente actual="empresa" />
   </main>
