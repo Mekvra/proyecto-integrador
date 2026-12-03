@@ -2525,10 +2525,11 @@ async function conectarGemelo() {
         try {
           const d = JSON.parse(v);
           if (d && typeof d === 'object') {
-            const x = GM_PROC.get(k) ?? { d: {}, t: 0, r, hist: {} };
+            const clave = k.startsWith('MEVKRA/YOGUR/') ? `${k}#${d.producto ?? '—'}` : k;   // un fermentador por producto (YN, YF, YG)
+            const x = GM_PROC.get(clave) ?? { d: {}, t: 0, r, hist: {} };
             x.d = d; x.t = t; x.r = r;
             Object.entries(d).forEach(([c, val]) => { const n = Number(val); if (typeof val !== 'boolean' && Number.isFinite(n)) { (x.hist[c] ??= []).push(n); if (x.hist[c].length > 120) x.hist[c].shift(); } });
-            GM_PROC.set(k, x);
+            GM_PROC.set(clave, x);
           }
         } catch { /* no es JSON */ }
       }
@@ -2554,7 +2555,11 @@ const GM_TRONCO: [string, string, string, number?][] = [
   ['TT_1211', 'TT-1211 · temperatura', '°C'], ['TT_1212', 'TT-1212 · temperatura', '°C', 72], ['TCV_1211', 'TCV-1211 · válvula de temperatura', '%'], ['FDV_1212', 'FDV-1212 · válvula de desvío', ''],
   ['FT_1214', 'FT-1214 · caudal', 'L/h'], ['Q_silo_Lh', 'Caudal al silo', 'L/h'], ['nivel_tanque_pct', 'Nivel del tanque', '%'], ['nivel_silo_pct', 'Nivel del silo', '%'],
 ];
-const GM_YOGUR: [string, string, string][] = [['T_fermentador', 'Temperatura del fermentador', '°C'], ['pH', 'pH', ''], ['Qcamisa_kW', 'Calor en la camisa', 'kW']];
+const GM_YOGUR: [string, string, string][] = [['T_fermentador', 'Temperatura', '°C'], ['pH', 'pH', ''], ['Qcamisa_kW', 'Calor en la camisa', 'kW']];
+// fases que publica Simulink (Beto, 2-dic): 1 llenado, 2 incubación, 3 corte y enfriamiento, 4 listo para pulmón
+const GM_FASES = ['Llenado', 'Incubación', 'Corte y enfriamiento', 'Listo para pulmón'];
+const GM_PRODUCTOS: [string, string, number][] = [['YN', 'Yogurt natural', 4.5], ['YF', 'Yogurt con fresa', 4.5], ['YG', 'Yogurt griego', 4.55]];   // pH de corte: recetas maestras
+const gmHoras = (seg: any) => { const n = Number(seg); return Number.isFinite(n) ? dur(n * 1000) : '—'; };
 function gmSpark(vs: number[] | undefined, color = 'var(--viz-acento)') {
   if (!vs || vs.length < 2) return null;
   const W = 120, H = 30, mn = Math.min(...vs), mx = Math.max(...vs), r = mx - mn || 1;
@@ -2566,7 +2571,7 @@ const gmSi = (v: any) => v === true || v === 1 || v === '1' || String(v).toLower
 function gmProceso(topico: string, cada: number, vacioTxt: string, cuerpo: (d: Record<string, any>, hist: Record<string, number[]>) => Kid) {
   const x = GM_PROC.get(topico);
   const ahora = Date.now();
-  const vivo = x && !x.r && ahora - x.t < cada * 3000;
+  const vivo = x && !x.r && ahora - x.t < cada * 3000 + 2000;
   const est = !x ? h('span', { class: 'gm-chip' }, 'Esperando datos') : vivo ? h('span', { class: 'gm-chip ok' }, h('i', {}), `en vivo · cada ${cada} s`) : h('span', { class: 'gm-chip' }, x.r ? 'valor retenido' : `sin datos hace ${dur(ahora - x.t)}`);
   return [est, x ? cuerpo(x.d, x.hist) : vacio(vacioTxt)] as Kid[];
 }
@@ -2576,8 +2581,8 @@ const vGemelo: Vista = {
   montar(c) {
     c.append(h('div', { class: 'bento gemelo' },
       h('div', { class: 'b-12', 'data-gm-estado': '' }),
-      h('section', { class: 'm-card b-6' }, gmCab('Tronco común · pasteurización U122', 'Simulink · MEVKRA/TRONCO/variables', h('span', { 'data-gm-tr-est': '' })), h('div', { 'data-gm-tronco': '' })),
-      h('section', { class: 'm-card b-6' }, gmCab('Fermentación de yogurt', 'Simulink · MEVKRA/YOGUR/variables', h('span', { 'data-gm-yo-est': '' })), h('div', { 'data-gm-yogur': '' })),
+      h('section', { class: 'm-card b-12' }, gmCab('Tronco común · pasteurización U122', 'Simulink · MEVKRA/TRONCO/variables · un mensaje por segundo', h('span', { 'data-gm-tr-est': '' })), h('div', { 'data-gm-tronco': '' })),
+      h('section', { class: 'm-card b-12' }, gmCab('Fermentación de yogurt', 'Simulink · MEVKRA/YOGUR/variables · un mensaje cada 10 s por producto', h('span', { 'data-gm-yo-est': '' })), h('div', { 'data-gm-yogur': '' })),
       h('section', { class: 'm-card b-6' }, gmCab('Bandas', 'Velocidad en mm/s y si está en marcha'), h('div', { 'data-gm-bandas': '' })),
       h('section', { class: 'm-card b-3' }, gmCab('Contadores', 'Cajas que salen de cada línea'), h('div', { 'data-gm-cont': '' })),
       h('section', { class: 'm-card b-3' }, gmCab('Seguridad', 'Puertas, paro y guardas'), h('div', { 'data-gm-seg': '' })),
@@ -2617,20 +2622,34 @@ const vGemelo: Vista = {
     const [trEst, trCuerpo] = gmProceso('MEVKRA/TRONCO/variables', 1, 'Todavía no llega nada. El modelo Tronco_comun_U122.slx debe publicar un JSON cada 1 s en MEVKRA/TRONCO/variables.', (d, hi) =>
       h('div', {}, h('ul', { class: 'gm-proc' }, GM_TRONCO.map(([k, t, u, lim]) => {
         const bajo = lim != null && Number(d[k]) < lim;
+        if (k === 'FDV_1212') {
+          const desvia = gmSi(d[k]);
+          return h('li', { class: desvia ? 'mal' : 'bien' }, h('span', {}, t), h('b', {}, d[k] == null ? '—' : desvia ? 'Desviando' : 'Hacia los silos'), h('small', { class: 'gm-nota' }, `valor ${d[k] ?? '—'} · 1 = desvío`));
+        }
         return h('li', { class: bajo ? 'mal' : '' }, h('span', {}, t), h('b', {}, gmFmt(d[k], u)), gmSpark(hi[k], bajo ? 'var(--viz-perdida)' : 'var(--viz-acento)'), bajo ? h('small', {}, `bajo ${lim} °C: la leche se desvía (PCC-2)`) : null);
-      })), h('p', { class: 'gm-t' }, `Tiempo de simulación: ${gmFmt(d.t_s, 's')}`)));
+      })), h('p', { class: 'gm-t' }, `Tiempo de simulación: ${gmHoras(d.t_s)}`)));
     q('[data-gm-tr-est]')!.replaceChildren(trEst);
     q('[data-gm-tronco]')!.replaceChildren(trCuerpo);
-    const [yoEst, yoCuerpo] = gmProceso('MEVKRA/YOGUR/variables', 10, 'Todavía no llega nada. Los modelos Yogur_YN/YF/YG.slx deben publicar un JSON cada 10 s en MEVKRA/YOGUR/variables.', (d, hi) =>
-      h('div', {}, h('div', { class: 'gm-fase' }, h('span', {}, 'Fase'), h('b', {}, String(d.fase ?? '—')), d.producto || d.linea ? h('small', {}, String(d.producto ?? d.linea)) : null),
-        h('ul', { class: 'gm-proc' }, GM_YOGUR.map(([k, t, u]) => h('li', {}, h('span', {}, t), h('b', {}, gmFmt(d[k], u)), gmSpark(hi[k])))),
-        h('ul', { class: 'gm-seg gm-flags' }, ([['PCC4_ok', 'PCC-4 en control', true], ['corte', 'Corte de fermentación', null], ['listo_llenado', 'Listo para llenado', null]] as [string, string, boolean | null][]).map(([k, t, bueno]) => {
-          const v = gmSi(d[k]); const ok = d[k] == null ? null : bueno == null ? (v ? true : null) : v === bueno;
-          return h('li', { class: ok === true ? 'ok' : ok === false ? 'mal' : '' }, h('i', {}), h('span', {}, t), h('b', { class: 'mono' }, d[k] == null ? '—' : v ? 'sí' : 'no'));
-        })),
-        h('p', { class: 'gm-t' }, `Tiempo de simulación: ${gmFmt(d.t_s, 's')}`)));
-    q('[data-gm-yo-est]')!.replaceChildren(yoEst);
-    q('[data-gm-yogur]')!.replaceChildren(yoCuerpo);
+    const llegados = GM_PRODUCTOS.filter(([p]) => GM_PROC.has(`MEVKRA/YOGUR/variables#${p}`));
+    const ultYo = Math.max(0, ...GM_PRODUCTOS.map(([p]) => GM_PROC.get(`MEVKRA/YOGUR/variables#${p}`)?.t ?? 0));
+    q('[data-gm-yo-est]')!.replaceChildren(!llegados.length ? h('span', { class: 'gm-chip' }, 'Esperando datos')
+      : ahora - ultYo < 32000 ? h('span', { class: 'gm-chip ok' }, h('i', {}), `en vivo · ${llegados.length} de 3 productos`) : h('span', { class: 'gm-chip' }, `sin datos hace ${dur(ahora - ultYo)}`));
+    q('[data-gm-yogur]')!.replaceChildren(!llegados.length ? vacio('Todavía no llega nada. Los modelos Yogur_YN/YF/YG.slx publican un JSON cada 10 s por producto en MEVKRA/YOGUR/variables.')
+      : h('div', { class: 'gm-ferm' }, GM_PRODUCTOS.map(([p, nombre, phCorte]) => {
+        const [est, cuerpo] = gmProceso(`MEVKRA/YOGUR/variables#${p}`, 10, 'Sin datos de este producto todavía.', (d, hi) => {
+          const fase = Number(d.fase);
+          return h('div', { class: 'gm-ferm-c' },
+            h('ol', { class: 'gm-pasos-f' }, GM_FASES.map((f, i) => h('li', { class: fase === i + 1 ? 'act' : fase > i + 1 ? 'hecho' : '' }, h('i', {}), h('span', {}, f)))),
+            h('ul', { class: 'gm-proc tres' }, GM_YOGUR.map(([k, t, u]) => h('li', {}, h('span', {}, t), h('b', {}, gmFmt(d[k], u)), gmSpark(hi[k]),
+              k === 'pH' ? h('small', { class: 'gm-nota' }, `corte a pH ${miles(phCorte, 2)}`) : null))),
+            h('ul', { class: 'gm-seg gm-flags' }, ([['PCC4_ok', 'PCC-4 tratamiento térmico', true], ['corte', 'Corte de fermentación', null], ['listo_llenado', 'Listo para llenado', null]] as [string, string, boolean | null][]).map(([k, t, bueno]) => {
+              const v = gmSi(d[k]); const ok = d[k] == null ? null : bueno == null ? (v ? true : null) : v === bueno;
+              return h('li', { class: ok === true ? 'ok' : ok === false ? 'mal' : '' }, h('i', {}), h('span', {}, t), h('b', { class: 'mono' }, d[k] == null ? '—' : v ? 'sí' : 'no'));
+            })),
+            h('p', { class: 'gm-t' }, `Tiempo de simulación: ${gmHoras(d.t_s)}`));
+        });
+        return h('section', { class: 'gm-ferm-p' }, h('div', { class: 'gm-ferm-cab' }, h('div', {}, h('b', {}, nombre), h('span', { class: 'mono' }, p)), est), cuerpo);
+      })));
     if (!GM.v.size) {
       const msg = brokerOk ? 'Conectado al broker, pero todavía no llega nada de MEVKRA/. Cuando el portátil 1 (Node-RED + PLC) esté publicando, aquí aparecen los 123 tags; los retenidos llegan apenas se conecta.' : 'Conectando con el broker…';
       ['[data-gm-bandas]', '[data-gm-cont]', '[data-gm-seg]', '[data-gm-sen]', '[data-gm-act]', '[data-gm-rob]', '[data-gm-ejes]', '[data-gm-tags]', '[data-gm-log]'].forEach((k, i) => q(k)!.replaceChildren(i === 0 ? vacio(msg) : vacio('Sin datos todavía.')));

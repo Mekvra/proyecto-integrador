@@ -1591,4 +1591,24 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .gm-rs-cab b { color: var(--cream); font-size: 13.5px; font-weight: 500; }
   .gm-rs .gm-pasos { margin-top: 0; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
   .gm-pasos li.gm-on { border-color: color-mix(in srgb, var(--viz-pos) 40%, transparent); background: color-mix(in srgb, var(--viz-pos) 10%, transparent); }
+  /* fermentación: un fermentador por producto, con sus cuatro fases */
+  .gm-ferm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .gm-ferm-p { display: grid; gap: 12px; align-content: start; padding: 14px; border: 1px solid var(--cream-08); border-radius: 14px; background: color-mix(in srgb, var(--cream) 2%, var(--carbon)); min-width: 0; }
+  .gm-ferm-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .gm-ferm-cab > div { display: grid; gap: 1px; }
+  .gm-ferm-cab b { color: var(--cream); font-size: 14px; font-weight: 500; }
+  .gm-ferm-cab .mono { color: var(--granite); font-size: 10.5px; }
+  .gm-ferm-c { display: grid; gap: 12px; }
+  .gm-pasos-f { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .gm-pasos-f li { display: grid; gap: 5px; color: var(--granite); font-size: 10.5px; line-height: 1.25; }
+  .gm-pasos-f li i { height: 5px; border-radius: 99px; background: var(--cream-08); }
+  .gm-pasos-f li.hecho i { background: color-mix(in srgb, var(--viz-pos) 45%, var(--cream-08)); }
+  .gm-pasos-f li.act { color: var(--cream); font-weight: 500; }
+  .gm-pasos-f li.act i { background: var(--viz-pos); box-shadow: 0 0 0 3px color-mix(in srgb, var(--viz-pos) 18%, transparent); }
+  .gm-proc.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gm-proc.tres li { padding: 8px 10px; }
+  .gm-proc.tres b { font-size: 17px; }
+  .gm-proc li.bien b { color: var(--viz-pos); }
+  .gm-proc small.gm-nota { color: var(--granite); }
+  @media (max-width: 1100px) { .gm-ferm { grid-template-columns: 1fr; } }
 </style>
