@@ -2582,8 +2582,8 @@ const GA: Record<string, SVGElement> = {};
 const gaReg = (k: string, el: SVGElement) => (GA[k] = el, el);
 const GA_BANDAS: [string, string, string][] = [   // tag de banda, trazo, rótulo (posiciones como la escena de NX y el SCADA de Daniel)
   ['Llenadora', 'M150,130 H330', 'Banda llenadora'], ['B311', 'M330,130 H515', 'B311'], ['Indice', 'M645,130 H760', 'Índice'],
-  ['BC311', 'M930,130 H1150 V215', 'BC311'], ['Producto_U312', 'M150,300 H560', 'Producto U312'], ['BC312', 'M930,300 H1140', 'BC312'],
-  ['Producto_U313', 'M150,450 H560', 'Producto U313'], ['BC313', 'M930,450 H1150 V385', 'BC313'],
+  ['BC311', 'M930,130 H1150 V215', 'BC311'], ['Producto_U312', 'M150,300 H850', 'Producto U312'], ['BC312', 'M930,300 H1140', 'BC312'],
+  ['Producto_U313', 'M150,450 H850', 'Producto U313'], ['BC313', 'M930,450 H1150 V385', 'BC313'],
 ];
 const GA_SENS: [string, number, number][] = [
   ['Sensor_Entrada_B311', 345, 130], ['Sensor_Acumulacion_U311', 495, 130], ['Sensor_Zona_Llenado_U311', 580, 162], ['Sensor_Caja_En_Cerradora_U311', 762, 98],
