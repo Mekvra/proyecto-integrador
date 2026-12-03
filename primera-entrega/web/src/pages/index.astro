@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import sitio from '../data/sitio.json';
+import ParticleLogo from '../components/ParticleLogo.astro';
+import { PAGINAS, url } from '../lib/paginas';
+
+const sinHuerfanas = (t: string) => t.replace(/\s(\p{L}{1,2})\s/gu, ' $1\u00a0');
+---
+
+<Base>
+  <Nav actual="inicio" />
+
+  <main>
+    <!-- HERO -->
+    <section class="hero wrap">
+      <div class="stack-strip" role="region" aria-label="Tecnologías y estándares del proyecto">
+        <div class="stack-track">
+          {
+            [...sitio.tecnologias, ...sitio.tecnologias].map((t, i) => (
+              <span class="mono stack-item" aria-hidden={i >= sitio.tecnologias.length ? 'true' : undefined}>
+                {t}
+              </span>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="hero-main">
+        <h1>{sinHuerfanas(sitio.lema)}</h1>
+        <ParticleLogo />
+      </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="indice-t">
+      <div class="section-head">
+        <span class="mono">Índice</span>
+        <h2 id="indice-t">La propuesta, por partes.</h2>
+        <p>Cada parte del proyecto en su propia página. El MES es la plataforma de la planta: se entra con usuario y contraseña.</p>
+      </div>
+      <ol class="indice">
+        {
+          PAGINAS.filter((p) => p.slug !== 'inicio').map((p) => (
+            <li>
+              <a class:list={['card', 'indice-item', { 'indice-mes': p.slug === 'mes' }]} href={url(p.slug)}>
+                <span class="mono gold">{p.num}</span>
+                <h3>{p.label}</h3>
+                <p>{p.resumen}</p>
+                <span class="indice-ir mono">{p.slug === 'mes' ? 'Entrar' : 'Abrir'} <span class="arrow" aria-hidden="true">→</span></span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </main>
+
+  <Footer />
+</Base>

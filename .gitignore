@@ -6,8 +6,8 @@ desktop.ini
 
 # Web (Astro)
 node_modules/
-web/dist/
-web/.astro/
+entrega-final/web/dist/
+entrega-final/web/.astro/
 .env
 .env.*
 
@@ -24,8 +24,8 @@ web/.astro/
 
 # Python y versiones intermedias de los modelos de Tecnomatix (se quedan en local)
 __pycache__/
-02_gestion-produccion/simulacion-tecnomatix/linea-yogures/linea_yogures_150k*.spp
-02_gestion-produccion/simulacion-tecnomatix/linea-yogures/respaldo_antes_acta_09oct/
+primera-entrega/02_gestion-produccion/simulacion-tecnomatix/linea-yogures/linea_yogures_150k*.spp
+primera-entrega/02_gestion-produccion/simulacion-tecnomatix/linea-yogures/respaldo_antes_acta_09oct/
 
 # Nunca subir: códigos de recuperación de la cuenta y descargas sin terminar
 github-recovery-codes.txt
