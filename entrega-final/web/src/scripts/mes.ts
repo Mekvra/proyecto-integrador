@@ -154,6 +154,7 @@ const ICONOS: Record<string, string> = {
   inicio: 'M4 11l8-7l8 7v9h-5v-6H9v6H4z',
   planta: 'M3 21V10l5 3V10l5 3V6l8 4v11z',
   turno: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zm0 4v5l3 2',
+  maquinas: 'M12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.1V4a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11h.1a2 2 0 0 1 0 4z',
   ordenes: 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3',
   lotes: 'M4 8l8-4l8 4l-8 4zM4 8v8l8 4l8-4V8M12 12v8',
   calidad: 'M9 12l2 2l4-4M12 3l7 3v5c0 5-3 8-7 10c-4-2-7-5-7-10V6z',
@@ -945,7 +946,7 @@ const vOrdenes: Vista = {
 
 // ---------- Lotes y trazabilidad
 const vLotes: Vista = {
-  id: 'lotes', mod: 'mes', titulo: 'Lotes y trazabilidad', grupo: 'Producción', roles: [...ROLES_MES, 'Gerencia', 'Comercial'],
+  id: 'lotes', mod: 'mes', titulo: 'Lotes y trazabilidad', grupo: 'Producción', roles: ['Supervisor', 'Calidad', 'Jefe de planta', 'Gerencia', 'Comercial'],
   montar(c) {
     if (miRol !== 'Gerencia') {
       const f = h('form', { class: 'm-form' }) as HTMLFormElement;
@@ -1106,7 +1107,8 @@ const vMant: Vista = {
   montar(c) {
     c.append(h('div', { 'data-m-kpi': '' }), tarjeta('Atención inmediata', h('div', { 'data-m-alertas': '' })),
       h('div', { class: 'dos' }, tarjeta('Tiempo perdido por causa · 5 días', h('div', { 'data-m-pareto': '' })), tarjeta('Paros cortos registrados a mano · 14 días', h('div', { 'data-m-paros': '' }))),
-      tarjeta('Confiabilidad por máquina · 5 días', h('div', { 'data-m-tabla': '' })));
+      tarjeta('Plan preventivo · próximos 14 días', h('div', { 'data-m-pm': '' })),
+      tarjeta('Confiabilidad por máquina · 5 días · toca una fila para ver su hoja de vida', h('div', { 'data-m-tabla': '' })));
   },
   refrescar() {
     const c = cont;
@@ -1142,7 +1144,11 @@ const vMant: Vista = {
       ['disp', 'Disponibilidad', (f) => pct(f.t.disp)], ['nf', 'Fallas', (f) => String(f.nf)], ['tf', 'Tiempo en falla', (f) => (f.tf ? dur(f.tf) : '—')],
       ['mttr', 'MTTR', (f) => (f.mttr == null ? '—' : dur(f.mttr))], ['mtbf', 'MTBF', (f) => (f.mtbf == null ? '—' : dur(f.mtbf))],
       ['tira', 'Últimos 5 días', (f) => tira(f.m.codigo, a, b)],
-    ], filas.sort((x, y) => y.nf - x.nf || y.tf - x.tf) as unknown as Fila[]));
+    ], filas.sort((x, y) => y.nf - x.nf || y.tf - x.tf) as unknown as Fila[], undefined, (f) => verMaquina(f.m.codigo)));
+    const prox = D.maquinas.map((m) => ({ m, pm: planPM(m) })).filter((x) => x.pm.faltan < 14 * 864e5).sort((x, y) => x.pm.proximo - y.pm.proximo);
+    c.querySelector('[data-m-pm]')!.replaceChildren(prox.length ? h('ul', { class: 'lista mq-plan' }, prox.map(({ m, pm }) => h('li', { class: pm.estado === 'proximo' ? 'alerta e-cambio' : '' },
+      h('div', {}, h('b', { class: 'mono' }, m.codigo), ` ${m.nombre}`, h('div', { class: 'sub' }, `${diaCorto(pm.proximo)} · cada ${pm.frec} días · ${pm.tareas.length} tareas · área ${m.linea}`)),
+      h('div', { class: 'btns' }, h('span', { class: 'mono sub' }, `en ${Math.max(0, Math.ceil(pm.faltan / 864e5))} d`), boton('Hoja de vida', () => verMaquina(m.codigo), 'm-btn mini sec'))))) : vacio('Ningún preventivo en los próximos 14 días.'));
   },
 };
 
@@ -1502,15 +1508,15 @@ function columnas(datos: [string, number, number][]) {
   }));
 }
 const vTablero: Vista = {
-  id: 'tablero', mod: 'erp', titulo: 'Tablero gerencial', grupo: 'Gerencia', roles: ['Gerencia', 'Finanzas', 'Planeación'],
+  id: 'tablero', mod: 'erp', titulo: 'Tablero gerencial', grupo: 'Gerencia', roles: ['Gerencia', 'Finanzas'],
   montar(c) {
     acciones.replaceChildren(segmentos(periodoT, (d) => { periodoT = d; vTablero.refrescar(); }));
     const cab = (t: string, sub: string, ...extra: Kid[]) => h('div', { class: 'card-cab' }, h('div', {}, h('h3', { class: 'card-t' }, t), h('p', { class: 'card-s' }, sub)), ...extra);
     c.append(h('div', { class: 'bento' },
       h('div', { class: 'b-12', 'data-tb-kpi': '' }),
-      h('section', { class: 'm-card b-8' }, cab('Ventas facturadas', 'Por día y línea de producción · ERP', leyendaLineas()), h('div', { class: 'card-stats', 'data-tb-stats': '' }), h('div', { 'data-tb-ventas': '' })),
+      h('section', { class: 'm-card b-8' }, cab('Ventas por día y línea', 'Facturado cada día · ERP', leyendaLineas()), h('div', { class: 'card-stats', 'data-tb-stats': '' }), h('div', { 'data-tb-ventas': '' })),
       h('section', { class: 'm-card b-4' }, cab('Entregas a tiempo', 'Despachos del periodo frente a la fecha pactada'), h('div', { 'data-tb-gauge': '' })),
-      h('section', { class: 'm-card b-4' }, cab('Pedidos abiertos', 'Litros por entregar en cada etapa'), h('div', { 'data-tb-embudo': '' })),
+      h('section', { class: 'm-card b-4' }, cab('Dónde están los pedidos', 'Litros por entregar en cada etapa'), h('div', { 'data-tb-embudo': '' })),
       h('section', { class: 'm-card b-5', 'data-tb-aten': '' }),
       h('aside', { class: 'm-card b-3 lectura', 'data-tb-res': '' }),
       h('section', { class: 'm-card b-6' }, cab('Clientes con más ventas', 'Facturado en el periodo'), h('div', { 'data-tb-cli': '' })),
@@ -1546,8 +1552,8 @@ const vTablero: Vista = {
     c.querySelector('[data-tb-res]')!.replaceChildren(
       h('div', { class: 'lec-orbe', 'aria-hidden': 'true' }),
       h('div', { class: 'lec-cab' }, h('b', {}, 'Lectura del periodo'), h('span', { class: 'mono' }, 'calculada con los datos del portal')),
-      h('p', {}, 'Se facturaron ', h('b', {}, cop(ventas)), ` ${desc}; `, h('b', {}, pct(desp.length ? aTiempo / desp.length : null)), ' de los despachos salió a tiempo y el margen de la planta fue ',
-        h('b', { class: e.margen >= 0 ? 'pos' : 'neg' }, cop(e.margen)), '.'),
+      (() => { const ant = hayPrev ? tiempoEn(pa, pb) : null; const hoyT = desp.length ? aTiempo / desp.length : null;
+        return h('p', {}, ant == null || hoyT == null ? 'Aún no hay un periodo anterior completo para comparar las entregas.' : ['Las entregas a tiempo ', h('b', { class: hoyT >= ant ? 'pos' : 'neg' }, hoyT >= ant ? 'mejoraron' : 'empeoraron'), ` frente al periodo anterior (de ${pct(ant)} a ${pct(hoyT)}).`]); })(),
       nAt || bajos.length ? h('ul', { class: 'lec-lista' },
         nAt ? h('li', {}, h('span', { class: 'pop-punto malo' }), nAt === 1 ? '1 pedido atrasado' : `${nAt} pedidos atrasados`) : null,
         bajos.length ? h('li', {}, h('span', { class: 'pop-punto' }), bajos.length === 1 ? '1 material bajo el mínimo' : `${bajos.length} materiales bajo el mínimo`) : null) : null,
@@ -1565,16 +1571,15 @@ const vTablero: Vista = {
     const litros = fact.reduce((x, p) => x + Number(p.litros), 0);
     const dv = hayPrev ? variacion(ventas, ventasEn(pa, pb)) : null;
     c.querySelector('[data-tb-stats]')!.replaceChildren(
-      h('div', {}, h('span', { class: 'mono' }, 'Facturado'), h('b', {}, cop(ventas))),
-      h('div', {}, h('span', { class: 'mono' }, 'Facturas'), h('b', {}, miles(fact.length))),
       h('div', {}, h('span', { class: 'mono' }, 'Litros vendidos'), h('b', {}, `${miles(litros)} L`)),
-      h('div', {}, h('span', { class: 'mono' }, 'Frente al periodo anterior'), dv == null ? h('b', { class: 'tenue' }, 'sin base') : h('b', { class: dv >= 0 ? 'pos' : 'neg' }, `${dv >= 0 ? '+' : '−'}${miles(Math.abs(dv) * 100, 1)} %`)));
+      h('div', {}, h('span', { class: 'mono' }, 'Factura promedio'), h('b', {}, fact.length ? cop(ventas / fact.length) : '—')),
+      h('div', {}, h('span', { class: 'mono' }, 'Precio por litro'), h('b', {}, litros ? cop(ventas / litros) : '—')));
+    void dv;
     const tarde = desp.length - aTiempo;
     c.querySelector('[data-tb-gauge]')!.replaceChildren(medidor(desp.length ? aTiempo / desp.length : null, `${aTiempo} de ${desp.length} despachos`),
       h('ul', { class: 'med-ley' },
         h('li', {}, h('i', { style: '--c:var(--viz-acento)' }), 'A tiempo', h('b', { class: 'mono' }, miles(aTiempo))),
-        h('li', {}, h('i', { style: '--c:var(--viz-q)' }), 'Despachados tarde', h('b', { class: 'mono' }, miles(tarde))),
-        h('li', {}, h('i', { style: '--c:var(--viz-perdida)' }), 'Abiertos vencidos', h('b', { class: 'mono' }, miles(atr.length)))));
+        h('li', {}, h('i', { style: '--c:var(--viz-q)' }), 'Despachados tarde', h('b', { class: 'mono' }, miles(tarde)))));
     // atención: pestañas
     const hoy = hoyISO();
     const tabs: [string, string, Fila[]][] = [['atr', 'Atrasados', atr], ['hoy', 'Entregan hoy', abiertos.filter((p) => p.entrega === hoy)], ['stock', 'Stock bajo', bajos]];
@@ -1870,44 +1875,55 @@ const vCompras: Vista = {
 
 // ---------- Inventarios (kardex)
 let tipoInv = '';
+// cada rol ve el inventario que le sirve: comercial el producto terminado, compras lo que compra; la plata solo quien la maneja
+function tiposInv() {
+  if (pleno || rolVista === 'Administrador') return ['', 'Materia prima', 'Insumo', 'Empaque', 'Químico', 'Producto terminado'];
+  if (rolVista === 'Comercial') return ['Producto terminado'];
+  if (rolVista === 'Compras') return ['', 'Materia prima', 'Insumo', 'Empaque', 'Químico'];
+  return ['', 'Materia prima', 'Insumo', 'Empaque', 'Químico', 'Producto terminado'];
+}
+const verPlata = () => pleno || ['Finanzas', 'Gerencia', 'Compras', 'Administrador'].includes(rolVista);
 let matInv = '';
 const vInventario: Vista = {
   id: 'inventario', mod: 'erp', titulo: 'Inventarios', grupo: 'Abastecimiento', roles: ['Compras', 'Planeación', 'Comercial', 'Finanzas', 'Gerencia', 'Jefe de planta'],
   montar(c) {
-    const tipos = ['', 'Materia prima', 'Insumo', 'Empaque', 'Químico', 'Producto terminado'];
+    const tipos = tiposInv();
+    if (!tipos.includes(tipoInv)) tipoInv = tipos[0];
     const seg = h('div', { class: 'segmentos', role: 'group', 'aria-label': 'Tipo de material' }, tipos.map((t) => h('button', { type: 'button', 'aria-pressed': String(t === tipoInv), onclick: (e: Event) => { tipoInv = t; seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); vInventario.refrescar(); } }, t || 'Todo')));
     c.append(nota(sis('mes'), ' Las existencias se mueven solas: cada lote del MES descuenta sus materiales (lista de materiales), cada lote liberado entra a producto terminado y cada despacho sale. Antes se digitaban al cierre del turno.'),
       h('div', { 'data-in-kpi': '' }), h('div', { class: 'barra' }, seg),
       h('div', { class: 'lotes-grid' }, h('div', { 'data-in-tabla': '' }), h('aside', { class: 'm-card traza', 'data-in-kardex': '' })),
-      tarjeta('Lista de materiales por litro de producto', h('div', { 'data-in-bom': '' })));
+      rolVista === 'Comercial' && !pleno ? null : tarjeta('Lista de materiales por litro de producto', h('div', { 'data-in-bom': '' })));
   },
   refrescar() {
     const c = cont;
-    const ms = D.materiales.filter((m) => !tipoInv || m.tipo === tipoInv);
+    const tipos = tiposInv(), plata = verPlata();
+    const ms = D.materiales.filter((m) => (tipoInv ? m.tipo === tipoInv : tipos.includes(m.tipo)));
     const salidaDia = (cod: string) => {
       const d3 = Date.now() - 3 * 864e5;
       return -D.movimientos.filter((x) => x.material === cod && x.tipo === 'Salida' && Date.parse(x.creado) >= d3).reduce((s2, x) => s2 + Number(x.cantidad), 0) / 3;
     };
     const filas = ms.map((m) => { const sd = salidaDia(m.codigo); return { ...m, valor: Number(m.stock) * Number(m.costo), cob: sd > 0 ? Number(m.stock) / sd : null }; });
-    const bajos = D.materiales.filter((m) => Number(m.stock) < Number(m.minimo));
+    const bajos = D.materiales.filter((m) => tipos.includes(m.tipo) && Number(m.stock) < Number(m.minimo));
     c.querySelector('[data-in-kpi]')!.replaceChildren(h('div', { class: 'kpis' },
-      kpiN('in-v', 'Inventario valorizado', D.materiales.reduce((x, m) => x + Number(m.stock) * Number(m.costo), 0), cop, 'a costo estándar (supuesto)', 'k-oee'),
+      !plata ? null : kpiN('in-v', 'Inventario valorizado', D.materiales.reduce((x, m) => x + Number(m.stock) * Number(m.costo), 0), cop, 'a costo estándar (supuesto)', 'k-oee'),
       kpiN('in-b', 'Bajo el mínimo', bajos.length, (n) => String(Math.round(n)), bajos.slice(0, 3).map((m) => m.nombre).join(', ') || 'todo en orden', bajos.length ? 'k-falla' : 'k-marcha'),
-      kpiN('in-l', 'Leche en silos', Number(material('MP-LC')?.stock ?? 0), (n) => `${miles(n)} L`, filas.find((x) => x.codigo === 'MP-LC')?.cob ? `${miles(filas.find((x) => x.codigo === 'MP-LC')!.cob!, 1)} días de consumo` : ''),
+      rolVista === 'Comercial' && !pleno ? kpiN('in-pt', 'Producto terminado', D.materiales.filter((m) => m.tipo === 'Producto terminado').reduce((x, m) => x + Number(m.stock), 0), (n) => `${miles(n)} und`, 'existencias para despachar') : kpiN('in-l', 'Leche en silos', Number(material('MP-LC')?.stock ?? 0), (n) => `${miles(n)} L`, filas.find((x) => x.codigo === 'MP-LC')?.cob ? `${miles(filas.find((x) => x.codigo === 'MP-LC')!.cob!, 1)} días de consumo` : ''),
       kpiN('in-m', 'Movimientos hoy', D.movimientos.filter((x) => Date.parse(x.creado) >= inicioDia()).length, (n) => miles(n), 'entradas y salidas automáticas')));
     c.querySelector('[data-in-tabla]')!.replaceChildren(tabla([
       ['codigo', 'Código', (m) => h('b', { class: 'mono' }, m.codigo)], ['nombre', 'Material'],
       ['stock', 'Existencia', (m) => h('span', { class: 'stock-celda' }, h('span', { class: 'sl-bar' }, h('i', { style: `width:${Math.min(100, (Number(m.stock) / Math.max(1, Number(m.minimo) * 3)) * 100)}%` }), h('b', { style: `left:${100 / 3}%` })), `${miles(Number(m.stock))} ${m.unidad}`)],
-      ['cob', 'Cobertura', (m) => (m.cob == null ? '—' : `${miles(m.cob, 1)} d`)], ['valor', 'Valor', (m) => cop(m.valor)],
+      ['cob', 'Cobertura', (m) => (m.cob == null ? '—' : `${miles(m.cob, 1)} d`)], ...(plata ? [['valor', 'Valor', (m: Fila) => cop(m.valor)] as [string, string, (f: Fila) => Kid]] : []),
       ['estado', 'Estado', (m) => (Number(m.stock) < Number(m.minimo) ? chipPedido('Anulado', 'Bajo mínimo') : chipPedido('Recibida', 'Normal'))],
     ], filas, undefined, (m) => { matInv = m.codigo; kardex(); }, 60));
     kardex();
+    if (!c.querySelector('[data-in-bom]')) return;
     const pre = (cont as any)._bomPre ?? 'YF';
     const sb2 = sel('bom', PRODUCTOS_TODOS.map((p) => [p.slice(0, 2), p] as [string, string]), pre);
     sb2.addEventListener('change', () => { (cont as any)._bomPre = sb2.value; vInventario.refrescar(); });
     c.querySelector('[data-in-bom]')!.replaceChildren(campo('Producto', sb2), tabla([
       ['material', 'Material', (b) => `${b.material} · ${material(b.material)?.nombre ?? ''}`], ['por_litro', 'Por litro', (b) => `${miles(Number(b.por_litro), Number(b.por_litro) < 0.01 ? 4 : 3)} ${material(b.material)?.unidad ?? ''}`],
-      ['costo', 'Costo por litro', (b) => cop(Number(b.por_litro) * Number(material(b.material)?.costo ?? 0))],
+      ...(plata ? [['costo', 'Costo por litro', (b: Fila) => cop(Number(b.por_litro) * Number(material(b.material)?.costo ?? 0))] as [string, string, (f: Fila) => Kid]] : []),
     ], D.lista_materiales.filter((b) => b.producto === pre)));
   },
 };
@@ -2151,7 +2167,7 @@ const MENSAJES: Record<string, { s: string; t: string; antes: string }> = {
 };
 let filtroInt = '';
 const vIntegracion: Vista = {
-  id: 'integracion', mod: 'erp', titulo: 'Integración ERP ↔ MES', grupo: 'Integración ISA-95', roles: [...ROLES_ERP, 'Jefe de planta', 'Supervisor', 'Calidad'],
+  id: 'integracion', mod: 'erp', titulo: 'Integración ERP ↔ MES', grupo: 'Integración ISA-95', roles: ['Gerencia', 'Planeación', 'Jefe de planta'],
   montar(c) {
     c.append(h('section', { class: 'm-card int-diagrama' }, h('div', { 'data-int-svg': '' }),
       h('p', { class: 'nota' }, 'Antes de Mekvra la planta tenía islas: un ERP en la oficina, PLC y pantallas sin red en las líneas, y el mismo dato escrito tres veces (registro del lote, Excel de producción y ERP), con uno a tres turnos de retraso. Ahora el ERP y el MES intercambian los mensajes de ISA-95 en el momento en que pasan las cosas.')),
@@ -2322,7 +2338,19 @@ function datosInicio(rol: string) {
       tIni('Orden en curso', o ? o.codigo : '—', o ? `${o.producto} · ${pct(prod)}` : 'sin orden asignada', 'fabrica', o ? miniSeg(prod) : null));
     if (m.estado === 'Falla') pend.push({ t: 'Tu máquina está en falla', d: `${m.causa || 'causa por confirmar'} · mantenimiento ya recibió el aviso`, chip: chip('Falla'), acc: [h('button', { type: 'button', class: 'm-btn mini', onclick: () => abrirMaquina(m.codigo) }, 'Ver máquina')] });
     D.ordenes.filter((x) => x.estado === 'Liberada' && puestoDe(x.producto) === m.codigo).slice(0, 3).forEach((x) => pend.push({ t: h('span', {}, h('b', { class: 'mono' }, x.codigo), ` · ${x.producto}`), d: `${miles(x.litros_plan)} L · liberada por planeación`, chip: chipOrden('Liberada'), acc: [iniciarOrden(x)] }));
-    foco = { t: 'Mi máquina ahora', sub: 'Toca la máquina para ver sus señales o cambiar su estado', nodo: h('div', { class: 'in-maq' }, tileMaquina(m), irBtn('Abrir mi turno', 'turno', false)) };
+    const emp = miEmpleado(), pmM = planPM(m), tn = turnoDe().nombre;
+    const supT = D.empleados.find((e) => /Supervisor/i.test(e.cargo) && e.turno === tn && e.estado === 'Activo');
+    const companeros = D.empleados.filter((e) => e.puesto === m.codigo && e.id !== emp?.id && e.estado === 'Activo');
+    const puesto = h('dl', { class: 'in-puesto' },
+      h('dt', {}, 'Área'), h('dd', {}, `${m.linea} · ${m.etapa}`),
+      h('dt', {}, 'Puesto'), h('dd', {}, h('b', { class: 'mono' }, m.codigo), ` ${m.nombre}`),
+      h('dt', {}, 'Turno'), h('dd', {}, `${emp?.turno ?? tn}${supT ? ` · supervisa ${supT.nombre}` : ''}`),
+      h('dt', {}, 'Compañeros del puesto'), h('dd', {}, companeros.map((e) => `${e.nombre.split(' ')[0]} (${e.turno.toLowerCase()})`).join(', ') || '—'),
+      h('dt', {}, 'Próximo preventivo'), h('dd', {}, `${diaCorto(pmM.proximo)} · en ${Math.max(0, Math.ceil(pmM.faltan / 864e5))} d`),
+      h('dt', {}, 'Mi certificación'), h('dd', {}, emp ? certificado(emp, m.codigo).t : '—'));
+    if (pmM.estado === 'proximo') pend.push({ t: 'Preventivo de tu máquina esta semana', d: `${diaCorto(pmM.proximo)} · mantenimiento la detendrá para ${pmM.tareas[0].toLowerCase()}`, chip: chip('Mantenimiento', 'Plan'), acc: [boton('Ver plan', () => verMaquina(m.codigo), 'm-btn mini sec')] });
+    foco = { t: 'Mi puesto', sub: 'Dónde trabajas, tu máquina y quién está contigo en el turno', nodo: h('div', { class: 'in-maq' }, tileMaquina(m), puesto,
+      h('div', { class: 'btns' }, irBtn('Abrir mi turno', 'turno', false), boton('Hoja de vida de mi máquina', () => verMaquina(m.codigo), 'm-btn mini sec'))) };
     const hechas: FeedI[] = [
       ...D.ordenes.filter((x) => x.maquina === m.codigo && ['Terminada', 'Cerrada'].includes(x.estado) && Date.parse(x.fin ?? '') >= hoy0)
         .map((x) => ({ t: Date.parse(x.fin), x: h('span', {}, 'Terminaste ', h('b', { class: 'mono' }, x.codigo)), d: `${x.producto} · ${miles(x.litros_real)} L`, c: 'e-marcha' })),
@@ -2877,8 +2905,163 @@ const vGemelo: Vista = {
   },
 };
 
+// ---------- Máquinas: hoja de vida de cada equipo (dónde está, estado, plan preventivo, historial de daños y personal)
+// Plan de mantenimiento preventivo que propone Mekvra: frecuencia (días) y tareas por tipo de equipo.
+const PLAN_PM: [RegExp, number, string[]][] = [
+  [/Llenadora|Envasadora/i, 14, ['Cambio de empaques y sellos de las boquillas', 'Calibración de dosificadores y control de peso', 'Revisión de mordazas y temperatura de sellado', 'Lubricación de cadenas, levas y guías']],
+  [/Pasteurizador|UHT|Tratamiento/i, 30, ['Inspección de placas y empaques del intercambiador', 'Calibración de sondas de temperatura (PCC)', 'Prueba de la válvula de desvío', 'Revisión de bombas y sellos mecánicos']],
+  [/Fermentador|Tina|Ruptura|Separador|Formulación/i, 30, ['Revisión de agitadores y reductores', 'Calibración de sondas de pH, temperatura y nivel', 'Inspección de camisas, válvulas y bolas de CIP', 'Revisión de bombas de transferencia']],
+  [/Paletizado|Envolvedora|Encajonadora|Empacadora|Hiladora/i, 21, ['Revisión de ventosas, pinzas y sistema de vacío', 'Ajuste de sensores fotoeléctricos y finales de carrera', 'Lubricación de guías, husillos y rodamientos', 'Prueba de paros de emergencia y resguardos']],
+  [/./, 30, ['Inspección general y limpieza técnica', 'Revisión de motores y transmisiones', 'Calibración de instrumentos', 'Prueba de seguridades']],
+];
+const ANCLA_PM = Date.parse('2026-11-02T06:00:00-05:00');
+function planPM(m: Fila) {
+  const [, frec, tareas] = PLAN_PM.find(([r]) => r.test(m.nombre))!;
+  const idx = Math.max(0, D.maquinas.findIndex((x) => x.codigo === m.codigo));
+  const ciclo = frec * 864e5, ini = ANCLA_PM + ((idx * 3) % frec) * 864e5;
+  const ahora = Date.now();
+  const previo = ini + Math.floor((ahora - ini) / ciclo) * ciclo;
+  const proximo = previo + ciclo;
+  const reg = D.eventos_maquina.filter((e) => e.maquina === m.codigo && e.estado === 'Mantenimiento' && ['Preventivo', 'Calibración'].includes(e.causa)).at(-1);
+  const hecho = reg && Date.parse(reg.inicio) >= previo - 2 * 864e5 ? Date.parse(reg.inicio) : null;
+  const faltan = proximo - ahora;
+  return { frec, tareas, previo, proximo, hecho, faltan, avance: Math.min(1, (ahora - previo) / ciclo), estado: faltan < 2 * 864e5 ? 'proximo' : 'aldia' };
+}
+const diaCorto = (t: number) => new Date(t).toLocaleDateString('es-CO', { weekday: 'short', day: '2-digit', month: 'short' });
+let maqSel = '';
+function verMaquina(codigo: string) { maqSel = codigo; if (vista?.id === 'maquinas') vMaquinas.refrescar(); else location.hash = '#maquinas'; }
+function danosDe(codigo: string) {
+  const ev = D.eventos_maquina.filter((e) => e.maquina === codigo && e.estado === 'Falla')
+    .map((e) => ({ t: Date.parse(e.inicio), causa: e.causa || 'Falla', dura: (e.fin ? Date.parse(e.fin) : Date.now()) - Date.parse(e.inicio), abierta: !e.fin, quien: nombre(e.autor), origen: 'Estado de máquina' }));
+  const pa = D.paros.filter((p) => p.causa === 'Falla' && String(p.equipo).startsWith(codigo))
+    .map((p) => ({ t: Date.parse(p.creado), causa: p.nota ? `Paro corto · ${p.nota}` : 'Paro corto por falla', dura: Number(p.minutos) * 60000, abierta: false, quien: nombre(p.autor), origen: 'Registro manual' }));
+  return [...ev, ...pa].sort((a, b) => b.t - a.t);
+}
+function certificado(e: Fila, codigo: string) {
+  const c = D.competencias.find((x) => x.empleado === e.id && x.competencia === `Operación ${codigo}`);
+  if (!c) return { t: 'Sin certificación', c: 'malo' };
+  const d = Date.parse(`${c.vence}T23:59:59`) - Date.now();
+  return d < 0 ? { t: 'Vencida', c: 'malo' } : d < 30 * 864e5 ? { t: `Vence ${fechaCorta(c.vence)}`, c: 'medio' } : { t: 'Vigente', c: 'bien' };
+}
+function fichaMaquina(m: Fila) {
+  const ahora = Date.now(), a7 = ahora - 7 * 864e5, a30 = ahora - 30 * 864e5;
+  const t7 = tiempos(m.codigo, a7, ahora), t30 = tiempos(m.codigo, a30, ahora);
+  const pm = planPM(m);
+  const marchaPM = tiempos(m.codigo, pm.hecho ?? pm.previo, ahora).marcha;
+  const danos = danosDe(m.codigo), d30 = danos.filter((x) => x.t >= a30);
+  const mttr = t30.fallas.length ? t30.fallas.reduce((x, y) => x + y, 0) / t30.fallas.length : null;
+  const mtbf = t30.fallas.length ? t30.marcha / t30.fallas.length : null;
+  const propia = rolVista === 'Operario';
+  const tecnico = ['Mantenimiento', 'Supervisor', 'Jefe de planta', 'Administrador'].includes(rolVista) || pleno;
+  const o = D.ordenes.find((x) => x.codigo === m.orden);
+  // acciones según quién mira
+  const causaF = sel('causa', CAUSAS_ESTADO.Falla);
+  const acc: Kid[] = [];
+  if (propia && m.estado !== 'Falla') acc.push(h('div', { class: 'mq-reporta' }, causaF, boton('Reportar falla', () => cambiarEstado(m.codigo, 'Falla', causaF.value), 'm-btn mini peligro')));
+  if (tecnico) {
+    if (m.estado === 'Falla') acc.push(boton('Atender falla', () => cambiarEstado(m.codigo, 'Mantenimiento', 'Correctivo'), 'm-btn mini'));
+    else if (m.estado === 'Mantenimiento') acc.push(boton('Terminar y arrancar', () => cambiarEstado(m.codigo, 'En marcha', 'Producción'), 'm-btn mini'));
+    else acc.push(boton('Iniciar preventivo', () => cambiarEstado(m.codigo, 'Mantenimiento', 'Preventivo'), 'm-btn mini sec'));
+  }
+  acc.push(boton(tecnico ? 'Señales y estado' : 'Ver señales', () => abrirMaquina(m.codigo), 'm-btn mini sec'));
+  // dónde está: su línea, en orden de proceso
+  const hermanas = D.maquinas.filter((x) => x.linea === m.linea).sort((x, y) => Number(x.posicion) - Number(y.posicion));
+  const donde = h('div', { class: 'mq-donde' },
+    h('div', { class: 'mq-ruta mono' }, 'Planta', h('i', {}, '›'), `Área ${m.linea}`, h('i', {}, '›'), m.etapa || '—', h('i', {}, '›'), h('b', {}, m.codigo)),
+    h('ol', { class: 'mq-linea' }, hermanas.map((x) => h('li', { class: `${CLASE[x.estado]}${x.codigo === m.codigo ? ' yo' : ''}`, title: `${x.codigo} · ${x.nombre} · ${x.estado}` },
+      h('span', { class: 'mq-pt' }), h('span', { class: 'mono' }, x.codigo), h('small', {}, x.etapa)))));
+  // plan preventivo
+  const R = 34, C = 2 * Math.PI * R;
+  const anillo = s('svg', { viewBox: '0 0 84 84', class: `mq-anillo ${pm.estado}`, 'aria-hidden': 'true' },
+    s('circle', { cx: 42, cy: 42, r: R, class: 'pista' }),
+    s('circle', { cx: 42, cy: 42, r: R, class: 'arco', 'stroke-dasharray': `${(pm.avance * C).toFixed(1)} ${C.toFixed(1)}`, transform: 'rotate(-90 42 42)' }));
+  const diasF = Math.max(0, Math.ceil(pm.faltan / 864e5));
+  const plan = h('section', { class: 'm-card mq-pm' },
+    h('div', { class: 'card-cab' }, h('div', {}, h('h3', { class: 'card-t' }, 'Mantenimiento preventivo'), h('p', { class: 'card-s' }, `Cada ${pm.frec} días · plan propuesto por Mekvra`))),
+    h('div', { class: 'mq-pm-top' },
+      h('div', { class: 'mq-anillo-c' }, anillo, h('div', { class: 'mq-anillo-t' }, h('b', {}, String(diasF)), h('small', {}, diasF === 1 ? 'día' : 'días'))),
+      h('dl', { class: 'mq-pm-dl' },
+        h('dt', {}, 'Último'), h('dd', {}, diaCorto(pm.hecho ?? pm.previo), h('span', { class: `mq-tag ${pm.hecho ? 'bien' : ''}` }, pm.hecho ? 'registrado en el MES' : 'según plan')),
+        h('dt', {}, 'Próximo'), h('dd', {}, diaCorto(pm.proximo), h('span', { class: `mq-tag ${pm.estado === 'proximo' ? 'medio' : ''}` }, pm.estado === 'proximo' ? 'esta semana' : 'programado')),
+        h('dt', {}, 'Desde el último'), h('dd', {}, `${dur(marchaPM)} en marcha`))),
+    h('ul', { class: 'mq-tareas' }, pm.tareas.map((t) => h('li', {}, t))));
+  // historial de daños
+  const causas: Record<string, number> = {};
+  d30.forEach((x) => (causas[x.causa.startsWith('Paro corto') ? 'Paro corto' : x.causa] = (causas[x.causa.startsWith('Paro corto') ? 'Paro corto' : x.causa] ?? 0) + 1));
+  const hist = h('section', { class: 'm-card mq-hist' },
+    h('div', { class: 'card-cab' }, h('div', {}, h('h3', { class: 'card-t' }, 'Historial de daños'), h('p', { class: 'card-s' }, `${d30.length} ${d30.length === 1 ? 'falla' : 'fallas'} en 30 días · tiempo en falla ${dur(t30.est.Falla ?? 0)}`))),
+    Object.keys(causas).length ? barras(Object.entries(causas).sort((x, y) => y[1] - x[1]), (v) => `${v}`, 'var(--viz-perdida)') : null,
+    danos.length ? h('ol', { class: 'mq-danos' }, danos.slice(0, 12).map((x) => h('li', { class: x.abierta ? 'abierta' : '' },
+      h('span', { class: 'mq-d-f mono' }, fecha(new Date(x.t).toISOString())),
+      h('span', { class: 'mq-d-c' }, h('b', {}, x.causa), h('small', {}, `${x.origen} · ${x.quien}`)),
+      h('span', { class: 'mq-d-t mono' }, x.abierta ? 'abierta' : dur(x.dura))))) : vacio('Sin fallas registradas en los últimos 30 días.'));
+  // personal del puesto
+  const turnoAhora = turnoDe().nombre;
+  const ops = D.empleados.filter((e) => e.puesto === m.codigo && e.estado !== 'Retirado');
+  const sup = D.empleados.find((e) => /Supervisor/i.test(e.cargo) && e.turno === turnoAhora && e.estado === 'Activo');
+  const tec = D.empleados.filter((e) => /mantenimiento/i.test(e.cargo) && !/Jefe/i.test(e.cargo) && e.turno === turnoAhora && e.estado === 'Activo');
+  const persona = (e: Fila, rolT: string, cert = true) => {
+    const ct = cert ? certificado(e, m.codigo) : null;
+    return h('li', { class: e.turno === turnoAhora ? 'ahora' : '' },
+      h('span', { class: 'mq-av' }, e.nombre.split(' ').map((p: string) => p[0]).slice(0, 2).join('')),
+      h('span', { class: 'mq-p' }, h('b', {}, e.nombre), h('small', {}, `${rolT} · turno ${e.turno.toLowerCase()}${e.estado !== 'Activo' ? ` · ${e.estado.toLowerCase()}` : ''}`)),
+      ct ? h('span', { class: `mq-tag ${ct.c}` }, ct.t) : null);
+  };
+  const pers = h('section', { class: 'm-card mq-pers' },
+    h('div', { class: 'card-cab' }, h('div', {}, h('h3', { class: 'card-t' }, 'Personal del puesto'), h('p', { class: 'card-s' }, `Operarios por turno y apoyo del turno de ${turnoAhora.toLowerCase()}`))),
+    h('ul', { class: 'mq-gente' },
+      ops.sort((x, y) => ['Mañana', 'Tarde', 'Noche'].indexOf(x.turno) - ['Mañana', 'Tarde', 'Noche'].indexOf(y.turno)).map((e) => persona(e, 'Operario')),
+      sup ? persona(sup, 'Supervisor', false) : null,
+      ...tec.slice(0, 2).map((e) => persona(e, 'Técnico de mantenimiento', false))),
+    !ops.length ? vacio('Este puesto no tiene operarios fijos asignados.') : null);
+  return h('div', { class: 'mq-ficha' },
+    h('header', { class: 'm-card mq-cab' },
+      h('div', { class: 'mq-cab-t' },
+        h('span', { class: 'mono gold' }, `${m.codigo} · Área ${m.linea} · ${m.etapa}`),
+        h('h2', {}, m.nombre),
+        h('div', { class: 'mq-ahora' }, chip(m.estado), h('span', {}, m.causa || '—'), h('span', { class: 'mono' }, 'hace ', vivo(m.desde)),
+          o ? h('span', { class: 'mono' }, `· ${o.codigo} · ${o.producto}`) : null)),
+      h('div', { class: 'btns mq-acc' }, acc)),
+    donde,
+    h('div', { class: 'kpis franja' },
+      kpi('Disponibilidad', pct(t7.disp), 'últimos 7 días'),
+      kpi('Fallas', String(d30.length), 'últimos 30 días', d30.length ? '' : 'k-marcha'),
+      kpi('MTTR', mttr == null ? '—' : dur(mttr), 'tiempo medio para reparar'),
+      kpi('MTBF', mtbf == null ? '—' : dur(mtbf), 'en marcha entre fallas'),
+      kpi('Próximo preventivo', diasF === 0 ? 'hoy' : `${diasF} d`, diaCorto(pm.proximo), pm.estado === 'proximo' ? 'k-cambio' : '')),
+    h('div', { class: 'dos' }, plan, hist),
+    tarjeta('Estados de la máquina · 7 días', tira(m.codigo, a7, ahora, 'tira grande'),
+      h('div', { class: 'mq-ejes mono' }, Array.from({ length: 8 }, (_, i) => h('span', {}, new Date(a7 + i * 864e5).toLocaleDateString('es-CO', { weekday: 'short' })))),
+      h('p', { class: 'nota mono' }, `En marcha ${dur(t7.marcha)} · ${t7.fallas.length} fallas · ${t7.cips} limpiezas CIP en 7 días`)),
+    pers);
+}
+const vMaquinas: Vista = {
+  id: 'maquinas', mod: 'mes', titulo: 'Máquinas', grupo: 'Piso de planta', roles: ['Operario', 'Supervisor', 'Mantenimiento', 'Jefe de planta'],
+  montar(c) {
+    c.append(h('div', { class: 'mq' }, h('nav', { class: 'mq-lista', 'aria-label': 'Máquinas', 'data-mq-lista': '' }), h('div', { 'data-mq-ficha': '' })));
+  },
+  refrescar() {
+    const c = cont;
+    const operario = rolVista === 'Operario' && !pleno;
+    const mia = operario ? maquinaPropia() : null;
+    const lista = operario && mia ? [mia] : D.maquinas;
+    if (!lista.some((m) => m.codigo === maqSel)) maqSel = (mia ?? lista.find((m) => m.estado === 'Falla') ?? lista[0])?.codigo ?? '';
+    const m = D.maquinas.find((x) => x.codigo === maqSel);
+    c.querySelector('[data-mq-lista]')!.replaceChildren(...LINEAS_PLANTA.filter((l) => lista.some((x) => x.linea === l)).map((l) =>
+      h('div', { class: 'mq-grupo' }, h('span', { class: 'mq-grupo-t mono' }, `Área ${l}`),
+        lista.filter((x) => x.linea === l).sort((x, y) => Number(x.posicion) - Number(y.posicion)).map((x) => {
+          const pm = planPM(x);
+          return h('button', { type: 'button', class: `mq-item ${CLASE[x.estado]}`, 'aria-pressed': String(x.codigo === maqSel), onclick: () => { maqSel = x.codigo; vMaquinas.refrescar(); } },
+            h('span', { class: 'mq-pt' }), h('span', { class: 'mq-it' }, h('b', { class: 'mono' }, x.codigo), h('span', {}, x.nombre)),
+            h('small', { class: `mq-it-pm ${pm.estado}` }, x.estado === 'Falla' ? 'en falla' : `PM ${Math.max(0, Math.ceil(pm.faltan / 864e5))} d`));
+        }))),
+      operario ? h('p', { class: 'nota mono' }, 'Ves la hoja de vida de tu puesto. Supervisión y mantenimiento ven todas las máquinas.') : null);
+    c.querySelector('[data-mq-ficha]')!.replaceChildren(m ? fichaMaquina(m) : vacio('No hay máquinas registradas.'));
+  },
+};
+
 const VISTAS: Vista[] = [vInicio, vGemelo, vTablero, vPedidos, vPlaneacion, vCompras, vInventario, vNegocio, vPersonal, vAccesos,
-  vPlanta, vTurno, vOrdenes, vCuadrilla, vLotes, vCalidad, vMant, vInd, vArchivos, vIntegracion, vConsola];
+  vPlanta, vTurno, vMaquinas, vOrdenes, vCuadrilla, vLotes, vCalidad, vMant, vInd, vArchivos, vIntegracion, vConsola];
 const INICIO: Record<string, string> = {
   Operario: 'inicio', Supervisor: 'inicio', Calidad: 'inicio', Mantenimiento: 'inicio', 'Jefe de planta': 'inicio',
   Planeación: 'inicio', Gerencia: 'inicio', Comercial: 'inicio', Compras: 'inicio', Finanzas: 'inicio', 'Talento humano': 'inicio', Administrador: 'inicio',
@@ -2886,7 +3069,7 @@ const INICIO: Record<string, string> = {
 // nombre corto para el riel lateral (el título completo queda en el encabezado y en el tooltip)
 const CORTO: Record<string, string> = {
   inicio: 'Inicio', gemelo: 'Gemelo', tablero: 'Tablero', pedidos: 'Pedidos', planeacion: 'Planeación', compras: 'Compras', inventario: 'Inventario', finanzas: 'Costos',
-  personal: 'Personal', usuarios: 'Accesos', integracion: 'Integración', planta: 'Planta', turno: 'Mi turno', ordenes: 'Órdenes',
+  personal: 'Personal', usuarios: 'Accesos', integracion: 'Integración', planta: 'Planta', turno: 'Mi turno', maquinas: 'Máquinas', ordenes: 'Órdenes',
   cuadrilla: 'Cuadrilla', lotes: 'Lotes', calidad: 'Calidad', mantenimiento: 'Manteni­miento', indicadores: 'OEE', archivos: 'Archivos', consola: 'Consola',
 };
 const ORDEN_GRUPOS: Record<Modulo, string[]> = {
