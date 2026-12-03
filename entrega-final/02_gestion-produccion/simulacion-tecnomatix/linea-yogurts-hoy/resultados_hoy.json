@@ -1,0 +1,166 @@
+{
+ "fuente": "Guía técnica 1-dic-2026, columnas «Hoy»",
+ "dias_produccion": 72,
+ "fermentador_h": 8.485,
+ "llenadora_s_por_entidad": {
+  "U311": 272,
+  "U312": 293,
+  "U313": 272
+ },
+ "lotes_dia": {
+  "YF": 2.139,
+  "YN": 2.139,
+  "YG": 1.486
+ },
+ "lotes_dia_total": 5.764,
+ "leche_cruda_L_dia": 59253,
+ "yogurt_kg_dia": 55657,
+ "envases_dia": {
+  "YF150": 82916,
+  "YF1000": 9674,
+  "YF1750": 3159,
+  "YN200": 45234,
+  "YN1000": 13614,
+  "YG150": 19089,
+  "YG500": 3818
+ },
+ "cajas_dia": {
+  "YF150": 3455,
+  "YF1000": 806,
+  "YF1750": 526,
+  "YN200": 1885,
+  "YN1000": 1134,
+  "YG150": 795,
+  "YG500": 318
+ },
+ "cajas_dia_total": 8920,
+ "estibas_dia": 212.4,
+ "uso": {
+  "U111_Recepcion": {
+   "trabajando": 0.1459,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "bloqueado": 0.0,
+   "esperando": 0.8541,
+   "ocupado": 0.1459
+  },
+  "U121_Pasteurizador": {
+   "trabajando": 0.1212,
+   "cambio": 0.0,
+   "falla": 0.0005,
+   "bloqueado": 0.0,
+   "esperando": 0.8782,
+   "ocupado": 0.1217
+  },
+  "U201_Formulacion": {
+   "trabajando": 0.4516,
+   "cambio": 0.0,
+   "falla": 0.008,
+   "bloqueado": 0.0023,
+   "esperando": 0.538,
+   "ocupado": 0.4596
+  },
+  "U202_Tratamiento": {
+   "trabajando": 0.2864,
+   "cambio": 0.1763,
+   "falla": 0.0066,
+   "bloqueado": 0.0,
+   "esperando": 0.5307,
+   "ocupado": 0.4693
+  },
+  "U211_Fermentador": {
+   "trabajando": 0.5143,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "bloqueado": 0.0,
+   "esperando": 0.4857,
+   "ocupado": 0.5143
+  },
+  "U212_Fermentador": {
+   "trabajando": 0.5111,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "bloqueado": 0.0,
+   "esperando": 0.4889,
+   "ocupado": 0.5111
+  },
+  "U213_Fermentador": {
+   "trabajando": 0.5106,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "bloqueado": 0.0003,
+   "esperando": 0.4891,
+   "ocupado": 0.5106
+  },
+  "U218_Fermentador": {
+   "trabajando": 0.5106,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "bloqueado": 0.0002,
+   "esperando": 0.4892,
+   "ocupado": 0.5106
+  },
+  "U215_Enfriamiento": {
+   "trabajando": 0.1876,
+   "cambio": 0.0,
+   "falla": 0.0014,
+   "bloqueado": 0.003,
+   "esperando": 0.808,
+   "ocupado": 0.189
+  },
+  "U216_Separador_griego": {
+   "trabajando": 0.1035,
+   "cambio": 0.0,
+   "falla": 0.0016,
+   "bloqueado": 0.0,
+   "esperando": 0.8949,
+   "ocupado": 0.1051
+  },
+  "U311_Vasos": {
+   "trabajando": 0.725,
+   "cambio": 0.0,
+   "falla": 0.0793,
+   "bloqueado": 0.0093,
+   "esperando": 0.1865,
+   "ocupado": 0.8043
+  },
+  "U312_Botellas": {
+   "trabajando": 0.4846,
+   "cambio": 0.0,
+   "falla": 0.0596,
+   "bloqueado": 0.0017,
+   "esperando": 0.4542,
+   "ocupado": 0.5442
+  },
+  "U313_Griego": {
+   "trabajando": 0.3041,
+   "cambio": 0.0,
+   "falla": 0.0377,
+   "bloqueado": 0.0028,
+   "esperando": 0.6554,
+   "ocupado": 0.3418
+  },
+  "U341_Paletizado": {
+   "trabajando": 0.8155,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "bloqueado": 0.0,
+   "esperando": 0.1845,
+   "ocupado": 0.8155
+  },
+  "U342_Envolvedora": {
+   "trabajando": 0.3914,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "bloqueado": 0.0,
+   "esperando": 0.6086,
+   "ocupado": 0.3914
+  }
+ },
+ "fermentadores_prom": 0.5117,
+ "uso_dia_guia": {
+  "U311_Vasos": 0.8328,
+  "U312_Botellas": 0.6392,
+  "U313_Griego": 0.4378
+ }
+}

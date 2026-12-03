@@ -2,7 +2,7 @@
 nombre: Yogurts
 orden: 1
 detallada: true
-resumen: La línea que desarrollamos en detalle. Yogurt con fresa, natural y griego en lotes de 10.000 L; hoy procesa ≈ 57.600 L/día porque la llenadora de vasos está al límite.
+resumen: La línea que desarrollamos en detalle. Yogurt con fresa, natural y griego en lotes de 10.000 L; hoy procesa ≈ 59.250 L/día de leche cruda porque la llenadora de vasos está al límite.
 productos:
   - codigo: YF
     nombre: Yogurt con fresa

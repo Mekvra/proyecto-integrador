@@ -11,7 +11,7 @@ const modulos = (await getCollection('modulos')).sort((a, b) => a.data.numero.lo
 const propuesta = await getEntry('textos', 'propuesta');
 if (!propuesta) throw new Error('Falta un texto');
 const estados = { pendiente: 'Pendiente', 'en-desarrollo': 'En desarrollo', completado: 'Completado' } as const;
-const repoTree = `${sitio.repositorio}/tree/main`;
+const repoTree = `${sitio.repositorio}/tree/main/primera-entrega`;
 ---
 
 <Base title={`Módulos y propuesta · ${sitio.nombre}`}>

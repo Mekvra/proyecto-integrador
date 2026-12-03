@@ -1,7 +1,7 @@
 ---
 // Uso de los equipos de la línea de yogurts según la simulación de 12 semanas en Tecnomatix (estado actual).
 // Barras apiladas: trabajo, cambios de formato y limpieza, y fallas. El equipo más cargado es el cuello de botella.
-// Datos en src/data/uso-yogurt.json (salen de linea-yogures/resultados_paletizado_manual.json).
+// Datos en src/data/uso-yogurt.json (salen de entrega-final/02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-hoy/resultados_hoy.json).
 import uso from '../data/uso-yogurt.json';
 
 const cuello = uso.equipos.reduce((a, b) => (b.total > a.total ? b : a));

@@ -8,13 +8,13 @@
   "lema": "Automatización e integración industrial",
   "datos": [
     {
-      "valor": "150.000 L",
-      "texto": "de leche recibe la planta al día por un tronco común",
-      "fuente": "Acta del 9 de octubre de 2026"
+      "valor": "160.000 L",
+      "texto": "de leche recibe la planta al día por un tronco común: 8 cisternas de 20.000 L",
+      "fuente": "Guía técnica del 1 de diciembre de 2026"
     },
     {
-      "valor": "57.600 L",
-      "texto": "al día procesa la línea de yogurts: fresa, natural y griego",
+      "valor": "59.250 L",
+      "texto": "de leche cruda al día procesa la línea de yogurts: fresa, natural y griego",
       "fuente": "Simulación en Tecnomatix"
     },
     {

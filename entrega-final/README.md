@@ -1,0 +1,25 @@
+# Entrega final
+
+Aquí va todo lo nuevo de la entrega final. Lo de la primera entrega quedó tal cual en [`primera-entrega/`](../primera-entrega) y no se modifica: si algo de allá se corrige, la versión corregida se sube aquí.
+
+Cada área conserva la numeración de la primera entrega:
+
+| Carpeta | Área |
+|:--|:--|
+| `00_gestion-equipo` | Actas, roles y evidencias |
+| `01_transformacion-digital` | ISA-88, ISA-95 e instrumentación |
+| `02_gestion-produccion` | Tecnomatix, VSM, layout, indicadores y MES/ERP |
+| `03_planeacion-proyecto` | EDT, cronograma, presupuesto y propuesta de valor |
+| `04_controladores` | Grafcet y Ladder |
+| `05_gemelo-digital` | Gemelo digital en NX |
+| `06_celda-robotizada` | Celda robotizada y RobotStudio |
+| `07_scada` | SCADA y comunicaciones |
+| `08_investigacion` | Investigación y fuentes |
+| `web` | Página web del proyecto; se publica sola al subir cambios |
+
+Si una carpeta todavía no existe, se crea al subir el primer archivo de esa área.
+
+## Lo que ya está
+
+- [`02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-hoy`](02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-hoy): la línea de yogurts hoy en Tecnomatix, ajustada a la guía técnica del 1 de diciembre de 2026.
+- [`web`](web): la página con las cifras de hoy de esa guía.

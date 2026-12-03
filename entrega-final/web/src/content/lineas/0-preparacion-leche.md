@@ -1,6 +1,6 @@
 ---
 # orden 0 = etapas compartidas por las tres líneas (se muestran antes de las pestañas)
-nombre: Tronco común · 150.000 L/día
+nombre: Tronco común · 160.000 L/día
 orden: 0
 resumen: Recursos compartidos por las tres líneas, desde que llega la cisterna hasta que la leche queda lista en el silo de cada línea.
 etapas:
