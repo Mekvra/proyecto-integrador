@@ -48,9 +48,8 @@ const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, 
   <div class="lv-cuerpo">
     <div class="lv-lienzo">
       <span class="lv-desliza mono" aria-hidden="true">Desplace para ver la línea completa →</span>
-      <svg viewBox="18 50 1190 340" role="img" aria-label="Diagrama animado de la línea de yogurts con el uso de cada equipo según la simulación">
+      <svg viewBox="18 36 1190 356" role="img" aria-label="Diagrama animado de la línea de yogurts con la ocupación diaria de cada equipo">
         <defs>
-          <radialGradient id="lv-brillo"><stop offset="0" stop-color="var(--gold)" stop-opacity="0.35" /><stop offset="1" stop-color="var(--gold)" stop-opacity="0" /></radialGradient>
         </defs>
         {flujos.map((d) => <path d={d} class="lv-flujo-b" />)}
         {flujos.map((d, i) => <path d={d} class="lv-flujo" style={`--d:${(i % 5) * -0.3}s`} />)}
@@ -79,7 +78,7 @@ const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, 
           const e = E[c];
           return (
             <g class:list={['lv-nodo', { cuello: c === cuello.codigo }]} data-equipo={c} tabindex="0" role="button" aria-label={`${c} ${e.nombre}: ${f1(e.total)} % de uso`} style={`--u:${e.total}`}>
-              {c === cuello.codigo && <circle cx={x} cy={y} r="56" fill="url(#lv-brillo)" class="lv-halo" />}
+              {c === cuello.codigo && <circle cx={x} cy={y} r="37" class="lv-halo" />}
               <circle cx={x} cy={y} r="30" class="lv-fondo" />
               <circle cx={x} cy={y} r="30" class="lv-pista" pathLength="100" />
               <circle cx={x} cy={y} r="30" class="lv-arco" pathLength="100" transform={`rotate(-90 ${x} ${y})`} />
@@ -355,13 +354,18 @@ const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, 
   }
 
   .lv-halo {
-    animation: latir 2.4s ease-in-out infinite;
+    fill: none;
+    stroke: var(--orange);
+    stroke-width: 1.5;
+    opacity: 0.5;
     transform-box: fill-box;
     transform-origin: center;
+    animation: latir 2.4s ease-in-out infinite;
   }
 
   @keyframes latir {
-    50% { transform: scale(1.15); opacity: 0.5; }
+    0%, 100% { transform: scale(1); opacity: 0.55; }
+    50% { transform: scale(1.12); opacity: 0; }
   }
 
   .lv svg .lv-pct {
