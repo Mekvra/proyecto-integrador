@@ -23,7 +23,8 @@ const N: [string, number, number, string][] = [
   ['U311', 840, 90, 'Vasos'], ['U312', 840, 200, 'Botellas'], ['U313', 840, 310, 'Griego'],
   ['U341', 990, 200, 'Paletizado'], ['U342', 1100, 200, 'Envolvedora'],
 ];
-const tanques = Array.from({ length: 8 }, (_, i) => ({ x: 470 + (i % 4) * 44, y: i < 4 ? 150 : 236, k: i }));
+// 4 × 2 tanques de 28 × 46 con 12 de margen dentro del recuadro (452–630 × 116–290)
+const tanques = Array.from({ length: 8 }, (_, i) => ({ x: 464 + (i % 4) * 42, y: i < 4 ? 150 : 224, k: i }));
 const flujos = [
   'M60,200 H140', 'M190,200 H220', 'M280,200 H330', 'M390,200 H452',
   'M630,200 C650,200 650,140 670,140', 'M630,200 C650,200 650,270 670,270',
@@ -64,15 +65,15 @@ const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, 
         </g>
         <!-- fermentadores -->
         <g class="lv-ferm" data-equipo="U211–U218" tabindex="0" role="button" aria-label={`Fermentadores U211 a U218: ${f1(E['U211–U218'].total)} % de uso`}>
-          <rect x="452" y="118" width="178" height="168" rx="16" class="lv-zona" />
+          <rect x="452" y="116" width="178" height="174" rx="16" class="lv-zona" />
           {tanques.map((t) => (
             <g>
-              <rect x={t.x} y={t.y} width="30" height="46" rx="8" class="lv-tanque" />
-              <rect x={t.x + 3} y={t.y + 3} width="24" height="40" rx="6" class="lv-nivel" style={`--k:${t.k}`} />
+              <rect x={t.x} y={t.y} width="28" height="46" rx="8" class="lv-tanque" />
+              <rect x={t.x + 3} y={t.y + 3} width="22" height="40" rx="6" class="lv-nivel" style={`--k:${t.k}`} />
             </g>
           ))}
-          <text x="541" y="138" text-anchor="middle" class="lv-cod">U211–U218</text>
-          <text x="541" y="306" text-anchor="middle">Fermentadores · {f1(E['U211–U218'].total)} %</text>
+          <text x="541" y="137" text-anchor="middle" class="lv-cod">U211–U218</text>
+          <text x="541" y="310" text-anchor="middle">Fermentadores · {f1(E['U211–U218'].total)} %</text>
         </g>
         {N.map(([c, x, y, t]) => {
           const e = E[c];
