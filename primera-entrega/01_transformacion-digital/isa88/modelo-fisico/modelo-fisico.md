@@ -3,7 +3,7 @@
 | Nivel ISA-88 | Qué es | En la planta |
 |---|---|---|
 | Empresa | La organización dueña de la planta | Lácteos Altos de Teusacá |
-| Sitio | La planta física | Planta de Zipaquirá, 150.000 L/día |
+| Sitio | La planta física | Planta de Zipaquirá, 160.000 L/día hoy y 190.000 L/día con el contrato |
 | Área | Zona de la planta con una función | A1 tronco común, A2 elaboración, A3 envasado y fin de línea, A4 almacenamiento y despacho, A9 servicios |
 | Celda de proceso | Grupo de unidades que trabajan juntas para hacer un lote | Por ejemplo, PC21 línea de yogurts |
 | Unidad | Equipo donde ocurre una actividad sobre el lote | Por ejemplo, U211 primer fermentador |
@@ -82,6 +82,7 @@ Es compartida por las tres líneas. Recibe toda la leche, la estandariza y la pa
 |---|---|---|---|
 | U111, U112 | Bahías de descarga con desaireador, filtro dúplex, caudalímetro y enfriador de placas | 30 a 40 m³/h cada una; unas 8 cisternas de 20.000 L por día | D/C |
 | U113, U114 | Tanques de leche cruda aislados, con agitador | 2 × 60.000 L, a 4 °C o menos, máximo 24 h | B |
+| U115 (código provisional) | Silo nuevo de leche cruda (propuesta) | 30.000 L, a 4 °C o menos, máximo 24 h | B |
 
 | Unidad | Módulo de equipo | Módulos de control | Dónde se ve |
 |---|---|---|---|
@@ -97,14 +98,14 @@ La bahía U112 tiene la misma instrumentación que U111. La aprobación de la ci
 
 | Unidad | Equipo | Capacidad | Modo |
 |---|---|---|---|
-| U121 | Separadora-clarificadora con estandarización de grasa | 20.000 L/h, a 55 °C (50 a 60 °C) | C |
+| U121 | Separadora-clarificadora con estandarización de grasa | 20.000 L/h, a 55 °C (50 a 60 °C); uso 53 % con la propuesta | C |
 | U122 | Pasteurizador HTST de placas con regeneración, tubo de retención y válvula de desvío | 20.000 L/h, 75 °C por 15 s | C |
-| U123A, U123B | Silos de leche entera para yogurt, en alternancia | 2 × 40.000 L, grasa 3,50 % | B |
+| U123A, U123B | Silos de leche entera para yogurt, en alternancia | 2 × 40.000 L, grasa 3,50 %; el modo de operación de U121 y U122 (campaña de 9,5 h o continuo) decide el buffer del silo (V) | B |
 | U123C | Silo de leche descremada para griego | 25.000 L, grasa 0,05 % o menos | B |
 | U124A, U124B | Silos de leche para quesos, en alternancia | 2 × 25.000 L, grasa 3,0, 3,2 o 3,6 % según el queso | B |
 | U125A | Silo de leche UHT entera y base del chocolate | 25.000 L, grasa 3,0 % | B |
 | U125B | Silo de leche UHT descremada | 25.000 L, grasa 0,3 % | B |
-| U126 | Pasteurizador de crema (paquete del fabricante) | 85 °C por 15 s | C |
+| U126 | Pasteurizador de crema (paquete del fabricante) | 85 °C por 15 s; con la propuesta, ≈ 2.205 kg/día de crema salen de U121 y el griego usa 362 kg/día: el sobrante (≈ 1.844 kg/día) no tiene destino en la guía (V) | C |
 | U127 | Tanque de crema pasteurizada | 1.000 L, a 4 °C o menos, máximo 24 h | B |
 
 | Unidad | Módulo de equipo | Módulos de control | Dónde se ve |
@@ -221,12 +222,12 @@ Los módulos de equipo que tienen nombre en el P&ID se escriben con su código (
 
 | Celda | Unidad | Equipo | Capacidad | Modo |
 |---|---|---|---|---|
-| PC31 | U311 | Llenadora-selladora de vasos preformados | 12.000 vasos/h de 150 g; 10.000/h de 200 g | D |
-| PC31 | U312 | Llenadora-taponadora de botellas con sello de inducción | 4.000/h de 1000 g; 2.500/h de 1750 g | D |
-| PC31 | U313 | Llenadora de potes con dosificador de pistón | 6.000/h de 150 g; 2.400/h de 500 g | D |
+| PC31 | U311 | Llenadora R-LINE (IMA GASTI) de vasos preformados, con encajonadora EM-3114 y cerradora EM-3115 | 21.600 vasos/h de 150 g; 18.000/h de 200 g | D |
+| PC31 | U312 | Llenadora-taponadora de botellas con sello de inducción, con mesa EM-3124 y cerradora EM-3125 | 4.000/h de 1000 g; 2.500/h de 1750 g | D |
+| PC31 | U313 | Llenadora de potes con dosificador de pistón, con mesa EM-3134 y cerradora EM-3135 | 6.000/h de 150 g; 2.400/h de 500 g | D |
 | PC32 | U321 | Empacadora al vacío (termoformadora) de quesos | Unos 1.100 kg/h | D |
 | PC33 | U331 | Envasadora aséptica de cajas de 1 L | Unos 7.000 envases/h | D |
-| PC34 | U341 | Celda robotizada de paletizado (propuesta) | Robot EM-3411 con pinza de vacío EM-3412; almacenes de toma EM-3413 a 3415; estaciones de estiba EM-3416 a 3418; seguridad EM-3419 | D |
+| PC34 | U341 | Celda robotizada de paletizado (propuesta): robot ABB IRB 660-180/3.15 común a las tres llenadoras; bandas BC311, BC312 y BC313 | Cada caja a su estiba | D |
 | PC34 | U342 | Envolvedora de estibas | — | D |
 
 | Unidad | Módulo de equipo | Módulos de control | Dónde se ve |

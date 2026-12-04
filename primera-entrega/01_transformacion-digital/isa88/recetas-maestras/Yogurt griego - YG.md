@@ -13,7 +13,7 @@ Receta maestra ISA-88 de la referencia YG, ligada a la celda PC21 y a sus unidad
 | Denominación | Yogurt griego natural semidescremado, concentrado por separación del suero |
 | Línea · celda | Yogurts · PC21 |
 | Tamaño del lote | 10.000 L de leche estandarizada |
-| Lotes por semana | 9 |
+| Lotes por semana | 14 con la propuesta (9 hoy) |
 | Orden de producción | Segundo de la campaña |
 | Leche base | Silo U123C, grasa 0,05 % o menos |
 | Producto por lote | 3.242 kg |
