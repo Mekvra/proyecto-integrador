@@ -227,7 +227,7 @@ Los módulos de equipo que tienen nombre en el P&ID se escriben con su código (
 | PC31 | U313 | Llenadora de potes con dosificador de pistón, con mesa EM-3134 y cerradora EM-3135 | 6.000/h de 150 g; 2.400/h de 500 g | D |
 | PC32 | U321 | Empacadora al vacío (termoformadora) de quesos | Unos 1.100 kg/h | D |
 | PC33 | U331 | Envasadora aséptica de cajas de 1 L | Unos 7.000 envases/h | D |
-| PC34 | U341 | Celda robotizada de paletizado (propuesta): robot ABB IRB 660-180/3.15 común a las tres llenadoras; bandas BC311, BC312 y BC313 | Cada caja a su estiba | D |
+| PC34 | U341 | Celda robotizada de paletizado (propuesta): robot ABB IRB 660-180/3.15 común a las tres llenadoras. EM-3411 robot · EM-3412 pinza de vacío · EM-3413 a 3415 almacenes de toma · EM-3416 a 3418 estaciones de estiba · EM-3419 seguridad; bandas BC311, BC312 y BC313 | Cada caja a su estiba | D |
 | PC34 | U342 | Envolvedora de estibas | — | D |
 
 | Unidad | Módulo de equipo | Módulos de control | Dónde se ve |
