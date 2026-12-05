@@ -2864,9 +2864,11 @@ function bandaCajas() {
       c.el.style.transform = `translateX(${c.x.toFixed(1)}px)`;
       const enToma = !adelante && c.x >= xToma - BC_W / 2 - 0.5;
       c.el.classList.toggle('toma', enToma);
-      if (enToma) {
-        c.toma += dt;
-        if (c.toma > (vivo ? 2.4 : 1.1) || (vivo && c.toma > 0.6 && !sensor && BC.ultimo != null)) {
+      if (!enToma) c.toma = 0;
+      else {
+        if (!c.toma) c.toma = now;
+        const quieta = (now - c.toma) / 1000;
+        if (quieta > (vivo ? 2.4 : 1.2) || (vivo && quieta > 0.6 && !sensor && BC.ultimo != null)) {
           c.el.classList.add('sale');
           BC.paletizadas.unshift({ n: c.n, t: Date.now(), lote: c.lote, demo: c.demo });
           BC.paletizadas.length = Math.min(BC.paletizadas.length, 5);
