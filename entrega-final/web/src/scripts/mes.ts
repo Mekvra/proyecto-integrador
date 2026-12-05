@@ -2850,7 +2850,7 @@ function bandaCajas() {
       if (BC.ultimo != null && cont > BC.ultimo) for (let k = Math.max(BC.ultimo + 1, cont - 2); k <= cont; k++) cajas.push({ n: k, x: -BC_W, el: bcCaja(k, ctx, false), toma: 0, demo: false, lote: ctx.lote });
       BC.ultimo = cont;
     } else if (!vivo && now - BC.demoT > 2600 && !(cajas[cajas.length - 1]?.x < BC_GAP)) {
-      BC.demoT = now; BC.demoN = BC.demoN || (cont ?? 1200);
+      BC.demoT = now;
       BC.demoN++; cajas.push({ n: BC.demoN, x: -BC_W, el: bcCaja(BC.demoN, ctx, true), toma: 0, demo: true, lote: ctx.lote });
     }
     const capa = el.querySelector('[data-bc-cajas]')!;
