@@ -2787,9 +2787,9 @@ function gaActualizar() {
 const gmCab = (t: string, sub: string, ...extra: Kid[]) => h('div', { class: 'card-cab' }, h('div', {}, h('h3', { class: 'card-t' }, t), h('p', { class: 'card-s' }, sub)), ...extra);
 // ---------- Banda de salida U311 → celda IRB 660: cajas que salen de la línea de vasos (en vivo con el gemelo)
 // En vivo: cada vez que sube Cajas_U311 entra una caja; avanza a la velocidad de BC311; Sensor_Robot_U311 enciende la toma.
-// Sin señal del PLC corre una demostración marcada como tal.
+// Sin señal del PLC la banda queda quieta y vacía: nunca se mueve sola.
 const BC_W = 92, BC_GAP = 14;
-const BC = { raf: 0, ultimo: null as number | null, demoN: 0, demoT: 0, paletizadas: [] as { n: number; t: number; lote: string; demo: boolean }[] };
+const BC = { raf: 0, ultimo: null as number | null, paletizadas: [] as { n: number; t: number; lote: string; demo: boolean }[] };
 function presentacionDe(producto: string, maquina = 'U311') {
   const ps = D.presentaciones.filter((p) => p.producto === producto);
   const quiere = maquina === 'U312' ? /Botella/ : maquina === 'U313' ? /Pote|Vaso/ : /Vaso|Bloque|Caja/;
@@ -2815,85 +2815,105 @@ function bcCaja(n: number, ctx: ReturnType<typeof bcContexto>, demo: boolean) {
       h('i', { class: 'bc-barras' }),
       h('small', { class: 'mono' }, ctx.lote || 'lote —')));
 }
+// La banda es un espejo del NX de Pablo: nada se mueve si el PLC no lo manda.
+//  · entra una caja cada vez que sube Cajas_U311;
+//  · avanza solo con Banda_BC311_Marcha y a Banda_BC311_Velocidad (BC311 se dibuja como 3 m de banda hasta la toma);
+//  · Sensor_Robot_U311 = 1 pone una caja en la toma (si el NX la tiene ahí, aquí también) y al volver a 0 el robot la tomó.
+const BC_LARGO_MM = 3000;
 function bandaCajas() {
   const pista = h('div', { class: 'bc-pista' },
     h('div', { class: 'bc-rodillos' }),
     h('div', { class: 'bc-cajas', 'data-bc-cajas': '' }),
-    h('div', { class: 'bc-lector', 'data-bc-lector': '' }, h('i', { class: 'c1' }), h('i', { class: 'c2' }), h('i', { class: 'c3' }), h('i', { class: 'c4' }),
-      h('span', { class: 'bc-lector-t mono' }, h('i', {}), 'Toma del robot')),
-    h('div', { class: 'bc-fin mono' }, 'Celda IRB 660', h('span', {}, '→')));
+    h('div', { class: 'bc-lector', 'data-bc-lector': '' }, h('i', { class: 'c1' }), h('i', { class: 'c2' }), h('i', { class: 'c3' }), h('i', { class: 'c4' })),
+    h('div', { class: 'bc-fin mono' }, 'Celda IRB 660', h('span', {}, '→')),
+    h('div', { class: 'bc-espera', 'data-bc-espera': '' }, h('b', {}, 'Esperando la señal del NX'), h('span', {}, 'La banda se moverá igual que en la escena de NX en cuanto el PLC empiece a publicar.')));
   const el = h('div', { class: 'bc', 'data-bc': '' },
     h('div', { class: 'bc-cab' },
       h('div', { class: 'bc-modo', 'data-bc-modo': '' }),
       h('dl', { class: 'bc-datos' },
         h('div', {}, h('dt', {}, 'Cajas U311'), h('dd', { 'data-bc-cont': '' }, '—')),
         h('div', {}, h('dt', {}, 'Banda BC311'), h('dd', { 'data-bc-vel': '' }, '—')),
+        h('div', {}, h('dt', {}, 'Toma del robot'), h('dd', { 'data-bc-toma': '' }, '—')),
         h('div', {}, h('dt', {}, 'Producto'), h('dd', { 'data-bc-prod': '' }, '—')),
         h('div', {}, h('dt', {}, 'Lote del MES'), h('dd', { class: 'mono', 'data-bc-lote': '' }, '—')))),
     pista,
     h('div', { class: 'bc-pie' }, h('span', { class: 'mono bc-pie-t' }, 'Últimas cajas tomadas por el robot'), h('ol', { class: 'bc-hechas', 'data-bc-hechas': '' })));
   cancelAnimationFrame(BC.raf);
-  let t0 = performance.now();
-  const cajas: { n: number; x: number; el: HTMLElement; toma: number; demo: boolean; lote: string }[] = [];
+  let t0 = performance.now(), sensorAntes = false, vivoAntes = false;
+  BC.ultimo = null;
+  const cajas: { n: number; x: number; el: HTMLElement; lote: string }[] = [];
+  const capa = () => el.querySelector('[data-bc-cajas]')!;
+  const nueva = (n: number, x: number) => {
+    const ctx = bcContexto();
+    const c = { n, x, el: bcCaja(n, ctx, false), lote: ctx.lote };
+    c.el.style.transform = `translateX(${x.toFixed(1)}px)`;
+    capa().append(c.el);
+    return c;
+  };
   const tic = (now: number) => {
     if (!el.isConnected) { cancelAnimationFrame(BC.raf); return; }
-    const dt = Math.min(0.1, (now - t0) / 1000); t0 = now;
+    const dt = Math.min(0.25, (now - t0) / 1000); t0 = now;
     const vivo = bcVivo();
-    const ctx = bcContexto();
-    const ancho = pista.clientWidth || 900, xToma = ancho * 0.78;
-    const marcha = vivo ? gmB('Banda_BC311_Marcha') && !gmB('Paro_Emergencia') : true;
-    const vel = vivo ? gmN('Banda_BC311_Velocidad') ?? 0 : 520;
-    const pxs = marcha ? Math.max(40, Math.min(170, vel * 0.13)) : 0;
-    // nuevas cajas
-    const cont = gmN('Cajas_U311');
-    if (vivo && cont != null) {
-      if (BC.ultimo != null && cont > BC.ultimo) for (let k = Math.max(BC.ultimo + 1, cont - 2); k <= cont; k++) cajas.push({ n: k, x: -BC_W, el: bcCaja(k, ctx, false), toma: 0, demo: false, lote: ctx.lote });
-      BC.ultimo = cont;
-    } else if (!vivo && now - BC.demoT > 2600 && !(cajas[cajas.length - 1]?.x < BC_GAP)) {
-      BC.demoT = now;
-      BC.demoN++; cajas.push({ n: BC.demoN, x: -BC_W, el: bcCaja(BC.demoN, ctx, true), toma: 0, demo: true, lote: ctx.lote });
+    const ancho = pista.clientWidth || 900, xToma = ancho * 0.78 - BC_W / 2;
+    if (!vivo) {
+      if (vivoAntes) { cajas.splice(0).forEach((c) => c.el.remove()); BC.ultimo = null; }
+      vivoAntes = false;
+      BC.raf = requestAnimationFrame(tic);
+      return;
     }
-    const capa = el.querySelector('[data-bc-cajas]')!;
-    cajas.forEach((c) => { if (!c.el.isConnected) capa.append(c.el); });
+    vivoAntes = true;
+    const marcha = gmB('Banda_BC311_Marcha') && !gmB('Paro_Emergencia');
+    const vel = gmN('Banda_BC311_Velocidad') ?? 0;
+    const pxs = marcha ? (vel / BC_LARGO_MM) * xToma : 0;
+    // cajas nuevas: las que cuenta el PLC
+    const cont = gmN('Cajas_U311');
+    if (cont != null) {
+      if (BC.ultimo != null && cont > BC.ultimo) for (let k = Math.max(BC.ultimo + 1, cont - 3); k <= cont; k++) cajas.push(nueva(k, -BC_W - (cont - k) * (BC_W + BC_GAP)));
+      if (BC.ultimo == null || cont < BC.ultimo) BC.ultimo = cont; else BC.ultimo = Math.max(BC.ultimo, cont);
+    }
+    // la toma manda: si el NX tiene una caja en el sensor, aquí también
+    const sensor = gmB('Sensor_Robot_U311');
+    if (sensor && !(cajas[0] && cajas[0].x >= xToma - 1)) {
+      if (cajas[0] && cajas[0].x > xToma - (BC_W + BC_GAP) * 2) cajas[0].x = xToma; // estaba llegando: se ajusta a la toma
+      else cajas.unshift(nueva(cont ?? 0, xToma));
+    }
+    if (!sensor && sensorAntes && cajas[0] && cajas[0].x >= xToma - 1) {
+      const c = cajas.shift()!;
+      c.el.classList.add('sale');
+      BC.paletizadas.unshift({ n: c.n, t: Date.now(), lote: c.lote, demo: false });
+      BC.paletizadas.length = Math.min(BC.paletizadas.length, 5);
+      setTimeout(() => c.el.remove(), 700);
+    }
+    sensorAntes = sensor;
     // avance con cola: ninguna caja pasa a la de adelante ni la toma
-    const sensor = vivo ? gmB('Sensor_Robot_U311') : false;
     for (let i = 0; i < cajas.length; i++) {
       const c = cajas[i], adelante = cajas[i - 1];
-      const tope = adelante ? adelante.x - BC_W - BC_GAP : xToma - BC_W / 2;
+      const tope = adelante ? adelante.x - BC_W - BC_GAP : xToma;
       c.x = Math.min(c.x + pxs * dt, tope);
       c.el.style.transform = `translateX(${c.x.toFixed(1)}px)`;
-      const enToma = !adelante && c.x >= xToma - BC_W / 2 - 0.5;
-      c.el.classList.toggle('toma', enToma);
-      if (!enToma) c.toma = 0;
-      else {
-        if (!c.toma) c.toma = now;
-        const quieta = (now - c.toma) / 1000;
-        if (quieta > (vivo ? 2.4 : 1.2) || (vivo && quieta > 0.6 && !sensor && BC.ultimo != null)) {
-          c.el.classList.add('sale');
-          BC.paletizadas.unshift({ n: c.n, t: Date.now(), lote: c.lote, demo: c.demo });
-          BC.paletizadas.length = Math.min(BC.paletizadas.length, 5);
-          cajas.shift();
-          const e2 = c.el; setTimeout(() => e2.remove(), 700);
-          i--;
-        }
-      }
+      c.el.classList.toggle('toma', !adelante && c.x >= xToma - 1 && sensor);
     }
-    el.querySelector('[data-bc-lector]')!.classList.toggle('on', sensor || (!vivo && cajas[0]?.el.classList.contains('toma')));
+    el.querySelector('[data-bc-lector]')!.classList.toggle('on', sensor);
     BC.raf = requestAnimationFrame(tic);
   };
   const datos = () => {
     if (!el.isConnected) return;
     const vivo = bcVivo(), ctx = bcContexto();
-    el.classList.toggle('demo', !vivo);
+    el.classList.toggle('espera', !vivo);
+    const enMarcha = vivo && gmB('Banda_BC311_Marcha') && !gmB('Paro_Emergencia');
+    el.classList.toggle('marcha', enMarcha);
+    const pxsR = ((gmN('Banda_BC311_Velocidad') ?? 0) / BC_LARGO_MM) * ((pista.clientWidth || 900) * 0.78 - BC_W / 2);
+    el.style.setProperty('--rod-dur', `${pxsR > 1 ? (34 / pxsR).toFixed(2) : 1.1}s`);
     el.querySelector('[data-bc-modo]')!.replaceChildren(vivo
       ? h('span', { class: 'gm-chip ok' }, h('i', {}), gmB('Banda_BC311_Marcha') ? 'En vivo · banda en marcha' : 'En vivo · banda detenida')
-      : h('span', { class: 'gm-chip' }, 'Demostración · sin señal del gemelo'));
+      : h('span', { class: 'gm-chip' }, 'Sin señal del PLC'));
     el.querySelector('[data-bc-cont]')!.textContent = gmN('Cajas_U311') == null ? '—' : miles(gmN('Cajas_U311')!);
     el.querySelector('[data-bc-vel]')!.textContent = vivo && gmN('Banda_BC311_Velocidad') != null ? `${miles(gmN('Banda_BC311_Velocidad')!)} mm/s` : '—';
+    el.querySelector('[data-bc-toma]')!.textContent = vivo ? (gmB('Sensor_Robot_U311') ? 'caja esperando' : 'libre') : '—';
     el.querySelector('[data-bc-prod]')!.textContent = `${String(ctx.producto).split(' · ')[1] ?? ctx.producto} · ${ctx.p.nombre}`;
     el.querySelector('[data-bc-lote]')!.textContent = ctx.lote || '—';
-    el.querySelector('[data-bc-hechas]')!.replaceChildren(...(BC.paletizadas.length ? BC.paletizadas.map((p) => h('li', { class: p.demo ? 'demo' : '' },
-      h('b', { class: 'mono' }, `CJ-${String(p.n).padStart(5, '0')}`), h('span', {}, p.lote || '—'), h('small', { class: 'mono' }, hora(p.t)))) : [h('li', { class: 'vacia' }, 'Aún no pasa ninguna caja por la toma.')]));
+    el.querySelector('[data-bc-hechas]')!.replaceChildren(...(BC.paletizadas.length ? BC.paletizadas.map((p) => h('li', {},
+      h('b', { class: 'mono' }, `CJ-${String(p.n).padStart(5, '0')}`), h('span', {}, p.lote || '—'), h('small', { class: 'mono' }, hora(p.t)))) : [h('li', { class: 'vacia' }, 'Ninguna en esta sesión.')]));
     setTimeout(datos, 1000);
   };
   BC.raf = requestAnimationFrame(tic);
@@ -2935,7 +2955,7 @@ const vGemelo: Vista = {
   montar(c) {
     c.append(h('div', { class: 'bento gemelo' },
       h('div', { class: 'b-12', 'data-gm-estado': '' }),
-      h('section', { class: 'm-card b-12 bc-card' }, gmCab('Salida de la línea de vasos', 'Cajas de U311 por la banda BC311 hasta la toma del robot IRB 660 · cada caja lleva el lote que registra el MES'), bandaCajas()),
+      h('section', { class: 'm-card b-12 bc-card' }, gmCab('Salida de la línea de vasos', 'Espejo de la escena de NX: cajas de U311 por la banda BC311 hasta la toma del robot IRB 660 · cada caja lleva el lote que registra el MES'), bandaCajas()),
       h('section', { class: 'm-card b-12 ga-card' }, gmCab('Línea de yogurts en vivo', 'NX + PLC (Pablo) · SCADA (Daniel) · robot ABB (Pinzón): las bandas se mueven a su velocidad real y cada máquina se enciende cuando el PLC la activa'), gaLinea()),
       h('section', { class: 'm-card b-12' }, gmCab('Tronco común · pasteurización U122', 'Simulink · MEVKRA/TRONCO/variables · un mensaje por segundo', h('span', { 'data-gm-tr-est': '' })), h('div', { class: 'ga-wrap' }, gaProceso()), h('div', { 'data-gm-tronco': '' })),
       h('section', { class: 'm-card b-12' }, gmCab('Fermentación de yogurt', 'Simulink · MEVKRA/YOGUR/variables · un mensaje cada 10 s por producto', h('span', { 'data-gm-yo-est': '' })), h('div', { class: 'ga-wrap' }, gaFerm()), h('div', { 'data-gm-yogur': '' })),
