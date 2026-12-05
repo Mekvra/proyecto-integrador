@@ -560,7 +560,10 @@ function tabla(cols: [string, string, ((f: Fila) => Kid)?][], filas: Fila[], ext
   ), filas.length > max ? h('p', { class: 'sub mono pie-tabla' }, `Mostrando ${max} de ${miles(filas.length)}. Exporta el CSV para verlos todos.`) : null);
 }
 function csv(nombreArchivo: string, cols: [string, string][], filas: Fila[]) {
-  const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  // fechas en hora local y formato legible (no ISO en UTC)
+  const legible = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v)
+    ? new Date(v).toLocaleString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', '') : v;
+  const esc = (v: unknown) => `"${String(legible(v) ?? '').replace(/"/g, '""')}"`;
   const txt = [cols.map(([, n]) => esc(n)).join(';'), ...filas.map((f) => cols.map(([k]) => esc(k === 'autor' ? nombre(f.autor) : f[k])).join(';'))].join('\n');
   const a = h('a', { href: URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/csv;charset=utf-8' })), download: `${nombreArchivo}_${hoyISO()}.csv` }) as HTMLAnchorElement;
   a.click();
