@@ -13,11 +13,11 @@ Receta maestra ISA-88 de la referencia YN, ligada a la celda PC21 y a sus unidad
 | Denominación | Yogurt entero sin dulce |
 | Línea · celda | Yogurts · PC21 |
 | Tamaño del lote | 10.000 L de leche estandarizada |
-| Lotes por semana | 20 con la propuesta (13 hoy) |
+| Lotes por semana | 13 |
 | Orden de producción | Primero de la campaña |
 | Leche base | Silo U123A/B, grasa 3,50 % |
 | Producto por lote | 10.677 kg |
-| Presentaciones | Vaso 200 g · U311 (R-LINE) · Botella 1.000 g · U312 |
+| Presentaciones | Vaso 200 g · U311 · Botella 1.000 g · U312 |
 | Vida útil | 30 días a 2 a 6 °C |
 
 ## 2. Fórmula por lote

@@ -13,11 +13,11 @@ Receta maestra ISA-88 de la referencia YF, ligada a la celda PC21 y a sus unidad
 | Denominación | Yogurt entero con dulce, con fresa (Res. 2310 de 1986, art. 21) |
 | Línea · celda | Yogurts · PC21 |
 | Tamaño del lote | 10.000 L de leche estandarizada |
-| Lotes por semana | 18 con la propuesta (13 hoy) |
+| Lotes por semana | 13 |
 | Orden de producción | Último de la campaña |
 | Leche base | Silo U123A/B, grasa 3,50 % |
 | Producto por lote | 13.092 kg |
-| Presentaciones | Vaso 150 g · U311 (R-LINE) · Botella 1.000 g · U312 · Botella 1.750 g · U312 |
+| Presentaciones | Vaso 150 g · U311 · Botella 1.000 g · U312 · Botella 1.750 g · U312 |
 | Vida útil | 30 días a 2 a 6 °C |
 
 ## 2. Fórmula por lote

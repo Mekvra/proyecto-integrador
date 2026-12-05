@@ -1,12 +1,12 @@
 # Tronco común y líneas de producto (ISA-88)
 
-La planta arranca con un **tronco común** que recibe 160.000 L/día de leche hoy (190.000 con el contrato firmado), la estandariza y la pasteuriza en continuo, y la deja en silos separados por línea. Cada línea toma un lote de leche base liberado de su silo, así que la trazabilidad queda encadenada desde la cisterna hasta el producto terminado.
+La planta arranca con un **tronco común** que recibe los 150.000 L/día de leche, la estandariza y la pasteuriza en continuo, y la deja en silos separados por línea. Cada línea toma un lote de leche base liberado de su silo, así que la trazabilidad queda encadenada desde la cisterna hasta el producto terminado.
 
 ```mermaid
 flowchart TB
     subgraph A1["A1 · Tronco común"]
         direction LR
-        REC["U111 / U112<br/>Recepción e inspección<br/>PCC-1 antibióticos"] --> CRU["U113 / U114 y silo nuevo<br/>Leche cruda · 2 × 60.000 L + 30.000 L<br/>4 °C o menos, máx. 24 h"]
+        REC["U111 / U112<br/>Recepción e inspección<br/>PCC-1 antibióticos"] --> CRU["U113 / U114<br/>Leche cruda<br/>4 °C o menos, máx. 24 h"]
         CRU --> SEP["U121<br/>Clarificación y<br/>estandarización"]
         SEP --> HTST["U122<br/>Pasteurización HTST<br/>75 °C por 15 s · PCC-2"]
         SEP -.->|"crema al 40 %"| CR["U126 → U127<br/>Crema pasteurizada<br/>85 °C por 15 s · PCC-3"]
@@ -15,7 +15,7 @@ flowchart TB
         HTST --> SL["U125A/B<br/>Silos de leche UHT"]
     end
 
-    subgraph Y["PC21 · Yogurts · 52 lotes/semana"]
+    subgraph Y["PC21 · Yogurts · 35 lotes/semana"]
         direction TB
         Y1["U201 Formulación"] --> Y2["U202 Tratamiento<br/>92 °C por 5 min · PCC-4"]
         Y2 --> Y3["U211 a U218<br/>Fermentación a 43 °C"]
@@ -42,7 +42,7 @@ flowchart TB
 
     subgraph FIN["Fin de línea, almacenamiento y servicios"]
         direction LR
-        PAL["U341 Celda robotizada ABB IRB 660<br/>U342 Envolvedora"] --> FRIO["U411 Cámara de yogurts<br/>U414 Cámara de quesos<br/>U413 Bodega UHT"]
+        PAL["U341 Paletizado manual<br/>U342 Envolvedora"] --> FRIO["U411 Cámara de yogurts<br/>U414 Cámara de quesos<br/>U413 Bodega UHT"]
         FRIO --> DES["U412 Despacho"]
         SERV["U901 CIP · U905 Suero<br/>vapor · frío · aire · agua"]
     end
@@ -59,7 +59,7 @@ flowchart TB
 
 | Línea | Productos | Silos | Leche por día |
 |---|---|---|---|
-| Yogurts | Fresa, natural y griego | U123A/B (3,50 %) y U123C (0,05 % o menos) | 89.187 L con la propuesta (hoy 59.963 L) |
+| Yogurts | Fresa, natural y griego | U123A/B (3,50 %) y U123C (0,05 % o menos) | ≈ 58.300 L |
 | Quesos | Mozzarella, quesillo y doble crema | U124A/B (3,0, 3,2 o 3,6 %) | 50.000 L |
 | Leche UHT | Entera, descremada y con chocolate | U125A (3,0 %) y U125B (0,3 %) | ≈ 43.300 L |
 

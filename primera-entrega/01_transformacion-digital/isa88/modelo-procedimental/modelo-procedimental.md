@@ -79,7 +79,7 @@ Este procedimiento es común a los nueve productos. Cada procedimiento de produc
 | U125A | Leche entera UHT y base de la de chocolate | 3,0 % |
 | U125B | Leche descremada UHT | 0,3 % |
 
-Hoy el pasteurizador trabaja unas 10,8 h al día con 160.000 L, contando arranques y dos lavados. Con la propuesta (190.000 L/día a 20.000 L/h) el U121 necesita 9,5 h de marcha pura, más las 3,3 h de arranques y lavados: unas 12,8 h al día, que es el 53 % del día que da la guía.
+El pasteurizador trabaja unas 10,8 h al día con los 150.000 L, contando arranques y dos lavados.
 
 ## 3. Procedimiento de la línea de yogurts
 
@@ -221,7 +221,7 @@ Cada lote es de 10.000 L de U125A (entera y chocolate) o U125B (descremada). Ant
 
 ## 6. Fin de línea y limpieza
 
-**Fin de línea (U341 y U342).** Las cajas se arman a la salida de cada llenadora o empacadora y se paletizan con la celda robotizada U341 (propuesta del 1 de diciembre de 2026; antes era manual, con 2 operarios por línea); la envolvedora U342 envuelve las estibas. Yogurts y quesos van a cámara fría; la leche UHT va a bodega a temperatura ambiente.
+**Fin de línea (U341 y U342).** Las cajas se arman a la salida de cada llenadora o empacadora y se paletizan a mano, con 2 operarios por línea; la envolvedora U342 envuelve las estibas. Yogurts y quesos van a cámara fría; la leche UHT va a bodega a temperatura ambiente.
 
 **Limpieza (U901).** Es un procedimiento propio que se ejecuta entre lotes. El operador conecta el circuito con codos en el panel y elige el programa.
 
@@ -245,7 +245,7 @@ Son los mismos que usa el modelo de Tecnomatix de la planta.
 | Quesos | 30 (10 de cada uno) | Mozzarella, quesillo, doble crema | <ul><li>Tina 3,5 h</li><li>Hilado 1,0 h</li><li>Salmuera 8,0 h</li><li>Empaque 1,2 h</li><li>Cámara 12 h</li></ul> |
 | Leche UHT | 26 (14 entera, 6 descremada, 6 chocolate) | Entera, descremada, chocolate | <ul><li>Mezcla 1,0 h</li><li>UHT 1,0 h</li><li>Envasado 2,0 h</li><li>Retención 24 h</li></ul> |
 
-Con estos tiempos, la simulación de 12 semanas en Tecnomatix da que el cuello de botella es la llenadora de vasos U311 (85 % hoy; con la R-LINE, la envasadora queda al 53 %) y que las líneas de quesos y leche UHT tienen capacidad libre: tinas al 24 %, hiladora al 27 % y envasadora aséptica al 40 %.
+Con estos tiempos, la simulación de 12 semanas en Tecnomatix da que el cuello de botella es la llenadora de vasos U311 (88 %) y que las líneas de quesos y leche UHT tienen capacidad libre: tinas al 24 %, hiladora al 27 % y envasadora aséptica al 40 %.
 
 ## 8. Estados, comandos y modos
 

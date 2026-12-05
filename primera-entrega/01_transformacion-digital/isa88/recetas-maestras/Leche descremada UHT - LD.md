@@ -25,6 +25,7 @@ Receta maestra ISA-88 de la referencia LD, ligada a la celda PC23 y a sus unidad
 | Materia prima o corriente | Cantidad |
 |---|---|
 | Leche pasteurizada (U125B) al 0,3 % | 10.000 L |
+| Crema sobrante de la estandarización | sale de U121 a U126 |
 | **Producto** | **≈ 9.800 cajas de 1 L (2 % de merma)** |
 
 ## 3. Requerimientos de equipo
