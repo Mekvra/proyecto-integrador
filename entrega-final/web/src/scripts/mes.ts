@@ -2592,14 +2592,14 @@ function pedirGemelo() {
   if (GM.pintarT || vista?.id !== 'gemelo') return;
   GM.pintarT = window.setTimeout(() => { GM.pintarT = 0; if (vista?.id === 'gemelo') vGemelo.refrescar(); }, 350);
 }
-// Variables de proceso que publican los modelos de Simulink (Beto): tronco común U122 cada 1 s y fermentación de yogurt cada 10 s.
+// Variables de proceso que publican los modelos de Simulink (Luis): tronco común U122 cada 1 s y fermentación de yogurt cada 10 s.
 // Los nombres siguen ISA-5.1: TT temperatura, TCV válvula de control de temperatura, FDV válvula de desvío de flujo, FT caudal.
 const GM_TRONCO: [string, string, string, number?][] = [
   ['TT_1211', 'TT-1211 · temperatura', '°C'], ['TT_1212', 'TT-1212 · temperatura', '°C', 72], ['TCV_1211', 'TCV-1211 · válvula de temperatura', '%'], ['FDV_1212', 'FDV-1212 · válvula de desvío', ''],
   ['FT_1214', 'FT-1214 · caudal', 'L/h'], ['Q_silo_Lh', 'Caudal al silo', 'L/h'], ['nivel_tanque_pct', 'Nivel del tanque', '%'], ['nivel_silo_pct', 'Nivel del silo', '%'],
 ];
 const GM_YOGUR: [string, string, string][] = [['T_fermentador', 'Temperatura', '°C'], ['pH', 'pH', ''], ['Qcamisa_kW', 'Calor en la camisa', 'kW']];
-// fases que publica Simulink (Beto, 2-dic): 1 llenado, 2 incubación, 3 corte y enfriamiento, 4 listo para pulmón
+// fases que publica Simulink (Luis, 2-dic): 1 llenado, 2 incubación, 3 corte y enfriamiento, 4 listo para pulmón
 const GM_FASES = ['Llenado', 'Incubación', 'Corte y enfriamiento', 'Listo para pulmón'];
 const GM_PRODUCTOS: [string, string, number][] = [['YN', 'Yogurt natural', 4.5], ['YF', 'Yogurt con fresa', 4.5], ['YG', 'Yogurt griego', 4.55]];   // pH de corte: recetas maestras
 const gmHoras = (seg: any) => { const n = Number(seg); return Number.isFinite(n) ? dur(n * 1000) : '—'; };
@@ -2619,7 +2619,7 @@ function gmProceso(topico: string, cada: number, vacioTxt: string, cuerpo: (d: R
   return [est, x ? cuerpo(x.d, x.hist) : vacio(vacioTxt)] as Kid[];
 }
 
-// ---------- Animación del gemelo: línea de yogurts (NX/PLC de Pablo, SCADA de Daniel), robot ABB (Pinzón) y proceso (Simulink de Beto).
+// ---------- Animación del gemelo: línea de yogurts (NX/PLC de Pablo, SCADA de Daniel), robot ABB (Pinzón) y proceso (Simulink de Luis).
 // Se dibuja una vez y en cada mensaje solo se cambian atributos, para que las animaciones CSS no se reinicien.
 const GA: Record<string, SVGElement> = {};
 const gaReg = (k: string, el: SVGElement) => (GA[k] = el, el);
@@ -2972,7 +2972,7 @@ function cajaDelLote(l: Fila, o: Fila | undefined, r: Fila | undefined) {
 
 // ---------- Conexión del equipo: verde si llegan datos en vivo del computador de cada compañero (regla en equipo-conexion.ts)
 const BASE_WEB = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-const FOTO_EQUIPO: Record<string, string> = { pablo: 'pablo.webp', david: 'david.webp', daniel: 'daniel.webp' };
+const FOTO_EQUIPO: Record<string, string> = { pablo: 'pablo.webp', david: 'david.webp', daniel: 'daniel.webp', luis: 'luis.webp' };
 const LUZ_TXT: Record<string, string> = { ok: 'Conectado', espera: 'Sin latido', off: 'Desconectado' };
 function panelEquipo(compacto = false) {
   const el = h('div', { class: `eq-con${compacto ? ' compacto' : ''}`, 'aria-live': 'polite' });

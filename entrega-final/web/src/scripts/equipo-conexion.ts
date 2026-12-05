@@ -19,7 +19,7 @@ export function estadoEquipo(m: Map<string, Msg>, ahora: number, brokerOk: boole
     { id: 'pablo', persona: 'Pablo', sistema: 'NX MCD + PLC' },
     { id: 'david', persona: 'David', sistema: 'Robot ABB · RobotStudio' },
     { id: 'daniel', persona: 'Daniel', sistema: 'SCADA · Node-RED' },
-    { id: 'beto', persona: 'Beto', sistema: 'Simulink · tronco y yogurt' },
+    { id: 'luis', persona: 'Luis', sistema: 'Simulink · tronco y yogurt' },
   ];
   if (!brokerOk) return base.map((b) => ({ ...b, luz: 'off', estado: 'Sin broker', detalle: 'El portal no está conectado al broker MQTT', ultimo: null }));
   const fresco = (t: number | null, ms = VIVO_MS) => t != null && ahora - t < ms;
@@ -50,7 +50,7 @@ export function estadoEquipo(m: Map<string, Msg>, ahora: number, brokerOk: boole
       : fresco(tCmd, 10 * 60000) ? { luz: 'espera', estado: 'Sin latido', detalle: `última orden hace ${hace(ahora - tCmd!)}` }
         : { luz: 'off', estado: 'Desconectado', detalle: tSc ? `último latido hace ${hace(ahora - tSc)}` : 'sin latido del SCADA' }) } as Sistema);
 
-  // Beto: tronco cada 1 s o yogurt cada 10 s
+  // Luis: tronco cada 1 s o yogurt cada 10 s
   const tTr = ultimoVivo(m, ['MEVKRA/TRONCO/']), tYo = ultimoVivo(m, ['MEVKRA/YOGUR/']);
   const ok = fresco(tTr) || fresco(tYo, 40000);
   const ult = Math.max(tTr ?? 0, tYo ?? 0) || null;

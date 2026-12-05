@@ -13,11 +13,11 @@ const mapa = (xs: [string, string, number, boolean][]) => new Map(xs.map(([k, v,
 
 console.log('\nEscenario 1 · nadie conectado: solo hay valores retenidos de la sesión del 2 de diciembre');
 espera('todos en rojo', luces(mapa([['MEVKRA/NX/Estado_PLC', '{"estado":"online"}', 1000, true], ['MEVKRA/NX/Cajas_U311', '0', 1000, true], ['MEVKRA/ABB/Estado', 'STOPPED', 1000, true]])),
-  { pablo: 'off', david: 'off', daniel: 'off', beto: 'off' });
+  { pablo: 'off', david: 'off', daniel: 'off', luis: 'off' });
 
 console.log('\nEscenario 2 · Pablo corre NX + PLC: llega Estado_PLC cada 5 s');
 espera('Pablo en verde, los demás en rojo', luces(mapa([['MEVKRA/NX/Estado_PLC', '{"estado":"online"}', 3000, false], ['MEVKRA/NX/Banda_BC311_Velocidad', '700', 2000, false]])),
-  { pablo: 'ok', david: 'off', daniel: 'off', beto: 'off' });
+  { pablo: 'ok', david: 'off', daniel: 'off', luis: 'off' });
 
 console.log('\nEscenario 3 · Pablo apagó hace 2 minutos');
 espera('Pablo pasa a rojo', luces(mapa([['MEVKRA/NX/Estado_PLC', '{"estado":"online"}', 120000, false]])).pablo, 'off');
@@ -28,23 +28,23 @@ espera('o el PLC de Pablo confirma el enlace con RobotStudio', luces(mapa([['MEV
 espera('un enlace retenido viejo no cuenta', luces(mapa([['MEVKRA/NX/Robot_Enlace_ABB', '1', 2000, true]])).david, 'off');
 
 console.log('\nEscenario 4b · solo Pablo: su Node-RED repite las tomas APM_ROBOT/DI_* cada 1 s');
-espera('Pablo verde y David sigue en rojo', luces(mapa([['APM_ROBOT/DI_VASOS', '0', 800, false], ['APM_ROBOT/DI_BOTEL', '0', 800, false]])), { pablo: 'ok', david: 'off', daniel: 'off', beto: 'off' });
+espera('Pablo verde y David sigue en rojo', luces(mapa([['APM_ROBOT/DI_VASOS', '0', 800, false], ['APM_ROBOT/DI_BOTEL', '0', 800, false]])), { pablo: 'ok', david: 'off', daniel: 'off', luis: 'off' });
 
 console.log('\nEscenario 5 · Daniel con el SCADA abierto');
 espera('con latido: verde', luces(mapa([['MEVKRA/SCADA/Estado', '{"estado":"online"}', 4000, false]])).daniel, 'ok');
 espera('sin latido pero mandó arranque hace 3 min: ámbar', luces(mapa([['MEVKRA/NX/Boton_Arranque', '1', 180000, false]])).daniel, 'espera');
 espera('una orden del SCADA no enciende a Pablo', luces(mapa([['MEVKRA/NX/Boton_Arranque', '1', 1000, false]])).pablo, 'off');
 
-console.log('\nEscenario 6 · Beto corre Simulink');
-espera('tronco cada 1 s: verde', luces(mapa([['MEVKRA/TRONCO/variables', '{}', 1000, false]])).beto, 'ok');
-espera('solo yogurt cada 10 s: verde', luces(mapa([['MEVKRA/YOGUR/variables', '{}', 12000, false]])).beto, 'ok');
+console.log('\nEscenario 6 · Luis corre Simulink');
+espera('tronco cada 1 s: verde', luces(mapa([['MEVKRA/TRONCO/variables', '{}', 1000, false]])).luis, 'ok');
+espera('solo yogurt cada 10 s: verde', luces(mapa([['MEVKRA/YOGUR/variables', '{}', 12000, false]])).luis, 'ok');
 
 console.log('\nEscenario 7 · todo el equipo conectado a la vez');
 espera('los cuatro en verde', luces(mapa([['MEVKRA/NX/Estado_PLC', '{}', 2000, false], ['APM_ROBOT/J2', '30', 300, false], ['MEVKRA/SCADA/Estado', '{}', 3000, false], ['MEVKRA/TRONCO/variables', '{}', 900, false]])),
-  { pablo: 'ok', david: 'ok', daniel: 'ok', beto: 'ok' });
+  { pablo: 'ok', david: 'ok', daniel: 'ok', luis: 'ok' });
 
 console.log('\nEscenario 8 · el portal pierde el broker');
-espera('todos en rojo aunque haya datos', luces(mapa([['MEVKRA/NX/Estado_PLC', '{}', 2000, false]]), false), { pablo: 'off', david: 'off', daniel: 'off', beto: 'off' });
+espera('todos en rojo aunque haya datos', luces(mapa([['MEVKRA/NX/Estado_PLC', '{}', 2000, false]]), false), { pablo: 'off', david: 'off', daniel: 'off', luis: 'off' });
 
 console.log(`\n${ok} correctos · ${mal} con error`);
 if (mal) process.exit(1);
