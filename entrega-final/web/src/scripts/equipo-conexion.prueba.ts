@@ -27,6 +27,9 @@ espera('David en verde', luces(mapa([['APM_ROBOT/J1', '12.5', 400, false]])).dav
 espera('o el PLC de Pablo confirma el enlace con RobotStudio', luces(mapa([['MEVKRA/NX/Robot_Enlace_ABB', '1', 2000, false]])).david, 'ok');
 espera('un enlace retenido viejo no cuenta', luces(mapa([['MEVKRA/NX/Robot_Enlace_ABB', '1', 2000, true]])).david, 'off');
 
+console.log('\nEscenario 4b · solo Pablo: su Node-RED repite las tomas APM_ROBOT/DI_* cada 1 s');
+espera('Pablo verde y David sigue en rojo', luces(mapa([['APM_ROBOT/DI_VASOS', '0', 800, false], ['APM_ROBOT/DI_BOTEL', '0', 800, false]])), { pablo: 'ok', david: 'off', daniel: 'off', beto: 'off' });
+
 console.log('\nEscenario 5 · Daniel con el SCADA abierto');
 espera('con latido: verde', luces(mapa([['MEVKRA/SCADA/Estado', '{"estado":"online"}', 4000, false]])).daniel, 'ok');
 espera('sin latido pero mandó arranque hace 3 min: ámbar', luces(mapa([['MEVKRA/NX/Boton_Arranque', '1', 180000, false]])).daniel, 'espera');

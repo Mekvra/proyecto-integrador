@@ -2820,13 +2820,15 @@ function bcCaja(n: number, ctx: ReturnType<typeof bcContexto>, demo: boolean) {
       h('small', { class: 'mono' }, ctx.lote || 'lote —')));
 }
 // La banda es un espejo del NX de Pablo: nada se mueve si el PLC no lo manda.
-//  · entra una caja cada vez que sube Cajas_U311;
+//  · las cajas se cuentan en la etiquetadora (documento de tags, tabla 14): mientras Sensor_Caja_En_Etiquetadora_U311 = 1
+//    la caja se ve en la estación de etiquetado y destella con Etiquetadora_311_Aplicar; al subir Cajas_U311 sale por BC311;
 //  · avanza solo con Banda_BC311_Marcha y a Banda_BC311_Velocidad (BC311 se dibuja como 3 m de banda hasta la toma);
 //  · Sensor_Robot_U311 = 1 pone una caja en la toma (si el NX la tiene ahí, aquí también) y al volver a 0 el robot la tomó.
 const BC_LARGO_MM = 3000;
 function bandaCajas() {
   const pista = h('div', { class: 'bc-pista' },
     h('div', { class: 'bc-rodillos' }),
+    h('div', { class: 'bc-est', 'data-bc-est': '' }, h('span', { class: 'bc-est-marco' }), h('div', { class: 'bc-est-caja', 'data-bc-est-caja': '' })),
     h('div', { class: 'bc-cajas', 'data-bc-cajas': '' }),
     h('div', { class: 'bc-lector', 'data-bc-lector': '' }, h('i', { class: 'c1' }), h('i', { class: 'c2' }), h('i', { class: 'c3' }), h('i', { class: 'c4' })),
     h('div', { class: 'bc-fin mono' }, 'Celda IRB 660', h('span', {}, '→')),
@@ -2837,6 +2839,7 @@ function bandaCajas() {
       h('dl', { class: 'bc-datos' },
         h('div', {}, h('dt', {}, 'Cajas U311'), h('dd', { 'data-bc-cont': '' }, '—')),
         h('div', {}, h('dt', {}, 'Banda BC311'), h('dd', { 'data-bc-vel': '' }, '—')),
+        h('div', {}, h('dt', {}, 'Etiquetadora'), h('dd', { 'data-bc-etq': '' }, '—')),
         h('div', {}, h('dt', {}, 'Toma del robot'), h('dd', { 'data-bc-toma': '' }, '—')),
         h('div', {}, h('dt', {}, 'Producto'), h('dd', { 'data-bc-prod': '' }, '—')),
         h('div', {}, h('dt', {}, 'Lote del MES'), h('dd', { class: 'mono', 'data-bc-lote': '' }, '—')))),
@@ -2858,7 +2861,7 @@ function bandaCajas() {
     if (!el.isConnected) { cancelAnimationFrame(BC.raf); return; }
     const dt = Math.min(0.25, (now - t0) / 1000); t0 = now;
     const vivo = bcVivo();
-    const ancho = pista.clientWidth || 900, xToma = ancho * 0.78 - BC_W / 2;
+    const ancho = pista.clientWidth || 900, xToma = ancho * 0.78 - BC_W / 2, xEtq = 28;
     if (!vivo) {
       if (vivoAntes) { cajas.splice(0).forEach((c) => c.el.remove()); BC.ultimo = null; }
       vivoAntes = false;
@@ -2872,7 +2875,7 @@ function bandaCajas() {
     // cajas nuevas: las que cuenta el PLC
     const cont = gmN('Cajas_U311');
     if (cont != null) {
-      if (BC.ultimo != null && cont > BC.ultimo) for (let k = Math.max(BC.ultimo + 1, cont - 3); k <= cont; k++) cajas.push(nueva(k, -BC_W - (cont - k) * (BC_W + BC_GAP)));
+      if (BC.ultimo != null && cont > BC.ultimo) for (let k = Math.max(BC.ultimo + 1, cont - 3); k <= cont; k++) cajas.push(nueva(k, xEtq - (cont - k) * (BC_W + BC_GAP)));
       if (BC.ultimo == null || cont < BC.ultimo) BC.ultimo = cont; else BC.ultimo = Math.max(BC.ultimo, cont);
     }
     // la toma manda: si el NX tiene una caja en el sensor, aquí también
@@ -2898,6 +2901,14 @@ function bandaCajas() {
       c.el.classList.toggle('toma', !adelante && c.x >= xToma - 1 && sensor);
     }
     el.querySelector('[data-bc-lector]')!.classList.toggle('on', sensor);
+    // estación de etiquetado: la caja que el PLC todavía no cuenta
+    const est = el.querySelector<HTMLElement>('[data-bc-est]')!;
+    const enEtq = gmB('Sensor_Caja_En_Etiquetadora_U311');
+    est.classList.toggle('ocupada', enEtq);
+    est.classList.toggle('aplica', gmB('Etiquetadora_311_Aplicar'));
+    const fantasma = el.querySelector<HTMLElement>('[data-bc-est-caja]')!;
+    if (enEtq && !fantasma.firstChild) fantasma.append(bcCaja((cont ?? 0) + 1, bcContexto(), false));
+    if (!enEtq && fantasma.firstChild) fantasma.replaceChildren();
     BC.raf = requestAnimationFrame(tic);
   };
   const datos = () => {
@@ -2913,6 +2924,7 @@ function bandaCajas() {
       : h('span', { class: 'gm-chip' }, 'Sin señal del PLC'));
     el.querySelector('[data-bc-cont]')!.textContent = gmN('Cajas_U311') == null ? '—' : miles(gmN('Cajas_U311')!);
     el.querySelector('[data-bc-vel]')!.textContent = vivo && gmN('Banda_BC311_Velocidad') != null ? `${miles(gmN('Banda_BC311_Velocidad')!)} mm/s` : '—';
+    el.querySelector('[data-bc-etq]')!.textContent = vivo ? (gmB('Etiquetadora_311_Aplicar') ? 'etiquetando' : gmB('Sensor_Caja_En_Etiquetadora_U311') ? 'caja en espera' : 'libre') : '—';
     el.querySelector('[data-bc-toma]')!.textContent = vivo ? (gmB('Sensor_Robot_U311') ? 'caja esperando' : 'libre') : '—';
     el.querySelector('[data-bc-prod]')!.textContent = `${String(ctx.producto).split(' · ')[1] ?? ctx.producto} · ${ctx.p.nombre}`;
     el.querySelector('[data-bc-lote]')!.textContent = ctx.lote || '—';

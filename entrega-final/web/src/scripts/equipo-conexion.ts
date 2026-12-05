@@ -25,15 +25,16 @@ export function estadoEquipo(m: Map<string, Msg>, ahora: number, brokerOk: boole
   const fresco = (t: number | null, ms = VIVO_MS) => t != null && ahora - t < ms;
   const out: Sistema[] = [];
 
-  // Pablo: cualquier dato vivo de MEVKRA/NX que no sea una orden del SCADA (Estado_PLC llega cada 5 s)
-  const tNX = ultimoVivo(m, ['MEVKRA/NX/'], (k) => !COMANDO.test(k));
+  // Pablo: cualquier dato vivo de MEVKRA/NX que no sea una orden del SCADA (Estado_PLC llega cada 5 s) y las tomas
+  // APM_ROBOT/DI_VASOS, DI_BOTEL y DI_POTES, que su Node-RED repite cada 1 s (documento de tags, tabla 21)
+  const tNX = Math.max(ultimoVivo(m, ['MEVKRA/NX/'], (k) => !COMANDO.test(k)) ?? 0, ultimoVivo(m, ['APM_ROBOT/DI_']) ?? 0) || null;
   const plcRet = m.get('MEVKRA/NX/Estado_PLC');
   out.push({ ...base[0], ultimo: tNX,
     ...(fresco(tNX) ? { luz: 'ok', estado: 'Conectado', detalle: `datos del PLC hace ${hace(ahora - tNX!)}` }
       : { luz: 'off', estado: 'Desconectado', detalle: tNX ? `último dato hace ${hace(ahora - tNX)}` : plcRet ? 'solo valores guardados de la última sesión' : 'sin datos' }) } as Sistema);
 
   // David: ángulos o estado del robot en vivo, o el PLC confirma que le llegan los ángulos de RobotStudio
-  const tRob = ultimoVivo(m, ['APM_ROBOT/', 'MEVKRA/ABB/']);
+  const tRob = ultimoVivo(m, ['APM_ROBOT/', 'MEVKRA/ABB/'], (k) => !k.startsWith('APM_ROBOT/DI_'));
   const enlace = m.get('MEVKRA/NX/Robot_Enlace_ABB');
   const enlaceOk = !!enlace && !enlace.r && fresco(enlace.t) && (enlace.v === '1' || enlace.v === 'true');
   out.push({ ...base[1], ultimo: tRob,

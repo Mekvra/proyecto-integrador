@@ -1919,4 +1919,13 @@ const conectado = Boolean(mes.url && mes.anonKey);
   @media (max-width: 980px) { .eq-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 520px) { .eq-lista { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .eq-p.ok .eq-luz { animation: none; } }
+  /* banda: estación de etiquetado U311 (donde el PLC cuenta las cajas) */
+  .bc-est { position: absolute; left: 14px; top: 14px; bottom: 14px; width: 124px; pointer-events: none; }
+  .bc-est-marco { position: absolute; inset: 0; border: 1px dashed var(--cream-16); border-radius: 10px; transition: border-color 200ms, background 200ms; }
+  .bc-est::after { content: 'Etiquetadora U311'; position: absolute; left: 50%; top: 4px; translate: -50% 0; font-family: var(--mono); font-size: 9.5px; color: var(--granite); white-space: nowrap; }
+  .bc-est.ocupada .bc-est-marco { border-style: solid; border-color: var(--cream-40); }
+  .bc-est.aplica .bc-est-marco { border-color: #f5c542; background: color-mix(in srgb, #f5c542 10%, transparent); }
+  .bc-est-caja { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 92px; height: 74px; margin-top: 4px; }
+  .bc-est-caja .bc-caja { position: absolute; left: 0; top: 0; margin: 0; opacity: 0.92; }
+  .bc.espera .bc-est { opacity: 0.35; }
 </style>
