@@ -6,6 +6,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { tipoAviso, puedeAtender, estadosPermitidos, type TipoAviso } from './avisos';
 import { estadoEquipo, type Sistema } from './equipo-conexion';
+import { leerOee, leerTurno } from './scada-oee';
 
 type Fila = Record<string, any>;
 // Ningún vacío se pinta como texto: append, prepend y replaceChildren ignoran null, undefined y false
@@ -2583,7 +2584,7 @@ const SCADA_MANDOS: [string, string, 'pulso' | 'num' | 'puerta' | 'paro' | 'line
 ];
 const ORDEN_DE = new Map(SCADA_MANDOS.map((x) => [`MEVKRA/NX/${x[0]}`, x]));
 const GM_ORDENES: { t: number; k: string; v: string }[] = [];
-const esOrdenScada = (k: string) => ORDEN_DE.has(k) || k === 'MEVKRA/ABB/Comando' || (k.startsWith('MEVKRA/SCADA/') && !/\/(Latido|Estado)$/.test(k));
+const esOrdenScada = (k: string) => ORDEN_DE.has(k) || k === 'MEVKRA/ABB/Comando' || (k.startsWith('MEVKRA/SCADA/') && !/\/(Latido|Estado|Turno|OEE)$/.test(k));
 function ordenTexto(k: string, v: string) {
   const x = ORDEN_DE.get(k);
   const si = v === '1' || v === 'true';
@@ -2600,6 +2601,7 @@ function ordenConfirma(k: string, v: string): boolean | null {
   if (x[0] === 'Boton_Paro') return !gmB('Produciendo');
   return (real === '1' || real === 'true') === (v === '1' || v === 'true');
 }
+const GM_OEE: { t: number; oee: number }[] = []; // historial del OEE del SCADA en esta sesión (uno cada 10 s)
 const GM_CAMBIO = new Map<string, number>(); // cuándo cambió por última vez cada tópico (en vivo)
 const gmNombre = (t: string) => t.replace(/^Sensor_|^Banda_/, '').replace(/_/g, ' ');
 const gmV = (tag: string) => GM.v.get(`MEVKRA/NX/${tag}`);
@@ -2622,6 +2624,7 @@ async function conectarGemelo() {
       if (!r && GM.v.get(k)?.v !== v) GM_CAMBIO.set(k, t);
       if (!r && esOrdenScada(k)) { GM_ORDENES.unshift({ t, k, v }); if (GM_ORDENES.length > 40) GM_ORDENES.length = 40; }
       GM.v.set(k, { v, t, r });
+      if (k === 'MEVKRA/SCADA/OEE') { const o = leerOee(v)?.oee; if (o != null) { GM_OEE.push({ t, oee: o }); if (GM_OEE.length > 90) GM_OEE.shift(); } }
       if (/^MEVKRA\/(TRONCO|YOGUR)\//.test(k)) {
         try {
           const d = JSON.parse(v);
@@ -3063,6 +3066,7 @@ const vGemelo: Vista = {
   montar(c) {
     c.append(h('div', { class: 'bento gemelo' },
       h('section', { class: 'm-card b-12 eq-card' }, gmCab('Conexión del equipo', 'Verde: llegan datos en vivo del computador de cada uno en los últimos 20 s · rojo: no llega nada · solo cuentan mensajes en vivo, no los guardados'), panelEquipo()),
+      h('section', { class: 'm-card b-12' }, gmCab('Turno y OEE del SCADA', 'Lo que calcula el SCADA de Daniel · MEVKRA/SCADA/OEE cada 10 s y MEVKRA/SCADA/Turno'), h('div', { 'data-gm-oee': '' })),
       h('section', { class: 'm-card b-12' }, gmCab('Órdenes del SCADA', 'Cada orden que manda Daniel, con su tópico MQTT y si el PLC de Pablo ya la aplicó'), h('div', { 'data-gm-ordenes': '' })),
       h('div', { class: 'b-12', 'data-gm-estado': '' }),
       h('section', { class: 'm-card b-12 bc-card' }, gmCab('Salida de la línea de vasos', 'Espejo de la escena de NX: cajas de U311 por la banda BC311 hasta la toma del robot IRB 660 · cada caja lleva el lote que registra el MES'), bandaCajas()),
@@ -3083,7 +3087,7 @@ const vGemelo: Vista = {
         return i;
       })())), h('div', { 'data-gm-tags': '' })),
       h('section', { class: 'm-card b-5' }, gmCab('Mensajes en vivo', 'Lo último que llega al broker'), h('div', { 'data-gm-log': '' })),
-      h('p', { class: 'b-12 nota' }, 'Solo lectura: el portal se suscribe al broker público (MEVKRA/NX/#, MEVKRA/ABB/#, APM_ROBOT/#, MEVKRA/TRONCO/#, MEVKRA/YOGUR/#) y nunca publica. Las órdenes a la línea se dan desde el SCADA del portátil 3. Contrato de tópicos: «Comunicación MQTT por Node-RED» del 1 de diciembre.')));
+      h('p', { class: 'b-12 nota' }, 'Solo lectura: el portal se suscribe al broker público (MEVKRA/NX/#, MEVKRA/ABB/#, APM_ROBOT/#, MEVKRA/TRONCO/#, MEVKRA/YOGUR/#, MEVKRA/SCADA/#) y nunca publica. Las órdenes a la línea se dan desde el SCADA del portátil 3. Contrato de tópicos: «Comunicación MQTT por Node-RED» del 1 de diciembre.')));
     conectarGemelo();
   },
   refrescar() {
@@ -3161,6 +3165,44 @@ const vGemelo: Vista = {
     const luces = (tags: string[]) => h('ul', { class: 'gm-luces' }, tags.map((t) => h('li', { class: gmB(t) ? 'on' : gmV(t) ? '' : 'nd', title: `MEVKRA/NX/${t} = ${gmV(t)?.v ?? 'sin dato'}` }, h('i', {}), gmNombre(t))));
     q('[data-gm-sen]')!.replaceChildren(luces(GM_SENSORES));
     q('[data-gm-act]')!.replaceChildren(luces(GM_ACTUADORES), h('ul', { class: 'gm-pasos' }, GM_PASOS.map((t) => h('li', {}, h('span', {}, t.replace('Paso_', '').replace(/_/g, ' ')), h('b', { class: 'mono' }, String(gmN(t) ?? '—'))))));
+    // turno y OEE del SCADA
+    {
+      const msOee = GM.v.get('MEVKRA/SCADA/OEE'), oe = leerOee(msOee?.v), tu = leerTurno(GM.v.get('MEVKRA/SCADA/Turno')?.v);
+      const vivo = !!msOee && !msOee.r && ahora - msOee.t < 30000;
+      const p1 = (x: number | null) => (x == null ? '—' : `${x.toLocaleString('es-CO', { maximumFractionDigits: 1 })} %`);
+      const nivel = (x: number | null) => (x == null ? '' : x >= 85 ? 'alto' : x >= 60 ? 'medio' : 'bajo');
+      const factor = (n: string, x: number | null, ayuda: string) => h('li', { class: nivel(x) }, h('span', {}, n, h('small', {}, ayuda)), h('b', { class: 'mono' }, p1(x)),
+        h('i', { class: 'oe-barra' }, h('i', { style: `width:${Math.max(0, Math.min(100, x ?? 0))}%` })));
+      const serie = GM_OEE.slice(-60);
+      const traza = serie.length > 1 ? (() => {
+        const W = 240, H = 44, xs = serie.map((_, i) => (i / (serie.length - 1)) * W), ys = serie.map((x) => H - (Math.max(0, Math.min(100, x.oee)) / 100) * H);
+        const d = xs.map((x, i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${ys[i].toFixed(1)}`).join(' ');
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'oe-traza'); svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', `OEE en esta sesión: de ${p1(serie[0].oee)} a ${p1(serie[serie.length - 1].oee)}`);
+        svg.innerHTML = `<line x1="0" x2="${W}" y1="${H - 0.85 * H}" y2="${H - 0.85 * H}" class="ref"/><path d="${d} L${W} ${H} L0 ${H} Z" class="area"/><path d="${d}" class="linea"/><circle cx="${xs[xs.length - 1]}" cy="${ys[ys.length - 1]}" r="3"/>`;
+        return svg;
+      })() : null;
+      q('[data-gm-oee]')!.replaceChildren(h('div', { class: 'oe' },
+        h('div', { class: `oe-cifra ${nivel(oe?.oee ?? null)}` },
+          h('span', { class: 'mono oe-t' }, vivo ? 'OEE en vivo' : oe ? `OEE · último dato hace ${dur(ahora - msOee!.t)}` : 'OEE'),
+          h('b', {}, oe?.oee == null ? '—' : oe.oee.toLocaleString('es-CO', { maximumFractionDigits: 1 }), oe?.oee == null ? null : h('small', {}, '%')),
+          h('small', { class: 'oe-ref' }, oe?.oee == null ? 'Aparece cuando el SCADA publique su primer cálculo.' : 'Referencia de clase mundial: 85 %'),
+          traza),
+        h('ul', { class: 'oe-factores' },
+          factor('Disponibilidad', oe?.disponibilidad ?? null, 'tiempo produciendo / tiempo planeado'),
+          factor('Rendimiento', oe?.rendimiento ?? null, 'velocidad real / velocidad de la receta'),
+          factor('Calidad', oe?.calidad ?? null, 'cajas buenas / cajas producidas')),
+        h('div', { class: 'oe-turno' },
+          h('span', { class: 'mono oe-t' }, 'Turno en el SCADA'),
+          tu ? h('dl', {},
+            h('div', {}, h('dt', {}, 'Operador'), h('dd', {}, tu.operador || '—')),
+            h('div', {}, h('dt', {}, 'Inició'), h('dd', {}, tu.desde ? `${hora(tu.desde)} · hace ${dur(ahora - tu.desde)}` : '—')),
+            h('div', {}, h('dt', {}, 'Modo'), h('dd', {}, tu.modo ? tu.modo.charAt(0).toUpperCase() + tu.modo.slice(1) : '—')),
+            tu.supervisando == null ? null : h('div', {}, h('dt', {}, 'Supervisión'), h('dd', {}, tu.supervisando ? 'Supervisando' : 'Sin supervisor')))
+            : vacio('Sin datos del turno.'),
+          oe?.extra.length ? h('dl', { class: 'oe-extra' }, oe.extra.slice(0, 6).map(([k, v]) => h('div', {}, h('dt', {}, k.replace(/_/g, ' ')), h('dd', { class: 'mono' }, v)))) : null)));
+    }
     // órdenes del SCADA
     const conf = (k: string, v: string) => { const c2 = ordenConfirma(k, v); return c2 == null ? h('span', { class: 'od-conf nd' }, 'sin confirmación') : c2 ? h('span', { class: 'od-conf ok' }, 'aplicada en el PLC') : h('span', { class: 'od-conf es' }, 'esperando al PLC'); };
     q('[data-gm-ordenes]')!.replaceChildren(h('div', { class: 'od' },

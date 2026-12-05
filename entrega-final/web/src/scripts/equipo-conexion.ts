@@ -47,10 +47,16 @@ export function estadoEquipo(m: Map<string, Msg>, ahora: number, brokerOk: boole
         : { luz: 'off', estado: 'Desconectado', detalle: tRob ? `último dato hace ${hace(ahora - tRob)}` : 'sin datos de RobotStudio' }) } as Sistema);
 
   // Daniel: latido del SCADA en MEVKRA/SCADA/#; si no hay latido pero mandó órdenes hace poco, queda en ámbar
-  const tSc = ultimoVivo(m, ['MEVKRA/SCADA/']);
+  // MEVKRA/SCADA/Estado = «offline» (última voluntad del SCADA al cerrarse) no cuenta como señal de vida y lo apaga al instante
+  const est = m.get('MEVKRA/SCADA/Estado');
+  const cerrado = !!est && !est.r && /offline/i.test(est.v);
+  const tSc = ultimoVivo(m, ['MEVKRA/SCADA/'], (k) => k !== 'MEVKRA/SCADA/Estado' || !/offline/i.test(m.get(k)!.v));
   const tCmd = ultimoVivo(m, ['MEVKRA/NX/'], (k) => COMANDO.test(k));
+  let operador = '';
+  try { operador = String(JSON.parse(m.get('MEVKRA/SCADA/Turno')?.v ?? '{}').operador ?? '').trim(); } catch { /* sin JSON */ }
   out.push({ ...base[2], ultimo: tSc ?? tCmd,
-    ...(fresco(tSc) ? { luz: 'ok', estado: 'En línea', detalle: `latido hace ${hace(ahora - tSc!)}` }
+    ...(cerrado && (tSc == null || est!.t >= tSc) ? { luz: 'off', estado: 'SCADA cerrado', detalle: `se desconectó hace ${hace(ahora - est!.t)}` }
+      : fresco(tSc) ? { luz: 'ok', estado: 'En línea', detalle: `latido hace ${hace(ahora - tSc!)}${operador ? ` · turno de ${operador}` : ''}` }
       : fresco(tCmd, 10 * 60000) ? { luz: 'espera', estado: 'Sin latido', detalle: `última orden hace ${hace(ahora - tCmd!)}` }
         : { luz: 'off', estado: 'Desconectado', detalle: tSc ? `último latido hace ${hace(ahora - tSc)}` : 'sin latido del SCADA' }) } as Sistema);
 

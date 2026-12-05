@@ -34,6 +34,10 @@ console.log('\nEscenario 5 · Daniel con el SCADA abierto');
 espera('con latido: verde', luces(mapa([['MEVKRA/SCADA/Estado', '{"estado":"online"}', 4000, false]])).daniel, 'ok');
 espera('sin latido pero mandó arranque hace 3 min: ámbar', luces(mapa([['MEVKRA/NX/Boton_Arranque', '1', 180000, false]])).daniel, 'espera');
 espera('una orden del SCADA no enciende a Pablo', luces(mapa([['MEVKRA/NX/Boton_Arranque', '1', 1000, false]])).pablo, 'off');
+espera('cierra el SCADA: Estado offline en vivo lo pone en rojo', luces(mapa([['MEVKRA/SCADA/Latido', '1', 3000, false], ['MEVKRA/SCADA/Estado', 'offline', 500, false]])).daniel, 'off');
+espera('vuelve a abrir: el latido posterior lo enciende', luces(mapa([['MEVKRA/SCADA/Estado', 'offline', 9000, false], ['MEVKRA/SCADA/Latido', '1', 1000, false]])).daniel, 'ok');
+espera('turno y OEE también cuentan como señal', luces(mapa([['MEVKRA/SCADA/OEE', '{"oee":0.7}', 4000, false]])).daniel, 'ok');
+espera('el turno aparece en el detalle', estadoEquipo(mapa([['MEVKRA/SCADA/Latido', '1', 1000, false], ['MEVKRA/SCADA/Turno', '{"operador":"Jorge Jaramillo"}', 99999, true]]), T, true)[2].detalle, 'latido hace 1 s · turno de Jorge Jaramillo');
 
 console.log('\nEscenario 6 · Luis corre Simulink');
 espera('tronco cada 1 s: verde', luces(mapa([['MEVKRA/TRONCO/variables', '{}', 1000, false]])).luis, 'ok');
