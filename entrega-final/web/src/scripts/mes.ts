@@ -2745,12 +2745,15 @@ function gaActualizar() {
     for (let i = 0; i < 6; i++) gaOn(`slot:${l}:${i}`, i < enCapa);
     GA[`capa:${l}`].textContent = n == null ? `${l} · capa —` : `${l} · capa ${capa} de 7`;
   }
-  // robot: el brazo gira con J1 (NX o RobotStudio) y la pinza se enciende al tomar la caja
-  const j1 = gmN('Robot_J1_NX') ?? (GM.v.get('APM_ROBOT/J1') ? Number(GM.v.get('APM_ROBOT/J1')!.v) + 180 : null);
+  // robot: el brazo gira con J1 y la pinza se enciende al tomar la caja. Manda lo que llega directo de RobotStudio (David);
+  // si no está en vivo, el ángulo que el PLC de Pablo le aplicó al robot de NX (Robot_J1_NX, desfasado 180°).
+  const rsJ1 = GM.v.get('APM_ROBOT/J1');
+  const rsVivo = !!rsJ1 && !rsJ1.r && Date.now() - rsJ1.t < 5000;
+  const j1 = rsVivo ? Number(rsJ1!.v) + 180 : gmN('Robot_J1_NX') ?? (rsJ1 ? Number(rsJ1.v) + 180 : null);
   const pinza = GM.v.get('APM_ROBOT/Gripper');
   if (j1 != null && Number.isFinite(j1)) (GA.brazo as SVGElement).style.transform = `rotate(${-j1}deg)`;
   gaOn('pinza', pinza ? gmSi(pinza.v) : false);
-  GA['rob:txt'].textContent = `J1 ${j1 == null ? '—' : `${miles(j1, 1)}°`} · pinza ${pinza ? (gmSi(pinza.v) ? 'cerrada' : 'abierta') : '—'}`;
+  GA['rob:txt'].textContent = `${rsVivo ? 'RobotStudio' : 'NX'} · J1 ${j1 == null ? '—' : `${miles(j1, 1)}°`} · pinza ${pinza ? (gmSi(pinza.v) ? 'cerrada' : 'abierta') : '—'}`;
   GA.estado.textContent = gmB('Paro_Emergencia') ? 'Paro de emergencia activo' : vivoPLC ? `En línea · receta ${gmN('Receta_Activa') ?? '—'} cajas/h` : 'PLC sin señal: últimos valores recibidos';
   GA.estado.classList.toggle('mal', gmB('Paro_Emergencia'));
   // tronco común (Simulink)
