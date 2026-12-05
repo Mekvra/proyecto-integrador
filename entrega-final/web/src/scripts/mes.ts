@@ -304,7 +304,15 @@ async function recargar(t: string) {
 // Tiempo real: cada cambio llega con la fila nueva y se aplica sin volver a leer la tabla.
 const PK: Record<string, string> = { maquinas: 'codigo', sim_maquina: 'codigo', parametros: 'clave', materiales: 'codigo' };
 const ASC = new Set(['eventos_maquina', 'lecturas', 'maquinas', 'perfiles', 'parametros', 'materiales', 'empleados', 'competencias']);
+// Los despachos, compras, lotes liberados y recepciones mueven el inventario dentro de la base de datos (disparadores);
+// esos movimientos no siempre llegan por tiempo real, así que se vuelven a leer el kardex y las existencias.
+let invT = 0;
+function refrescarInventario() {
+  clearTimeout(invT);
+  invT = window.setTimeout(() => { recargar('movimientos'); recargar('materiales'); }, 1500);
+}
 function aplicar(t: string, pl: any) {
+  if (['pedidos', 'compras', 'lotes', 'recepciones'].includes(t)) refrescarInventario();
   const pk = PK[t] ?? 'id';
   if (pl.eventType === 'DELETE') {
     const k = pl.old?.[pk];
@@ -336,6 +344,7 @@ async function guardar(p: PromiseLike<{ error: any }>, ok: string, ...tablas: st
   if (error) { aviso(`No se guardó: ${error.message}`, true); return false; }
   aviso(ok);
   tablas.forEach(recargar);
+  if (tablas.some((t) => ['pedidos', 'compras', 'lotes', 'recepciones'].includes(t))) refrescarInventario();
   return true;
 }
 
@@ -875,11 +884,11 @@ const vTurno: Vista = {
     lo.onchange = () => { lc.placeholder = sugerirLote(D.ordenes.find((o) => o.codigo === lo.value)?.producto ?? ''); lc.value = lc.placeholder; };
     const hoy0 = inicioDia();
     const mios = [
-      ...D.lotes.filter((f) => f.autor === yo && Date.parse(f.creado) >= hoy0).map((f) => ({ t: Date.parse(f.creado), x: `Lote ${f.codigo} · ${miles(f.litros)} L` })),
-      ...D.paros.filter((f) => f.autor === yo && Date.parse(f.creado) >= hoy0).map((f) => ({ t: Date.parse(f.creado), x: `Paro ${f.equipo} · ${f.causa} · ${f.minutos} min` })),
-      ...D.eventos_maquina.filter((f) => f.autor === yo && Date.parse(f.inicio) >= hoy0).map((f) => ({ t: Date.parse(f.inicio), x: `${f.maquina} → ${f.estado} · ${f.causa}` })),
+      ...D.lotes.filter((f) => f.autor === yo && Date.parse(f.creado) >= hoy0).map((f) => ({ t: Date.parse(f.creado), x: `Lote ${f.codigo} · ${miles(f.litros)} L`, borrar: f.estado === 'En proceso' ? borrarPropio('lotes', f) : null })),
+      ...D.paros.filter((f) => f.autor === yo && Date.parse(f.creado) >= hoy0).map((f) => ({ t: Date.parse(f.creado), x: `Paro ${f.equipo} · ${f.causa} · ${f.minutos} min`, borrar: borrarPropio('paros', f) })),
+      ...D.eventos_maquina.filter((f) => f.autor === yo && Date.parse(f.inicio) >= hoy0).map((f) => ({ t: Date.parse(f.inicio), x: `${f.maquina} → ${f.estado} · ${f.causa}`, borrar: null as HTMLElement | null })),
     ].sort((a, b) => b.t - a.t);
-    c.querySelector('[data-t-mios]')!.replaceChildren(mios.length ? h('ul', { class: 'feed' }, mios.slice(0, 15).map((r) => h('li', {}, h('span', { class: 'mono' }, hora(r.t)), h('span', {}, r.x)))) : vacio('Aún no has registrado nada hoy.'));
+    c.querySelector('[data-t-mios]')!.replaceChildren(mios.length ? h('ul', { class: 'feed' }, mios.slice(0, 15).map((r) => h('li', { class: r.borrar ? 'con-acc' : '' }, h('span', { class: 'mono' }, hora(r.t)), h('span', {}, r.x), r.borrar))) : vacio('Aún no has registrado nada hoy.'));
   },
 };
 function sugerirLote(producto: string) {
