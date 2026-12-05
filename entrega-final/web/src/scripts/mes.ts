@@ -5,6 +5,7 @@
 // Los textos se pintan con textContent (sin HTML de usuarios).
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { tipoAviso, puedeAtender, estadosPermitidos, type TipoAviso } from './avisos';
+import { estadoEquipo, type Sistema } from './equipo-conexion';
 
 type Fila = Record<string, any>;
 type Kid = Node | string | number | null | undefined | false | Kid[];
@@ -2500,7 +2501,10 @@ let pendInicio = 0;
 const vInicio: Vista = {
   id: 'inicio', mod: 'mes', titulo: 'Inicio', grupo: 'Mi día', roles: [...ROLES],
   montar(c) {
+    const verEquipo = pleno || esMekvra() || ['Administrador', 'Jefe de planta', 'Supervisor'].includes(rolVista);
+    if (verEquipo) conectarGemelo();
     c.append(h('div', { class: 'inicio' },
+      verEquipo ? h('section', { class: 'm-card in-equipo' }, h('div', { class: 'in-equipo-cab' }, h('h3', { class: 'card-t' }, 'Gemelo digital · conexión del equipo')), panelEquipo(true)) : null,
       h('div', { class: 'in-cards', 'data-in-cards': '' }),
       h('div', { class: 'in-medio' },
         h('section', { class: 'm-card in-foco', 'data-in-foco': '' }),
@@ -2553,7 +2557,7 @@ async function conectarGemelo() {
     const mqtt = mod.default ?? mod;
     const cli = mqtt.connect(BROKER_GEMELO, { clean: true, connectTimeout: 8000, reconnectPeriod: 5000, keepalive: 60, clientId: `mekvra-portal-${Math.random().toString(16).slice(2, 10)}` });
     GM.cli = cli;
-    cli.on('connect', () => { GM.estado = 'conectado'; GM.err = ''; cli.subscribe(['MEVKRA/NX/#', 'MEVKRA/ABB/#', 'APM_ROBOT/#', 'MEVKRA/TRONCO/#', 'MEVKRA/YOGUR/#'], { qos: 0 }); pedirGemelo(); });
+    cli.on('connect', () => { GM.estado = 'conectado'; GM.err = ''; cli.subscribe(['MEVKRA/NX/#', 'MEVKRA/ABB/#', 'APM_ROBOT/#', 'MEVKRA/TRONCO/#', 'MEVKRA/YOGUR/#', 'MEVKRA/SCADA/#'], { qos: 0 }); pedirGemelo(); });
     cli.on('reconnect', () => { GM.estado = 'reconectando'; pedirGemelo(); });
     cli.on('offline', () => { GM.estado = 'sin conexión'; pedirGemelo(); });
     cli.on('error', (e: Error) => { GM.err = e.message; pedirGemelo(); });
@@ -2950,10 +2954,41 @@ function cajaDelLote(l: Fila, o: Fila | undefined, r: Fila | undefined) {
       ficha));
 }
 
+
+// ---------- Conexión del equipo: verde si llegan datos en vivo del computador de cada compañero (regla en equipo-conexion.ts)
+const BASE_WEB = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const FOTO_EQUIPO: Record<string, string> = { pablo: 'pablo.webp', david: 'david.webp', daniel: 'daniel.webp' };
+const LUZ_TXT: Record<string, string> = { ok: 'Conectado', espera: 'Sin latido', off: 'Desconectado' };
+function panelEquipo(compacto = false) {
+  const el = h('div', { class: `eq-con${compacto ? ' compacto' : ''}`, 'aria-live': 'polite' });
+  let primera = true;
+  const ficha = (x: Sistema) => h(compacto ? 'a' : 'div', { class: `eq-p ${x.luz}`, ...(compacto ? { href: '#gemelo' } : {}), title: `${x.persona} · ${x.sistema}: ${x.detalle}` },
+    h('span', { class: 'eq-foto' }, FOTO_EQUIPO[x.id] ? h('img', { src: `${BASE_WEB}equipo/${FOTO_EQUIPO[x.id]}`, alt: '', width: 44, height: 44 }) : h('b', {}, x.persona[0]), h('i', { class: 'eq-luz' })),
+    h('span', { class: 'eq-t' }, h('b', {}, x.persona), h('small', {}, x.sistema)),
+    compacto ? null : h('span', { class: 'eq-e' }, h('b', {}, x.estado || LUZ_TXT[x.luz]), h('small', {}, x.detalle)));
+  const pintar = () => {
+    if (!primera && !el.isConnected) return;
+    primera = false;
+    const brokerOk = GM.estado === 'conectado';
+    const ss = estadoEquipo(GM.v, Date.now(), brokerOk);
+    const n = ss.filter((x) => x.luz === 'ok').length;
+    el.replaceChildren(
+      h('div', { class: 'eq-cab' },
+        h('span', { class: `eq-broker ${brokerOk ? 'ok' : 'off'}` }, h('i', {}), brokerOk ? 'Broker MQTT conectado' : `Broker MQTT: ${GM.estado}`),
+        h('span', { class: 'eq-resumen' }, `${n} de ${ss.length} conectados`),
+        compacto ? h('a', { class: 'eq-ir', href: '#gemelo' }, 'Ver el gemelo →') : null),
+      h('div', { class: 'eq-lista' }, ss.map(ficha)));
+    setTimeout(pintar, 1000);
+  };
+  setTimeout(pintar, 0);
+  return el;
+}
+
 const vGemelo: Vista = {
   id: 'gemelo', mod: 'mes', titulo: 'Gemelo digital en vivo', grupo: 'Piso de planta', roles: ['Operario', 'Supervisor', 'Jefe de planta', 'Mantenimiento', 'Calidad'],
   montar(c) {
     c.append(h('div', { class: 'bento gemelo' },
+      h('section', { class: 'm-card b-12 eq-card' }, gmCab('Conexión del equipo', 'Verde: llegan datos en vivo del computador de cada uno en los últimos 20 s · rojo: no llega nada · solo cuentan mensajes en vivo, no los guardados'), panelEquipo()),
       h('div', { class: 'b-12', 'data-gm-estado': '' }),
       h('section', { class: 'm-card b-12 bc-card' }, gmCab('Salida de la línea de vasos', 'Espejo de la escena de NX: cajas de U311 por la banda BC311 hasta la toma del robot IRB 660 · cada caja lleva el lote que registra el MES'), bandaCajas()),
       h('section', { class: 'm-card b-12 ga-card' }, gmCab('Línea de yogurts en vivo', 'NX + PLC (Pablo) · SCADA (Daniel) · robot ABB (Pinzón): las bandas se mueven a su velocidad real y cada máquina se enciende cuando el PLC la activa'), gaLinea()),
@@ -3328,7 +3363,7 @@ function irA(id: string) {
   const v = vs.find((x) => x.id === id) ?? vs.find((x) => x.id === (esMekvra() && rolVista === miRol ? 'consola' : INICIO[rolVista] ?? 'planta')) ?? vs[0];
   if (!v) return;
   if (!enModulo(v, modulo)) modulo = v.mod;
-  if (v.id !== 'gemelo') cerrarGemelo();
+  if (!['gemelo', 'inicio'].includes(v.id)) cerrarGemelo();
   vista = v;
   pintarMenu();
   sincronizarAvisos();
