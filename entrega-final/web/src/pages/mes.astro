@@ -1937,4 +1937,24 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .eq-proc.parado { color: #b8860b; background: color-mix(in srgb, #d9a441 15%, transparent); }
   .eq-proc.alerta { color: var(--est-falla); background: color-mix(in srgb, var(--est-falla) 13%, transparent); }
   .eq-foto { grid-row: span 3; }
+  /* Órdenes del SCADA */
+  .od { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; }
+  .od-t { display: block; margin-bottom: 8px; font-size: 10.5px; color: var(--granite); }
+  .od-feed ol { list-style: none; margin: 0; padding: 0; display: grid; }
+  .od-feed li { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--cream-08); }
+  .od-feed li.nueva { animation: od-entra 600ms cubic-bezier(.16,1,.3,1); background: linear-gradient(90deg, color-mix(in srgb, var(--viz-pos) 10%, transparent), transparent 70%); }
+  @keyframes od-entra { from { opacity: 0; transform: translateY(-6px); } }
+  .od-h { font-size: 11px; color: var(--granite); }
+  .od-n { display: grid; min-width: 0; }
+  .od-n b { font-size: 13px; font-weight: 500; }
+  .od-n code { font-family: var(--mono); font-size: 10.5px; color: var(--granite); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .od-v { font-family: var(--mono); font-size: 12.5px; color: var(--cream); white-space: nowrap; }
+  .od-conf { padding: 2px 8px; border-radius: 99px; font-size: 10.5px; white-space: nowrap; background: var(--cream-08); color: var(--granite); }
+  .od-conf.ok { color: var(--viz-pos); background: color-mix(in srgb, var(--viz-pos) 13%, transparent); }
+  .od-conf.es { color: #b8860b; background: color-mix(in srgb, #d9a441 15%, transparent); }
+  .od-mandos ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+  .od-mandos li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--cream-08); font-size: 12px; color: var(--granite); }
+  .od-mandos li.usado { color: var(--cream-70); }
+  .od-mandos li b { font-weight: 400; color: var(--cream); font-size: 11.5px; }
+  @media (max-width: 980px) { .od { grid-template-columns: 1fr; } .od-feed li { grid-template-columns: 64px minmax(0, 1fr) auto; } .od-conf { grid-column: 2 / -1; justify-self: start; } }
 </style>

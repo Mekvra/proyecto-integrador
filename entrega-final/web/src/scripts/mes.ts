@@ -2545,6 +2545,43 @@ const GM_EJES = ['Disco_Grados', 'Cabezal_Llenado_Posicion', 'Cabezal_Tapas_Posi
 const GM_ROBOT: [string, number, number][] = [['Robot_J1_NX', -180, 180], ['Robot_J2_NX', -42, 85], ['Robot_J3_NX', -20, 120], ['Robot_J6_NX', -300, 300]];
 const GM_PROC = new Map<string, { d: Record<string, any>; t: number; r: boolean; hist: Record<string, number[]> }>();
 const GM = { cli: null as any, estado: 'desconectado', err: '', v: new Map<string, { v: string; t: number; r: boolean }>(), log: [] as { t: number; k: string; v: string; r: boolean }[], n: 0, t0: 0, filtro: '', pintarT: 0 };
+
+// Órdenes que manda el SCADA de Daniel (sección «MANDO» del Node-RED de Pablo): tópico, nombre, tipo y el tag del PLC que confirma.
+const SCADA_MANDOS: [string, string, 'pulso' | 'num' | 'puerta' | 'paro' | 'linea', string][] = [
+  ['Boton_Arranque', 'Arranque', 'pulso', 'Produciendo'], ['Boton_Paro', 'Paro', 'pulso', 'Produciendo'], ['Boton_Reposo', 'Reposo', 'pulso', ''],
+  ['Receta_Cajas_Hora', 'Receta (cajas/h)', 'num', 'Receta_Activa'],
+  ['Banda_Llenadora_Velocidad_Consigna', 'Velocidad banda llenadora', 'num', 'Banda_Llenadora_Velocidad'],
+  ['Banda_Indice_Velocidad_Consigna', 'Velocidad banda índice', 'num', 'Banda_Indice_Velocidad'],
+  ['Banda_BC311_Velocidad_Consigna', 'Velocidad BC311', 'num', 'Banda_BC311_Velocidad'],
+  ['Banda_BC312_Velocidad_Consigna', 'Velocidad BC312', 'num', 'Banda_BC312_Velocidad'],
+  ['Banda_BC313_Velocidad_Consigna', 'Velocidad BC313', 'num', 'Banda_BC313_Velocidad'],
+  ['Banda_Producto_U312_Velocidad_Consigna', 'Velocidad banda botellas', 'num', 'Banda_Producto_U312_Velocidad'],
+  ['Banda_Producto_U313_Velocidad_Consigna', 'Velocidad banda potes', 'num', 'Banda_Producto_U313_Velocidad'],
+  ['Puerta_Llenadora_Cerrada_Consigna', 'Guarda llenadora', 'puerta', 'Puerta_Llenadora_Cerrada'],
+  ['Puerta_Encajonadora_Cerrada_Consigna', 'Guarda encajonadora', 'puerta', 'Puerta_Encajonadora_Cerrada'],
+  ['Puerta_Cerradoras_Cerrada_Consigna', 'Guarda cerradoras', 'puerta', 'Puerta_Cerradoras_Cerrada'],
+  ['Paro_Emergencia_Consigna', 'Paro de emergencia', 'paro', 'Paro_Emergencia'],
+  ['Linea_U311_Elegida', 'Línea U311 (vasos)', 'linea', ''], ['Linea_U312_Elegida', 'Línea U312 (botellas)', 'linea', ''], ['Linea_U313_Elegida', 'Línea U313 (potes)', 'linea', ''],
+];
+const ORDEN_DE = new Map(SCADA_MANDOS.map((x) => [`MEVKRA/NX/${x[0]}`, x]));
+const GM_ORDENES: { t: number; k: string; v: string }[] = [];
+const esOrdenScada = (k: string) => ORDEN_DE.has(k) || k === 'MEVKRA/ABB/Comando' || (k.startsWith('MEVKRA/SCADA/') && !/\/(Latido|Estado)$/.test(k));
+function ordenTexto(k: string, v: string) {
+  const x = ORDEN_DE.get(k);
+  const si = v === '1' || v === 'true';
+  if (!x) return v;
+  return x[2] === 'pulso' ? (si ? 'oprimido' : 'soltado') : x[2] === 'puerta' ? (si ? 'cerrar' : 'abrir') : x[2] === 'paro' ? (si ? 'activar' : 'liberar') : x[2] === 'linea' ? (si ? 'elegida' : 'no elegida') : `${miles(Number(v))}${/Velocidad/.test(x[0]) ? ' mm/s' : ''}`;
+}
+function ordenConfirma(k: string, v: string): boolean | null {
+  const x = ORDEN_DE.get(k);
+  if (!x || !x[3]) return null;
+  const real = gmV(x[3])?.v;
+  if (real == null) return null;
+  if (x[2] === 'num') return Number(real) === Number(v);
+  if (x[0] === 'Boton_Arranque') return gmB('Produciendo');
+  if (x[0] === 'Boton_Paro') return !gmB('Produciendo');
+  return (real === '1' || real === 'true') === (v === '1' || v === 'true');
+}
 const GM_CAMBIO = new Map<string, number>(); // cuándo cambió por última vez cada tópico (en vivo)
 const gmNombre = (t: string) => t.replace(/^Sensor_|^Banda_/, '').replace(/_/g, ' ');
 const gmV = (tag: string) => GM.v.get(`MEVKRA/NX/${tag}`);
@@ -2565,6 +2602,7 @@ async function conectarGemelo() {
     cli.on('message', (k: string, buf: Uint8Array, pk: any) => {
       const v = new TextDecoder().decode(buf), t = Date.now(), r = Boolean(pk?.retain);
       if (!r && GM.v.get(k)?.v !== v) GM_CAMBIO.set(k, t);
+      if (!r && esOrdenScada(k)) { GM_ORDENES.unshift({ t, k, v }); if (GM_ORDENES.length > 40) GM_ORDENES.length = 40; }
       GM.v.set(k, { v, t, r });
       if (/^MEVKRA\/(TRONCO|YOGUR)\//.test(k)) {
         try {
@@ -3007,6 +3045,7 @@ const vGemelo: Vista = {
   montar(c) {
     c.append(h('div', { class: 'bento gemelo' },
       h('section', { class: 'm-card b-12 eq-card' }, gmCab('Conexión del equipo', 'Verde: llegan datos en vivo del computador de cada uno en los últimos 20 s · rojo: no llega nada · solo cuentan mensajes en vivo, no los guardados'), panelEquipo()),
+      h('section', { class: 'm-card b-12' }, gmCab('Órdenes del SCADA', 'Cada orden que manda Daniel, con su tópico MQTT y si el PLC de Pablo ya la aplicó'), h('div', { 'data-gm-ordenes': '' })),
       h('div', { class: 'b-12', 'data-gm-estado': '' }),
       h('section', { class: 'm-card b-12 bc-card' }, gmCab('Salida de la línea de vasos', 'Espejo de la escena de NX: cajas de U311 por la banda BC311 hasta la toma del robot IRB 660 · cada caja lleva el lote que registra el MES'), bandaCajas()),
       h('section', { class: 'm-card b-12 ga-card' }, gmCab('Línea de yogurts en vivo', 'NX + PLC (Pablo) · SCADA (Daniel) · robot ABB (Pinzón): las bandas se mueven a su velocidad real y cada máquina se enciende cuando el PLC la activa'), gaLinea()),
@@ -3104,6 +3143,19 @@ const vGemelo: Vista = {
     const luces = (tags: string[]) => h('ul', { class: 'gm-luces' }, tags.map((t) => h('li', { class: gmB(t) ? 'on' : gmV(t) ? '' : 'nd', title: `MEVKRA/NX/${t} = ${gmV(t)?.v ?? 'sin dato'}` }, h('i', {}), gmNombre(t))));
     q('[data-gm-sen]')!.replaceChildren(luces(GM_SENSORES));
     q('[data-gm-act]')!.replaceChildren(luces(GM_ACTUADORES), h('ul', { class: 'gm-pasos' }, GM_PASOS.map((t) => h('li', {}, h('span', {}, t.replace('Paso_', '').replace(/_/g, ' ')), h('b', { class: 'mono' }, String(gmN(t) ?? '—'))))));
+    // órdenes del SCADA
+    const conf = (k: string, v: string) => { const c2 = ordenConfirma(k, v); return c2 == null ? h('span', { class: 'od-conf nd' }, 'sin confirmación') : c2 ? h('span', { class: 'od-conf ok' }, 'aplicada en el PLC') : h('span', { class: 'od-conf es' }, 'esperando al PLC'); };
+    q('[data-gm-ordenes]')!.replaceChildren(h('div', { class: 'od' },
+      h('div', { class: 'od-feed' }, h('span', { class: 'mono od-t' }, 'Últimas órdenes'),
+        GM_ORDENES.length ? h('ol', {}, GM_ORDENES.slice(0, 12).map((o, i) => h('li', { class: i === 0 && ahora - o.t < 4000 ? 'nueva' : '' },
+          h('span', { class: 'mono od-h' }, hora(o.t)),
+          h('span', { class: 'od-n' }, h('b', {}, ORDEN_DE.get(o.k)?.[1] ?? o.k.split('/').pop()), h('code', {}, o.k)),
+          h('span', { class: 'od-v' }, ordenTexto(o.k, o.v)), conf(o.k, o.v)))) : vacio('Aún no llega ninguna orden en esta sesión. Cualquier botón, receta, velocidad, guarda o línea que Daniel cambie en el SCADA aparece aquí al instante.')),
+      h('div', { class: 'od-mandos' }, h('span', { class: 'mono od-t' }, 'Mandos del SCADA · último valor'),
+        h('ul', {}, SCADA_MANDOS.map(([tag, nombre]) => {
+          const k = `MEVKRA/NX/${tag}`, ult = GM_ORDENES.find((o) => o.k === k);
+          return h('li', { class: ult ? 'usado' : '', title: k }, h('span', {}, nombre), h('b', { class: 'mono' }, ult ? ordenTexto(k, ult.v) : '—'));
+        })))));
     // robot
     q('[data-gm-rob]')!.replaceChildren(h('ul', { class: 'gm-ejes' }, GM_ROBOT.map(([t, mn, mx]) => {
       const v = gmN(t);
