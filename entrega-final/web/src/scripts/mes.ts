@@ -2545,6 +2545,7 @@ const GM_EJES = ['Disco_Grados', 'Cabezal_Llenado_Posicion', 'Cabezal_Tapas_Posi
 const GM_ROBOT: [string, number, number][] = [['Robot_J1_NX', -180, 180], ['Robot_J2_NX', -42, 85], ['Robot_J3_NX', -20, 120], ['Robot_J6_NX', -300, 300]];
 const GM_PROC = new Map<string, { d: Record<string, any>; t: number; r: boolean; hist: Record<string, number[]> }>();
 const GM = { cli: null as any, estado: 'desconectado', err: '', v: new Map<string, { v: string; t: number; r: boolean }>(), log: [] as { t: number; k: string; v: string; r: boolean }[], n: 0, t0: 0, filtro: '', pintarT: 0 };
+const GM_CAMBIO = new Map<string, number>(); // cuándo cambió por última vez cada tópico (en vivo)
 const gmNombre = (t: string) => t.replace(/^Sensor_|^Banda_/, '').replace(/_/g, ' ');
 const gmV = (tag: string) => GM.v.get(`MEVKRA/NX/${tag}`);
 const gmB = (tag: string) => { const x = gmV(tag)?.v; return x === '1' || x === 'true'; };
@@ -2563,6 +2564,7 @@ async function conectarGemelo() {
     cli.on('error', (e: Error) => { GM.err = e.message; pedirGemelo(); });
     cli.on('message', (k: string, buf: Uint8Array, pk: any) => {
       const v = new TextDecoder().decode(buf), t = Date.now(), r = Boolean(pk?.retain);
+      if (!r && GM.v.get(k)?.v !== v) GM_CAMBIO.set(k, t);
       GM.v.set(k, { v, t, r });
       if (/^MEVKRA\/(TRONCO|YOGUR)\//.test(k)) {
         try {
@@ -2973,19 +2975,20 @@ function cajaDelLote(l: Fila, o: Fila | undefined, r: Fila | undefined) {
 // ---------- Conexión del equipo: verde si llegan datos en vivo del computador de cada compañero (regla en equipo-conexion.ts)
 const BASE_WEB = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const FOTO_EQUIPO: Record<string, string> = { pablo: 'pablo.webp', david: 'david.webp', daniel: 'daniel.webp', luis: 'luis.webp' };
-const LUZ_TXT: Record<string, string> = { ok: 'Conectado', espera: 'Sin latido', off: 'Desconectado' };
+const LUZ_TXT: Record<string, string> = { ok: 'En línea', espera: 'Sin latido', off: 'Desconectado' };
 function panelEquipo(compacto = false) {
   const el = h('div', { class: `eq-con${compacto ? ' compacto' : ''}`, 'aria-live': 'polite' });
   let primera = true;
   const ficha = (x: Sistema) => h(compacto ? 'a' : 'div', { class: `eq-p ${x.luz}`, ...(compacto ? { href: '#gemelo' } : {}), title: `${x.persona} · ${x.sistema}: ${x.detalle}` },
     h('span', { class: 'eq-foto' }, FOTO_EQUIPO[x.id] ? h('img', { src: `${BASE_WEB}equipo/${FOTO_EQUIPO[x.id]}`, alt: '', width: 44, height: 44 }) : h('b', {}, x.persona[0]), h('i', { class: 'eq-luz' })),
     h('span', { class: 'eq-t' }, h('b', {}, x.persona), h('small', {}, x.sistema)),
+    h('span', { class: `eq-proc ${x.proceso.p}` }, h('i', {}), x.luz === 'off' ? 'Fuera de línea' : x.proceso.texto),
     compacto ? null : h('span', { class: 'eq-e' }, h('b', {}, x.estado || LUZ_TXT[x.luz]), h('small', {}, x.detalle)));
   const pintar = () => {
     if (!primera && !el.isConnected) return;
     primera = false;
     const brokerOk = GM.estado === 'conectado';
-    const ss = estadoEquipo(GM.v, Date.now(), brokerOk);
+    const ss = estadoEquipo(GM.v, Date.now(), brokerOk, GM_CAMBIO);
     const n = ss.filter((x) => x.luz === 'ok').length;
     el.replaceChildren(
       h('div', { class: 'eq-cab' },
@@ -3043,7 +3046,7 @@ const vGemelo: Vista = {
       // el gateway publica Estado_PLC cada 5 s: si el último tiene más de un minuto, el portátil 1 está apagado y lo que se ve es el valor retenido
       (() => { const viejo = !plc.t || ahora - Number(plc.t) > 60000; return est('PLC de la línea', !plc.estado ? 'Sin dato' : viejo ? 'Sin señal' : plcOn ? 'En línea' : plc.estado, plc.t ? (viejo ? `último aviso hace ${dur(ahora - Number(plc.t))} (${plcOn ? 'en línea' : plc.estado})` : 'aviso cada 5 s') : 'Estado_PLC', !plc.estado ? null : viejo ? false : plcOn); })(),
       est('Línea de yogurts', gmV('Produciendo') ? (gmB('Produciendo') ? 'Produciendo' : 'Detenida') : 'Sin dato', `receta ${gmN('Receta_Activa') ?? '—'} cajas/h`, gmV('Produciendo') ? gmB('Produciendo') : null),
-      (() => { const dv = estadoEquipo(GM.v, ahora, brokerOk)[1]; return dv.luz === 'ok' ? est('Robot ABB', 'RobotStudio en vivo', dv.detalle, true) : est('Robot ABB', abb, gmV('Robot_Enlace_ABB') ? (gmB('Robot_Enlace_ABB') ? 'RobotStudio enviando ángulos' : 'sin ángulos hace más de 3 s') : 'MEVKRA/ABB/Estado', gmV('Robot_Enlace_ABB') ? gmB('Robot_Enlace_ABB') : null); })(),
+      (() => { const dv = estadoEquipo(GM.v, ahora, brokerOk, GM_CAMBIO)[1]; return dv.luz === 'ok' ? est('Robot ABB', 'RobotStudio en vivo', dv.detalle, true) : est('Robot ABB', abb, gmV('Robot_Enlace_ABB') ? (gmB('Robot_Enlace_ABB') ? 'RobotStudio enviando ángulos' : 'sin ángulos hace más de 3 s') : 'MEVKRA/ABB/Estado', gmV('Robot_Enlace_ABB') ? gmB('Robot_Enlace_ABB') : null); })(),
       est('Datos recibidos', miles(GM.v.size), ultimo ? `último cambio hace ${dur(ahora - ultimo)}` : GM.v.size ? 'solo valores retenidos' : 'esperando datos', GM.v.size ? true : null)));
     const [trEst, trCuerpo] = gmProceso('MEVKRA/TRONCO/variables', 1, 'Todavía no llega nada. El modelo Tronco_comun_U122.slx debe publicar un JSON cada 1 s en MEVKRA/TRONCO/variables.', (d, hi) =>
       h('div', {}, h('ul', { class: 'gm-proc' }, GM_TRONCO.map(([k, t, u, lim]) => {

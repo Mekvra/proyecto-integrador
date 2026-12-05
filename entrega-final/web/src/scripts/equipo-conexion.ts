@@ -2,7 +2,9 @@
 // Lógica pura para poder probarla: scripts/equipo-conexion.prueba.ts
 export interface Msg { v: string; t: number; r: boolean }
 export type Luz = 'ok' | 'espera' | 'off';
-export interface Sistema { id: string; persona: string; sistema: string; luz: Luz; estado: string; detalle: string; ultimo: number | null }
+export interface Proceso { p: 'marcha' | 'parado' | 'alerta' | 'nd'; texto: string }
+export interface Sistema { id: string; persona: string; sistema: string; luz: Luz; estado: string; detalle: string; ultimo: number | null; proceso: Proceso }
+const FASES = ['llenado', 'incubación', 'corte y enfriamiento', 'listo para pulmón'];
 
 export const VIVO_MS = 20000; // Node-RED publica Estado_PLC cada 5 s; 20 s sin nada vivo = desconectado
 const COMANDO = /\/(Boton_[^/]*|[^/]*_Consigna|Receta_Cajas_Hora|Linea_U31\d_Elegida|Comando)$/;
@@ -14,14 +16,16 @@ function ultimoVivo(m: Map<string, Msg>, prefijos: string[], filtro: (k: string)
 }
 const hace = (ms: number) => (ms < 60000 ? `${Math.max(0, Math.round(ms / 1000))} s` : ms < 3600000 ? `${Math.round(ms / 60000)} min` : `${Math.round(ms / 3600000)} h`);
 
-export function estadoEquipo(m: Map<string, Msg>, ahora: number, brokerOk: boolean): Sistema[] {
-  const base: Omit<Sistema, 'luz' | 'estado' | 'detalle' | 'ultimo'>[] = [
+// cambios: cuándo cambió por última vez el valor de cada tópico (para saber si el robot se está moviendo)
+export function estadoEquipo(m: Map<string, Msg>, ahora: number, brokerOk: boolean, cambios: Map<string, number> = new Map()): Sistema[] {
+  const base: Omit<Sistema, 'luz' | 'estado' | 'detalle' | 'ultimo' | 'proceso'>[] = [
     { id: 'pablo', persona: 'Pablo', sistema: 'NX MCD + PLC' },
     { id: 'david', persona: 'David', sistema: 'Robot ABB · RobotStudio' },
     { id: 'daniel', persona: 'Daniel', sistema: 'SCADA · Node-RED' },
     { id: 'luis', persona: 'Luis', sistema: 'Simulink · tronco y yogurt' },
   ];
-  if (!brokerOk) return base.map((b) => ({ ...b, luz: 'off', estado: 'Sin broker', detalle: 'El portal no está conectado al broker MQTT', ultimo: null }));
+  const ND: Proceso = { p: 'nd', texto: '—' };
+  if (!brokerOk) return base.map((b) => ({ ...b, luz: 'off', estado: 'Sin broker', detalle: 'El portal no está conectado al broker MQTT', ultimo: null, proceso: ND }));
   const fresco = (t: number | null, ms = VIVO_MS) => t != null && ahora - t < ms;
   const out: Sistema[] = [];
 
@@ -30,7 +34,7 @@ export function estadoEquipo(m: Map<string, Msg>, ahora: number, brokerOk: boole
   const tNX = Math.max(ultimoVivo(m, ['MEVKRA/NX/'], (k) => !COMANDO.test(k)) ?? 0, ultimoVivo(m, ['APM_ROBOT/DI_']) ?? 0) || null;
   const plcRet = m.get('MEVKRA/NX/Estado_PLC');
   out.push({ ...base[0], ultimo: tNX,
-    ...(fresco(tNX) ? { luz: 'ok', estado: 'Conectado', detalle: `datos del PLC hace ${hace(ahora - tNX!)}` }
+    ...(fresco(tNX) ? { luz: 'ok', estado: 'En línea', detalle: `datos del PLC hace ${hace(ahora - tNX!)}` }
       : { luz: 'off', estado: 'Desconectado', detalle: tNX ? `último dato hace ${hace(ahora - tNX)}` : plcRet ? 'solo valores guardados de la última sesión' : 'sin datos' }) } as Sistema);
 
   // David: ángulos o estado del robot en vivo, o el PLC confirma que le llegan los ángulos de RobotStudio
@@ -38,15 +42,15 @@ export function estadoEquipo(m: Map<string, Msg>, ahora: number, brokerOk: boole
   const enlace = m.get('MEVKRA/NX/Robot_Enlace_ABB');
   const enlaceOk = !!enlace && !enlace.r && fresco(enlace.t) && (enlace.v === '1' || enlace.v === 'true');
   out.push({ ...base[1], ultimo: tRob,
-    ...(fresco(tRob) ? { luz: 'ok', estado: 'Conectado', detalle: `robot hace ${hace(ahora - tRob!)}` }
-      : enlaceOk ? { luz: 'ok', estado: 'Conectado', detalle: 'el PLC recibe los ángulos de RobotStudio' }
+    ...(fresco(tRob) ? { luz: 'ok', estado: 'En línea', detalle: `robot hace ${hace(ahora - tRob!)}` }
+      : enlaceOk ? { luz: 'ok', estado: 'En línea', detalle: 'el PLC recibe los ángulos de RobotStudio' }
         : { luz: 'off', estado: 'Desconectado', detalle: tRob ? `último dato hace ${hace(ahora - tRob)}` : 'sin datos de RobotStudio' }) } as Sistema);
 
   // Daniel: latido del SCADA en MEVKRA/SCADA/#; si no hay latido pero mandó órdenes hace poco, queda en ámbar
   const tSc = ultimoVivo(m, ['MEVKRA/SCADA/']);
   const tCmd = ultimoVivo(m, ['MEVKRA/NX/'], (k) => COMANDO.test(k));
   out.push({ ...base[2], ultimo: tSc ?? tCmd,
-    ...(fresco(tSc) ? { luz: 'ok', estado: 'Conectado', detalle: `latido hace ${hace(ahora - tSc!)}` }
+    ...(fresco(tSc) ? { luz: 'ok', estado: 'En línea', detalle: `latido hace ${hace(ahora - tSc!)}` }
       : fresco(tCmd, 10 * 60000) ? { luz: 'espera', estado: 'Sin latido', detalle: `última orden hace ${hace(ahora - tCmd!)}` }
         : { luz: 'off', estado: 'Desconectado', detalle: tSc ? `último latido hace ${hace(ahora - tSc)}` : 'sin latido del SCADA' }) } as Sistema);
 
@@ -55,7 +59,26 @@ export function estadoEquipo(m: Map<string, Msg>, ahora: number, brokerOk: boole
   const ok = fresco(tTr) || fresco(tYo, 40000);
   const ult = Math.max(tTr ?? 0, tYo ?? 0) || null;
   out.push({ ...base[3], ultimo: ult,
-    ...(ok ? { luz: 'ok', estado: 'Conectado', detalle: [fresco(tTr) ? 'tronco' : '', fresco(tYo, 40000) ? 'yogurt' : ''].filter(Boolean).join(' y ') + ' en vivo' }
+    ...(ok ? { luz: 'ok', estado: 'En línea', detalle: [fresco(tTr) ? 'tronco' : '', fresco(tYo, 40000) ? 'yogurt' : ''].filter(Boolean).join(' y ') + ' en vivo' }
       : { luz: 'off', estado: 'Desconectado', detalle: ult ? `último dato hace ${hace(ahora - ult)}` : 'sin datos de Simulink' }) } as Sistema);
+
+  // estado del proceso de cada uno (solo si está en línea)
+  const si = (k: string) => { const x = m.get(k)?.v; return x === '1' || x === 'true'; };
+  const lineaViva = out[0].luz === 'ok';
+  const linea = (): Proceso => si('MEVKRA/NX/Paro_Emergencia') ? { p: 'alerta', texto: 'Paro de emergencia' }
+    : si('MEVKRA/NX/Produciendo') ? { p: 'marcha', texto: `En proceso${m.get('MEVKRA/NX/Receta_Activa')?.v && m.get('MEVKRA/NX/Receta_Activa')!.v !== '0' ? ` · ${m.get('MEVKRA/NX/Receta_Activa')!.v} cajas/h` : ''}` }
+      : { p: 'parado', texto: 'Detenido' };
+  out[0].proceso = lineaViva ? linea() : ND;
+  const mov = Math.max(0, ...['J1', 'J2', 'J3', 'J4', 'Gripper'].map((j) => cambios.get(`APM_ROBOT/${j}`) ?? 0));
+  out[1].proceso = out[1].luz !== 'ok' ? ND : si('APM_ROBOT/Emergencia') ? { p: 'alerta', texto: 'Emergencia del robot' }
+    : ahora - mov < 3000 ? { p: 'marcha', texto: 'En movimiento' } : { p: 'parado', texto: 'Quieto' };
+  out[2].proceso = out[2].luz === 'off' ? ND : lineaViva ? { ...linea(), texto: `Línea ${linea().p === 'marcha' ? 'en proceso' : linea().p === 'alerta' ? 'en paro de emergencia' : 'detenida'}` } : { p: 'nd', texto: 'Sin datos de la línea' };
+  if (out[3].luz !== 'ok') out[3].proceso = ND;
+  else {
+    let fase = 0, desvio = false;
+    try { fase = Number(JSON.parse(m.get('MEVKRA/YOGUR/variables')?.v ?? '{}').fase) || 0; } catch { /* sin JSON */ }
+    try { desvio = Number(JSON.parse(m.get('MEVKRA/TRONCO/variables')?.v ?? '{}').FDV_1212) === 1; } catch { /* sin JSON */ }
+    out[3].proceso = desvio ? { p: 'alerta', texto: 'Desviando leche · PCC-2' } : { p: 'marcha', texto: fase ? `En proceso · ${FASES[fase - 1] ?? `fase ${fase}`}` : 'En proceso' };
+  }
   return out;
 }

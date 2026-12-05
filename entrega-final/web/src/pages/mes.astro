@@ -1928,4 +1928,13 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .bc-est-caja { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 92px; height: 74px; margin-top: 4px; }
   .bc-est-caja .bc-caja { position: absolute; left: 0; top: 0; margin: 0; opacity: 0.92; }
   .bc.espera .bc-est { opacity: 0.35; }
+  /* estado del proceso de cada compañero */
+  .eq-proc { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; padding: 3px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 500;
+    background: var(--cream-08); color: var(--granite); }
+  .eq-proc i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .eq-proc.marcha { color: var(--viz-pos); background: color-mix(in srgb, var(--viz-pos) 13%, transparent); }
+  .eq-proc.marcha i { animation: mes-latido 1.2s ease-in-out infinite; }
+  .eq-proc.parado { color: #b8860b; background: color-mix(in srgb, #d9a441 15%, transparent); }
+  .eq-proc.alerta { color: var(--est-falla); background: color-mix(in srgb, var(--est-falla) 13%, transparent); }
+  .eq-foto { grid-row: span 3; }
 </style>

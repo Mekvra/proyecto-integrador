@@ -43,6 +43,17 @@ console.log('\nEscenario 7 · todo el equipo conectado a la vez');
 espera('los cuatro en verde', luces(mapa([['MEVKRA/NX/Estado_PLC', '{}', 2000, false], ['APM_ROBOT/J2', '30', 300, false], ['MEVKRA/SCADA/Estado', '{}', 3000, false], ['MEVKRA/TRONCO/variables', '{}', 900, false]])),
   { pablo: 'ok', david: 'ok', daniel: 'ok', luis: 'ok' });
 
+console.log('\nEscenario 9 · en línea, pero ¿en proceso o detenido?');
+const proc = (m: Map<string, Msg>, c = new Map<string, number>()) => Object.fromEntries(estadoEquipo(m, T, true, c).map((x) => [x.id, x.proceso.texto]));
+espera('Pablo en línea con la línea parada: Detenido', proc(mapa([['MEVKRA/NX/Estado_PLC', '{}', 2000, false], ['MEVKRA/NX/Produciendo', 'false', 2000, false]])).pablo, 'Detenido');
+espera('Pablo produciendo a 1477 cajas/h', proc(mapa([['MEVKRA/NX/Estado_PLC', '{}', 2000, false], ['MEVKRA/NX/Produciendo', 'true', 2000, false], ['MEVKRA/NX/Receta_Activa', '1477', 2000, false]])).pablo, 'En proceso · 1477 cajas/h');
+espera('paro de emergencia', proc(mapa([['MEVKRA/NX/Estado_PLC', '{}', 2000, false], ['MEVKRA/NX/Produciendo', 'true', 2000, false], ['MEVKRA/NX/Paro_Emergencia', 'true', 2000, false]])).pablo, 'Paro de emergencia');
+espera('robot con ángulos que cambian: En movimiento', proc(mapa([['APM_ROBOT/J1', '10', 300, false]]), new Map([['APM_ROBOT/J1', T - 500]])).david, 'En movimiento');
+espera('robot que publica pero no cambia: Quieto', proc(mapa([['APM_ROBOT/J1', '10', 300, false]]), new Map([['APM_ROBOT/J1', T - 60000]])).david, 'Quieto');
+espera('Daniel ve la línea en proceso', proc(mapa([['MEVKRA/SCADA/Estado', '{}', 2000, false], ['MEVKRA/NX/Estado_PLC', '{}', 2000, false], ['MEVKRA/NX/Produciendo', 'true', 2000, false]])).daniel, 'Línea en proceso');
+espera('Luis en incubación', proc(mapa([['MEVKRA/YOGUR/variables', '{"fase":2}', 3000, false]])).luis, 'En proceso · incubación');
+espera('desconectado: sin estado de proceso', proc(mapa([])).pablo, '—');
+
 console.log('\nEscenario 8 · el portal pierde el broker');
 espera('todos en rojo aunque haya datos', luces(mapa([['MEVKRA/NX/Estado_PLC', '{}', 2000, false]]), false), { pablo: 'off', david: 'off', daniel: 'off', luis: 'off' });
 
