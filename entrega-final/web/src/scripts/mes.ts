@@ -1024,7 +1024,7 @@ const vLotes: Vista = {
     ], filas, (f) => [
       puede(DISPONEN) && f.estado !== 'Liberado' ? boton('Liberar', () => disponer(f, 'Liberado'), 'm-btn mini') : null,
       puede(DISPONEN) && f.estado !== 'Retenido' ? boton('Retener', () => disponer(f, 'Retenido'), 'm-btn mini sec') : null,
-      borrarPropio('lotes', f),
+      f.estado === 'En proceso' ? borrarPropio('lotes', f) : null,
     ], (f) => trazar(f), 150));
     if (trazaPendiente) {
       const l = D.lotes.find((x) => x.codigo === trazaPendiente);
