@@ -8,6 +8,12 @@ import { tipoAviso, puedeAtender, estadosPermitidos, type TipoAviso } from './av
 import { estadoEquipo, type Sistema } from './equipo-conexion';
 
 type Fila = Record<string, any>;
+// Ningún vacío se pinta como texto: append, prepend y replaceChildren ignoran null, undefined y false
+// (sin esto el navegador escribe «null» cuando una parte de la ventana no aplica al rol).
+for (const m of ['append', 'prepend', 'replaceChildren'] as const) {
+  const original = Element.prototype[m] as (...x: (Node | string)[]) => void;
+  (Element.prototype as any)[m] = function (this: Element, ...xs: unknown[]) { return original.apply(this, xs.filter((x) => x != null && x !== false) as (Node | string)[]); };
+}
 type Kid = Node | string | number | null | undefined | false | Kid[];
 
 // ---------------------------------------------------------------- utilidades
@@ -959,7 +965,7 @@ const vOrdenes: Vista = {
 const vLotes: Vista = {
   id: 'lotes', mod: 'mes', titulo: 'Lotes y trazabilidad', grupo: 'Producción', roles: ['Supervisor', 'Calidad', 'Jefe de planta', 'Gerencia', 'Comercial'],
   montar(c) {
-    if (miRol !== 'Gerencia') {
+    if (puede(['Supervisor', 'Calidad', 'Jefe de planta'])) {
       const f = h('form', { class: 'm-form' }) as HTMLFormElement;
       const linea = sel('linea', LINEAS), prod = sel('producto', PRODUCTOS.Yogurts), orden = sel('orden', []);
       const codigo = inp('codigo', { required: true, autocomplete: 'off' });
