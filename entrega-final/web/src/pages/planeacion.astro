@@ -10,10 +10,10 @@ import Gantt from '../components/Gantt.astro';
 const P = sitio.proyecto;
 const total = P.rubros.reduce((x, r) => x + (r[1] as number), 0);
 const principales = P.rubros.slice(0, 3).map(([t, v]) => ({ t: t as string, v: v as number }));
-const otros = { t: 'Diagnóstico, gestión, programación, soporte y contingencia', v: total - principales.reduce((x, r) => x + r.v, 0) };
+const otros = { t: 'Obras, acometidas, materiales, pólizas y viajes', v: total - principales.reduce((x, r) => x + r.v, 0) };
 const partes = [...principales, otros];
 const mil = (n: number) => n.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const por = (n: number) => `${((n / total) * 100).toLocaleString('es-CO', { maximumFractionDigits: 1 })} %`;
+const por = (n: number) => `${((n / total) * 100).toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 
 ---
 
@@ -48,13 +48,13 @@ const por = (n: number) => `${((n / total) * 100).toLocaleString('es-CO', { maxi
       <div class="plan-block inversion">
         <div class="plan-head">
           <h3>Inversión</h3>
-          <a class="ghost-link" href={`${sitio.repositorio}/blob/main/${P.costo_doc}`} target="_blank" rel="noopener">Cotización detallada <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="ghost-link" href={`${sitio.repositorio}/blob/main/${P.costo_doc}`} target="_blank" rel="noopener">Evaluación económica <span class="arrow" aria-hidden="true">→</span></a>
         </div>
         <div class="inv">
           <div class="inv-cifra">
-            <span class="mono">Antes de IVA · pesos colombianos</span>
-            <p class="inv-valor">$3.645,7<span> millones</span></p>
-            <p class="inv-nota">$4.338,4 millones con IVA · cotización del 10 de octubre de 2026</p>
+            <span class="mono">Con IVA · pesos colombianos</span>
+            <p class="inv-valor">$9.866,7<span> millones</span></p>
+            <p class="inv-nota">$8.364,6 millones antes de IVA · oferta llave en mano de diciembre de 2026</p>
           </div>
           <div class="inv-reparto">
             <div class="inv-barra" role="img" aria-label="Reparto de la inversión por rubro">
@@ -67,6 +67,10 @@ const por = (n: number) => `${((n / total) * 100).toLocaleString('es-CO', { maxi
             </ul>
           </div>
         </div>
+        <dl class="inv-ind">
+          {P.indicadores.map((x) => <div><dt>{x.t}</dt><dd>{x.v}{x.u && <span> {x.u}</span>}</dd></div>)}
+        </dl>
+        <p class="inv-fuente">Flujo de caja incremental a diez años, descontado al 12 % real; el volumen nuevo arranca al 60 % el primer año y al 85 % el segundo. El valor presente sigue siendo positivo con el precio de venta 10 % más bajo, la leche 10 % más cara, la inversión 25 % más alta o el volumen nuevo al 70 %.</p>
       </div>
     </section>
     <Siguiente actual="planeacion" />

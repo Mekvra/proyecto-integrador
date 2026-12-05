@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import Siguiente from '../components/Siguiente.astro';
 import sitio from '../data/sitio.json';
 import LineaViva from '../components/LineaViva.astro';
+import Planos from '../components/Planos.astro';
 
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const blob = `${sitio.repositorio}/blob/main`;
@@ -14,7 +15,6 @@ const galeria = [
   { img: 'planta-vsm.webp', titulo: 'VSM de la planta', nota: 'Un VSM por línea sobre el tronco común, con el uso de cada equipo simulado.', doc: 'primera-entrega/02_gestion-produccion/vsm/vsm_planta_3_lineas_clasico.pdf', tipo: 'VSM' },
   { img: 'planta-layout.webp', titulo: 'Distribución de la planta', nota: 'Plano de la nave de 110 × 60 m: muros, puertas, pasillos y 80 % de piso libre.', doc: 'primera-entrega/02_gestion-produccion/distribucion-planta/layout_planta_3_lineas_clasico.pdf', tipo: 'Layout' },
   { img: 'yogur-3d-manual.webp', titulo: 'Línea de yogurts con paletizado manual', nota: 'Escenario actual con las cifras de hoy de la guía del 1 de diciembre: 59.253 L/día de leche cruda, 8.920 cajas y 212 estibas al día. La llenadora de vasos U311 va al 83 % y dos personas estiban las cajas a mano.', doc: 'entrega-final/02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-hoy', tipo: 'Modelo 3D', ancho: true },
-  { img: 'yogur-vsm.webp', titulo: 'VSM de la línea de yogurts', nota: 'Lead time ≈ 35 h con 30 % de valor agregado. La llenadora de vasos marca el ritmo.', doc: 'primera-entrega/02_gestion-produccion/vsm/vsm_linea_yogures_clasico.pdf', tipo: 'VSM', ancho: true },
   { img: 'espagueti-actual.webp', titulo: 'Diagrama de espagueti de la línea de yogurts', nota: '≈ 21 km de recorridos al día y ≈ 11.600 cajas estibadas a mano. La ruta morada es la de la analista de calidad.', doc: 'primera-entrega/02_gestion-produccion/distribucion-planta/espagueti_linea_yogures_actual_clasico.pdf', tipo: 'Espagueti', ancho: true },
 ];
 const recetas = [
@@ -87,6 +87,7 @@ const recetas = [
           visor.addEventListener('click', (e) => { if (e.target === visor) visor.close(); });
         }
       </script>
+      <Planos />
       <div class="setup">
         <div class="section-head">
           <span class="mono">Tiempos de preparación</span>
@@ -116,7 +117,7 @@ const recetas = [
             <tr><td>Ocupación de los fermentadores</td><td class="mono">52 %</td><td class="mono">51 %</td></tr>
           </tbody>
         </table>
-        <p class="nota-fuente mono">El VSM y la simulación del escenario propuesto se publicarán en esta sección para comparar el antes y el después.</p>
+        <p class="nota-fuente mono">Simulación de doce semanas (72 días de producción) en Tecnomatix Plant Simulation, escenario actual. La simulación queda entre 1 y 2,5 % por debajo en volumen porque al cortar las doce semanas quedan lotes a medio hacer.</p>
       </div>
       <div class="docs">
         {

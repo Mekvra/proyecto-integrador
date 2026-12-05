@@ -18,14 +18,14 @@
       "fuente": "Simulación en Tecnomatix"
     },
     {
-      "valor": "50.000 L",
+      "valor": "44.119 L",
       "texto": "al día van a la línea de quesos: mozzarella, quesillo y doble crema",
-      "fuente": "Acta del 9 de octubre de 2026"
+      "fuente": "Estado actual de la planta · diciembre de 2026"
     },
     {
-      "valor": "43.000 L",
+      "valor": "47.186 L",
       "texto": "al día van a la línea de leche UHT: entera, descremada y chocolate",
-      "fuente": "Acta del 9 de octubre de 2026"
+      "fuente": "Estado actual de la planta · diciembre de 2026"
     }
   ],
   "tecnologias": [
@@ -47,41 +47,41 @@
     "alcance": "Automatizar la línea de yogurts de Lácteos Altos de Teusacá (fresa, natural y griego; 35 lotes de 10.000 L por semana) y conectarla con la gestión: gemelo digital en NX con su PLC, celda robotizada de paletizado, SCADA y MES integrado al ERP de la empresa, sin tocar las recetas ni la calidad del producto.",
     "tiempo": "12 meses",
     "tiempo_nota": "De la ingeniería a la operación, según la EDT y el cronograma del proyecto.",
-    "costo": "$3.645,7 millones",
-    "costo_nota": "COP antes de IVA · $4.338,4 millones con IVA. Cotización del 10 de octubre de 2026, vigencia de 30 días.",
-    "costo_doc": "primera-entrega/03_planeacion-proyecto/presupuesto/cotizaciones/Mekvra_Base_Cotizacion.xlsx",
+    "costo": "$9.866,7 millones",
+    "costo_nota": "COP con IVA · $8.364,6 millones antes de IVA. Oferta llave en mano de la evaluación económica de diciembre de 2026.",
+    "costo_doc": "entrega-final/03_planeacion-proyecto/evaluacion-economica/10_Evaluacion_economica_Lacteos_Altos_de_Teusaca.xlsx",
     "rubros": [
       [
-        "Equipos e instrumentación",
-        3135.5
+        "Equipos importados puestos en planta",
+        6676.6
       ],
       [
-        "Instalación y puesta en marcha",
-        251.1
+        "Ingeniería, software SCADA y MES, y montaje",
+        1284.5
       ],
       [
-        "Ingeniería conceptual y de detalle",
-        101.1
+        "Contingencias",
+        738.9
       ],
       [
-        "Diagnóstico y levantamiento",
-        77.2
+        "Obras civiles",
+        454.3
       ],
       [
-        "Gestión y coordinación",
-        49.6
+        "Acometidas",
+        297.5
       ],
       [
-        "Contingencia",
-        15.2
+        "Materiales de montaje",
+        225.5
       ],
       [
-        "Programación PLC, HMI y SCADA",
-        8.5
+        "Pólizas",
+        118.0
       ],
       [
-        "Soporte posventa",
-        7.5
+        "Viajes a pruebas en fábrica",
+        71.4
       ]
     ],
     "valor": [
@@ -102,6 +102,28 @@
         "d": "El portal escucha el broker del gemelo y muestra la línea animada (bandas, máquinas, sensores y robot) y las variables de Simulink del tronco común y de la fermentación, con indicadores de disponibilidad, calidad y OEE.",
         "ir": "mes",
         "boton": "Ver el gemelo"
+      }
+    ],
+    "indicadores": [
+      {
+        "v": "36.625",
+        "u": "M COP",
+        "t": "VPN al 12 % real"
+      },
+      {
+        "v": "57,2 %",
+        "u": "",
+        "t": "TIR real"
+      },
+      {
+        "v": "4,71",
+        "u": "",
+        "t": "beneficio / costo"
+      },
+      {
+        "v": "2,3",
+        "u": "años",
+        "t": "recuperación de la inversión"
       }
     ]
   }

@@ -894,6 +894,19 @@ main:not(.mes) .sheet { border-radius: 6px; }
 .inv-ley i { width: 10px; height: 10px; border-radius: 3px; }
 .inv-ley .mono { font-size: 12.5px; color: var(--cream); text-transform: none; letter-spacing: 0; text-align: right; }
 .inv-ley .inv-m { color: var(--granite); }
+.inv-ind { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 20px 0 0; border-top: 1px solid var(--cream-08); border-bottom: 1px solid var(--cream-08); }
+.inv-ind div { display: flex; flex-direction: column; gap: 4px; padding: 20px 20px 18px; }
+.inv-ind div:first-child { padding-left: 0; }
+.inv-ind div + div { border-left: 1px solid var(--cream-08); }
+.inv-ind dd { order: -1; margin: 0; font-size: clamp(26px, 3vw, 34px); letter-spacing: -1px; color: var(--cream); font-variant-numeric: tabular-nums; }
+.inv-ind dd span { font-size: 0.45em; letter-spacing: 0; color: var(--cream-70); }
+.inv-ind dt { font-size: 13px; color: var(--granite); }
+.inv-fuente { max-width: 820px; margin: 14px 0 0; font-size: 13px; line-height: 1.55; color: var(--granite); }
+@media (max-width: 760px) {
+  .inv-ind { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inv-ind div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .inv-ind div:nth-child(n + 3) { border-top: 1px solid var(--cream-08); }
+}
 .aporte { margin-top: clamp(72px, 10vw, 112px); display: grid; gap: 28px; }
 .aporte-cab { display: grid; gap: 14px; }
 .aporte-cab .mono { font-size: 11px; color: var(--gold); }
