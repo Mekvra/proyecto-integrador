@@ -181,8 +181,8 @@ for i, (nom, sub, ops, datos) in enumerate(P):
     caja_datos(x, YB + 96, BW, datos)
     if i < len(P) - 1:
         empuje(x + BW + 5, x + BW + GAP - 5, YB + 43)
-inventario(XS[0] + BW + GAP / 2, YB + 206, '4 h', 'leche cruda')
-inventario(XS[1] + BW + GAP / 2, YB + 206, '2 h', 'silos')
+inventario(XS[0] + BW + GAP / 2, YB + 206, '4 h', 'leche cruda · máx. 24 h')
+inventario(XS[1] + BW + GAP / 2, YB + 206, '2 h', 'silos · máx. 24 h')
 inventario(XS[5] + BW + GAP / 2, YB + 206, '≤ 8 h', 'pulmones')
 xc = 1675
 inventario(xc, YB + 26, '12 h', 'cámara 2–4 °C')
@@ -212,12 +212,12 @@ pts.append((xc + 40, yh))
 poly(pts, 'none', K, 1.6, closed=False)
 rect(1560, YT + 70, 210, 76)
 t(1572, YT + 96, 'Lead time = 35,4 h', 15, K, 700)
-t(1572, YT + 120, 'T. valor agregado = 10,5 h', 13.5)
-t(1572, YT + 138, '(30 % del lead time)', 12, G)
+t(1572, YT + 120, 'T. valor agregado = 16,7 h', 13.5)
+t(1572, YT + 138, '(47 % del lead time)', 12, G)
 
 # ---------------- pie ----------------
 t(36, H - 70, 'C/T y C/O por lote de 10.000 L, según las recetas. Uso de fermentadores y llenadora de vasos, del estado actual de la planta (documento 11); el resto y los envases, de la simulación de 12 semanas en Tecnomatix.', 12.5, G)
-t(36, H - 50, 'La espera en pulmones (≤ 8 h) no se suma al lead time: el lote se envasa mientras el siguiente fermenta.', 12.5, G)
+t(36, H - 50, 'La espera en pulmones (≤ 8 h) no se suma al lead time: el lote se envasa mientras el siguiente fermenta. Valor agregado: de pasteurización a envasado.', 12.5, G)
 defs = (f'<defs><marker id="p" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">'
         f'<path d="M0,0 L10,5 L0,10 z" fill="{K}"/></marker></defs>')
 svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">{defs}' + '\n'.join(s for s in S if s) + '</svg>'

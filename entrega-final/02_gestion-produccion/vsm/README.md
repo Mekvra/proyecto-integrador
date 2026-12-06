@@ -9,7 +9,7 @@ Mapa de flujo de valor del estado actual de la línea de yogurts, en notación d
 | Takt | 4,1 h por lote (35 lotes por semana) |
 | Uso del día de U311 (cuello de botella) | 84,5 % |
 | Lead time de un lote de fresa | 35,4 h |
-| Tiempo de valor agregado | 10,5 h (30 %) |
+| Tiempo de valor agregado | 16,7 h (47 %) |
 
 | Archivo | Qué es |
 |:--|:--|
@@ -30,6 +30,6 @@ Mapa de flujo de valor del estado actual de la línea de yogurts, en notación d
 | Takt | 4,1 h por lote | 2,77 h por lote (52 lotes por semana) |
 | Equipo más cargado | U311, 84,5 % (cuello de botella) | U312, 79,6 % (sin cuello de botella) |
 | Lead time de un lote de fresa | 35,4 h | 33,6 h |
-| Tiempo de valor agregado | 10,5 h (30 %) | 10,5 h (31 %) |
+| Tiempo de valor agregado | 16,7 h (47 %) | 14,9 h (44 %) |
 
 Se genera con `python vsm_propuesta.py` y `node exportar.mjs vsm_linea_yogurts_propuesta.html 1800 1100`.

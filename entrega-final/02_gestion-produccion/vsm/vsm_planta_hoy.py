@@ -43,9 +43,9 @@ def proceso(x, y, nom, sub, datos, bw=150, grueso=1.5, ops=None):
 
 
 proceso(28, 350, 'Recepción', 'U111 · U112', ['C/T = 0,6 h', 'Cisternas de 20.000 L'])
-inventario(103, 488, '4 h', 'leche cruda')
+inventario(103, 488, '4 h', 'leche cruda · máx. 24 h')
 proceso(28, 570, 'Pasteurización', 'U121 · U122 HTST', ['C/T = 0,5 h', '20.000 L/h · 75 °C'])
-inventario(103, 708, '2 h', 'silos por línea')
+inventario(103, 708, '2 h', 'silos · máx. 24 h')
 t(103, 792, 'U123 · U124 · U125', 11.5, G, 400, 'middle')
 line(28, 815, 178, 815, 0.8)
 t(103, 835, 'Tronco común', 13, K, 700, 'middle')
@@ -60,14 +60,14 @@ LINEAS = [
         ('Acondicionam.', 'U215 · U216', '1,0–1,7 h', pct('U215_Enfriamiento'), None),
         ('Envasado', 'U311 · U312 · U313', '3,5 h', '84,5 %', '4'),
         ('Paletizado', 'manual · U341', '150 s/bulto', pct('U341_Paletizado'), '2')],
-     (2, '≤ 8 h', 'pulmones'), ('12 h', 'cámara'), 3, (35.4, 10.5), ('Llenadora', 'más vasos por hora')),
+     (2, '≤ 8 h', 'pulmones'), ('12 h', 'cámara'), 3, (35.4, 16.7), ('Llenadora', 'más vasos por hora')),
     ('Quesos', '44.119 L/día · 30 lotes por semana', [
         ('Tinas', 'U221A–C', '3,5 h', '5,0 lotes/día', '2'),
         ('Hilado', 'U223', '1,0 h', '5,0 lotes/día', '1'),
         ('Salmuera', 'U224', '8,0 h', '5,0 lotes/día', None),
         ('Empaque', 'U321 al vacío', '1,2 h', '5,0 lotes/día', '1'),
         ('Paletizado', 'manual', '108 s/bulto', '5,0 lotes/día', '2')],
-     None, ('12 h', 'cámara'), None, (32, 13.7), ('Paletizado', 'robotizado común')),
+     None, ('12 h', 'cámara'), None, (32, 14.2), ('Paletizado', 'robotizado común')),
     ('Leche UHT', '47.186 L/día · 29 lotes por semana', [
         ('Mezcla', 'U231', '1,0 h', '1,0 lote/día', '1'),
         ('UHT', 'U232', '1,0 h', '4,8 lotes/día', None),
@@ -103,7 +103,7 @@ for k, (nom, cap, procs, inv_mid, inv_fin, cuello, (lead, va), kz) in enumerate(
     envio(1504, 1540, y + 140) if False else None
 # ---------------- pie y cajetín ----------------
 t(36, H - 70, 'C/T por lote de 10.000 L, según las recetas. Uso de fermentadores y llenadora de vasos, del estado actual de la planta; el resto de yogurts, de la simulación de 12 semanas en Tecnomatix.', 12.5, G)
-t(36, H - 50, 'Quesos y leche UHT, con los volúmenes y lotes del estado actual de la planta: se indica el número de lotes por día de cada equipo.', 12.5, G)
+t(36, H - 50, 'Quesos y leche UHT, con los volúmenes y lotes del estado actual de la planta: se indica el número de lotes por día de cada equipo. Valor agregado: de pasteurización a envasado.', 12.5, G)
 defs = (f'<defs><marker id="p" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">'
         f'<path d="M0,0 L10,5 L0,10 z" fill="{K}"/></marker></defs>')
 svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">{defs}' + '\n'.join(s for s in S if s) + '</svg>'
