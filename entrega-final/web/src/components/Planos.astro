@@ -1,5 +1,5 @@
 ---
-// Planos del proceso: VSM de la línea de yogurts (escenario hoy, Tecnomatix) y P&ID de la planta (10 láminas).
+// Planos del proceso: VSM de la línea de yogurts (hoy y con la propuesta) y P&ID de la planta (10 láminas del estado actual y una con la propuesta).
 import sitio from '../data/sitio.json';
 import hoy from '../../../02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-hoy/resultados_hoy.json';
 
@@ -7,10 +7,10 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 const blob = `${sitio.repositorio}/blob/main`;
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 const cifras = [
-  { v: '35,4 h', t: 'lead time de un lote de fresa' },
-  { v: '30 %', t: 'del lead time agrega valor' },
-  { v: '4,1 h', t: 'takt por lote · 35 lotes por semana' },
-  { v: pct(hoy.uso_dia_guia.U311_Vasos), t: 'uso del día de U311, el cuello de botella' },
+  { hoy: '35,4 h', pro: '33,6 h', t: 'lead time de un lote de fresa' },
+  { hoy: '30 %', pro: '31 %', t: 'del lead time agrega valor' },
+  { hoy: '4,1 h', pro: '2,77 h', t: 'takt por lote', th: '35 lotes por semana', tp: '52 lotes por semana' },
+  { hoy: pct(hoy.uso_dia_guia.U311_Vasos), pro: '79,6 %', t: '', th: 'uso del día de U311, el cuello de botella', tp: 'uso de U312, la más cargada, sin cuello de botella' },
 ];
 const laminas = [
   { g: 'Tronco común', t: 'Recepción y leche cruda', u: 'U111 · U112 · U113 · U114' },
@@ -23,8 +23,11 @@ const laminas = [
   { g: 'Leche UHT', t: 'Entera, descremada y con chocolate', u: 'U231 – U233 · U331' },
   { g: 'Servicios', t: 'Estación CIP central', u: 'U901' },
   { g: 'Referencia', t: 'Simbología y convenciones', u: 'ISA-5.1' },
-].map((l, i) => ({ ...l, img: `${base}evidencias/pid/pid-${String(i < 4 ? i + 1 : i + 2).padStart(2, '0')}.webp` }));
+].map((l, i) => ({ ...l, img: `${base}evidencias/pid/pid-${String(i < 4 ? i + 1 : i + 2).padStart(2, '0')}.webp`, doc: '' }));
+laminas.push({ g: 'Con la propuesta', t: 'Envasado, celda robotizada y control', u: 'U311 R-LINE · U341 IRB 660 · PLC · SCADA · MES', img: `${base}evidencias/pid/pid-propuesta.webp`,
+  doc: `${blob}/entrega-final/01_transformacion-digital/instrumentacion/pid_propuesta_envasado_celda.pdf` });
 const vsmDoc = `${blob}/entrega-final/02_gestion-produccion/vsm/vsm_linea_yogurts_hoy.pdf`;
+const vsmPro = `${blob}/entrega-final/02_gestion-produccion/vsm/vsm_linea_yogurts_propuesta.pdf`;
 const pidDoc = `${blob}/entrega-final/01_transformacion-digital/instrumentacion/PID_Planta_Lactea_Grupo6_Empresa_Base.pdf`;
 ---
 
@@ -32,27 +35,38 @@ const pidDoc = `${blob}/entrega-final/01_transformacion-digital/instrumentacion/
   <div class="section-head">
     <span class="mono">Ingeniería del proceso</span>
     <h3>El proceso, en sus planos.</h3>
-    <p>El mapa de flujo de valor resume la línea de yogurts con los resultados de Tecnomatix; el P&amp;ID detalla cada equipo, instrumento y lazo de control de la planta en su estado actual.</p>
+    <p>El mapa de flujo de valor resume la línea de yogurts, hoy y con la propuesta; el P&amp;ID detalla cada equipo, instrumento y lazo de control de la planta, y su última lámina muestra la zona que cambia con la propuesta.</p>
   </div>
 
   <div class="pl-tabs" role="tablist" aria-label="Planos">
     <button type="button" role="tab" id="pl-t-vsm" aria-controls="pl-vsm" aria-selected="true" data-pl-tab="vsm">Mapa de flujo de valor</button>
-    <button type="button" role="tab" id="pl-t-pid" aria-controls="pl-pid" aria-selected="false" tabindex="-1" data-pl-tab="pid">P&amp;ID <span class="mono">10 láminas</span></button>
+    <button type="button" role="tab" id="pl-t-pid" aria-controls="pl-pid" aria-selected="false" tabindex="-1" data-pl-tab="pid">P&amp;ID <span class="mono">11 láminas</span></button>
   </div>
 
   <section class="pl-panel" id="pl-vsm" role="tabpanel" aria-labelledby="pl-t-vsm">
-    <button type="button" class="pl-hoja" data-visor data-img={`${base}evidencias/yogur-vsm-hoy.webp`} data-titulo="Mapa de flujo de valor · línea de yogurts hoy"
+    <button type="button" class="pl-hoja esc-hoy" data-visor data-img={`${base}evidencias/yogur-vsm-hoy.webp`} data-titulo="Mapa de flujo de valor · línea de yogurts hoy"
       data-nota="Notación de Rother y Shook. Uso de cada equipo de la simulación de 12 semanas en Tecnomatix (escenario hoy)." data-doc={vsmDoc}>
       <img src={`${base}evidencias/yogur-vsm-hoy.webp`} alt="Mapa de flujo de valor de la línea de yogurts en su estado actual" loading="lazy" width="2400" height="1467" />
       <span class="pl-ampliar mono" aria-hidden="true">Ampliar ↗</span>
     </button>
+    <button type="button" class="pl-hoja esc-pro" data-visor data-img={`${base}evidencias/yogur-vsm-propuesta.webp`} data-titulo="Mapa de flujo de valor · línea de yogurts con la propuesta"
+      data-nota="Notación de Rother y Shook. En azul, lo que cambia: R-LINE en U311, celda robotizada en U341 y la información por MES y SCADA." data-doc={vsmPro}>
+      <img src={`${base}evidencias/yogur-vsm-propuesta.webp`} alt="Mapa de flujo de valor de la línea de yogurts con la propuesta" loading="lazy" width="2400" height="1467" />
+      <span class="pl-ampliar mono" aria-hidden="true">Ampliar ↗</span>
+    </button>
     <dl class="pl-cifras">
-      {cifras.map((c) => <div><dt>{c.t}</dt><dd>{c.v}</dd></div>)}
+      {cifras.map((c) => (
+        <div>
+          <dt>{c.t}{c.th && <span class="esc-hoy">{c.t ? ' · ' : ''}{c.th}</span>}{c.tp && <span class="esc-pro">{c.t ? ' · ' : ''}{c.tp}</span>}</dt>
+          <dd><span class="esc-hoy">{c.hoy}</span><span class="esc-pro">{c.pro}</span></dd>
+        </div>
+      ))}
     </dl>
     <p class="pl-pie">
       <span class="esc-hoy">Estado actual · uso de cada equipo según la simulación de doce semanas en Tecnomatix.</span>
-      <span class="esc-pro">Este VSM es del estado actual. Con la propuesta, el lead time de un lote de fresa baja a 33,6 h, el takt a 2,77 h por lote con 52 lotes por semana y la llenadora de vasos deja de ser el cuello de botella: queda al 63,6 % del día.</span>
-      <a class="ghost-link" href={vsmDoc} target="_blank" rel="noopener">Documento PDF <span class="arrow" aria-hidden="true">→</span></a>
+      <span class="esc-pro">Con la propuesta · cifras del documento de la propuesta; el resto, de la simulación de doce semanas en Tecnomatix.</span>
+      <a class="ghost-link esc-hoy" href={vsmDoc} target="_blank" rel="noopener">Documento PDF <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="ghost-link esc-pro" href={vsmPro} target="_blank" rel="noopener">Documento PDF <span class="arrow" aria-hidden="true">→</span></a>
     </p>
   </section>
 
@@ -61,7 +75,7 @@ const pidDoc = `${blob}/entrega-final/01_transformacion-digital/instrumentacion/
       <ol class="pl-lista">
         {laminas.map((l, i) => (
           <li>
-            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-pl-lam={i} data-img={l.img} data-t={`${l.g} · ${l.t}`} data-u={l.u}>
+            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-pl-lam={i} data-img={l.img} data-doc={l.doc || pidDoc} data-t={`${l.g} · ${l.t}`} data-u={l.u}>
               <span class="mono pl-n">{String(i + 1).padStart(2, '0')}</span>
               <span class="pl-lt"><small>{l.g}</small>{l.t}</span>
             </button>
@@ -76,7 +90,7 @@ const pidDoc = `${blob}/entrega-final/01_transformacion-digital/instrumentacion/
         </button>
         <p class="pl-pie">
           <span><b data-pl-t>{laminas[0].g} · {laminas[0].t}</b> <span class="mono" data-pl-u>{laminas[0].u}</span></span>
-          <a class="ghost-link" href={pidDoc} target="_blank" rel="noopener">P&amp;ID completo <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="ghost-link" data-pl-doc href={pidDoc} target="_blank" rel="noopener">P&amp;ID completo <span class="arrow" aria-hidden="true">→</span></a>
         </p>
       </div>
     </div>
@@ -104,6 +118,7 @@ const pidDoc = `${blob}/entrega-final/01_transformacion-digital/instrumentacion/
       });
     });
     const img = raiz.querySelector<HTMLImageElement>('[data-pl-img]')!;
+    const laminaDocPid = raiz.querySelector<HTMLAnchorElement>('[data-pl-doc]')!.href;
     const visor = raiz.querySelector<HTMLButtonElement>('[data-pl-visor]')!;
     const lams = [...raiz.querySelectorAll<HTMLButtonElement>('[data-pl-lam]')];
     const mostrar = (b: HTMLButtonElement) => {
@@ -119,6 +134,10 @@ const pidDoc = `${blob}/entrega-final/01_transformacion-digital/instrumentacion/
       visor.dataset.img = b.dataset.img;
       visor.dataset.titulo = `P&ID · ${b.dataset.t}`;
       visor.dataset.nota = b.dataset.u;
+      visor.dataset.doc = b.dataset.doc;
+      const enlace = raiz.querySelector<HTMLAnchorElement>('[data-pl-doc]')!;
+      enlace.href = b.dataset.doc!;
+      enlace.firstChild!.textContent = b.dataset.doc === laminaDocPid ? 'P&ID completo ' : 'Lámina en PDF ';
       raiz.querySelector('[data-pl-t]')!.textContent = b.dataset.t!;
       raiz.querySelector('[data-pl-u]')!.textContent = b.dataset.u!;
     };
