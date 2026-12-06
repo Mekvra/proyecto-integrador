@@ -3,7 +3,7 @@
 | Nivel ISA-88 | Qué es | En la planta |
 |---|---|---|
 | Empresa | La organización dueña de la planta | Lácteos Altos de Teusacá |
-| Sitio | La planta física | Planta de Zipaquirá, 160.000 L/día hoy y 190.000 L/día con el contrato |
+| Sitio | La planta física | Planta de Zipaquirá, 160.000 L/día hoy y 190.000 L/día con el contrato; operación de 24 h, 6 días a la semana (312 días al año) |
 | Área | Zona de la planta con una función | A1 tronco común, A2 elaboración, A3 envasado y fin de línea, A4 almacenamiento y despacho, A9 servicios |
 | Celda de proceso | Grupo de unidades que trabajan juntas para hacer un lote | Por ejemplo, PC21 línea de yogurts |
 | Unidad | Equipo donde ocurre una actividad sobre el lote | Por ejemplo, U211 primer fermentador |
