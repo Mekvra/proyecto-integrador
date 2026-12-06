@@ -1,0 +1,44 @@
+{
+ "hoy": {
+  "lotes_medidos": 74,
+  "lead_time_fresa_h": 40.7,
+  "resolucion_h": 0.25,
+  "lead_time_fresa_min_max_h": [
+   38.2,
+   47.0
+  ],
+  "lotes_por_semana": 35.1,
+  "takt_h": 4.1,
+  "takt_entre_lotes_prom_h": 4.11,
+  "U311_horas_dia": {
+   "nominal": 11.43,
+   "trabajando": 14.86,
+   "falla": 1.63
+  },
+  "U311_disponibilidad": 0.9014,
+  "U311_rendimiento_x_calidad": 0.7693,
+  "U311_oee": 0.6934,
+  "throughput_kg_h": 2319
+ },
+ "propuesta": {
+  "lotes_medidos": 102,
+  "lead_time_fresa_h": 36.8,
+  "resolucion_h": 0.25,
+  "lead_time_fresa_min_max_h": [
+   35.5,
+   39.5
+  ],
+  "lotes_por_semana": 52.1,
+  "takt_h": 2.76,
+  "takt_entre_lotes_prom_h": 2.77,
+  "U311_horas_dia": {
+   "nominal": 9.21,
+   "trabajando": 10.71,
+   "falla": 0.84
+  },
+  "U311_disponibilidad": 0.927,
+  "U311_rendimiento_x_calidad": 0.8602,
+  "U311_oee": 0.7974,
+  "throughput_kg_h": 3396
+ }
+}

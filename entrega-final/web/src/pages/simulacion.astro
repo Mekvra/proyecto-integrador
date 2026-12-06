@@ -12,6 +12,8 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 const blob = `${sitio.repositorio}/blob/main`;
 const repoTree = `${sitio.repositorio}/tree/main`;
 import pro from '../../../02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta/resultados_propuesta.json';
+import kpi from '../../../02_gestion-produccion/simulacion-tecnomatix/kpi_simulacion.json';
+const d = (x: number, k = 1) => x.toLocaleString('es-CO', { minimumFractionDigits: k, maximumFractionDigits: k });
 const n = (x: number) => x.toLocaleString('es-CO', { maximumFractionDigits: 0 });
 const pc = (x: number) => `${(x * 100).toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 const galeria = [
@@ -127,9 +129,12 @@ const recetas = [
             <tr><td>Uso del día de la llenadora de vasos U311 (cuello de botella)</td><td class="mono">84,5 %</td><td class="mono">83,3 %</td></tr>
             <tr><td>Uso del día de U312 · U313</td><td class="mono">64,1 % · 43,6 %</td><td class="mono">63,9 % · 43,8 %</td></tr>
             <tr><td>Ocupación de los fermentadores</td><td class="mono">52 %</td><td class="mono">51 %</td></tr>
+            <tr><td>OEE de la llenadora de vasos U311</td><td class="mono">69,8 %</td><td class="mono">{pc(kpi.hoy.U311_oee)}</td></tr>
+            <tr><td>Takt por lote</td><td class="mono">4,11 h</td><td class="mono">{d(kpi.hoy.takt_entre_lotes_prom_h, 2)} h</td></tr>
+            <tr><td>Tiempo de un lote de fresa, de la recepción a la salida de la cámara</td><td class="mono">35,4 h (VSM)</td><td class="mono">{d(kpi.hoy.lead_time_fresa_h)} h</td></tr>
           </tbody>
         </table>
-        <p class="nota-fuente mono">Simulación de doce semanas (72 días de producción) en Tecnomatix Plant Simulation, escenario actual. La simulación queda entre 1 y 2,5 % por debajo en volumen porque al cortar las doce semanas quedan lotes a medio hacer.</p>
+        <p class="nota-fuente mono">Simulación de doce semanas (72 días de producción) en Tecnomatix Plant Simulation, escenario actual. La simulación queda entre 1 y 2,5 % por debajo en volumen porque al cortar las doce semanas quedan lotes a medio hacer. La OEE sale de lo que hizo la llenadora en la corrida: {pc(kpi.hoy.U311_disponibilidad)} del tiempo trabajando frente a trabajando más en falla, por {pc(kpi.hoy.U311_rendimiento_x_calidad)} de rendimiento y calidad (horas a velocidad nominal de los vasos llenados frente a horas trabajando). El tiempo del lote de fresa da más que en el VSM porque la simulación suma las esperas por fermentador y por llenadora.</p>
         </div>
         <div class="esc-pro">
         <div class="section-head">
@@ -146,9 +151,12 @@ const recetas = [
             <tr><td>Uso del día de U312 · U313</td><td class="mono">79,6 % · 56,6 %</td><td class="mono">{pc(pro.uso_dia_guia.U312_Botellas)} · {pc(pro.uso_dia_guia.U313_Griego)}</td></tr>
             <tr><td>Ocupación de los fermentadores</td><td class="mono">77,3 %</td><td class="mono">{pc(pro.fermentadores_prom)}</td></tr>
             <tr><td>Robot IRB 660 · uso en las horas de envasado</td><td class="mono">68,9 %</td><td class="mono">{pc(pro.robot_uso_envasado)}</td></tr>
+            <tr><td>OEE de la llenadora R-LINE U311</td><td class="mono">80,0 %</td><td class="mono">{pc(kpi.propuesta.U311_oee)}</td></tr>
+            <tr><td>Takt por lote</td><td class="mono">2,77 h</td><td class="mono">{d(kpi.propuesta.takt_entre_lotes_prom_h, 2)} h</td></tr>
+            <tr><td>Tiempo de un lote de fresa, de la recepción a la salida de la cámara</td><td class="mono">33,6 h (VSM)</td><td class="mono">{d(kpi.propuesta.lead_time_fresa_h)} h</td></tr>
           </tbody>
         </table>
-        <p class="nota-fuente mono">Simulación de doce semanas en Tecnomatix, escenario con la propuesta. U312 y U313 trabajan con la OEE de 75 % que fija la guía técnica para la propuesta. La llenadora de botellas U312 es la más ocupada, al 79,5 % del día, por debajo del techo de operación de 85 %: la línea queda sin cuello de botella.</p>
+        <p class="nota-fuente mono">Simulación de doce semanas en Tecnomatix, escenario con la propuesta. U312 y U313 trabajan con la OEE de 75 % que fija la guía técnica para la propuesta. La llenadora de botellas U312 es la más ocupada, al 79,5 % del día, por debajo del techo de operación de 85 %: la línea queda sin cuello de botella. La OEE de la R-LINE sale de la corrida igual que la de hoy: {pc(kpi.propuesta.U311_disponibilidad)} × {pc(kpi.propuesta.U311_rendimiento_x_calidad)}.</p>
         </div>
       </div>
       <div class="docs">

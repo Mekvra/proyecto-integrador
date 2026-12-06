@@ -9,23 +9,24 @@ import Escenario from '../components/Escenario.astro';
 
 import hoy from '../../../02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-hoy/resultados_hoy.json';
 import pro from '../../../02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta/resultados_propuesta.json';
+import kpi from '../../../02_gestion-produccion/simulacion-tecnomatix/kpi_simulacion.json';
 
 const n = (x: number, d = 0) => x.toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pc = (x: number) => `${n(x * 100, 1)} %`;
 // Cada indicador con su valor de hoy (estado actual) y con la propuesta; la simulación en Tecnomatix los comprueba.
 const kpis = [
   { nombre: 'OEE', unidad: '%',
-    hoy: { valor: '69,8', nota: 'Llenadoras: 0,90 × 0,80 × 0,97', fuente: 'Estado actual · dato del modelo' },
-    pro: { valor: '80,0', nota: 'R-LINE: 0,925 × 0,883 × 0,98 · hoy 69,8 %', fuente: 'Propuesta · dato del modelo' } },
+    hoy: { valor: '69,8', nota: `Llenadora de vasos: 0,90 × 0,80 × 0,97. En Tecnomatix: ${pc(kpi.hoy.U311_disponibilidad)} de disponibilidad × ${pc(kpi.hoy.U311_rendimiento_x_calidad)} de rendimiento y calidad = ${pc(kpi.hoy.U311_oee)}`, fuente: 'Estado actual · Tecnomatix' },
+    pro: { valor: '80,0', nota: `R-LINE: 0,925 × 0,883 × 0,98. En Tecnomatix: ${pc(kpi.propuesta.U311_disponibilidad)} × ${pc(kpi.propuesta.U311_rendimiento_x_calidad)} = ${pc(kpi.propuesta.U311_oee)} · hoy 69,8 %`, fuente: 'Propuesta · Tecnomatix' } },
   { nombre: 'Takt Time', unidad: 'h/lote',
-    hoy: { valor: '4,11', nota: '144 h de la semana ÷ 35 lotes de 10.000 L', fuente: 'Estado actual · Tecnomatix' },
-    pro: { valor: '2,77', nota: '144 h ÷ 52 lotes · hoy 4,11 h', fuente: 'Propuesta · Tecnomatix' } },
+    hoy: { valor: '4,11', nota: `144 h de la semana ÷ 35 lotes de 10.000 L · en Tecnomatix entra un lote cada ${n(kpi.hoy.takt_entre_lotes_prom_h, 2)} h`, fuente: 'Estado actual · Tecnomatix' },
+    pro: { valor: '2,77', nota: `144 h ÷ 52 lotes · en Tecnomatix, uno cada ${n(kpi.propuesta.takt_entre_lotes_prom_h, 2)} h · hoy 4,11 h`, fuente: 'Propuesta · Tecnomatix' } },
   { nombre: 'Throughput', unidad: 'kg/h',
     hoy: { valor: n(56362 / 24), nota: `56.362 kg de yogurt al día · simulación ${n(hoy.yogurt_kg_dia / 24)} kg/h`, fuente: 'Estado actual · Tecnomatix' },
     pro: { valor: n(82431 / 24), nota: `82.431 kg al día · simulación ${n(pro.yogurt_kg_dia / 24)} kg/h · hoy ${n(56362 / 24)} kg/h`, fuente: 'Propuesta · Tecnomatix' } },
   { nombre: 'MLT', unidad: 'h',
-    hoy: { valor: '35,4', nota: 'Lote de fresa, de la recepción a la salida de la cámara', fuente: 'VSM · estado actual' },
-    pro: { valor: '33,6', nota: 'El envasado del lote baja de 3,5 a 1,7 h · hoy 35,4 h', fuente: 'VSM · propuesta' } },
+    hoy: { valor: '35,4', nota: `Lote de fresa, de la recepción a la salida de la cámara. En Tecnomatix, ${n(kpi.hoy.lead_time_fresa_h, 1)} h: suma las esperas por fermentador y por llenadora que el VSM no cuenta`, fuente: 'VSM · Tecnomatix' },
+    pro: { valor: '33,6', nota: `El envasado del lote baja de 3,5 a 1,7 h. En Tecnomatix, ${n(kpi.propuesta.lead_time_fresa_h, 1)} h, ${n(kpi.hoy.lead_time_fresa_h - kpi.propuesta.lead_time_fresa_h, 1)} h menos que hoy`, fuente: 'VSM · Tecnomatix' } },
 ];
 
 // Indicadores que cambian, del estado actual y de la propuesta
