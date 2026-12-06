@@ -1,0 +1,41 @@
+---
+// Selector de escenario de la línea de yogurts: hoy o con la propuesta.
+// Cambia data-esc en el contenedor [data-escenario] más cercano (y en los tableros [data-uso] que tenga dentro);
+// lo de cada escenario se marca con las clases esc-hoy / esc-pro. Con #propuesta en la dirección abre en la propuesta.
+---
+
+<div class="escenario">
+  <div class="escenario-tabs" role="tablist" aria-label="Escenario">
+    <button type="button" role="tab" aria-selected="true" data-esc-tab="hoy">Hoy</button>
+    <button type="button" role="tab" aria-selected="false" tabindex="-1" data-esc-tab="pro">Con la propuesta</button>
+  </div>
+  <p class="escenario-resumen">
+    <span class="esc-hoy">35 lotes por semana · llenadora lineal de vasos · estibado a mano</span>
+    <span class="esc-pro">52 lotes por semana · llenadora rotativa R-LINE · celda robotizada IRB 660</span>
+  </p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.escenario').forEach((barra) => {
+    const raiz = barra.closest<HTMLElement>('[data-escenario]');
+    if (!raiz) return;
+    const tabs = [...barra.querySelectorAll<HTMLButtonElement>('[data-esc-tab]')];
+    const elegir = (b: HTMLButtonElement, foco = false) => {
+      const esc = b.dataset.escTab!;
+      raiz.dataset.esc = esc;
+      raiz.querySelectorAll<HTMLElement>('[data-uso]').forEach((u) => (u.dataset.esc = esc));
+      tabs.forEach((t) => { const on = t === b; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+      history.replaceState(null, '', esc === 'pro' ? '#propuesta' : location.pathname + location.search);
+      if (foco) b.focus();
+    };
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => elegir(b));
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        elegir(tabs[(i + 1) % tabs.length], true);
+      });
+    });
+    if (location.hash === '#propuesta') elegir(tabs[1]);
+  });
+</script>

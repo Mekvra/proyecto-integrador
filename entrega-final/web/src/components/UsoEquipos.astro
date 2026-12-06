@@ -24,17 +24,6 @@ const pp = (a: number, b: number) => {
     <span class="frame-status mono"><span class="pulse"></span>Simulación · 12 semanas</span>
   </div>
 
-  <div class="esc">
-    <div class="esc-tabs" role="tablist" aria-label="Escenario">
-      <button type="button" role="tab" aria-selected="true" data-esc-tab="hoy">Hoy</button>
-      <button type="button" role="tab" aria-selected="false" tabindex="-1" data-esc-tab="pro">Con la propuesta</button>
-    </div>
-    <p class="esc-resumen">
-      <span class="esc-hoy">35 lotes por semana · llenadora lineal de vasos · estibado a mano</span>
-      <span class="esc-pro">52 lotes por semana · llenadora rotativa R-LINE · robot IRB 660</span>
-    </p>
-  </div>
-
   <slot />
 
   <div class="uso-body">
@@ -84,28 +73,6 @@ const pp = (a: number, b: number) => {
   </div>
 </div>
 
-<script>
-  for (const raiz of document.querySelectorAll<HTMLElement>('[data-uso]')) {
-    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-esc-tab]')];
-    const elegir = (b: HTMLButtonElement, foco = false) => {
-      raiz.dataset.esc = b.dataset.escTab;
-      for (const t of tabs) {
-        const on = t === b;
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
-      }
-      if (foco) b.focus();
-    };
-    tabs.forEach((b, i) => {
-      b.addEventListener('click', () => elegir(b));
-      b.addEventListener('keydown', (e) => {
-        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-        e.preventDefault();
-        elegir(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
-      });
-    });
-  }
-</script>
 
 <style>
   .uso-body {
@@ -268,55 +235,6 @@ const pp = (a: number, b: number) => {
     display: none !important;
   }
 
-  .esc {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 20px;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--stroke);
-  }
-
-  .esc-tabs {
-    display: inline-flex;
-    gap: 4px;
-    padding: 4px;
-    border: 1px solid var(--stroke);
-    border-radius: 99px;
-  }
-
-  .esc-tabs button {
-    padding: 8px 18px;
-    border: 0;
-    border-radius: 99px;
-    background: none;
-    color: var(--granite);
-    font: inherit;
-    font-size: 14px;
-    cursor: pointer;
-    transition: background-color 200ms var(--ease-switch), color 200ms var(--ease-switch);
-  }
-
-  .esc-tabs button[aria-selected='true'] {
-    background: var(--cream-08);
-    color: var(--cream);
-  }
-
-  .esc-tabs button:hover {
-    color: var(--cream);
-  }
-
-  .esc-tabs button:focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 2px;
-  }
-
-  .esc-resumen {
-    margin: 0;
-    color: var(--granite);
-    font-size: 13px;
-  }
-
   .seg {
     transition: width 700ms var(--ease-out-expo);
   }
@@ -438,8 +356,7 @@ const pp = (a: number, b: number) => {
 
   @media (prefers-reduced-motion: reduce) {
     .bar-fill,
-    .seg,
-    .esc-tabs button {
+    .seg {
       transform: none;
       transition: none;
     }

@@ -928,7 +928,9 @@ main:not(.mes) .sheet { border-radius: 6px; }
 /* Evidencias · hoy y con la propuesta */
 .comparar { display: grid; gap: 24px; margin-top: 72px; }
 .comparar .section-head { margin-bottom: 0; }
-.tabla-comparar td.pro { color: var(--cream); }
+.tabla-comparar .col-hoy, .tabla-comparar .col-pro { transition: color 200ms var(--ease-switch), background-color 200ms var(--ease-switch); }
+[data-esc='hoy'] .tabla-comparar td.col-hoy, [data-esc='pro'] .tabla-comparar td.col-pro { color: var(--cream); background: color-mix(in srgb, var(--gold) 7%, transparent); }
+[data-esc='hoy'] .tabla-comparar th.col-hoy, [data-esc='pro'] .tabla-comparar th.col-pro { color: var(--gold); }
 .tabla-comparar td:last-child { color: var(--gold); }
 .tabla-comparar th:not(:first-child), .tabla-comparar td:not(:first-child) { text-align: right; }
 

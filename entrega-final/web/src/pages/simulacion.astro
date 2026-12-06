@@ -6,6 +6,7 @@ import Siguiente from '../components/Siguiente.astro';
 import sitio from '../data/sitio.json';
 import LineaViva from '../components/LineaViva.astro';
 import Planos from '../components/Planos.astro';
+import Escenario from '../components/Escenario.astro';
 
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const blob = `${sitio.repositorio}/blob/main`;
@@ -49,16 +50,7 @@ const recetas = [
           <h3>La línea de yogurts, en movimiento.</h3>
           <p>Cada anillo representa la ocupación diaria de un equipo en la simulación de doce semanas. Al seleccionar un equipo se detalla cómo se distribuye su jornada.</p>
         </div>
-        <div class="escenario">
-          <div class="escenario-tabs" role="tablist" aria-label="Escenario">
-            <button type="button" role="tab" aria-selected="true" data-esc-tab="hoy">Hoy</button>
-            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-esc-tab="pro">Con la propuesta</button>
-          </div>
-          <p class="escenario-resumen">
-            <span class="esc-hoy">35 lotes por semana · llenadora lineal de vasos · estibado a mano</span>
-            <span class="esc-pro">52 lotes por semana · llenadora rotativa R-LINE · celda robotizada IRB 660</span>
-          </p>
-        </div>
+        <Escenario />
         <div class="esc-hoy"><LineaViva esc="hoy" /></div>
         <div class="esc-pro"><LineaViva esc="pro" /></div>
       </div>
@@ -88,25 +80,6 @@ const recetas = [
         <p class="visor-nota" data-visor-nota></p>
       </dialog>
       <script>
-        const raiz = document.querySelector<HTMLElement>('[data-escenario]');
-        if (raiz) {
-          const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-esc-tab]')];
-          const elegir = (b: HTMLButtonElement, foco = false) => {
-            raiz.dataset.esc = b.dataset.escTab;
-            tabs.forEach((t) => { const on = t === b; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
-            history.replaceState(null, '', b.dataset.escTab === 'pro' ? '#propuesta' : location.pathname + location.search);
-            if (foco) b.focus();
-          };
-          tabs.forEach((b, i) => {
-            b.addEventListener('click', () => elegir(b));
-            b.addEventListener('keydown', (e) => {
-              if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-              e.preventDefault();
-              elegir(tabs[(i + 1) % tabs.length], true);
-            });
-          });
-          if (location.hash === '#propuesta') elegir(tabs[1]);
-        }
         const visor = document.querySelector<HTMLDialogElement>('dialog.visor');
         if (visor) {
           const img = visor.querySelector<HTMLImageElement>('[data-visor-img]')!;

@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import Siguiente from '../components/Siguiente.astro';
 import sitio from '../data/sitio.json';
 import UsoEquipos from '../components/UsoEquipos.astro';
+import Escenario from '../components/Escenario.astro';
 
 import hoy from '../../../02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-hoy/resultados_hoy.json';
 import pro from '../../../02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta/resultados_propuesta.json';
@@ -52,7 +53,7 @@ const comparar = [
 
   <main class="pagina">
     <!-- 06 EVIDENCIAS -->
-    <section id="evidencias" class="section wrap">
+    <section id="evidencias" class="section wrap" data-esc="hoy" data-escenario>
       <div class="section-head">
         <span class="mono">06 · Evidencias</span>
         <h2>Datos de proceso, no promesas.</h2>
@@ -62,6 +63,7 @@ const comparar = [
         </p>
       </div>
 
+      <Escenario />
       <UsoEquipos>
         <div class="kpi-grid">
           {
@@ -90,9 +92,9 @@ const comparar = [
           <p>Las dos corridas de doce semanas en Tecnomatix, con el mismo modelo: la propuesta solo cambia el programa a 52 lotes por semana, la llenadora de vasos por una R-LINE y el estibado a mano por la celda robotizada.</p>
         </div>
         <table class="tabla-setup tabla-comparar">
-          <thead><tr><th>Indicador</th><th>Hoy</th><th>Con la propuesta</th><th>Cambio</th></tr></thead>
+          <thead><tr><th>Indicador</th><th class="col-hoy">Hoy</th><th class="col-pro">Con la propuesta</th><th>Cambio</th></tr></thead>
           <tbody>
-            {comparar.map((r) => <tr><td>{r.t}</td><td class="mono">{r.h}</td><td class="mono pro">{r.p}</td><td class="mono">{r.c}</td></tr>)}
+            {comparar.map((r) => <tr><td>{r.t}</td><td class="mono col-hoy">{r.h}</td><td class="mono col-pro">{r.p}</td><td class="mono">{r.c}</td></tr>)}
           </tbody>
         </table>
         <p class="nota-fuente mono">Uso del día de las llenadoras = (tiempo ocupado + 3,5 h de CIP, arranque y relevos + cambios de formato) ÷ 24 h. El robot, en las 20,5 h de envasado frente a su capacidad de diseño de 942 cajas/h. Con la propuesta, la llenadora de botellas U312 pasa a ser el equipo más cargado de la línea.</p>
