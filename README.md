@@ -40,7 +40,7 @@
     </td>
     <td width="33%" valign="top">
       <b>Nuestro cliente</b><br><br>
-      Lácteos Altos de Teusacá, planta de derivados lácteos en Zipaquirá, Cundinamarca, con tres líneas de producción por lotes.
+      Lácteos Altos de Teusacá, planta de derivados lácteos en Sopó, Cundinamarca, con tres líneas de producción por lotes.
     </td>
     <td width="33%" valign="top">
       <b>El proyecto</b><br><br>
@@ -54,13 +54,13 @@
 <a id="la-planta"></a>
 <img src=".github/assets/secciones/seccion-2.png" alt="02 · La planta" width="100%">
 
-La planta recibe la leche por un tronco común (recepción, pasteurización y silos) y la reparte entre tres líneas por lotes, según el acta del 9 de octubre de 2026.
+La planta recibe la leche por un tronco común (recepción, pasteurización y silos) y la reparte entre tres líneas por lotes. Las cifras son las del estado actual de la planta.
 
-<img src=".github/assets/produccion-diaria.png" alt="Producción diaria: 150.000 L de leche recibida, 57.600 L en yogurts, 50.000 L en quesos y 43.000 L en leche UHT" width="100%">
+<img src=".github/assets/produccion-diaria.png" alt="Producción diaria: 160.000 L de leche recibida, 59.961 L en yogurts, 44.119 L en quesos y 47.186 L en leche UHT" width="100%">
 
 | Línea | Productos | Alcance en el proyecto |
 |:--|:--|:--|
-| **Yogurts** | Fresa, natural y griego | Línea detallada: recetas ISA-88, simulación, VSM, layout y espagueti |
+| **Yogurts** | Fresa, natural y griego, en vasos, botellas y potes | Línea detallada: recetas ISA-88, simulación, VSM, layout, espagueti, P&amp;ID y celda robotizada |
 | **Quesos** | Mozzarella, quesillo y doble crema | Recetas básicas y simulación de la planta |
 | **Leche UHT** | Entera, descremada y con chocolate | Recetas básicas y simulación de la planta |
 
@@ -69,56 +69,61 @@ La planta recibe la leche por un tronco común (recepción, pasteurización y si
 <a id="avances"></a>
 <img src=".github/assets/secciones/seccion-3.png" alt="03 · Avances" width="100%">
 
-Análisis de la planta en su estado actual, antes de la propuesta de automatización. Cada imagen abre el documento completo.
+**La propuesta.** Una llenadora rotativa R-LINE, una celda robotizada de estibado IRB 660, y un SCADA y un MES propios unidos al ERP de la empresa. Con ella la planta pasa de recibir 160.000 a 190.000 L de leche al día y la línea de yogurts de 35 a 52 lotes por semana. Cuesta 9.866,7 millones de pesos con IVA, se recupera en 2,3 años y deja un VPN de 36.625 millones al 12 % real (TIR real de 57,2 %).
+
+Cada imagen abre el documento completo.
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="primera-entrega/02_gestion-produccion/simulacion-tecnomatix/planta-150k"><img src=".github/assets/avances/avance-1.jpg" alt="Modelo 3D de la planta con tres líneas en Tecnomatix" width="100%"></a>
-      <sub>Planta completa en Plant Simulation: tronco común y líneas de yogurts, quesos y leche UHT.</sub>
+      <a href="entrega-final/02_gestion-produccion/simulacion-tecnomatix"><img src=".github/assets/avances/avance-1.jpg" alt="Modelo 3D de la línea de yogurts con la celda robotizada" width="100%"></a>
+      <sub>Línea de yogurts con la propuesta en Plant Simulation, simulada doce semanas.</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="primera-entrega/02_gestion-produccion/simulacion-tecnomatix/linea-yogures"><img src=".github/assets/avances/avance-2.jpg" alt="Modelo 3D de la línea de yogurts con paletizado manual" width="100%"></a>
-      <sub>Línea de yogurts en seis secciones, de la recepción al despacho, con paletizado manual.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="primera-entrega/02_gestion-produccion/vsm/vsm_planta_3_lineas_clasico.pdf"><img src=".github/assets/avances/avance-3.jpg" alt="VSM de la planta con tres líneas" width="100%"></a>
-      <sub>Mapa de flujo de valor de las tres líneas sobre el tronco común.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <a href="primera-entrega/02_gestion-produccion/vsm/vsm_linea_yogures_clasico.pdf"><img src=".github/assets/avances/avance-4.jpg" alt="VSM de la línea de yogurts" width="100%"></a>
-      <sub>Mapa de flujo de valor de la línea de yogurts, de la recepción a la cámara.</sub>
+      <a href="entrega-final/02_gestion-produccion/vsm/vsm_linea_yogurts_hoy.pdf"><img src=".github/assets/avances/avance-2.jpg" alt="VSM de la línea de yogurts, estado actual" width="100%"></a>
+      <sub>Mapa de flujo de valor de la línea de yogurts, hoy.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="primera-entrega/02_gestion-produccion/distribucion-planta/layout_planta_3_lineas_clasico.pdf"><img src=".github/assets/avances/avance-5.jpg" alt="Distribución en planta de la nave de 110 por 60 metros" width="100%"></a>
-      <sub>Plano de la nave de 110 × 60 m con las tres líneas.</sub>
+      <a href="entrega-final/02_gestion-produccion/vsm/vsm_linea_yogurts_propuesta.pdf"><img src=".github/assets/avances/avance-3.jpg" alt="VSM de la línea de yogurts con la propuesta" width="100%"></a>
+      <sub>Mapa de flujo de valor con la propuesta; en azul, lo que cambia.</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="primera-entrega/02_gestion-produccion/distribucion-planta/espagueti_linea_yogures_actual_clasico.pdf"><img src=".github/assets/avances/avance-6.jpg" alt="Diagrama de espagueti de la línea de yogurts" width="100%"></a>
-      <sub>Recorridos diarios de personas y montacargas en la línea de yogurts.</sub>
+      <a href="entrega-final/02_gestion-produccion/distribucion-planta/layout_planta_propuesta.pdf"><img src=".github/assets/avances/avance-4.jpg" alt="Distribución en planta con la propuesta" width="100%"></a>
+      <sub>Plano de la nave con las tres líneas y la celda robotizada.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="entrega-final/02_gestion-produccion/distribucion-planta/espagueti_linea_yogurts_propuesta.pdf"><img src=".github/assets/avances/avance-5.jpg" alt="Diagrama de espagueti con la propuesta" width="100%"></a>
+      <sub>Recorridos diarios de personas y montacargas, hoy y con la propuesta.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="entrega-final/01_transformacion-digital/instrumentacion/pid_propuesta_envasado_celda.pdf"><img src=".github/assets/avances/avance-6.jpg" alt="P&amp;ID del envasado y la celda robotizada" width="100%"></a>
+      <sub>P&amp;ID del envasado, la celda robotizada y el control por niveles ISA-95.</sub>
     </td>
   </tr>
 </table>
 
-**Documentos**
+**Documentos de la entrega final**
 
 <table>
   <tr><th align="left">Módulo</th><th align="left">Documento</th><th align="left">Contenido</th></tr>
-  <tr><td rowspan="4" valign="top"><b>Transformación digital</b></td><td><a href="primera-entrega/01_transformacion-digital/isa88/Recetas_y_procesos_planta.pdf">Recetas y procesos de la planta</a></td><td>Fórmulas, procedimientos, parámetros, PCC y equipos de las tres líneas</td></tr>
-  <tr><td><a href="primera-entrega/01_transformacion-digital/isa88">Modelo ISA-88</a></td><td>Modelo físico, modelo procedimental y <a href="primera-entrega/01_transformacion-digital/isa88/recetas-maestras">recetas maestras</a> de los 9 productos, con <a href="primera-entrega/01_transformacion-digital/isa88/diagramas">diagramas</a></td></tr>
-  <tr><td><a href="primera-entrega/01_transformacion-digital/instrumentacion/PID_Planta_Lactea_Grupo6_Empresa_Base.pdf">P&amp;ID de la empresa base</a></td><td>Tuberías, instrumentos y nivel de automatización de cada equipo</td></tr>
-  <tr><td><a href="primera-entrega/01_transformacion-digital/arquitectura-isa95/ISA95_Comunicacion_Datos_Empresa_Base.pdf">Comunicación y datos según ISA-95</a></td><td>Qué se registra hoy, dónde y quién decide, por niveles</td></tr>
-  <tr><td rowspan="1" valign="top"><b>Gestión de la producción</b></td><td><a href="primera-entrega/02_gestion-produccion/distribucion-planta/layout_linea_yogures_actual_clasico.pdf">Layout de la línea de yogurts</a></td><td>La línea de yogurts dentro de la nave, con paletizado manual</td></tr>
-  <tr><td rowspan="3" valign="top"><b>Planeación del proyecto</b></td><td><a href="primera-entrega/03_planeacion-proyecto/edt-cronograma/EDT_Completo_v1.0.pdf">EDT</a> y <a href="primera-entrega/03_planeacion-proyecto/edt-cronograma/Cronograma_Planta_Lactea_v1.0.pdf">cronograma</a></td><td>Estructura de desglose del trabajo y plan de 12 meses</td></tr>
-  <tr><td>Estado financiero<br><a href="primera-entrega/03_planeacion-proyecto/evaluacion-financiera/Estado%20Financiero.pdf">PDF</a> · <a href="primera-entrega/03_planeacion-proyecto/evaluacion-financiera/Estado%20Financiero%20.xlsx">Excel</a></td><td>OPEX, CAPEX, estado gerencial de la línea de yogurts, estado financiero de la planta y evaluación de la propuesta</td></tr>
-  <tr><td>Base de cotización<br><a href="primera-entrega/03_planeacion-proyecto/presupuesto/cotizaciones/Mekvra_Base_Cotizacion.pdf">PDF</a> · <a href="primera-entrega/03_planeacion-proyecto/presupuesto/cotizaciones/Mekvra_Base_Cotizacion.xlsx">Excel</a></td><td>Costeo de servicios, licencias y equipos, y propuesta económica para el cliente</td></tr>
+  <tr><td rowspan="2" valign="top"><b>Transformación digital</b></td><td><a href="entrega-final/01_transformacion-digital/isa88">Modelo ISA-88</a></td><td>Modelo físico, procedimental y recetas maestras</td></tr>
+  <tr><td><a href="entrega-final/01_transformacion-digital/instrumentacion/pid_propuesta_envasado_celda.pdf">P&amp;ID con la propuesta</a></td><td>Llenadoras en red, transportadores, celda U341 y control ISA-95</td></tr>
+  <tr><td rowspan="4" valign="top"><b>Gestión de la producción</b></td><td><a href="entrega-final/02_gestion-produccion/vsm">VSM</a></td><td>Planta y línea de yogurts, hoy y con la propuesta</td></tr>
+  <tr><td><a href="entrega-final/02_gestion-produccion/distribucion-planta">Layout y espagueti</a></td><td>Distribución en planta y recorridos, hoy y con la propuesta</td></tr>
+  <tr><td><a href="entrega-final/02_gestion-produccion/simulacion-tecnomatix/Resultados_Tecnomatix_hoy_y_propuesta.pdf">Simulación en Tecnomatix</a></td><td>Modelos de doce semanas, hoy y con la propuesta</td></tr>
+  <tr><td><a href="entrega-final/02_gestion-produccion/mes-erp">MES y ERP</a></td><td>Portal ERP · MES sobre ISA-95</td></tr>
+  <tr><td rowspan="3" valign="top"><b>Planeación del proyecto</b></td><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/11_Estado_actual_resumido_Lacteos_Altos_de_Teusaca.pdf">Estado actual</a></td><td>Producción, ocupación y costos de la planta hoy</td></tr>
+  <tr><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/12_Propuesta_resumida_Lacteos_Altos_de_Teusaca.pdf">Propuesta</a></td><td>Propuesta de automatización y su justificación</td></tr>
+  <tr><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/10_Evaluacion_economica_Lacteos_Altos_de_Teusaca.xlsx">Evaluación económica</a></td><td>Flujo de caja a 10 años, VPN, TIR y escenarios</td></tr>
 </table>
 
-<sub>Las cifras son valores de diseño o de simulación, no medidas en planta.</sub>
+Lo de la primera entrega está en [`primera-entrega/`](primera-entrega).
+
+<sub>Las cifras vienen de la evaluación del proyecto; la simulación en Tecnomatix solo las confirma.</sub>
 
 <br>
 
