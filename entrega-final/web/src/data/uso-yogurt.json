@@ -1,7 +1,7 @@
 {
  "titulo": "Uso de los equipos de la línea de yogurts",
  "techo": 85,
- "nota": "Simulación de 12 semanas en Tecnomatix de la línea de yogurts hoy (paletizado manual), con las cifras de la guía técnica del 1 de diciembre. Uso = trabajo + cambios de formato y limpieza + fallas, en % del día. En las llenadoras, la limpieza son las 3,5 h diarias de CIP, arranque y relevos, y U312 suma 1,5 h de cambios de formato.",
+ "nota": "Simulación de 12 semanas en Tecnomatix de la línea de yogurts hoy (paletizado manual), con las cifras de la guía técnica. Uso = trabajo + cambios de formato y limpieza + fallas, en % del día. En las llenadoras, la limpieza son las 3,5 h diarias de CIP, arranque y relevos, y U312 suma 1,5 h de cambios de formato.",
  "equipos": [
   {
    "codigo": "U201",
