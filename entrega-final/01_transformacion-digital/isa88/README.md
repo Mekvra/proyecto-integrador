@@ -56,13 +56,13 @@ flowchart TD
 
 ## Integración con NX, ABB, SCADA y la simulación
 
-**Arquitectura de comunicaciones del reto (línea discreta, según el diagrama del equipo):**
+**Arquitectura de comunicaciones del reto (línea discreta):**
 - **Portátil 1:** gemelo digital en Siemens NX MCD. Se conecta al servidor OPC RSLinx / FactoryTalk Linx por OPC DA (Línea_U311). El servidor se conecta al PLC virtual Logix Emulate 5570 por CIP, y el programa Ladder en Studio 5000 v32 se descarga y monitorea desde ahí. Node-RED actúa como gateway PLC a MQTT, por EtherNet/IP en el puerto 44818.
 - **Broker MQTT:** HiveMQ en `mqtt-dashboard.com`, por WebSocket en el puerto 8000. Temas `MEVKRA/NX/#` (datos de NX) y `APM_ROBOT/#` (robot).
 - **Portátil 2:** Node-RED como gateway OPC UA a MQTT, conectado al ABB IoT Gateway (datos del robot) y al robot virtual de ABB RobotStudio por PC Interface.
 - **Portátil 3:** SCADA en Node-RED (supervisión y mando, ISA-101), suscrito a `MEVKRA/NX/#` y `APM_ROBOT/#`.
 
-**Línea continua (simulación en Simulink, `Modelo Continuo Planta/Pasteurización`):** no tiene conexión con el SCADA ni con NX ni con ABB. El SCADA del portátil 3 no recibe ningún dato de la parte continua.
+**Línea continua:** no tiene conexión con el SCADA ni con NX ni con ABB. El SCADA del portátil 3 no recibe ningún dato de la parte continua.
 - Pasteurizador U122 con PID y referencia de 75 °C; tronco común a 190.000 L/día, con U121 a 9,5 h a plena capacidad y U122 a 8,2 h, según la demanda del día.
 - Yogures YN, YF y YG con incubación de 5,25 h a 43 °C.
 - Publica por MQTT a `broker.hivemq.com`, con los temas `MEVKRA/TRONCO/variables` y `MEVKRA/YOGUR/variables`, para que Libardo los reciba. Esos temas no caen dentro de `MEVKRA/NX/#` ni `APM_ROBOT/#`.
