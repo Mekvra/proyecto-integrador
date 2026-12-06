@@ -98,9 +98,9 @@ La bahía U112 tiene la misma instrumentación que U111. La aprobación de la ci
 
 | Unidad | Equipo | Capacidad | Modo |
 |---|---|---|---|
-| U121 | Separadora-clarificadora con estandarización de grasa | 20.000 L/h, a 55 °C (50 a 60 °C); con la propuesta, 190.000 L/día = 9,5 h de marcha, unas 12,8 h al día con arranques y lavados (53 % del día) | C |
+| U121 | Separadora-clarificadora con estandarización de grasa | 20.000 L/h, a 55 °C (50 a 60 °C); con la propuesta, 190.000 L/día en operación continua de 24 h (unos 7.917 L/h, unas 40 % de su capacidad nominal) | C |
 | U122 | Pasteurizador HTST de placas con regeneración, tubo de retención y válvula de desvío | 20.000 L/h, 75 °C por 15 s | C |
-| U123A, U123B | Silos de leche entera para yogurt, en alternancia | 2 × 40.000 L, grasa 3,50 %; el modo de operación de U121 y U122 (campaña de 9,5 h o continuo) decide el buffer del silo (V) | B |
+| U123A, U123B | Silos de leche entera para yogurt, en alternancia | 2 × 40.000 L, grasa 3,50 %; con U121 y U122 en operación continua, el buffer del silo es de unos 87 L (cabe en 40.000 L) | B |
 | U123C | Silo de leche descremada para griego | 25.000 L, grasa 0,05 % o menos | B |
 | U124A, U124B | Silos de leche para quesos, en alternancia | 2 × 25.000 L, grasa 3,0, 3,2 o 3,6 % según el queso | B |
 | U125A | Silo de leche UHT entera y base del chocolate | 25.000 L, grasa 3,0 % | B |
