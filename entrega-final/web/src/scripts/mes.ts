@@ -2776,6 +2776,17 @@ function gaMaq3(k: string, x: number, y: number, w: number, d: number, alto: num
   gaReg(k, g);
   return s('g', {}, g, titulo ? gaEtiqueta(tx, y + d / 2, alto, titulo) : null);
 }
+// Cada equipo es un grupo que se puede señalar: lleva su línea (data-l), su ficha (data-eq) y una zona de toque invisible
+// del tamaño de su volumen proyectado, para que el cursor no tenga que acertarle a una arista.
+const gaL = (l: string, ...kids: (SVGElement | null)[]) => s('g', { 'data-l': l }, ...kids);
+function gaEq(id: string, l: string, caja: [number, number, number, number, number], ...kids: (SVGElement | null)[]) {
+  const [x, y, w, d, alto] = caja;
+  const pts = [[x, y], [x + w, y], [x + w, y + d], [x, y + d]].flatMap(([px, py]) => [gp(px, py, 0), gp(px, py, alto)]);
+  const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+  const x0 = Math.min(...xs) - 8, y0 = Math.min(...ys) - 8;
+  return s('g', { class: 'ga-eq', 'data-eq': id, 'data-l': l, tabindex: 0, role: 'button', 'aria-label': GA_EQ[id]?.t ?? id },
+    s('rect', { x: x0, y: y0, width: Math.max(...xs) + 8 - x0, height: Math.max(...ys) + 8 - y0, rx: 8, class: 'ga-hit' }), ...kids);
+}
 function gaLinea() {
   const svg = s('svg', { viewBox: '0 0 1530 455', class: 'ga ga-linea', role: 'img', 'aria-label': 'Línea de yogurts en vivo' });
   svg.append(s('defs', {},
@@ -2785,12 +2796,12 @@ function gaLinea() {
     gpiso(0, {}, s('rect', { x: -40, y: 60, width: 1520, height: 520, fill: 'url(#ga-rejilla)' })));
   // zonas de cada línea y de la celda del robot, en el piso
   for (const [k, t, y, hh] of GA_FILAS) {
-    svg.append(gpiso(0, {}, s('rect', { x: 12, y, width: 1140, height: hh, rx: 10, class: 'ga-zona3', ...NSS })));
     const [px, py] = gp(0, y + hh / 2);
-    svg.append(s('text', { x: px - 10, y: py + 4, class: 'ga-z3', 'text-anchor': 'end' }, `${k} · ${t.split(' · ')[1].toUpperCase()}`));
+    svg.append(gaL(k, gpiso(0, {}, s('rect', { x: 12, y, width: 1140, height: hh, rx: 10, class: 'ga-zona3', ...NSS })),
+      s('text', { x: px - 10, y: py + 4, class: 'ga-z3', 'text-anchor': 'end' }, `${k} · ${t.split(' · ')[1].toUpperCase()}`)));
   }
-  svg.append(gpiso(0, {}, s('rect', { x: 1168, y: 96, width: 262, height: 452, rx: 10, class: 'ga-zona3 robot', ...NSS })));
-  { const [px, py] = gp(1180, 96); svg.append(s('text', { x: px, y: py - 10, class: 'ga-z3' }, 'U341 · CELDA IRB 660')); }
+  { const [px, py] = gp(1180, 96); svg.append(gaL('U341', gpiso(0, {}, s('rect', { x: 1168, y: 96, width: 262, height: 452, rx: 10, class: 'ga-zona3 robot', ...NSS })),
+    s('text', { x: px, y: py - 10, class: 'ga-z3' }, 'U341 · CELDA IRB 660'))); }
   // leyenda y estado
   const ley: [string, string][] = [['ga-l3-maq', 'máquina activa'], ['ga-l3-banda', 'banda en marcha'], ['ga-l3-sen', 'sensor activo'], ['ga-l3-caja', 'caja']];
   ley.forEach(([c, t], i) => svg.append(s('rect', { x: 26 + i * 150, y: 26, width: 10, height: 10, rx: c === 'ga-l3-sen' ? 5 : 2, class: c }), s('text', { x: 44 + i * 150, y: 35, class: 'ga-s3' }, t)));
@@ -2798,51 +2809,162 @@ function gaLinea() {
   // bandas: cuerpo con borde, rodillos y cajas con volumen
   for (const [b, d, t, xl] of GA_BANDAS) {
     const y = Number(d.match(/M\d+,(\d+)/)![1]);
-    svg.append(gpiso(0, {}, s('path', { d, class: 'ga-banda3 borde' })), gpiso(10, {}, s('path', { d, class: 'ga-banda3 borde' }), s('path', { d, class: 'ga-banda3' })),
+    const g = gaL(b.endsWith('312') ? 'U312' : b.endsWith('313') ? 'U313' : 'U311');
+    g.append(gpiso(0, {}, s('path', { d, class: 'ga-banda3 borde' })), gpiso(10, {}, s('path', { d, class: 'ga-banda3 borde' }), s('path', { d, class: 'ga-banda3' })),
       gpiso(10, {}, gaReg(`rod:${b}`, s('path', { d, class: 'ga-rod3' }))));
     const caj = s('g', { class: 'ga-cajas3' });
     for (const z of [12, 15, 18, 21, 24]) caj.append(gpiso(z, {}, s('path', { d, class: z === 24 ? 'tapa' : '' })));
-    svg.append(gaReg(`caj:${b}`, caj));
+    g.append(gaReg(`caj:${b}`, caj));
     const [px, py] = gp(xl, y + 26);
-    svg.append(gaReg(`vel:${b}`, s('text', { x: px, y: py + 10, class: 'ga-v3', 'text-anchor': 'middle' }, `${t} · — mm/s`)));
+    g.append(gaReg(`vel:${b}`, s('text', { x: px, y: py + 10, class: 'ga-v3', 'text-anchor': 'middle' }, `${t} · — mm/s`)));
+    svg.append(g);
   }
   // R-LINE: cilindro con el disco de 8 vasos que gira arriba
-  svg.append(gpiso(0, {}, s('circle', { cx: 104, cy: 170, r: 44, class: 'ga-base', ...NSS })));
-  for (const dx of [-44, 44]) { const [x1, y1] = gp(104 + dx, 170), [, y2] = gp(104 + dx, 170, 34); svg.append(s('line', { x1, y1, x2: x1, y2, class: 'ga-arista' })); }
-  svg.append(gpiso(34, {}, gaReg('disco', s('g', { class: 'ga-disco ga-disco3' }, s('circle', { cx: 104, cy: 170, r: 44, class: 'ga-tapa', ...NSS }),
+  const rl = gaEq('rline', 'U311', [60, 126, 88, 88, 34]);
+  rl.append(gpiso(0, {}, s('circle', { cx: 104, cy: 170, r: 44, class: 'ga-base', ...NSS })));
+  for (const dx of [-44, 44]) { const [x1, y1] = gp(104 + dx, 170), [, y2] = gp(104 + dx, 170, 34); rl.append(s('line', { x1, y1, x2: x1, y2, class: 'ga-arista' })); }
+  rl.append(gpiso(34, {}, gaReg('disco', s('g', { class: 'ga-disco ga-disco3' }, s('circle', { cx: 104, cy: 170, r: 44, class: 'ga-tapa', ...NSS }),
     ...Array.from({ length: 8 }, (_, i) => s('circle', { cx: 104 + 28 * Math.cos((i * Math.PI) / 4), cy: 170 + 28 * Math.sin((i * Math.PI) / 4), r: 7, class: 'ga-vaso3', ...NSS })),
     s('circle', { cx: 104, cy: 170, r: 6, class: 'ga-eje3' })))));
-  svg.append(gaEtiqueta(104, 170, 34, 'R-LINE'));
+  rl.append(gaEtiqueta(104, 170, 34, 'R-LINE'));
+  svg.append(rl);
   // máquinas
-  svg.append(gaMaq3('maq:enc', 500, 132, 120, 76, 56, 'ENCAJONADORA'));
-  { const [px, py] = gp(560, 170, 64); svg.append(gaReg('ventosa', s('rect', { x: px - 18, y: py - 4, width: 36, height: 7, rx: 2, class: 'ga-ventosa3' }))); }
-  svg.append(gaMaq3('maq:c1', 755, 128, 70, 40, 38, 'CERRADORAS'), gaMaq3('maq:c2', 755, 176, 70, 40, 38, ''), gaMaq3('maq:e311', 860, 150, 75, 40, 30, 'ETQ-311'),
-    gaMaq3('maq:u312', 36, 306, 126, 58, 46, 'U312', 50), gaMaq3('maq:e312', 860, 315, 75, 40, 30, 'ETQ-312'),
-    gaMaq3('maq:u313', 36, 456, 126, 58, 46, 'U313', 50), gaMaq3('maq:e313', 860, 465, 75, 40, 30, 'ETQ-313'));
-  for (const [t, x, y] of GA_SENS) { const [px, py] = gp(x, y, 12); svg.append(gaReg(`sen:${t}`, s('circle', { cx: px, cy: py, r: 4.5, class: 'ga-sen3' }, s('title', {}, t.replace(/_/g, ' '))))); }
+  { const [px, py] = gp(560, 170, 64);
+    svg.append(gaEq('enc', 'U311', [500, 132, 120, 76, 56], gaMaq3('maq:enc', 500, 132, 120, 76, 56, 'ENCAJONADORA'),
+      gaReg('ventosa', s('rect', { x: px - 18, y: py - 4, width: 36, height: 7, rx: 2, class: 'ga-ventosa3' })))); }
+  svg.append(gaEq('cerr', 'U311', [755, 128, 70, 88, 38], gaMaq3('maq:c1', 755, 128, 70, 40, 38, 'CERRADORAS'), gaMaq3('maq:c2', 755, 176, 70, 40, 38, '')),
+    gaEq('e311', 'U311', [860, 150, 75, 40, 30], gaMaq3('maq:e311', 860, 150, 75, 40, 30, 'ETQ-311')),
+    gaEq('u312', 'U312', [36, 306, 126, 58, 46], gaMaq3('maq:u312', 36, 306, 126, 58, 46, 'U312', 50)),
+    gaEq('e312', 'U312', [860, 315, 75, 40, 30], gaMaq3('maq:e312', 860, 315, 75, 40, 30, 'ETQ-312')),
+    gaEq('u313', 'U313', [36, 456, 126, 58, 46], gaMaq3('maq:u313', 36, 456, 126, 58, 46, 'U313', 50)),
+    gaEq('e313', 'U313', [860, 465, 75, 40, 30], gaMaq3('maq:e313', 860, 465, 75, 40, 30, 'ETQ-313')));
+  for (const [t, x, y] of GA_SENS) { const [px, py] = gp(x, y, 12); svg.append(gaL('U31' + t.slice(-1), gaReg(`sen:${t}`, s('circle', { cx: px, cy: py, r: 4.5, class: 'ga-sen3' }, s('title', {}, t.replace(/_/g, ' ')))))); }
   // contadores de cajas por línea
-  [['Cajas_U311', 170, 1040], ['Cajas_U312', 335, 1110], ['Cajas_U313', 485, 1110]].forEach(([t, y, x]) => svg.append(gaEtiqueta(Number(x), Number(y), 28, '— cajas', `cnt:${t}`)));
+  [['Cajas_U311', 170, 1040], ['Cajas_U312', 335, 1110], ['Cajas_U313', 485, 1110]].forEach(([t, y, x]) => svg.append(gaL('U31' + String(t).slice(-1), gaEtiqueta(Number(x), Number(y), 28, '— cajas', `cnt:${t}`))));
   // tres estibas de 2 × 3 cajas por capa
   [[1372, 205, 'U311'], [1372, 335, 'U312'], [1372, 465, 'U313']].forEach(([x, y, l]) => {
     const X0 = Number(x) - 40, Y0 = Number(y) - 48;
-    svg.append(gaVol(X0, Y0, 80, 96, 8, 'ga-vol ga-estiba3'));
-    for (let i = 0; i < 6; i++) svg.append(gaReg(`slot:${l}:${i}`, gaVol(X0 + 5 + (i % 2) * 36, Y0 + 5 + Math.floor(i / 2) * 29, 34, 26, 16, 'ga-vol ga-slot3')));
+    const g = gaEq(`est:${l}`, 'U341', [X0, Y0, 80, 96, 24], gaVol(X0, Y0, 80, 96, 8, 'ga-vol ga-estiba3'));
+    for (let i = 0; i < 6; i++) g.append(gaReg(`slot:${l}:${i}`, gaVol(X0 + 5 + (i % 2) * 36, Y0 + 5 + Math.floor(i / 2) * 29, 34, 26, 16, 'ga-vol ga-slot3')));
     const [px, py] = gp(Number(x), Number(y) + 48);
-    svg.append(gaReg(`capa:${l}`, s('text', { x: px, y: py + 16, class: 'ga-v3', 'text-anchor': 'middle' }, `${l} · capa —`)));
+    g.append(gaReg(`capa:${l}`, s('text', { x: px, y: py + 16, class: 'ga-v3', 'text-anchor': 'middle' }, `${l} · capa —`)));
+    svg.append(g);
   });
   // robot: base cilíndrica, columna y brazo que gira en su plano
   const rc = [1262, 335];
-  svg.append(gpiso(0, {}, s('circle', { cx: rc[0], cy: rc[1], r: 30, class: 'ga-base', ...NSS })));
-  for (const dx of [-30, 30]) { const [x1, y1] = gp(rc[0] + dx, rc[1]), [, y2] = gp(rc[0] + dx, rc[1], 26); svg.append(s('line', { x1, y1, x2: x1, y2, class: 'ga-arista' })); }
-  svg.append(gpiso(26, {}, s('circle', { cx: rc[0], cy: rc[1], r: 30, class: 'ga-tapa', ...NSS })));
-  { const [x1, y1] = gp(rc[0], rc[1], 26), [, y2] = gp(rc[0], rc[1], 64); svg.append(s('line', { x1, y1, x2: x1, y2, class: 'ga-columna' })); }
-  svg.append(gpiso(64, {}, gaReg('brazo', s('g', { class: 'ga-brazo', style: `transform-origin:${rc[0]}px ${rc[1]}px` },
+  const rb = gaEq('robot', 'U341', [rc[0] - 34, rc[1] - 40, 68, 80, 70]);
+  rb.append(gpiso(0, {}, s('circle', { cx: rc[0], cy: rc[1], r: 30, class: 'ga-base', ...NSS })));
+  for (const dx of [-30, 30]) { const [x1, y1] = gp(rc[0] + dx, rc[1]), [, y2] = gp(rc[0] + dx, rc[1], 26); rb.append(s('line', { x1, y1, x2: x1, y2, class: 'ga-arista' })); }
+  rb.append(gpiso(26, {}, s('circle', { cx: rc[0], cy: rc[1], r: 30, class: 'ga-tapa', ...NSS })));
+  { const [x1, y1] = gp(rc[0], rc[1], 26), [, y2] = gp(rc[0], rc[1], 64); rb.append(s('line', { x1, y1, x2: x1, y2, class: 'ga-columna' })); }
+  rb.append(gpiso(64, {}, gaReg('brazo', s('g', { class: 'ga-brazo', style: `transform-origin:${rc[0]}px ${rc[1]}px` },
     s('line', { x1: rc[0], y1: rc[1], x2: rc[0] + 78, y2: rc[1], class: 'ga-arm3 fuera' }), s('line', { x1: rc[0], y1: rc[1], x2: rc[0] + 78, y2: rc[1], class: 'ga-arm3' }),
     gaReg('pinza', s('rect', { x: rc[0] + 74, y: rc[1] - 14, width: 26, height: 28, rx: 4, class: 'ga-pinza3', ...NSS })))),
     s('circle', { cx: rc[0], cy: rc[1], r: 9, class: 'ga-eje3' })));
-  svg.append(gaEtiqueta(rc[0], rc[1], 64, 'IRB 660'));
-  { const [px, py] = gp(1180, 548); svg.append(gaReg('rob:txt', s('text', { x: px, y: py + 18, class: 'ga-v3', 'text-anchor': 'middle' }, 'J1 — · pinza —'))); }
+  rb.append(gaEtiqueta(rc[0], rc[1], 64, 'IRB 660'));
+  svg.append(rb);
+  { const [px, py] = gp(1180, 548); svg.append(gaL('U341', gaReg('rob:txt', s('text', { x: px, y: py + 18, class: 'ga-v3', 'text-anchor': 'middle' }, 'J1 — · pinza —')))); }
   return svg;
+}
+// ---------- Ficha de cada equipo de la línea: al pasar el cursor (o el foco del teclado) se ve; con un clic queda fija.
+// Las señales salen de los mismos tags MQTT que mueven la animación, así ficha y dibujo nunca se contradicen.
+type GaSenal = { t: string; v: string; on?: boolean | null };
+const gsB = (tag: string, t: string): GaSenal => { const x = gmV(tag); return { t, v: x ? (gmB(tag) ? 'sí' : 'no') : '—', on: x ? gmB(tag) : null }; };
+const gsN = (tag: string, t: string, u = ''): GaSenal => { const n = gmN(tag); return { t, v: n == null ? '—' : `${miles(n)}${u ? ` ${u}` : ''}` }; };
+const gsBanda = (b: string, t = `Banda ${b.replace('_', ' ')}`): GaSenal => {
+  const v = gmN(`Banda_${b}_Velocidad`), x = gmV(`Banda_${b}_Marcha`);
+  return { t, v: v == null ? '—' : `${miles(v)} mm/s`, on: x ? gmB(`Banda_${b}_Marcha`) : null };
+};
+const gaEsta = (k: string) => !!GA[k]?.classList.contains('on');
+const GA_EQ: Record<string, { k: string; t: string; d: string; on: () => boolean; sig: () => GaSenal[] }> = {
+  rline: { k: 'U311 · Vasos', t: 'Llenadora rotativa R-LINE', d: 'Forma, llena y sella vasos de 150 y 200 g: hasta 21.600 vasos por hora, con OEE de 80 %.', on: () => gaEsta('disco'),
+    sig: () => [gsB('Llenadora_Formar_Vasos', 'Formando vasos'), gsB('Sensor_Zona_Llenado_U311', 'Sensor de zona de llenado'), gsBanda('Llenadora', 'Banda de la llenadora'), gsBanda('B311')] },
+  enc: { k: 'U311 · Vasos', t: 'Encajonadora', d: 'Arma la caja y la llena con los vasos, que toma con ventosas de vacío.', on: () => gaEsta('maq:enc'),
+    sig: () => [gsB('Formadora_Formar_Caja', 'Formando caja'), gsB('Ventosas_Vacio', 'Ventosas con vacío'), gsB('Sensor_Entrada_B311', 'Sensor de entrada B311'), gsB('Sensor_Acumulacion_U311', 'Sensor de acumulación'), gsBanda('Indice', 'Banda índice')] },
+  cerr: { k: 'U311 · Vasos', t: 'Cerradoras de caja', d: 'Dos cerradoras en paralelo cierran las cajas llenas antes de etiquetarlas.', on: () => gaEsta('maq:c1') || gaEsta('maq:c2'),
+    sig: () => [gsB('Cerradora_Ocupada_U311', 'Cerradora 1 ocupada'), gsB('Cerradora_Entregar_Caja_Cerrada', 'Cerradora 1 entrega'), gsB('Cerradora_2_Entregar_Caja_Cerrada', 'Cerradora 2 entrega'),
+      gsB('Sensor_Caja_En_Cerradora_U311', 'Caja en cerradora 1'), gsB('Sensor_Caja_En_Cerradora_2_U311', 'Caja en cerradora 2')] },
+  u312: { k: 'U312 · Botellas', t: 'Llenadora de botellas', d: 'Llena botellas de 1.000 g: hasta 4.000 por hora.', on: () => gaEsta('maq:u312'),
+    sig: () => [gsB('Soltar_Botella_U312', 'Soltando botella'), gsB('Sensor_Salida_U312', 'Sensor de salida'), gsB('Sensor_Llegada_U312', 'Sensor de llegada'), gsBanda('Producto_U312', 'Banda de producto')] },
+  u313: { k: 'U313 · Potes', t: 'Llenadora de potes', d: 'Llena potes de 500 g: hasta 2.400 por hora.', on: () => gaEsta('maq:u313'),
+    sig: () => [gsB('Soltar_Pote_U313', 'Soltando pote'), gsB('Sensor_Salida_U313', 'Sensor de salida'), gsB('Sensor_Llegada_U313', 'Sensor de llegada'), gsBanda('Producto_U313', 'Banda de producto')] },
+  robot: { k: 'U341 · Celda robotizada', t: 'Robot paletizador IRB 660', d: 'Toma las cajas de las tres líneas y arma estibas de 7 capas: 649 cajas por hora en promedio, 942 de diseño.', on: () => gaEsta('pinza'),
+    sig: () => {
+      const rs = GM.v.get('APM_ROBOT/J1'), vivo = !!rs && !rs.r && Date.now() - rs.t < 5000, pz = GM.v.get('APM_ROBOT/Gripper');
+      const j1 = vivo ? Number(rs!.v) + 180 : gmN('Robot_J1_NX');
+      return [{ t: 'Eje J1', v: j1 == null || !Number.isFinite(j1) ? '—' : `${miles(j1, 1)}°` }, { t: 'Pinza de vacío', v: pz ? (gmSi(pz.v) ? 'cerrada' : 'abierta') : '—', on: pz ? gmSi(pz.v) : null },
+        { t: 'Fuente del movimiento', v: vivo ? 'RobotStudio' : 'NX' }, gsB('Sensor_Robot_U311', 'Caja en toma U311'), gsB('Sensor_Robot_U312', 'Caja en toma U312'), gsB('Sensor_Robot_U313', 'Caja en toma U313')];
+    } },
+};
+for (const l of ['U311', 'U312', 'U313']) {
+  const n = l.slice(-1);
+  GA_EQ[`e${l.slice(1)}`] = { k: `${l} · ${l === 'U311' ? 'Vasos' : l === 'U312' ? 'Botellas' : 'Potes'}`, t: `Etiquetadora ETQ-${l.slice(1)}`, d: 'Pega la etiqueta con el lote que asigna el MES: cada caja queda trazada hasta su estiba.',
+    on: () => gaEsta(`maq:e${l.slice(1)}`), sig: () => [gsB(`Etiquetadora_31${n}_Aplicar`, 'Aplicando etiqueta'), gsB(`Sensor_Caja_En_Etiquetadora_${l}`, 'Caja en etiquetadora'), gsBanda(`BC31${n}`), gsN(`Cajas_${l}`, 'Cajas de la línea')] };
+  GA_EQ[`est:${l}`] = { k: 'U341 · Celda robotizada', t: `Estiba de ${l}`, d: 'Estiba de 1.000 × 1.200 mm: 7 capas de 6 cajas, 42 cajas en total.', on: () => gaEsta(`slot:${l}:0`),
+    sig: () => {
+      const c = gmN(`Cajas_${l}`); if (c == null) return [{ t: 'Cajas de la línea', v: '—' }];
+      const e = c % 42;
+      return [{ t: 'Cajas de la línea', v: miles(c) }, { t: 'Estibas completas', v: miles(Math.floor(c / 42)) }, { t: 'Capa en curso', v: `${Math.floor(e / 6) + 1} de 7` }, { t: 'Cajas en la capa', v: `${e % 6} de 6` }];
+    } };
+}
+const GA_FOCOS: [string, string][] = [['todo', 'Toda la línea'], ['U311', 'U311 · Vasos'], ['U312', 'U312 · Botellas'], ['U313', 'U313 · Potes'], ['U341', 'Celda U341']];
+const GA_SEL = { hover: '' as string, fijo: '' as string, foco: 'todo' };
+function gaResumen(): { k: string; t: string; d: string; sig: GaSenal[] } {
+  const foco = GA_SEL.foco, lineas = foco === 'todo' || foco === 'U341' ? ['U311', 'U312', 'U313'] : [foco];
+  const bandas = GA_BANDAS.filter(([b]) => foco === 'todo' || foco === 'U341' || (b.endsWith('312') ? 'U312' : b.endsWith('313') ? 'U313' : 'U311') === foco);
+  const sens = GA_SENS.filter(([t]) => foco === 'todo' || foco === 'U341' || `U31${t.slice(-1)}` === foco);
+  const sig: GaSenal[] = lineas.map((l) => gsN(`Cajas_${l}`, `Cajas ${l}`));
+  sig.push({ t: 'Bandas en marcha', v: `${bandas.filter(([b]) => gaEsta(`rod:${b}`)).length} de ${bandas.length}` }, { t: 'Sensores activos', v: `${sens.filter(([t]) => gaEsta(`sen:${t}`)).length} de ${sens.length}` });
+  const f = GA_FOCOS.find(([k]) => k === foco)![1];
+  return { k: foco === 'todo' ? 'Línea de yogurts' : f, t: foco === 'todo' ? 'Resumen en vivo' : `Resumen de ${f.split(' · ')[0]}`, d: 'Pase el cursor o toque un equipo para ver sus señales; con un clic la ficha queda fija.', sig };
+}
+function gaPanel() {
+  const p = document.querySelector<HTMLElement>('[data-ga-panel]'); if (!p) return;
+  const id = GA_SEL.fijo || GA_SEL.hover, eq = id ? GA_EQ[id] : null, r = eq ? { ...eq, sig: eq.sig() } : gaResumen();
+  const on = eq ? eq.on() : null;
+  p.replaceChildren(
+    h('div', { class: 'ga-p-izq' },
+      h('div', { class: 'ga-p-cab' }, h('span', { class: 'ga-p-k' }, r.k),
+        on == null ? null : h('span', { class: `ga-p-est${on ? ' on' : ''}` }, h('i', {}), on ? 'En operación' : 'En espera')),
+      h('h4', { class: 'ga-p-t' }, r.t),
+      h('p', { class: 'ga-p-d' }, r.d),
+      h('p', { class: 'ga-p-f' }, GA_SEL.fijo ? 'Ficha fija · Esc o × para soltarla' : 'Tags MQTT del PLC de NX y de RobotStudio')),
+    h('ul', { class: 'ga-p-sig' }, r.sig.map((x) => h('li', { class: x.on == null ? '' : x.on ? 'on' : 'off' }, h('span', {}, x.t), h('b', {}, x.v)))),
+    GA_SEL.fijo ? h('button', { class: 'ga-p-x', type: 'button', 'aria-label': 'Soltar la ficha', onclick: () => gaElegir('', true) }, '×') : null);
+}
+function gaElegir(id: string, fijar: boolean) {
+  if (fijar) GA_SEL.fijo = GA_SEL.fijo === id ? '' : id; else GA_SEL.hover = id;
+  const sel = GA_SEL.fijo || GA_SEL.hover, svg = document.querySelector('.ga-linea');
+  svg?.classList.toggle('con-sel', !!sel);
+  svg?.querySelectorAll<SVGElement>('[data-eq]').forEach((g) => { g.classList.toggle('sel', g.dataset.eq === sel); g.classList.toggle('fijo', g.dataset.eq === GA_SEL.fijo); });
+  gaPanel();
+}
+function gaEnfocar(foco: string) {
+  GA_SEL.foco = foco;
+  const svg = document.querySelector('.ga-linea');
+  svg?.querySelectorAll<SVGElement>('[data-l]').forEach((g) => { const l = g.dataset.l!; g.classList.toggle('tenue', foco !== 'todo' && l !== foco && !(l === 'U341' && foco !== 'U341')); });
+  document.querySelectorAll<HTMLElement>('[data-ga-foco]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.gaFoco === foco)));
+  if (GA_SEL.fijo && !document.querySelector(`.ga-linea [data-eq="${GA_SEL.fijo}"]:not(.tenue)`)) GA_SEL.fijo = '';
+  gaElegir(GA_SEL.hover, false);
+}
+function gaEscena() {
+  const svg = gaLinea();
+  const eqDe = (e: Event) => (e.target as Element).closest<SVGElement>('[data-eq]')?.dataset.eq ?? '';
+  svg.addEventListener('pointerover', (e) => { const id = eqDe(e); if (id !== GA_SEL.hover) gaElegir(id, false); });
+  svg.addEventListener('pointerleave', () => gaElegir('', false));
+  svg.addEventListener('click', (e) => { const id = eqDe(e); gaElegir(id || GA_SEL.fijo, !!id || !!GA_SEL.fijo); });
+  svg.addEventListener('focusin', (e) => gaElegir(eqDe(e), false));
+  svg.addEventListener('focusout', () => gaElegir('', false));
+  svg.addEventListener('keydown', (e) => {
+    const k = (e as KeyboardEvent).key;
+    if (k === 'Enter' || k === ' ') { const id = eqDe(e); if (id) { e.preventDefault(); gaElegir(id, true); } }
+    if (k === 'Escape' && GA_SEL.fijo) gaElegir('', true);
+  });
+  const barra = h('div', { class: 'ga-focos', role: 'group', 'aria-label': 'Ver una parte de la línea' },
+    GA_FOCOS.map(([k, t]) => h('button', { type: 'button', class: 'ga-foco', 'data-ga-foco': k, 'aria-pressed': String(k === GA_SEL.foco), onclick: () => gaEnfocar(k) }, t)));
+  const panel = h('aside', { class: 'ga-panel', 'data-ga-panel': '', 'aria-live': 'polite' });
+  queueMicrotask(() => { gaEnfocar(GA_SEL.foco); });
+  return h('div', { class: 'ga-escena' }, barra, h('div', { class: 'ga-cuerpo' }, h('div', { class: 'ga-lienzo' }, svg), panel));
 }
 function gaProceso() {
   const svg = s('svg', { viewBox: '0 0 820 250', class: 'ga ga-tronco', role: 'img', 'aria-label': 'Tronco común en vivo' });
@@ -2915,6 +3037,7 @@ function gaActualizar() {
   GA['rob:txt'].textContent = `${rsVivo ? 'RobotStudio' : 'NX'} · J1 ${j1 == null ? '—' : `${miles(j1, 1)}°`} · pinza ${pinza ? (gmSi(pinza.v) ? 'cerrada' : 'abierta') : '—'}`;
   GA.estado.textContent = gmB('Paro_Emergencia') ? 'Paro de emergencia activo' : vivoPLC ? `En línea · receta ${gmN('Receta_Activa') ?? '—'} cajas/h` : 'PLC sin señal: últimos valores recibidos';
   GA.estado.classList.toggle('mal', gmB('Paro_Emergencia'));
+  gaPanel();
   // tronco común (Simulink)
   const tr = GM_PROC.get('MEVKRA/TRONCO/variables');
   if (tr && GA['niv:tanque']) {
@@ -3168,7 +3291,7 @@ const vGemelo: Vista = {
       h('section', { class: 'm-card b-12' }, gmCab('Órdenes del SCADA', 'Cada orden que manda Daniel, con su tópico MQTT y si el PLC de Pablo ya la aplicó'), h('div', { 'data-gm-ordenes': '' })),
       h('div', { class: 'b-12', 'data-gm-estado': '' }),
       h('section', { class: 'm-card b-12 bc-card' }, gmCab('Salida de la línea de vasos', 'Espejo de la escena de NX: cajas de U311 por la banda BC311 hasta la toma del robot IRB 660 · cada caja lleva el lote que registra el MES'), bandaCajas()),
-      h('section', { class: 'm-card b-12 ga-card' }, gmCab('Línea de yogurts en vivo', 'NX + PLC (Pablo) · SCADA (Daniel) · robot ABB (Pinzón): las bandas se mueven a su velocidad real y cada máquina se enciende cuando el PLC la activa'), gaLinea()),
+      h('section', { class: 'm-card b-12 ga-card' }, gmCab('Línea de yogurts en vivo', 'NX + PLC (Pablo) · SCADA (Daniel) · robot ABB (Pinzón): las bandas se mueven a su velocidad real y cada máquina se enciende cuando el PLC la activa. Elija una línea o señale un equipo para ver sus señales.'), gaEscena()),
       h('section', { class: 'm-card b-12' }, gmCab('Tronco común · pasteurización U122', 'Simulink · MEVKRA/TRONCO/variables · un mensaje por segundo', h('span', { 'data-gm-tr-est': '' })), h('div', { class: 'ga-wrap' }, gaProceso()), h('div', { 'data-gm-tronco': '' })),
       h('section', { class: 'm-card b-12' }, gmCab('Fermentación de yogurt', 'Simulink · MEVKRA/YOGUR/variables · un mensaje cada 10 s por producto', h('span', { 'data-gm-yo-est': '' })), h('div', { class: 'ga-wrap' }, gaFerm()), h('div', { 'data-gm-yogur': '' })),
       h('section', { class: 'm-card b-6' }, gmCab('Bandas', 'Velocidad en mm/s y si está en marcha'), h('div', { 'data-gm-bandas': '' })),
