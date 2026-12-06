@@ -43,7 +43,7 @@ flowchart TD
 | Referencias | 9: tres por línea |
 | Ampliación prevista | Contrato firmado para recibir 30.000 L/día más (190.000 L/día en total) y un silo nuevo de leche cruda de 30.000 L (propuesta, guía del 1 de diciembre de 2026) |
 
-## Cambios de la nueva propuesta (1 de diciembre de 2026)
+## Cambios de la nueva propuesta
 
 - **Recepción y almacenamiento:** 160.000 L/día hoy y 190.000 L/día con el contrato. Silo nuevo de leche cruda de 30.000 L (U115, código provisional).
 - **Yogures:** 52 lotes por semana (18 YF, 20 YN y 14 YG), frente a 35 hoy. La incubación de las tres recetas es de 5,25 h a 43 °C.
