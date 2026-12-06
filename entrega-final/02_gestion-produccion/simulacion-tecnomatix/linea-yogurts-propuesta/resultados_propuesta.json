@@ -8,6 +8,9 @@
  },
  "parametros": {
   "U311_s_por_entidad": 135,
+  "U312_s_por_entidad": 273,
+  "U313_s_por_entidad": 253,
+  "oee_U312_U313": 0.75,
   "U321_s_por_entidad": 95,
   "robot_s_por_entidad": 72.5,
   "robot_cajas_h_diseno": 942,
@@ -30,22 +33,22 @@
   "YF150": 114555,
   "YF1000": 13365,
   "YF1750": 4364,
-  "YN200": 69996,
-  "YN1000": 20929,
-  "YG150": 29534,
-  "YG500": 5935
+  "YN200": 70292,
+  "YN1000": 21088,
+  "YG150": 29568,
+  "YG500": 5943
  },
  "cajas_dia": {
   "YF150": 4773,
   "YF1000": 1114,
   "YF1750": 727,
-  "YN200": 2916,
-  "YN1000": 1744,
-  "YG150": 1231,
+  "YN200": 2929,
+  "YN1000": 1757,
+  "YG150": 1232,
   "YG500": 495
  },
- "cajas_dia_total": 13000,
- "estibas_dia": 309.5,
+ "cajas_dia_total": 13028,
+ "estibas_dia": 310.2,
  "uso": {
   "U111_Recepcion": {
    "trabajando": 0.2167,
@@ -99,24 +102,24 @@
    "trabajando": 0.7599,
    "cambio": 0.0,
    "falla": 0.0,
-   "bloqueado": 0.0066,
-   "esperando": 0.2335,
+   "bloqueado": 0.0042,
+   "esperando": 0.2359,
    "ocupado": 0.7599
   },
   "U218_Fermentador": {
    "trabajando": 0.7575,
    "cambio": 0.0,
    "falla": 0.0,
-   "bloqueado": 0.0015,
-   "esperando": 0.241,
+   "bloqueado": 0.0023,
+   "esperando": 0.2402,
    "ocupado": 0.7575
   },
   "U215_Enfriamiento": {
    "trabajando": 0.2747,
    "cambio": 0.0,
    "falla": 0.0053,
-   "bloqueado": 0.0413,
-   "esperando": 0.6787,
+   "bloqueado": 0.0229,
+   "esperando": 0.6971,
    "ocupado": 0.28
   },
   "U216_Separador_griego": {
@@ -128,60 +131,60 @@
    "ocupado": 0.1622
   },
   "U311_Vasos": {
-   "trabajando": 0.5208,
+   "trabajando": 0.5222,
    "cambio": 0.0,
    "falla": 0.0411,
-   "bloqueado": 0.0,
-   "esperando": 0.4381,
-   "ocupado": 0.5619
+   "bloqueado": 0.0001,
+   "esperando": 0.4365,
+   "ocupado": 0.5633
   },
   "U312_Botellas": {
-   "trabajando": 0.7071,
+   "trabajando": 0.6605,
    "cambio": 0.0,
-   "falla": 0.0912,
+   "falla": 0.0808,
    "bloqueado": 0.0,
-   "esperando": 0.2017,
-   "ocupado": 0.7983
+   "esperando": 0.2587,
+   "ocupado": 0.7413
   },
   "U313_Griego": {
-   "trabajando": 0.4718,
+   "trabajando": 0.4388,
    "cambio": 0.0,
-   "falla": 0.0555,
+   "falla": 0.0495,
    "bloqueado": 0.0,
-   "esperando": 0.4727,
-   "ocupado": 0.5273
+   "esperando": 0.5117,
+   "ocupado": 0.4883
   },
   "U321_Encajonadora_vasos": {
-   "trabajando": 0.3665,
+   "trabajando": 0.3675,
    "cambio": 0.0,
    "falla": 0.0,
-   "bloqueado": 0.0,
-   "esperando": 0.6335,
-   "ocupado": 0.3665
+   "bloqueado": 0.0004,
+   "esperando": 0.6321,
+   "ocupado": 0.3675
   },
   "U341_Paletizado": {
-   "trabajando": 0.5803,
+   "trabajando": 0.5816,
    "cambio": 0.0,
    "falla": 0.0,
    "bloqueado": 0.0,
-   "esperando": 0.4197,
-   "ocupado": 0.5803
+   "esperando": 0.4184,
+   "ocupado": 0.5816
   },
   "U342_Envolvedora": {
-   "trabajando": 0.5763,
+   "trabajando": 0.5775,
    "cambio": 0.0,
    "falla": 0.0,
    "bloqueado": 0.0,
-   "esperando": 0.4237,
-   "ocupado": 0.5763
+   "esperando": 0.4225,
+   "ocupado": 0.5775
   }
  },
  "fermentadores_prom": 0.76,
  "uso_dia_guia": {
-  "U311_Vasos": 0.6258,
-  "U312_Botellas": 0.8403,
-  "U313_Griego": 0.5962
+  "U311_Vasos": 0.627,
+  "U312_Botellas": 0.7952,
+  "U313_Griego": 0.5629
  },
- "robot_uso_envasado": 0.6794,
- "robot_cajas_h": 634
+ "robot_uso_envasado": 0.6809,
+ "robot_cajas_h": 635
 }

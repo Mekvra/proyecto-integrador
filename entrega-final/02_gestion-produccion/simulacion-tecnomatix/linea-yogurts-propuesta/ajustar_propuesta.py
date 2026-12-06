@@ -5,15 +5,19 @@
 #     OEE 80,0 % = disponibilidad 92,5 % × rendimiento 88,3 % × calidad 98,0 %; siguen las 3,5 h diarias de CIP y relevos.
 #  3. U321: la encajonadora de vasos sigue el ritmo de la R-LINE (70 % de su tiempo, como en el modelo de hoy).
 #  4. U341: celda robotizada IRB 660, 942 cajas/h de diseño (60 % de los 1.570 ciclos/h de catálogo), en lugar del estibado a mano.
-# Lo demás (fermentadores, U312, U313, tiempos de proceso, fallas) queda igual que hoy.
-# Uso: python ajustar_propuesta.py
+#  5. U312 y U313: OEE de 75 % en lugar de 69,8 % (guía técnica, sección 11: «U312 y U313 0,75», meta con la propuesta).
+#     Se deja la disponibilidad de hoy (90 %, sus fallas) y sube rendimiento × calidad a 0,75 ÷ 0,90.
+# Lo demás (fermentadores, tiempos de proceso, fallas, 1,5 h de cambios de U312) queda igual que hoy.
+# Uso: python ajustar_propuesta.py            (parte del modelo de hoy)
+#      python ajustar_propuesta.py --encima   (reaplica los cambios sobre el modelo de la propuesta, conservando su escena 3D)
+import sys
 import os, json, time
 import win32com.client as w
 
 D = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.abspath(os.path.join(D, '..', '..', '..', '..'))
-ORIGEN = os.path.join(D, '..', 'linea-yogurts-hoy', 'linea_yogurts_hoy_12_semanas.spp')
 DESTINO = os.path.join(D, 'linea_yogurts_propuesta_12_semanas.spp')
+ORIGEN = DESTINO if '--encima' in sys.argv else os.path.join(D, '..', 'linea-yogurts-hoy', 'linea_yogurts_hoy_12_semanas.spp')
 REC = json.load(open(os.path.join(RAIZ, 'primera-entrega', '02_gestion-produccion', 'simulacion-tecnomatix', 'recetas_yogures.json'), encoding='utf-8'))
 HOY = json.load(open(os.path.join(D, '..', 'linea-yogurts-hoy', 'resultados_hoy.json'), encoding='utf-8'))
 P, REFS = REC['productos'], {r['codigo']: r for r in REC['referencias']}
@@ -21,6 +25,7 @@ DIAS, PARADAS_H, CAMBIOS_U312_H, CAJAS_ESTIBA = 72, 3.5, 1.5, 42
 A, PR, Q = 0.925, 0.883, 0.98                                   # OEE de la R-LINE (propuesta, §4.2)
 FACTOR_RLINE = 21600 / 12000                                    # = 18.000 / 10.000
 ROBOT_CAJAS_H = 942
+OEE_U312_U313, A_HOY, PQ_HOY = 0.75, 0.90, 0.80 * 0.97              # guía §11 · disponibilidad y P × Q de hoy
 # programa de la semana: natural → griego → fresa dentro de cada día
 DIAS_PROG = [(4, 2, 3), (3, 3, 3), (3, 3, 3), (4, 2, 3), (3, 2, 3), (3, 2, 3)]
 SEQ = [p for n, g, f in DIAS_PROG for p in ['YN'] * n + ['YG'] * g + ['YF'] * f]
@@ -28,6 +33,9 @@ assert len(SEQ) == 52 and SEQ.count('YF') == 18 and SEQ.count('YN') == 20 and SE
 
 t_chunk_hoy_nominal = 0.05 * 3600                               # cada entidad = 3 min de llenado a la velocidad de hoy
 t_u311 = t_chunk_hoy_nominal / FACTOR_RLINE / (PR * Q) * 24 / (24 - PARADAS_H)
+PQ_75 = OEE_U312_U313 / A_HOY
+t_u312 = t_chunk_hoy_nominal / PQ_75 * 24 / (24 - PARADAS_H - CAMBIOS_U312_H)
+t_u313 = t_chunk_hoy_nominal / PQ_75 * 24 / (24 - PARADAS_H)
 
 ps = w.Dispatch("Tecnomatix.PlantSimulation.RemoteControl.24.4")
 ps.SetLicenseType("Student")
@@ -50,10 +58,11 @@ for i, p in enumerate(SEQ, 1):
 L += [f'm.Cisternas.Interval := {round(6 * 24 * 3600 / 52)}',
       f'm.U311_Vasos.ProcTime := {round(t_u311)}', f'm.U311_Vasos.Failures.Falla.Availability := {A * 100}',
       f'm.U321_Encajonadora_vasos.ProcTime := {round(t_u311 * 0.7)}',
+      f'm.U312_Botellas.ProcTime := {round(t_u312)}', f'm.U313_Griego.ProcTime := {round(t_u313)}',
       f'm.U341_Paletizado.ProcTime := {round(t_robot, 1)}',
       'm.EventController.reset', f'm.EventController.End := {DIAS * 24 * 3600}']
 ps.ExecuteSimTalk('\n'.join(L))
-print('ajustado · U311', round(t_u311), 's · robot', round(t_robot, 1), 's por entidad ·', round(caj / ent, 2), 'cajas por entidad', flush=True)
+print('ajustado · U311', round(t_u311), 's · U312', round(t_u312), 's · U313', round(t_u313), 's · robot', round(t_robot, 1), 's por entidad ·', round(caj / ent, 2), 'cajas por entidad', flush=True)
 t0 = time.time()
 ps.ExecuteSimTalk('.Models.Model.EventController.startWithoutAnimation')
 time.sleep(1)
@@ -63,7 +72,7 @@ print('simulado', round(time.time() - t0), 's', flush=True)
 
 R = {'fuente': 'Propuesta de automatización, diciembre de 2026 (52 lotes por semana, R-LINE y robot IRB 660)', 'dias_produccion': DIAS,
      'lotes_semana': {'YF': 18, 'YN': 20, 'YG': 14},
-     'parametros': {'U311_s_por_entidad': round(t_u311), 'U321_s_por_entidad': round(t_u311 * 0.7), 'robot_s_por_entidad': round(t_robot, 1),
+     'parametros': {'U311_s_por_entidad': round(t_u311), 'U312_s_por_entidad': round(t_u312), 'U313_s_por_entidad': round(t_u313), 'oee_U312_U313': OEE_U312_U313, 'U321_s_por_entidad': round(t_u311 * 0.7), 'robot_s_por_entidad': round(t_robot, 1),
                     'robot_cajas_h_diseno': ROBOT_CAJAS_H, 'oee_rline': {'A': A, 'P': PR, 'Q': Q, 'OEE': round(A * PR * Q, 4)}}}
 lotes = {p: gv(f'Reparto_{n}.StatNumIn') for p, n in (('YF', 'fresa'), ('YN', 'natural'), ('YG', 'griego'))}
 R['lotes_dia'] = {p: round(v / DIAS, 3) for p, v in lotes.items()}
@@ -99,7 +108,7 @@ rgb = lambda c: f'makeRGBValue({c[0]}, {c[1]}, {c[2]})'
 NAVY, INK = (27, 42, 120), (20, 33, 61)
 G = ['var m: object := .Models.Model',
      f'm.drawRectangle(3, 76, 706, 2150, 24, {rgb((255, 255, 255))}, -1)',
-     f'm.drawText(3, 80, 712, {rgb(INK)}, 10, "Propuesta: 52 lotes por semana. U311 = llenadora rotativa R-LINE (21.600 vasos/h, OEE 80 %). U341 = celda robotizada IRB 660 (942 cajas/h de diseño). Lo demás, igual que hoy.")',
+     f'm.drawText(3, 80, 712, {rgb(INK)}, 10, "Propuesta: 52 lotes por semana. U311 = llenadora rotativa R-LINE (21.600 vasos/h, OEE 80 %). U341 = celda robotizada IRB 660 (942 cajas/h de diseño). U312 y U313 con OEE 75 %. Lo demás, igual que hoy.")',
      f'm.drawRectangle(3, 1250, 785, 760, 150, {rgb((255, 255, 255))}, -1)', f'm.drawRectangle(3, 1250, 785, 760, 150, {rgb(NAVY)}, 2)']
 res = [f'Resultados Propuesta ({DIAS} días de producción, 12 semanas)',
        f'Leche cruda a yogurts: {n1(R["leche_cruda_L_dia"])} L/día · {n1(R["lotes_dia_total"], 2)} lotes/día · {n1(R["yogurt_kg_dia"])} kg/día',

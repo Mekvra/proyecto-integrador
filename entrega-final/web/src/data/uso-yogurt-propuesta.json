@@ -46,42 +46,42 @@
   {
    "codigo": "U311",
    "nombre": "Llenadora R-LINE",
-   "trabajo": 44.5,
+   "trabajo": 44.6,
    "cambio": 14.6,
    "falla": 3.5,
-   "total": 62.6
+   "total": 62.7
   },
   {
    "codigo": "U312",
    "nombre": "Llenadora de botellas",
-   "trabajo": 56.0,
+   "trabajo": 52.3,
    "cambio": 20.8,
-   "falla": 7.2,
-   "total": 84.0
+   "falla": 6.4,
+   "total": 79.5
   },
   {
    "codigo": "U313",
    "nombre": "Llenadora del griego",
-   "trabajo": 40.3,
+   "trabajo": 37.5,
    "cambio": 14.6,
-   "falla": 4.7,
-   "total": 59.6
+   "falla": 4.2,
+   "total": 56.3
   },
   {
    "codigo": "U341",
    "nombre": "Paletizado robotizado",
-   "trabajo": 58.0,
+   "trabajo": 58.2,
    "cambio": 0.0,
    "falla": 0.0,
-   "total": 58.0
+   "total": 58.2
   },
   {
    "codigo": "U342",
    "nombre": "Envolvedora",
-   "trabajo": 57.6,
+   "trabajo": 57.8,
    "cambio": 0.0,
    "falla": 0.0,
-   "total": 57.6
+   "total": 57.8
   }
  ]
 }
