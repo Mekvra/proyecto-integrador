@@ -2260,7 +2260,7 @@ const vConsola: Vista = {
     const lat = D.perfiles.filter((p) => p.empresa !== 'Mekvra');
     const entrar = sel('rol', ROLES.filter((r) => r !== 'Administrador'), 'Gerencia');
     cont.querySelector('[data-cs-cliente]')!.replaceChildren(h('section', { class: 'm-card cliente-card' },
-      h('div', { class: 'cc-marca' }, logoLAT(), h('div', {}, h('span', { class: 'mono gold' }, 'Cliente · desde 2026'), h('h3', {}, 'Lácteos Altos de Teusacá'), h('p', { class: 'sub' }, 'Planta de 150.000 L/día · ERP Siesa Enterprise + MES Mekvra'))),
+      h('div', { class: 'cc-marca' }, logoLAT(), h('div', {}, h('span', { class: 'mono gold' }, 'Cliente · desde 2026'), h('h3', {}, 'Lácteos Altos de Teusacá'), h('p', { class: 'sub' }, 'Planta de 160.000 L/día · ERP Siesa Enterprise + MES Mekvra'))),
       h('div', { class: 'kpis' },
         kpi('Pasarela', sim?.activa ? 'En línea' : 'Apagada', sim?.ultimo ? `último ciclo hace ${dur(Date.now() - Date.parse(sim.ultimo))}` : '', sim?.activa ? 'k-marcha' : 'k-falla'),
         kpi('Mensajes ERP ↔ MES', miles(D.integracion.filter((x) => Date.parse(x.creado) >= h1).length), 'en la última hora'),
@@ -3463,7 +3463,7 @@ function pintarMarca() {
   marca.replaceChildren(mk ? logoMekvra() : logoLAT(), h('div', {},
     h('span', { class: 'mono gold' }, mk ? 'Mekvra S.A.S' : 'Portal de planta'),
     h('b', {}, mk ? 'Consola del integrador' : 'Lácteos Altos de Teusacá'),
-    h('span', { class: 'mono' }, mk ? 'Clientes, pasarela y usuarios' : modulo === 'erp' ? 'ERP · Siesa Enterprise' : 'MES · Planta 150.000 L/día')));
+    h('span', { class: 'mono' }, mk ? 'Clientes, pasarela y usuarios' : modulo === 'erp' ? 'ERP · Siesa Enterprise' : 'MES · Planta 160.000 L/día')));
   raiz.querySelector('.mes-app')?.setAttribute('data-modulo', modulo);
   const sop = raiz.querySelector<HTMLElement>('[data-soporte]')!;
   sop.hidden = !(esMekvra() && !mk);

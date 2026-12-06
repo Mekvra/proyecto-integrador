@@ -8,7 +8,7 @@ export interface Pagina {
 
 export const PAGINAS: Pagina[] = [
   { slug: 'inicio', num: '00', label: 'Inicio', resumen: '' },
-  { slug: 'empresa', num: '01', label: 'Empresa', resumen: 'Mekvra S.A.S y su cliente, Lácteos Altos de Teusacá: una planta de 150.000 L/día.' },
+  { slug: 'empresa', num: '01', label: 'Empresa', resumen: 'Mekvra S.A.S y su cliente, Lácteos Altos de Teusacá: una planta de 160.000 L/día.' },
   { slug: 'automatizacion', num: '02', label: 'Automatización', resumen: 'La celda de paletizado con sensores, PLC y tablero en tiempo real.' },
   { slug: 'proceso', num: '03', label: 'Proceso', resumen: 'Tronco común y tres líneas: yogurts, quesos y leche UHT, con sus variables críticas.' },
   { slug: 'arquitectura', num: '04', label: 'Arquitectura', resumen: 'La pirámide ISA-95: del sensor en planta al ERP de la empresa.' },
