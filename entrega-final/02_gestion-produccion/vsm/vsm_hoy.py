@@ -141,7 +141,7 @@ t(156, 290, '≈ 8 cisternas/día', 12.5)
 envio_v(103, 312, 396)
 fabrica(1612, 100, 'Clientes')
 caja_datos(1390, 100, 205, [f'{miles(E["YF150"] + E["YN200"])} vasos/día', f'{miles(E["YF1000"] + E["YF1750"] + E["YN1000"])} botellas/día',
-                            f'{miles(E["YG150"] + E["YG500"])} griego/día', f'{miles(R["cajas_dia_total"])} cajas/día',
+                            f'{miles(E["YG150"] + E["YG500"])} potes/día', f'{miles(R["cajas_dia_total"])} cajas/día',
                             '35 lotes/semana · takt 4,1 h'], 12.5)
 camion(1632, 200, '')
 t(1622, 236, 'Despacho diario', 12.5, K, 400, 'end')

@@ -2733,7 +2733,7 @@ const GA_BANDAS: [string, string, string, number][] = [   // tag de banda, trazo
   ['BC311', 'M935,170 H1196 V292', 'BC311', 1050], ['Producto_U312', 'M162,335 H860', 'Producto U312', 500], ['BC312', 'M935,335 H1208', 'BC312', 1050],
   ['Producto_U313', 'M162,485 H860', 'Producto U313', 500], ['BC313', 'M935,485 H1196 V378', 'BC313', 1050],
 ];
-const GA_FILAS: [string, string, number, number][] = [['U311', 'U311 · Vasos · R-LINE', 96, 150], ['U312', 'U312 · Botellas', 268, 130], ['U313', 'U313 · Griego · vasos y potes', 418, 130]];
+const GA_FILAS: [string, string, number, number][] = [['U311', 'U311 · Vasos · R-LINE', 96, 150], ['U312', 'U312 · Botellas', 268, 130], ['U313', 'U313 · Potes', 418, 130]];
 const GA_SENS: [string, number, number][] = [
   ['Sensor_Entrada_B311', 345, 170], ['Sensor_Acumulacion_U311', 488, 170], ['Sensor_Zona_Llenado_U311', 606, 144], ['Sensor_Caja_En_Cerradora_U311', 832, 150],
   ['Sensor_Caja_En_Cerradora_2_U311', 832, 198], ['Sensor_Caja_En_Etiquetadora_U311', 925, 145], ['Sensor_Robot_U311', 1196, 280],

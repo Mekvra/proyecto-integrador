@@ -96,11 +96,11 @@ t(2520, 86, 'Pablo De Jesus Arcila Mora - Daniel Felipe Castro - Luis Alberto Me
 
 # ── panel 1 · envasado
 panel(45, 860, 'U311 – U313: ENVASADO · LLENADORAS EN RED', 'D')
-caja(70, 195, 215, 52, 'Desde pulmones U214A/B\ny U217A/B (YF · YN · YG)')
+caja(70, 195, 215, 52, 'Desde pulmones U214A/B\ny U217A/B')
 line([(110, 247), (110, 870)], K, 3)
-LL = [(370, '3110', '3111', 'U311', 'Llenadora rotativa R-LINE\n[U311]\nYF150 · YN200\n21.600 / 18.000 vasos/h', AZ),
-      (615, '3120', '3121', 'U312', 'Llenadora de botellas\n[U312]\nYF1000 · YF1750 · YN1000\n4.000 / 2.500 bot/h', K),
-      (870, '3130', '3131', 'U313', 'Llenadora de potes\n(pistón) [U313]\nYG150 · YG500\n6.000 / 2.400 und/h', K)]
+LL = [(370, '3110', '3111', 'U311', 'Llenadora rotativa R-LINE\n[U311]\nvasos de 150 y 200 g\n21.600 / 18.000 vasos/h', AZ),
+      (615, '3120', '3121', 'U312', 'Llenadora de botellas\n[U312]\nbotellas de 1.000 g\n4.000 botellas/h', K),
+      (870, '3130', '3131', 'U313', 'Llenadora de potes\n(pistón) [U313]\npotes de 500 g\n2.400 potes/h', K)]
 for y, hv, n, u, txt, c in LL:
     line([(110, y), (205, y)], K, 3)
     valvula(225, y, f'HV-{hv}')
@@ -122,7 +122,7 @@ for y, hv, n, u, txt, c in LL:
     line([(710, y), (905, y)], AZ, 3, arrow=False)
     t(808, y + 18, 'cajas', 10, AZ, 400)
 caja(80, 1010, 300, 70, 'DM: detector de metales (PCC-5)\ncon alarma y parada de la llenadora;\nel operador separa el producto', K, 1.6, 10.5)
-caja(80, 1100, 300, 70, 'CIP-L de U311 – U313 (fabricante)\nal pasar de YF a YN; de YN a YF\nbasta empuje y enjuague', K, 1.6, 10.5)
+caja(80, 1100, 300, 70, 'CIP-L de U311 – U313 (fabricante)\nCada llenadora es una presentación;\nal cambiar de referencia, lavado', K, 1.6, 10.5)
 caja(420, 1010, 455, 160, 'Cada llenadora recibe por red la receta\ny la orden del lote desde el MES, y\nreporta conteos (QQI), paros y fallas\nal PLC de celda: el registro del lote\nse llena solo y el OEE se calcula\nen el MES con datos de máquina.', AZ, 2, 11)
 
 # ── panel 2 · transportadores y celda

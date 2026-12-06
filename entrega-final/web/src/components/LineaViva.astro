@@ -23,7 +23,7 @@ const notas: Record<string, string> = {
   U216: 'Separa el suero del yogurt griego.',
   U311: 'Cuello de botella de la línea. Pierde 3,5 h al día en CIP, arranque y relevos de turno.',
   U312: 'Además de las 3,5 h de CIP y relevos, pierde 1,5 h al día en cambios de formato (1 kg ↔ 1,75 kg).',
-  U313: 'Llena vasos y potes de yogurt griego. 3,5 h al día de CIP, arranque y relevos.',
+  U313: 'Llena los potes de 500 g. Como las otras llenadoras, cambia de referencia con un lavado; 3,5 h al día de CIP, arranque y relevos.',
   U341: 'Ocho estibadores levantan a mano las 9.132 cajas del día, unas 56 t de yogurt. Es lo que reemplaza la celda robotizada.',
   U342: 'Envuelve con film las 212 estibas del día.',
 };
@@ -39,7 +39,7 @@ const rotuloMax = esPro ? 'más cargado' : 'cuello de botella';
 const N: [string, number, number, string][] = [
   ['U201', 250, 200, 'Formulación'], ['U202', 360, 200, 'Tratamiento'],
   ['U215', 700, 140, 'Ruptura'], ['U216', 700, 270, 'Separador'],
-  ['U311', 840, 90, 'Vasos'], ['U312', 840, 200, 'Botellas'], ['U313', 840, 310, 'Griego'],
+  ['U311', 840, 90, 'Vasos'], ['U312', 840, 200, 'Botellas'], ['U313', 840, 310, 'Potes'],
   ['U341', 990, 200, 'Paletizado'], ['U342', 1100, 200, 'Envolvedora'],
 ];
 // 4 fermentadores (U211, U212, U213 y U218) de 28 × 46 dentro del recuadro (452–630 × 116–290)
