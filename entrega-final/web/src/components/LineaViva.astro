@@ -1,7 +1,17 @@
 ---
-// La línea de yogurts de hoy, viva: el producto fluye entre los equipos, cada anillo es el uso del día
-// que mide la simulación de 12 semanas en Tecnomatix (src/data/uso-yogurt.json) y al tocar un equipo se ve su detalle.
-import uso from '../data/uso-yogurt.json';
+// La línea de yogurts viva: el producto fluye entre los equipos, cada anillo es el uso del día
+// que mide la simulación de 12 semanas en Tecnomatix y al tocar un equipo se ve su detalle.
+// esc="hoy" usa src/data/uso-yogurt.json; esc="pro", src/data/uso-yogurt-propuesta.json.
+import usoHoy from '../data/uso-yogurt.json';
+import usoPro from '../data/uso-yogurt-propuesta.json';
+
+interface Props { esc?: 'hoy' | 'pro' }
+const { esc = 'hoy' } = Astro.props;
+const esPro = esc === 'pro';
+const uso = esPro ? usoPro : usoHoy;
+const cifrasDia = esPro
+  ? { leche: 88189, yogurt: 81499, cajas: 13000, estibas: 310 }
+  : { leche: 59253, yogurt: 55657, cajas: 8920, estibas: 212 };
 
 const E = Object.fromEntries(uso.equipos.map((e) => [e.codigo, e]));
 const notas: Record<string, string> = {
@@ -16,6 +26,14 @@ const notas: Record<string, string> = {
   U341: 'Dos personas estiban a mano las 8.920 cajas del día. Es lo que reemplaza la celda robotizada.',
   U342: 'Envuelve con film las 212 estibas del día.',
 };
+if (esPro) Object.assign(notas, {
+  'U211–U218': 'Los mismos ocho fermentadores de 10.000 L, ahora con 52 lotes por semana.',
+  U311: 'Llenadora rotativa R-LINE de 21.600 vasos/h con OEE de 80 %. Mantiene las 3,5 h diarias de CIP, arranque y relevos.',
+  U312: 'El equipo más cargado con la propuesta: 38 lotes semanales de fresa y natural, 1,5 h de cambios de formato y sus fallas la llevan al 84 %.',
+  U341: 'Celda robotizada IRB 660: arma las 13.000 cajas del día, 634 por hora en promedio.',
+  U342: 'Envuelve con film las 310 estibas del día.',
+});
+const rotuloMax = esPro ? 'más cargado' : 'cuello de botella';
 // nodos del diagrama: [código, x, y, rótulo corto]
 const N: [string, number, number, string][] = [
   ['U201', 250, 200, 'Formulación'], ['U202', 360, 200, 'Tratamiento'],
@@ -37,12 +55,12 @@ const datos = JSON.stringify(Object.fromEntries(uso.equipos.map((e) => [e.codigo
 const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 ---
 
-<div class="lv" data-lv data-datos={datos} data-cuello={cuello.codigo}>
+<div class="lv" data-lv data-datos={datos} data-cuello={cuello.codigo} data-rotulo={rotuloMax} data-cajas={cifrasDia.cajas}>
   <div class="lv-cifras">
-    <div class="lv-cifra"><span class="mono">Leche cruda</span><b data-contar="59253">0</b><small>L por día</small></div>
-    <div class="lv-cifra"><span class="mono">Yogurt</span><b data-contar="55657">0</b><small>kg por día</small></div>
-    <div class="lv-cifra"><span class="mono">Cajas</span><b data-contar="8920">0</b><small>por día</small></div>
-    <div class="lv-cifra"><span class="mono">Estibas</span><b data-contar="212">0</b><small>por día</small></div>
+    <div class="lv-cifra"><span class="mono">Leche cruda</span><b data-contar={cifrasDia.leche}>0</b><small>L por día</small></div>
+    <div class="lv-cifra"><span class="mono">Yogurt</span><b data-contar={cifrasDia.yogurt}>0</b><small>kg por día</small></div>
+    <div class="lv-cifra"><span class="mono">Cajas</span><b data-contar={cifrasDia.cajas}>0</b><small>por día</small></div>
+    <div class="lv-cifra"><span class="mono">Estibas</span><b data-contar={cifrasDia.estibas}>0</b><small>por día</small></div>
     <div class="lv-cifra reloj"><span class="mono">Jornada simulada</span><b data-reloj>00:00</b><small><span data-cajas-hoy>0</span> cajas al ritmo promedio</small></div>
   </div>
 
@@ -110,7 +128,7 @@ const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, 
       <span class="mono lv-d-pista">Seleccione un equipo del diagrama para ver su detalle</span>
     </aside>
   </div>
-  <p class="lv-nota mono">Ocupación diaria de cada equipo · simulación de doce semanas en Tecnomatix, escenario actual · techo de operación {uso.techo} % · animación ilustrativa.</p>
+  <p class="lv-nota mono">Ocupación diaria de cada equipo · simulación de doce semanas en Tecnomatix, {esPro ? 'con la propuesta' : 'escenario actual'} · techo de operación {uso.techo} % · animación ilustrativa.</p>
 </div>
 
 <script>
@@ -123,7 +141,7 @@ const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, 
       const e = datos[c];
       nodos.forEach((n) => n.classList.toggle('sel', n.dataset.equipo === c));
       const d = (k: string) => lv.querySelector<HTMLElement>(`[data-d="${k}"]`)!;
-      d('codigo').textContent = e.codigo + (c === lv.dataset.cuello ? ' · cuello de botella' : '');
+      d('codigo').textContent = e.codigo + (c === lv.dataset.cuello ? ` · ${lv.dataset.rotulo}` : '');
       d('nombre').textContent = e.nombre;
       d('total').textContent = `${f1(e.total)} %`;
       d('nota').textContent = e.nota;
@@ -158,7 +176,7 @@ const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, 
       if (vis) {
         const fr = ((now - t0 + desde) % DIA) / DIA, min = Math.floor(fr * 1440);
         reloj.textContent = `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
-        hoy.textContent = Math.round(8920 * fr).toLocaleString('es-CO');
+        hoy.textContent = Math.round(Number(lv.dataset.cajas) * fr).toLocaleString('es-CO');
       }
       requestAnimationFrame(tic);
     };

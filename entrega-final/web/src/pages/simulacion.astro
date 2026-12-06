@@ -14,15 +14,16 @@ import pro from '../../../02_gestion-produccion/simulacion-tecnomatix/linea-yogu
 const n = (x: number) => x.toLocaleString('es-CO', { maximumFractionDigits: 0 });
 const pc = (x: number) => `${(x * 100).toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 const galeria = [
-  { img: 'planta-3d.webp', titulo: 'Planta con tres líneas en Tecnomatix', nota: 'Modelo de la primera entrega, con el tronco común de 150.000 L/día de octubre (hoy la planta recibe 160.000 L/día): yogurts, quesos y leche UHT con paletizado manual. 66 de los 80 objetos de la licencia.', doc: 'primera-entrega/02_gestion-produccion/simulacion-tecnomatix/planta-150k', tipo: 'Modelo 3D', ancho: true },
-  { img: 'planta-vsm-hoy.webp', titulo: 'VSM de la planta', nota: 'Tronco común de 160.000 L/día y las tres líneas: 59.253 L/día a yogurts, 44.119 a quesos y 47.186 a leche UHT. La llenadora de vasos U311, al 83 %, es el cuello de botella.', doc: 'entrega-final/02_gestion-produccion/vsm/vsm_planta_hoy.pdf', tipo: 'VSM' },
-  { img: 'planta-layout-hoy.webp', titulo: 'Distribución de la planta', nota: 'Plano de la nave de 110 × 60 m con las tres líneas: muros, puertas, pasillos y 79 % de piso libre.', doc: 'entrega-final/02_gestion-produccion/distribucion-planta/layout_planta_hoy.pdf', tipo: 'Layout' },
-  { img: 'yogur-3d-manual.webp', titulo: 'Línea de yogurts con paletizado manual', nota: 'Escenario actual con las cifras de hoy de la guía del 1 de diciembre: 59.253 L/día de leche cruda, 8.920 cajas y 212 estibas al día. La llenadora de vasos U311 va al 83 % y dos personas estiban las cajas a mano.', doc: 'entrega-final/02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-hoy', tipo: 'Modelo 3D', ancho: true },
-  { img: 'yogur-propuesta-3d-general.webp', titulo: 'Línea de yogurts con la propuesta', nota: 'Mismo modelo con los cambios de la propuesta: 52 lotes por semana, llenadora rotativa R-LINE de 21.600 vasos/h en U311 y celda robotizada de paletizado en U341. En doce semanas simuladas: 88.189 L/día de leche cruda, 13.000 cajas y 310 estibas al día; la llenadora de botellas U312 pasa a ser el equipo más cargado, al 84 %.', doc: 'entrega-final/02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta/capturas/propuesta-3d-general.png', tipo: 'Propuesta 3D', ancho: true },
-  { img: 'yogur-propuesta-3d-celda-robotizada.webp', titulo: 'Celda robotizada de paletizado', nota: 'Robot sobre su base con tres puntos de toma y tres estibas, cerramiento y cortinas de luz. En la simulación arma 634 cajas por hora y trabaja el 58 % del día.', doc: 'entrega-final/02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta/capturas/propuesta-3d-celda-robotizada.png', tipo: 'Propuesta 3D' },
-  { img: 'yogur-propuesta-2d.webp', titulo: 'Tablero del modelo con la propuesta', nota: 'Vista 2D de Plant Simulation por secciones, de la recepción al paletizado, con el programa semanal de 52 lotes.', doc: 'entrega-final/02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta/capturas/propuesta-2d.png', tipo: 'Propuesta 2D' },
-  { img: 'espagueti-hoy.webp', titulo: 'Diagrama de espagueti de la línea de yogurts', nota: '≈ 25,7 km de recorridos al día y 8.920 cajas estibadas a mano. Los montacargas mueven 212 estibas, según la simulación de hoy; la ruta morada es la de la analista de calidad.', doc: 'entrega-final/02_gestion-produccion/distribucion-planta/espagueti_linea_yogurts_hoy.pdf', tipo: 'Espagueti', ancho: true },
+  { esc: 'hoy', img: 'planta-3d.webp', titulo: 'Planta con tres líneas en Tecnomatix', nota: 'Modelo de la primera entrega, con el tronco común de 150.000 L/día de octubre (hoy la planta recibe 160.000 L/día): yogurts, quesos y leche UHT con paletizado manual. 66 de los 80 objetos de la licencia.', doc: 'primera-entrega/02_gestion-produccion/simulacion-tecnomatix/planta-150k', tipo: 'Modelo 3D', ancho: true },
+  { esc: 'hoy', img: 'planta-vsm-hoy.webp', titulo: 'VSM de la planta', nota: 'Tronco común de 160.000 L/día y las tres líneas: 59.253 L/día a yogurts, 44.119 a quesos y 47.186 a leche UHT. La llenadora de vasos U311, al 83 %, es el cuello de botella.', doc: 'entrega-final/02_gestion-produccion/vsm/vsm_planta_hoy.pdf', tipo: 'VSM' },
+  { esc: 'hoy', img: 'planta-layout-hoy.webp', titulo: 'Distribución de la planta', nota: 'Plano de la nave de 110 × 60 m con las tres líneas: muros, puertas, pasillos y 79 % de piso libre.', doc: 'entrega-final/02_gestion-produccion/distribucion-planta/layout_planta_hoy.pdf', tipo: 'Layout' },
+  { esc: 'hoy', img: 'yogur-3d-manual.webp', titulo: 'Línea de yogurts con paletizado manual', nota: 'Escenario actual con las cifras de hoy de la guía del 1 de diciembre: 59.253 L/día de leche cruda, 8.920 cajas y 212 estibas al día. La llenadora de vasos U311 va al 83 % y dos personas estiban las cajas a mano.', doc: 'entrega-final/02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-hoy', tipo: 'Modelo 3D', ancho: true },
+  { esc: 'pro', img: 'yogur-propuesta-3d-general.webp', titulo: 'Línea de yogurts con la propuesta', nota: 'Mismo modelo con los cambios de la propuesta: 52 lotes por semana, llenadora rotativa R-LINE de 21.600 vasos/h en U311 y celda robotizada de paletizado en U341. En doce semanas simuladas: 88.189 L/día de leche cruda, 13.000 cajas y 310 estibas al día; la llenadora de botellas U312 pasa a ser el equipo más cargado, al 84 %.', doc: 'entrega-final/02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta/capturas/propuesta-3d-general.png', tipo: 'Propuesta 3D', ancho: true },
+  { esc: 'pro', img: 'yogur-propuesta-3d-celda-robotizada.webp', titulo: 'Celda robotizada de paletizado', nota: 'Robot sobre su base con tres puntos de toma y tres estibas, cerramiento y cortinas de luz. En la simulación arma 634 cajas por hora y trabaja el 58 % del día.', doc: 'entrega-final/02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta/capturas/propuesta-3d-celda-robotizada.png', tipo: 'Propuesta 3D' },
+  { esc: 'pro', img: 'yogur-propuesta-2d.webp', titulo: 'Tablero del modelo con la propuesta', nota: 'Vista 2D de Plant Simulation por secciones, de la recepción al paletizado, con el programa semanal de 52 lotes.', doc: 'entrega-final/02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta/capturas/propuesta-2d.png', tipo: 'Propuesta 2D' },
+  { esc: 'hoy', img: 'espagueti-hoy.webp', titulo: 'Diagrama de espagueti de la línea de yogurts', nota: '≈ 25,7 km de recorridos al día y 8.920 cajas estibadas a mano. Los montacargas mueven 212 estibas, según la simulación de hoy; la ruta morada es la de la analista de calidad.', doc: 'entrega-final/02_gestion-produccion/distribucion-planta/espagueti_linea_yogurts_hoy.pdf', tipo: 'Espagueti', ancho: true },
 ];
+const num = (g: { esc: string }) => galeria.filter((x) => x.esc === g.esc).indexOf(g as (typeof galeria)[number]) + 1;
 const recetas = [
   { titulo: 'Recetas y procesos de la planta', nota: 'Yogurts, quesos y leche UHT: fórmulas, procedimientos, parámetros y PCC', doc: 'primera-entrega/01_transformacion-digital/isa88/Recetas_y_procesos_planta.pdf' },
 ];
@@ -33,7 +34,7 @@ const recetas = [
 
   <main class="pagina">
     <!-- 07 SIMULACIÓN -->
-    <section id="simulacion" class="section wrap">
+    <section id="simulacion" class="section wrap" data-esc="hoy" data-escenario>
       <div class="section-head">
         <span class="mono">07 · Simulación y planta</span>
         <h2>La planta, modelada antes de tocarla.</h2>
@@ -42,21 +43,32 @@ const recetas = [
           y de la línea de yogurts. Abre cada uno para verlo en grande y descargar el documento completo.
         </p>
       </div>
+      <div class="escenario">
+        <div class="escenario-tabs" role="tablist" aria-label="Escenario">
+          <button type="button" role="tab" aria-selected="true" data-esc-tab="hoy">Hoy</button>
+          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-esc-tab="pro">Con la propuesta</button>
+        </div>
+        <p class="escenario-resumen">
+          <span class="esc-hoy">35 lotes por semana · llenadora lineal de vasos · estibado a mano</span>
+          <span class="esc-pro">52 lotes por semana · llenadora rotativa R-LINE · celda robotizada IRB 660</span>
+        </p>
+      </div>
       <div class="linea-viva">
         <div class="section-head">
-          <span class="mono">Escenario actual · Tecnomatix</span>
+          <span class="mono"><span class="esc-hoy">Escenario actual · Tecnomatix</span><span class="esc-pro">Con la propuesta · Tecnomatix</span></span>
           <h3>La línea de yogurts, en movimiento.</h3>
           <p>Cada anillo representa la ocupación diaria de un equipo en la simulación de doce semanas. Al seleccionar un equipo se detalla cómo se distribuye su jornada.</p>
         </div>
-        <LineaViva />
+        <div class="esc-hoy"><LineaViva esc="hoy" /></div>
+        <div class="esc-pro"><LineaViva esc="pro" /></div>
       </div>
       <ol class="fichas">
         {
-          galeria.map((g, i) => (
-            <li>
+          galeria.map((g) => (
+            <li class={`esc-${g.esc}`}>
               <button type="button" class="ficha" data-visor data-img={`${base}evidencias/${g.img}`} data-titulo={g.titulo}
                 data-nota={g.nota} data-doc={`${/\.(pdf|png)$/.test(g.doc) ? blob : repoTree}/${g.doc}`}>
-                <span class="ficha-n mono">{String(i + 1).padStart(2, '0')}</span>
+                <span class="ficha-n mono">{String(num(g)).padStart(2, '0')}</span>
                 <span class="ficha-tipo mono gold">{g.tipo}</span>
                 <span class="ficha-t">{g.titulo}</span>
                 <span class="ficha-nota">{g.nota}</span>
@@ -76,6 +88,25 @@ const recetas = [
         <p class="visor-nota" data-visor-nota></p>
       </dialog>
       <script>
+        const raiz = document.querySelector<HTMLElement>('[data-escenario]');
+        if (raiz) {
+          const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-esc-tab]')];
+          const elegir = (b: HTMLButtonElement, foco = false) => {
+            raiz.dataset.esc = b.dataset.escTab;
+            tabs.forEach((t) => { const on = t === b; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+            history.replaceState(null, '', b.dataset.escTab === 'pro' ? '#propuesta' : location.pathname + location.search);
+            if (foco) b.focus();
+          };
+          tabs.forEach((b, i) => {
+            b.addEventListener('click', () => elegir(b));
+            b.addEventListener('keydown', (e) => {
+              if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+              e.preventDefault();
+              elegir(tabs[(i + 1) % tabs.length], true);
+            });
+          });
+          if (location.hash === '#propuesta') elegir(tabs[1]);
+        }
         const visor = document.querySelector<HTMLDialogElement>('dialog.visor');
         if (visor) {
           const img = visor.querySelector<HTMLImageElement>('[data-visor-img]')!;
@@ -98,7 +129,7 @@ const recetas = [
         <div class="section-head">
           <span class="mono">Tiempos de preparación</span>
           <h3>Cada cambio de producto tiene un costo en tiempo.</h3>
-          <p>El modelo del escenario actual incorpora los tiempos de limpieza, cambio de formato y arranque definidos en las recetas y en la guía técnica del 1 de diciembre de 2026.</p>
+          <p>Los dos modelos incorporan los tiempos de limpieza, cambio de formato y arranque definidos en las recetas y en la guía técnica del 1 de diciembre de 2026.</p>
         </div>
         <table class="tabla-setup">
           <thead><tr><th>Equipo</th><th>Qué se hace</th><th>Tiempo</th></tr></thead>
@@ -109,6 +140,7 @@ const recetas = [
             <tr><td>Llenadora de botellas U312</td><td>Cambios de formato (1 kg ↔ 1,75 kg y de producto)</td><td class="mono">1,5 h por día</td></tr>
           </tbody>
         </table>
+        <div class="esc-hoy">
         <div class="section-head">
           <span class="mono">Indicadores de hoy</span>
           <h3>Guía técnica frente a simulación.</h3>
@@ -124,6 +156,8 @@ const recetas = [
           </tbody>
         </table>
         <p class="nota-fuente mono">Simulación de doce semanas (72 días de producción) en Tecnomatix Plant Simulation, escenario actual. La simulación queda entre 1 y 2,5 % por debajo en volumen porque al cortar las doce semanas quedan lotes a medio hacer.</p>
+        </div>
+        <div class="esc-pro">
         <div class="section-head">
           <span class="mono">Indicadores con la propuesta</span>
           <h3>Cálculo de la propuesta frente a simulación.</h3>
@@ -141,6 +175,7 @@ const recetas = [
           </tbody>
         </table>
         <p class="nota-fuente mono">Simulación de doce semanas en Tecnomatix, escenario con la propuesta. La llenadora de botellas U312 queda 4 puntos por encima del cálculo: con 38 lotes semanales de fresa y natural, sus cambios de formato y fallas la llevan al 84 % del día, justo debajo del techo de operación de 85 %.</p>
+        </div>
       </div>
       <div class="docs">
         {
