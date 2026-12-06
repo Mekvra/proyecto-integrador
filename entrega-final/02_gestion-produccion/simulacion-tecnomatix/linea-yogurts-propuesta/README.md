@@ -12,6 +12,14 @@ Modelo de Plant Simulation 2404 de la línea de yogurts con la **propuesta de au
 
 Lo demás queda igual: fermentadores, U312, U313, tiempos de proceso, fallas y las 3,5 h diarias de CIP y relevos de las llenadoras.
 
+## Capturas
+
+![Vista general 3D con la propuesta](capturas/propuesta-3d-general.png)
+
+![Celda robotizada de paletizado en U341](capturas/propuesta-3d-celda-robotizada.png)
+
+![Tablero 2D del modelo con la propuesta](capturas/propuesta-2d.png)
+
 ## Resultados (12 semanas, 72 días de producción)
 
 | Indicador | Hoy | Propuesta (cálculo) | Propuesta (simulación) |
@@ -31,7 +39,9 @@ La simulación queda alrededor de 1 % por debajo del cálculo en volumen, igual 
 
 | Archivo | Qué es |
 |:--|:--|
-| `linea_yogurts_propuesta_12_semanas.spp` | Modelo con resultados (la escena 3D es la del modelo de hoy) |
+| `linea_yogurts_propuesta_12_semanas.spp` | Modelo con resultados; la escena 3D incluye la R-LINE en U311 y la celda robotizada en U341 |
 | `resultados_propuesta.json` | Todas las cifras de la corrida |
 | `ajustar_propuesta.py` | Aplica los cambios sobre el modelo de hoy y corre las 12 semanas |
+| `decorar_propuesta.py` | Dibuja la escena 3D de la propuesta: carrusel de la R-LINE y celda robotizada (robot, puntos de toma, estibas, cerramiento y cortinas de luz) |
+| `capturas/` | Capturas de Plant Simulation: vista general 3D, celda robotizada y tablero 2D |
 | `a_web.py` | Pasa los resultados a la gráfica de la página (`web/src/data/uso-yogurt-propuesta.json`) |
