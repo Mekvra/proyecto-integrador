@@ -48,7 +48,7 @@ flowchart TD
 
 - **Recepción y almacenamiento:** 160.000 L/día hoy y 190.000 L/día con el contrato. Silo nuevo de leche cruda de 30.000 L (U115, código provisional).
 - **Yogures:** 52 lotes por semana (18 YF, 20 YN y 14 YG), frente a 35 hoy. La incubación de las tres recetas es de 5,25 h a 43 °C.
-- **Envasado de yogur:** la llenadora rotativa R-LINE de U311 (21.600 vasos/h de 150 g y 18.000/h de 200 g) reemplaza a la llenadora anterior. U312 con llenadora de botellas (4.000/h) y U313 con llenadora de potes (2.400/h), cada una con su encajonadora y su cerradora.
+- **Envasado de yogur:** la llenadora rotativa R-LINE de U311 (21.600 vasos/h de 150 g y 18.000/h de 200 g) reemplaza a la llenadora anterior. U312 con llenadora de botellas (4.000/h) y U313 con llenadora de potes (2.400/h), con encajonado manual de las cajas y cerradora de mesa. Solo la R-LINE de U311 (YF) tiene encajonadora y selladora propias y envía a la celda ABB.
 - **Paletizado:** la celda robotizada U341, con robot ABB IRB 660, arma las estibas de las tres llenadoras con los módulos EM-3411 a EM-3419 y las bandas BC311, BC312 y BC313. Reemplaza el paletizado manual.
 - **Leche UHT:** 29 lotes por semana (17 entera, 6 descremada y 6 con chocolate).
 - **Pasteurización:** U121 y U122 a 20.000 L/h, trabajando según la demanda del día. Los silos de leche pasteurizada se guardan a 2 a 4 °C, con un máximo de 24 h.

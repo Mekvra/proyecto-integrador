@@ -295,22 +295,67 @@ stateDiagram-v2
 
 **Orden de campaña.** Yogurts: natural, griego y fresa, para que ningún producto sin azúcar reciba arrastre de azúcar o de fruta. Quesos: mozzarella, quesillo y doble crema, de menor a mayor grasa. Leche UHT: entera, descremada y chocolate, porque el cacao va al final.
 
-## Paros planeados: limpieza y mantenimiento
+## 10. Paros planeados: limpieza y mantenimiento
 
-Tiempo de paro que no es producción: limpieza en sitio (CIP), mantenimiento preventivo y revisiones de integridad. Los valores marcados **dato** salen de la receta o de la propuesta. Los marcados **supuesto** son promedios de fichas técnicas de equipos del mismo tipo y de la misma capacidad; se deben confirmar con el equipo de mantenimiento.
+Tiempo de paro que no es producción: limpieza en sitio (CIP) y mantenimiento preventivo. Los valores marcados **dato** salen de la receta o de la propuesta. Los marcados **supuesto** son de diseño.
 
-**Ciclo de CIP por equipo** (Tabla 53 de la receta, dato): preenjuague 5 a 10 min, lavado alcalino 15 a 20 min, enjuague 5 min, lavado ácido 10 a 15 min, enjuague final y desinfección de 10 min. Total aproximado de **50 a 65 min por lavado** (supuesto: enjuague final de 5 min).
+**Ciclo de CIP por equipo** (dato, Tabla 53 de la receta): preenjuague 5 a 10 min, lavado alcalino 15 a 20 min, enjuague 5 min, lavado ácido 10 a 15 min, enjuague final y desinfección de 10 min. Total aproximado de **50 a 65 min por lavado** (supuesto: enjuague final de 5 min).
 
-| Equipo | Paro | Cada cuánto | Duración | Tipo y fuente |
+| Equipo | Paro | Cada cuánto | Duración | Tipo |
 |---|---|---|---|---|
-| Fermentadores (U211, U212, U213, U218) y tanques pulmón | CIP | Cada vez que quedan vacíos, al final de cada lote | Dentro del ciclo de 8,1 a 9,0 h por lote | Dato (Tabla 54 y procedimiento de fermentación) |
-| Llenadoras de yogur (U311, U312, U313) | CIP | Una vez al día | 3,5 h al día (vasos) | Dato (Tabla 54) |
-| Tinas de cuajado y banda de acidificación (quesos) | CIP | Una vez al día y al cambiar de producto | Un ciclo de CIP, unos 60 min | Supuesto (ciclo de la Tabla 53) |
-| Pasteurizador U122 y descremadora U121 | CIP | Al final de cada corrida de producción | Un ciclo de CIP, unos 60 min | Dato (Tabla 54) para la frecuencia; duración supuesta |
-| Separadora U121 | Mantenimiento intermedio | Cada 4,5 meses (promedio de 3 a 6 meses) | Sin dato de duración; supuesto de 1 día | Supuesto: promedio de Alfa Laval, intermedio cada 3 a 6 meses o 2.000 a 4.000 h |
-| Separadora U121 | Mantenimiento mayor | Cada 15 meses (promedio de 12 a 18 meses) | Sin dato; supuesto de 3 días | Supuesto: promedio de Alfa Laval, mayor cada 12 a 18 meses o 8.000 a 12.000 h |
-| Pasteurizador de placas U122 | Inspección de placas, empaques y prueba de fugas | Cada 6 meses | Sin dato; supuesto de 1 día | Supuesto: mínimo regulatorio de la CFIA (cada 6 meses sin control automático de presión). Otras fuentes van de 3 a 18 meses |
-| Robot ABB IRB 660 (U341) | Mantenimiento de la celda | Cada 12 meses o cada 24.000 h, lo que llegue primero | Sin dato; supuesto de 2 días | Supuesto: intervalos de robots ABB de la misma familia (IRB 6620 y 6660); la revisión mayor es a las 40.000 h |
-| Llenadoras, encajonadoras, bandas y equipos de empaque | Mantenimiento preventivo | Cada mes | Sin dato; supuesto de medio día | Supuesto sin fuente de fabricante; confirmar con el equipo |
+| Fermentadores (U211, U212, U213, U218) y tanques pulmón | CIP | Cada vez que quedan vacíos, al final de cada lote | Dentro del ciclo de 8,1 a 9,0 h por lote | Dato |
+| Fermentadores (U211, U212, U213, U218) | Mantenimiento preventivo | Cada mes | 4 h | Supuesto |
+| Llenadoras de yogur (U311, U312, U313) | CIP | Una vez al día | 3,5 h al día (vasos) | Dato |
+| Llenadoras de yogur (U311, U312, U313) | Mantenimiento preventivo | Cada semana | 2 h | Supuesto |
+| Encajonadoras, cerradoras y bandas (BC311 a BC313) | Mantenimiento preventivo | Cada mes | 4 h | Supuesto |
+| Tinas de cuajado y banda de acidificación (quesos) | CIP | Una vez al día y al cambiar de producto | Unos 60 min | Supuesto |
+| Tinas de cuajado y banda de acidificación (quesos) | Mantenimiento preventivo | Cada mes | 3 h | Supuesto |
+| Pasteurizador y descremadora (U121, U122) | CIP | Al final de cada corrida de producción | Unos 60 min | Dato (frecuencia); duración supuesta |
+| Pasteurizador de placas U122 | Inspección de placas, empaques y prueba de fugas | Cada 6 meses | 1 día | Supuesto |
+| Separadora U121 | Mantenimiento intermedio | Cada 4,5 meses | 1 día | Supuesto |
+| Separadora U121 | Mantenimiento mayor | Cada 15 meses | 3 días | Supuesto |
+| Robot ABB IRB 660 (U341) | Mantenimiento de la celda | Cada 12 meses o cada 24.000 h, lo que llegue primero | 2 días | Supuesto |
 
-**Lo que no está cubierto.** No encontramos intervalos oficiales para la llenadora IMA GASTI R-LINE ni para las tinas de quesos. Esas filas son supuestos del equipo, y hay que confirmarlas con el proveedor o con mantenimiento antes de usarlas en la entrega.
+Todas las frecuencias y duraciones de los supuestos son de diseño, y el equipo de mantenimiento las ajusta con la operación real.
+
+**Regla para los paros:** cada paro programado dura el tiempo de mantenimiento más un 20 % (proporcional). Los imprevistos se toman como 10 % de las horas disponibles de la semana (supuesto). El mantenimiento que se hace en el día 7 (no operativo) no resta horas de producción. La limpieza que va al final de cada lote (CIP por lote) sí resta horas, porque ocurre dentro de la producción y no se puede mover al día 7.
+
+## 11. Ritmo semanal con paros
+
+### 11.1 Yogurt
+
+Base: 6 días × 24 h = 144 h por semana. Se descuenta el CIP de las llenadoras (CIP-L, 75 min/día = 7,5 h/semana) y quedan 136,5 h disponibles. Lotes de la propuesta: 18 YF, 20 YN y 14 YG.
+
+| Línea (máquina) | Lotes/semana | Tiempo por lote | Carga semanal | Horas libres | Libres tras imprevistos (13,7 h) | Resultado |
+|---|---|---|---|---|---|---|
+| YF (U311, R-LINE, vaso 150 g) | 18 | 3,2 h | 57,4 h | 79,1 h | 65,4 h | Cabe |
+| YN (U312, botella 1 kg) | 20 | 2,6 h | 51,6 h | 84,9 h | 71,2 h | Cabe |
+| YG (U313, pote 500 g) | 14 | 8,6 h | 120,8 h | 15,7 h | 2,0 h | Cabe, al límite |
+
+Si el CIP de la llenadora de vasos es de 3,5 h al día (sección 10), U311 tiene 123 h disponibles. YF sigue cabiendo (57,4 h de carga).
+
+Paros de yogurt (con margen de 20 %):
+
+| Paro | Mantenimiento | Con 20 % | Dónde se hace |
+|---|---|---|---|
+| Llenadoras U311, U312, U313 | 2 h cada semana | 2 h 24 min | Día 7 |
+| Fermentadores (uno a la vez) | 4 h cada mes | 4 h 48 min | Día 7 |
+| Encajonadoras, cerradoras y bandas BC311 a BC313 | 4 h cada mes | 4 h 48 min | Día 7 |
+| CIP por lote (fermentadores, tanques pulmón) | Cada vez que quedan vacíos | Dentro del lote (45 min) | Al final de cada lote, no el día 7 |
+
+Si U313 necesita un paro mayor a unas 15 h en la semana, hay que adelantar lotes de YG (ver la planificación de dos semanas de anticipación).
+
+### 11.2 Quesos y leche UHT
+
+Valores para 5 días de operación, con la demanda adelantada en un día de paro.
+
+| Línea | Equipo | Tiempo por lote | Lotes/día | Horas/día | Resultado |
+|---|---|---|---|---|---|
+| Quesos (30 lotes/semana) | Tinas U221A/B/C (3) | 3,5 h | 6 | 21 h en 3 tinas (≈ 7 h c/u) | Cabe |
+| | Hilado | 1,0 h | 6 | 6 h | Cabe |
+| | Salmuera | 8,0 h | 6 | 48 h | No cabe con una sola salmuera; confirmar cuántas hay |
+| | Empaque | 1,2 h | 6 | 7,2 h | Cabe |
+| Leche UHT (29 lotes/semana) | Mezcla y UHT | 1,0 h | 5,8 | 5,8 h | Cabe |
+| | Envasadora aséptica | 2,0 h | 5,8 | 11,6 h (≈ 48 %) | Cabe |
+
+Los tiempos de quesos y leche vienen de la sección 7, simulados con 35 lotes de yogurt. Hay que volver a correr la simulación con 52 lotes.
