@@ -47,7 +47,6 @@ flowchart TD
 - **Simulink** (`Modelo Continuo Planta/Pasteurización`): pasteurizador U122 con PID y referencia de 75 °C (rango 72 a 76 °C); tronco común a 190.000 L/día con el balance del U121; modelos YN, YF y YG con los tiempos de receta (5,0 h, 5,25 h y 5,5 h a 43 °C).
 - **Página HTML** (`pasteurizacion_planta.html`): solo el tronco común, con referencia fija de 75 °C y conexión a Node-RED en la barra superior. La línea de yogur no va a la página.
 - **MQTT**: broker `broker.hivemq.com` (MATLAB publica por TCP 1883). Temas `MEVKRA/TRONCO/variables` y `MEVKRA/YOGUR/variables`, QoS 0, JSON plano. Los campos están en `Memoria_ISA88_simulacion_MQTT.md`.
-- **Decisiones abiertas**: modo de operación del U122 (campaña de 9,5 h o continuo; con campaña el silo de 40.000 L no alcanza) y destino de la crema sobrante (≈ 1.844 kg/día).
 
 ## Norma de referencia
 
