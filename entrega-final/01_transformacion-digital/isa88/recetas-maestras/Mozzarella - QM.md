@@ -1,4 +1,4 @@
-# Receta maestra QM · Mozzarella
+# Receta maestra QM: Mozzarella
 
 Receta maestra ISA-88 de la referencia QM, ligada a la celda PC22 y a sus unidades. Sale del [modelo físico](../modelo-fisico/modelo-fisico.md), el [modelo procedimental](../modelo-procedimental/modelo-procedimental.md) y las [recetas de la planta](../Recetas_y_procesos_planta.pdf).
 
@@ -11,13 +11,13 @@ Receta maestra ISA-88 de la referencia QM, ligada a la celda PC22 y a sus unidad
 | Código | QM |
 | Producto | Mozzarella |
 | Denominación | Queso de pasta hilada de baja humedad, semiduro graso (Res. 2310, art. 45) |
-| Línea · celda | Quesos · PC22 |
+| Línea: celda | Quesos: PC22 |
 | Tamaño del lote | 10.000 L de leche estandarizada |
 | Lotes por semana | 10 |
 | Orden de producción | Primero del día |
 | Leche base | Silo U124A/B, grasa 3,0 % |
 | Producto por lote | ≈ 1.000 kg (≈ 10 L de leche por kg) |
-| Presentaciones | Bloque 2,5 kg · U321 · Barra 1 kg · U321 |
+| Presentaciones | Bloque 2,5 kg: U321: Barra 1 kg: U321 |
 | Vida útil | 45 días al vacío a 2 a 4 °C |
 
 ## 2. Fórmula por lote
@@ -42,7 +42,7 @@ Procedimientos de unidad en orden, con sus fases y los valores de esta receta. A
 
 | Procedimiento de unidad | Unidad | Fase | Valor de receta | PCC |
 |---|---|---|---|---|
-| UP-Q1 Tina | U221A · U221B · U221C | Llenar y atemperar | leche al 3,0 % a 32 a 35 °C en E-2210 |  |
+| UP-Q1 Tina | U221A / U221B / U221C | Llenar y atemperar | leche al 3,0 % a 32 a 35 °C en E-2210 |  |
 |  |  | Madurar | CaCl₂ 5 L + cultivo termófilo 200 U; 20 a 30 min, agitación lenta |  |
 |  |  | Coagular | cuajo 2,0 L; reposo 30 a 40 min hasta corte limpio |  |
 |  |  | Cortar | cubos de 1 a 1,5 cm; reposo de 5 min |  |

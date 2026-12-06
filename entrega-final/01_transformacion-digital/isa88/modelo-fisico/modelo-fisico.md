@@ -54,29 +54,29 @@ Además, `TM` es una toma de muestra manual.
 ```mermaid
 flowchart LR
     E["Empresa<br/>Lácteos Altos de Teusacá"] --> S["Sitio<br/>Planta de Zipaquirá"]
-    S --> A1["A1 · Tronco común"]
-    S --> A2["A2 · Elaboración"]
-    S --> A3["A3 · Envasado y fin de línea"]
-    S --> A4["A4 · Almacenamiento y despacho"]
-    S --> A9["A9 · Servicios"]
-    A1 --> PC11["PC11 · Recepción"]
-    A1 --> PC12["PC12 · Tratamiento común"]
-    A2 --> PC21["PC21 · Yogurts"]
-    A2 --> PC22["PC22 · Quesos"]
-    A2 --> PC23["PC23 · Leche UHT"]
-    A3 --> PC31["PC31 · Envasado de yogurts"]
-    A3 --> PC32["PC32 · Empaque de quesos"]
-    A3 --> PC33["PC33 · Envasado aséptico"]
-    A3 --> PC34["PC34 · Fin de línea"]
-    A4 --> PC41["PC41 · Frío, bodega y despacho"]
-    A9 --> PC90["PC90 · Limpieza y suero"]
+    S --> A1["A1: Tronco común"]
+    S --> A2["A2: Elaboración"]
+    S --> A3["A3: Envasado y fin de línea"]
+    S --> A4["A4: Almacenamiento y despacho"]
+    S --> A9["A9: Servicios"]
+    A1 --> PC11["PC11: Recepción"]
+    A1 --> PC12["PC12: Tratamiento común"]
+    A2 --> PC21["PC21: Yogurts"]
+    A2 --> PC22["PC22: Quesos"]
+    A2 --> PC23["PC23: Leche UHT"]
+    A3 --> PC31["PC31: Envasado de yogurts"]
+    A3 --> PC32["PC32: Empaque de quesos"]
+    A3 --> PC33["PC33: Envasado aséptico"]
+    A3 --> PC34["PC34: Fin de línea"]
+    A4 --> PC41["PC41: Frío, bodega y despacho"]
+    A9 --> PC90["PC90: Limpieza y suero"]
 ```
 
-## Área A1 · Tronco común
+## Área A1: Tronco común
 
 Es compartida por las tres líneas. Recibe toda la leche, la estandariza y la pasteuriza en flujo continuo, y la deja en un silo por línea. Es la única parte de la planta con PLC central (PLC-100) y SCADA con historiador.
 
-### Celda PC11 · Recepción
+### Celda PC11: Recepción
 
 | Unidad | Equipo | Capacidad | Modo |
 |---|---|---|---|
@@ -94,7 +94,7 @@ Es compartida por las tres líneas. Recibe toda la leche, la estandariza y la pa
 
 La bahía U112 tiene la misma instrumentación que U111. La aprobación de la cisterna (PCC-1, antibióticos) la hace el laboratorio y es manual: el operador abre HV-1101 cuando el laboratorio le avisa.
 
-### Celda PC12 · Tratamiento común
+### Celda PC12: Tratamiento común
 
 | Unidad | Equipo | Capacidad | Modo |
 |---|---|---|---|
@@ -121,9 +121,9 @@ La bahía U112 tiene la misma instrumentación que U111. La aprobación de la ci
 
 La estandarización de la grasa es manual: el operador ajusta HV-1202 mirando FI-1202 y la confirma con la muestra TM-1202. Cada silo se libera con fosfatasa negativa y peroxidasa positiva antes de transferir a su línea.
 
-## Área A2 · Elaboración
+## Área A2: Elaboración
 
-### Celda PC21 · Yogurts (línea desarrollada en detalle)
+### Celda PC21: Yogurts (línea desarrollada en detalle)
 
 | Unidad | Equipo | Capacidad | Modo |
 |---|---|---|---|
@@ -147,7 +147,7 @@ flowchart TD
     F -->|"griego"| U216["U216<br/>Separador"]
     C["U127<br/>Crema"] --> U216
     U216 --> U217["U217A/B<br/>Pulmones griego"]
-    EM --> L["U311 · U312<br/>Llenadoras"]
+    EM --> L["U311 / U312<br/>Llenadoras"]
     U217 --> L2["U313<br/>Llenadora de potes"]
 ```
 
@@ -178,7 +178,7 @@ Los módulos de equipo que tienen nombre en el P&ID se escriben con su código (
 | U216 | Restitución de grasa | <ul><li>Crema desde U127</li><li>P-2163</li><li>HIC-2163 velocidad fija</li><li>HV-2163</li><li>Mezclador</li></ul> | Panel local; PCC-3 aguas arriba |
 | U217A/B | Pulmón del griego | <ul><li>HV-2171A/B entrada</li><li>Agitador de ancla M</li><li>LI-2171A/B</li><li>TI-2171A/B</li><li>HV-2172A/B salida a U313</li></ul> | Indicadores en campo |
 
-### Celda PC22 · Quesos
+### Celda PC22: Quesos
 
 | Unidad | Equipo | Capacidad | Modo |
 |---|---|---|---|
@@ -200,7 +200,7 @@ Los módulos de equipo que tienen nombre en el P&ID se escriben con su código (
 | U224 | Canal de enfriamiento | <ul><li>TT-2242</li><li>TIC-2242</li><li>TCV-2242 agua helada (4 a 10 °C)</li></ul> | Panel local |
 | U224 | Salmuera | <ul><li>TI-2241</li><li>LI-2241</li><li>TM-2241 muestra de NaCl</li><li>P-2241 recirculación con filtro</li><li>E-2244 enfriador</li><li>TT-2244</li><li>TIC-2244</li><li>TCV-2244 glicol</li></ul> | Panel local; PC-Q por turno |
 
-### Celda PC23 · Leche UHT
+### Celda PC23: Leche UHT
 
 | Unidad | Equipo | Capacidad | Modo |
 |---|---|---|---|
@@ -218,7 +218,7 @@ Los módulos de equipo que tienen nombre en el P&ID se escriben con su código (
 | U232 | Homogeneización aséptica y enfriamiento | <ul><li>E-2325 preenfriamiento a unos 70 °C</li><li>H-2321 200/50 bar</li><li>PI-2321 y PI-2322</li><li>E-2326</li><li>TT-2326</li><li>TCV-2326 agua helada (20 a 25 °C)</li></ul> | PLC del fabricante |
 | U233 | Almacenamiento estéril | <ul><li>PI-2331 presión de aire estéril</li><li>LI-2331</li></ul> | PLC del fabricante |
 
-## Área A3 · Envasado y fin de línea
+## Área A3: Envasado y fin de línea
 
 | Celda | Unidad | Equipo | Capacidad | Modo |
 |---|---|---|---|---|
@@ -227,7 +227,7 @@ Los módulos de equipo que tienen nombre en el P&ID se escriben con su código (
 | PC31 | U313 | Llenadora de potes con dosificador de pistón, con mesa EM-3134 y cerradora EM-3135 | 6.000/h de 150 g; 2.400/h de 500 g | D |
 | PC32 | U321 | Empacadora al vacío (termoformadora) de quesos | Unos 1.100 kg/h | D |
 | PC33 | U331 | Envasadora aséptica de cajas de 1 L | Unos 7.000 envases/h | D |
-| PC34 | U341 | Celda robotizada de paletizado (propuesta): robot ABB IRB 660-180/3.15 común a las tres llenadoras. EM-3411 robot · EM-3412 pinza de vacío · EM-3413 a 3415 almacenes de toma · EM-3416 a 3418 estaciones de estiba · EM-3419 seguridad; bandas BC311, BC312 y BC313 | Cada caja a su estiba | D |
+| PC34 | U341 | Celda robotizada de paletizado (propuesta): robot ABB IRB 660-180/3.15 común a las tres llenadoras. EM-3411 robot: EM-3412 pinza de vacío: EM-3413 a 3415 almacenes de toma: EM-3416 a 3418 estaciones de estiba: EM-3419 seguridad; bandas BC311, BC312 y BC313 | Cada caja a su estiba | D |
 | PC34 | U342 | Envolvedora de estibas | — | D |
 
 | Unidad | Módulo de equipo | Módulos de control | Dónde se ve |
@@ -237,7 +237,7 @@ Los módulos de equipo que tienen nombre en el P&ID se escriben con su código (
 | U321 | Inspección y empaque | <ul><li>XS-3213 detector de metales antes de la empacadora (PCC-7)</li><li>PLC del fabricante</li><li>PI-3211 vacío</li></ul> | Pantalla de la máquina |
 | U331 | Esterilización del envase y llenado | <ul><li>PLC del fabricante</li><li>TIC-3311 temperatura del baño de H₂O₂</li><li>AI-3312 concentración de H₂O₂ (PCC-9)</li><li>WI-3313 peso</li></ul> | Panel de U331 |
 
-## Área A4 · Almacenamiento y despacho (celda PC41)
+## Área A4: Almacenamiento y despacho (celda PC41)
 
 | Unidad | Equipo | Condición | Módulos de control | Modo |
 |---|---|---|---|---|
@@ -248,7 +248,7 @@ Los módulos de equipo que tienen nombre en el P&ID se escriben con su código (
 
 Los registradores de las cámaras se descargan cada semana; no hay monitoreo en línea.
 
-## Área A9 · Servicios (celda PC90)
+## Área A9: Servicios (celda PC90)
 
 | Unidad | Equipo | Módulos de control | Dónde se ve |
 |---|---|---|---|

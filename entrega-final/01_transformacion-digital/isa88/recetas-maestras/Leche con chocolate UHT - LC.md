@@ -1,4 +1,4 @@
-# Receta maestra LC · Leche con chocolate UHT
+# Receta maestra LC: Leche con chocolate UHT
 
 Receta maestra ISA-88 de la referencia LC, ligada a la celda PC23 y a sus unidades. Sale del [modelo físico](../modelo-fisico/modelo-fisico.md), el [modelo procedimental](../modelo-procedimental/modelo-procedimental.md) y las [recetas de la planta](../Recetas_y_procesos_planta.pdf).
 
@@ -11,13 +11,13 @@ Receta maestra ISA-88 de la referencia LC, ligada a la celda PC23 y a sus unidad
 | Código | LC |
 | Producto | Leche con chocolate UHT |
 | Denominación | Leche saborizada de larga vida, esterilizada UAT y envasada en aséptico |
-| Línea · celda | Leche UHT · PC23 |
+| Línea: celda | Leche UHT: PC23 |
 | Tamaño del lote | 10.000 L de leche estandarizada |
 | Lotes por semana | 6 |
 | Orden de producción | Última del día, por el cacao |
 | Leche base | Silo U125A, grasa 3,0 % |
 | Producto por lote | 10.250 kg (≈ 9.520 cajas de 1 L) |
-| Presentaciones | Caja 1 L en bandejas de 12 · U331 |
+| Presentaciones | Caja 1 L en bandejas de 12: U331 |
 | Vida útil | 6 meses sin frío, sin abrir |
 
 ## 2. Fórmula por lote
@@ -54,7 +54,7 @@ Procedimientos de unidad en orden, con sus fases y los valores de esta receta. A
 | UP-L5 Retención y liberación | U413 | Muestrear | cajas del inicio, del medio y del final |  |
 |  |  | Incubar y probar | 30 a 35 °C por 7 días; ATP a las 24 a 48 h |  |
 |  |  | Liberar | esterilidad comercial (NTC 4433) |  |
-| UP-L6 Limpieza intermedia | U232 · U233 | Lavar la planta UHT | CIP intermedio de 30 min antes de volver a leche entera |  |
+| UP-L6 Limpieza intermedia | U232 / U233 | Lavar la planta UHT | CIP intermedio de 30 min antes de volver a leche entera |  |
 
 ## 5. Especificación del producto terminado
 

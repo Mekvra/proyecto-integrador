@@ -1,4 +1,4 @@
-# Receta maestra YF · Yogurt con fresa
+# Receta maestra YF: Yogurt con fresa
 
 Receta maestra ISA-88 de la referencia YF, ligada a la celda PC21 y a sus unidades. Sale del [modelo físico](../modelo-fisico/modelo-fisico.md), el [modelo procedimental](../modelo-procedimental/modelo-procedimental.md) y las [recetas de la planta](../Recetas_y_procesos_planta.pdf).
 
@@ -11,13 +11,13 @@ Receta maestra ISA-88 de la referencia YF, ligada a la celda PC21 y a sus unidad
 | Código | YF |
 | Producto | Yogurt con fresa |
 | Denominación | Yogurt entero con dulce, con fresa (Res. 2310 de 1986, art. 21) |
-| Línea · celda | Yogurts · PC21 |
+| Línea: celda | Yogurts: PC21 |
 | Tamaño del lote | 10.000 L de leche estandarizada |
 | Lotes por semana | 18 con la propuesta (13 hoy) |
 | Orden de producción | Último de la campaña |
 | Leche base | Silo U123A/B, grasa 3,50 % |
 | Producto por lote | 13.092 kg |
-| Presentaciones | Vaso 150 g · U311 (R-LINE) · Botella 1.000 g · U312 · Botella 1.750 g · U312 |
+| Presentaciones | Vaso 150 g: U311 (R-LINE): Botella 1.000 g: U312: Botella 1.750 g: U312 |
 | Vida útil | 30 días a 2 a 6 °C |
 
 ## 2. Fórmula por lote
@@ -48,14 +48,14 @@ Procedimientos de unidad en orden, con sus fases y los valores de esta receta. A
 |  |  | Homogeneizar en dos etapas | 200 + 50 bar a 65 a 70 °C |  |
 |  |  | Calentar y retener | 92 °C por 5 min; desvío si baja de 90 °C | PCC-4 |
 |  |  | Enfriar a inoculación | 43 °C ± 0,5 |  |
-| UP-Y3 Fermentación | U211 · U212 · U213 · U218 | Inocular al llenar y agitar | 400 U; 10 min a 15 a 20 rpm |  |
+| UP-Y3 Fermentación | U211 / U212 / U213 / U218 | Inocular al llenar y agitar | 400 U; 10 min a 15 a 20 rpm |  |
 |  |  | Incubar sin agitación | 43 °C, unas 5,25 h (4,75 a 6,25 h) |  |
 |  |  | Cortar la fermentación | pH 4,50; alarma si pasan 6,5 h |  |
 | UP-Y4 Ruptura y enfriamiento | U215 | Romper el coágulo | 5 a 10 min a 20 rpm o menos, sin aire |  |
 |  |  | Enfriar en placas | 20 °C (15 a 22 °C) |  |
 | UP-Y6 Pulmón | U214A | Mantener hasta el llenado | 18 a 22 °C, máximo 8 h |  |
 | UP-Y7 Saborizado | EM-2141 | Dosificar el preparado de fresa en línea | 13,0 % ± 0,5 | PCC-6 |
-| UP-Y8 Envasado | U311 · U312 | Detectar metales en la tubería | sin metal sobre el patrón | PCC-5 |
+| UP-Y8 Envasado | U311 / U312 | Detectar metales en la tubería | sin metal sobre el patrón | PCC-5 |
 |  |  | Llenar, sellar y codificar | llenado a 18 a 22 °C; mordaza a 180 a 220 °C |  |
 | UP-Y9 Cámara | U411 | Enfriar y madurar | 6 °C o menos en 12 h; reposo de 12 h a 2 a 4 °C |  |
 |  |  | Despachar | FEFO, camión de 2 a 6 °C |  |

@@ -99,18 +99,18 @@ Un mismo procedimiento sirve para las tres referencias. Lo que cambia entre ella
 
 ```mermaid
 flowchart TD
-    LB["Lote de leche base liberado<br/>U123A/B (YF, YN) · U123C (YG)"] --> Y1["UP-Y1 Formulación<br/>U201"]
+    LB["Lote de leche base liberado<br/>U123A/B (YF, YN): U123C (YG)"] --> Y1["UP-Y1 Formulación<br/>U201"]
     Y1 --> Y2["UP-Y2 Tratamiento<br/>U202"]
     Y2 --> Y3["UP-Y3 Fermentación<br/>U211 a U218"]
     Y3 -->|"YF y YN"| Y4["UP-Y4 Ruptura y enfriamiento<br/>U215"]
     Y3 -->|"YG"| Y5["UP-Y5 Separación<br/>U216"]
-    Y4 --> Y6A["UP-Y6 Pulmón<br/>U214A (YF) · U214B (YN)"]
+    Y4 --> Y6A["UP-Y6 Pulmón<br/>U214A (YF): U214B (YN)"]
     Y5 --> Y6B["UP-Y6 Pulmón<br/>U217A/B"]
     Y6A -->|"YF"| Y7["UP-Y7 Saborizado<br/>EM-2141"]
-    Y6A -->|"YN"| Y8A["UP-Y8 Envasado<br/>U311 · U312"]
+    Y6A -->|"YN"| Y8A["UP-Y8 Envasado<br/>U311 / U312"]
     Y7 --> Y8A
     Y6B --> Y8B["UP-Y8 Envasado<br/>U313"]
-    Y8A --> F["Fin de línea<br/>U341 · U342"]
+    Y8A --> F["Fin de línea<br/>U341 / U342"]
     Y8B --> F
     F --> Y9["UP-Y9 Cámara<br/>U411"]
 ```
@@ -142,7 +142,7 @@ flowchart TD
 | Procedimiento de unidad | Diferencia |
 |---|---|
 | UP-Y1 Formulación | Solo 357 kg de leche en polvo; sin azúcar |
-| UP-Y3 Fermentación | Cultivo de baja postacidificación; corte a pH 4,50 en unas 5,0 h (4,5 a 6,0 h) |
+| UP-Y3 Fermentación | Cultivo de baja postacidificación; corte a pH 4,50 en unas 5,25 h (4,75 a 6,25 h) |
 | UP-Y6 Pulmón | Va al pulmón U214B |
 | UP-Y7 Saborizado | No aplica: el dosificador EM-2141 queda aislado con válvulas para que no pase fruta |
 
@@ -152,7 +152,7 @@ flowchart TD
 |---|---|---|---|---|
 | UP-Y1 Formulación (U201) | Cargar la base | Cargar leche desde U123C | 10.350 kg, sin leche en polvo | — |
 | UP-Y2 Tratamiento (U202) | Homogeneizar y tratar | Homogeneizar (opcional) y tratar | 100 bar; 92 °C por 5 min; enfriar a 43 °C | PCC-4 |
-| UP-Y3 Fermentación | Fermentar | Incubar | 43 °C, unas 5,5 h | Entre 5,0 y 6,5 h; corte a pH 4,55 |
+| UP-Y3 Fermentación | Fermentar | Incubar | 43 °C, unas 5,25 h | Entre 4,75 y 6,25 h; corte a pH 4,55 |
 | UP-Y5 Separación (U216) | Concentrar | Agitar y separar | Agitación lenta 10 a 15 min; alimentación a 40 a 42 °C y 7.000 L/h (unas 1,4 h) | Proteína del concentrado 9,6 ± 0,2 % |
 | | | Enfriar el concentrado | 10 a 12 °C, de inmediato | — |
 | | Restituir la grasa | Dosificar crema al 40 % desde U127 | 155 kg por lote | ± 0,1 % de grasa; solo crema de un lote liberado (PCC-3) |
@@ -170,7 +170,7 @@ flowchart TD
     C --> D2["Fase<br/>Incubar: 43 °C, 4,75 a 6,25 h"]
     C --> D3["Fase<br/>Cortar: pH 4,50, alarma a las 6,5 h"]
     D2 -.->|usa| EM["Módulo de equipo<br/>control térmico de la camisa"]
-    EM -.->|usa| CM["Módulos de control<br/>TT-2111 · TIC-2111 · TCV-2111"]
+    EM -.->|usa| CM["Módulos de control<br/>TT-2111: TIC-2111: TCV-2111"]
 ```
 
 ## 4. Procedimiento de la línea de quesos
@@ -243,7 +243,7 @@ Son los mismos que usa el modelo de Tecnomatix de la planta.
 |---|---|---|---|
 | Yogurts | 35 (13 natural, 9 griego, 13 fresa) | Natural, griego, fresa | <ul><li>U201 1,9 h</li><li>U202 1,2 h</li><li>Fermentador 8,1 a 9,0 h</li><li>U215 1,1 h</li><li>Llenado unas 3,5 h</li></ul> |
 | Quesos | 30 (10 de cada uno) | Mozzarella, quesillo, doble crema | <ul><li>Tina 3,5 h</li><li>Hilado 1,0 h</li><li>Salmuera 8,0 h</li><li>Empaque 1,2 h</li><li>Cámara 12 h</li></ul> |
-| Leche UHT | 26 (14 entera, 6 descremada, 6 chocolate) | Entera, descremada, chocolate | <ul><li>Mezcla 1,0 h</li><li>UHT 1,0 h</li><li>Envasado 2,0 h</li><li>Retención 24 h</li></ul> |
+| Leche UHT | 29 (17 entera, 6 descremada, 6 chocolate) | Entera, descremada, chocolate | <ul><li>Mezcla 1,0 h</li><li>UHT 1,0 h</li><li>Envasado 2,0 h</li><li>Retención 24 h</li></ul> |
 
 Con estos tiempos, la simulación de 12 semanas en Tecnomatix da que el cuello de botella es la llenadora de vasos U311 (85 % hoy; con la R-LINE, la envasadora queda al 53 %) y que las líneas de quesos y leche UHT tienen capacidad libre: tinas al 24 %, hiladora al 27 % y envasadora aséptica al 40 %.
 
