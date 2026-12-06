@@ -294,3 +294,23 @@ stateDiagram-v2
 | Muelle de despacho U412 | Las tres líneas | Yogurts y quesos en camión refrigerado; leche UHT en camión seco |
 
 **Orden de campaña.** Yogurts: natural, griego y fresa, para que ningún producto sin azúcar reciba arrastre de azúcar o de fruta. Quesos: mozzarella, quesillo y doble crema, de menor a mayor grasa. Leche UHT: entera, descremada y chocolate, porque el cacao va al final.
+
+## Paros planeados: limpieza y mantenimiento
+
+Tiempo de paro que no es producción: limpieza en sitio (CIP), mantenimiento preventivo y revisiones de integridad. Los valores marcados **dato** salen de la receta o de la propuesta. Los marcados **supuesto** son promedios de fichas técnicas de equipos del mismo tipo y de la misma capacidad; se deben confirmar con el equipo de mantenimiento.
+
+**Ciclo de CIP por equipo** (Tabla 53 de la receta, dato): preenjuague 5 a 10 min, lavado alcalino 15 a 20 min, enjuague 5 min, lavado ácido 10 a 15 min, enjuague final y desinfección de 10 min. Total aproximado de **50 a 65 min por lavado** (supuesto: enjuague final de 5 min).
+
+| Equipo | Paro | Cada cuánto | Duración | Tipo y fuente |
+|---|---|---|---|---|
+| Fermentadores (U211, U212, U213, U218) y tanques pulmón | CIP | Cada vez que quedan vacíos, al final de cada lote | Dentro del ciclo de 8,1 a 9,0 h por lote | Dato (Tabla 54 y procedimiento de fermentación) |
+| Llenadoras de yogur (U311, U312, U313) | CIP | Una vez al día | 3,5 h al día (vasos) | Dato (Tabla 54) |
+| Tinas de cuajado y banda de acidificación (quesos) | CIP | Una vez al día y al cambiar de producto | Un ciclo de CIP, unos 60 min | Supuesto (ciclo de la Tabla 53) |
+| Pasteurizador U122 y descremadora U121 | CIP | Al final de cada corrida de producción | Un ciclo de CIP, unos 60 min | Dato (Tabla 54) para la frecuencia; duración supuesta |
+| Separadora U121 | Mantenimiento intermedio | Cada 4,5 meses (promedio de 3 a 6 meses) | Sin dato de duración; supuesto de 1 día | Supuesto: promedio de Alfa Laval, intermedio cada 3 a 6 meses o 2.000 a 4.000 h |
+| Separadora U121 | Mantenimiento mayor | Cada 15 meses (promedio de 12 a 18 meses) | Sin dato; supuesto de 3 días | Supuesto: promedio de Alfa Laval, mayor cada 12 a 18 meses o 8.000 a 12.000 h |
+| Pasteurizador de placas U122 | Inspección de placas, empaques y prueba de fugas | Cada 6 meses | Sin dato; supuesto de 1 día | Supuesto: mínimo regulatorio de la CFIA (cada 6 meses sin control automático de presión). Otras fuentes van de 3 a 18 meses |
+| Robot ABB IRB 660 (U341) | Mantenimiento de la celda | Cada 12 meses o cada 24.000 h, lo que llegue primero | Sin dato; supuesto de 2 días | Supuesto: intervalos de robots ABB de la misma familia (IRB 6620 y 6660); la revisión mayor es a las 40.000 h |
+| Llenadoras, encajonadoras, bandas y equipos de empaque | Mantenimiento preventivo | Cada mes | Sin dato; supuesto de medio día | Supuesto sin fuente de fabricante; confirmar con el equipo |
+
+**Lo que no está cubierto.** No encontramos intervalos oficiales para la llenadora IMA GASTI R-LINE ni para las tinas de quesos. Esas filas son supuestos del equipo, y hay que confirmarlas con el proveedor o con mantenimiento antes de usarlas en la entrega.

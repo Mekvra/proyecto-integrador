@@ -37,6 +37,7 @@ flowchart TD
 | Leche recibida | 160.000 L/día hoy; 190.000 L/día con el contrato firmado (guía técnica del 1 de diciembre de 2026; el acta del 9 de octubre decía 150.000) |
 | Ubicación | Planta en Sopó, Cundinamarca |
 | Operación | 24 h al día, 6 días a la semana (312 días al año), en tres turnos de 8 h |
+| Tiempo disponible por semana | 144 h (6 días × 24 h). Limpieza (CIP) y mantenimiento planeado se describen en el modelo procedimental, sección "Paros planeados" |
 | Tamaño de lote | Yogures: 10.320 kg de leche entera (YF y YN) y 10.350 kg de leche descremada (YG). Quesos: 10.000 L (mozzarella y quesillo) y 9.840 L (doble crema). Leche UHT: 10.000 L |
 | Lotes por semana | 111 con la propuesta: 52 de yogurts (18 YF, 20 YN, 14 YG), 30 de quesos y 29 de leche UHT (hoy 94, con 35 de yogurts) |
 | Leche por línea | Yogurts 89.187 L/día con la propuesta (hoy 59.963): quesos 50.000 L/día: leche UHT ≈ 43.300 L/día |
