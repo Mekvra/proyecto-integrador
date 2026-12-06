@@ -1,4 +1,4 @@
-# Receta maestra LE · Leche entera UHT
+# Receta maestra LE: Leche entera UHT
 
 Receta maestra ISA-88 de la referencia LE, ligada a la celda PC23 y a sus unidades. Sale del [modelo físico](../modelo-fisico/modelo-fisico.md), el [modelo procedimental](../modelo-procedimental/modelo-procedimental.md) y las [recetas de la planta](../Recetas_y_procesos_planta.pdf).
 
@@ -11,13 +11,13 @@ Receta maestra ISA-88 de la referencia LE, ligada a la celda PC23 y a sus unidad
 | Código | LE |
 | Producto | Leche entera UHT |
 | Denominación | Leche de larga vida esterilizada a ultra alta temperatura (UAT, Decreto 616 de 2006), envasado aséptico |
-| Línea · celda | Leche UHT · PC23 |
+| Línea: celda | Leche UHT: PC23 |
 | Tamaño del lote | 10.000 L de leche estandarizada |
 | Lotes por semana | 14 |
 | Orden de producción | Primera del día |
 | Leche base | Silo U125A, grasa 3,0 % |
 | Producto por lote | ≈ 9.800 cajas de 1 L (2 % de merma) |
-| Presentaciones | Caja 1 L en bandejas de 12 · U331 |
+| Presentaciones | Caja 1 L en bandejas de 12: U331 |
 | Vida útil | 6 meses sin frío, sin abrir |
 
 ## 2. Fórmula por lote
