@@ -1989,4 +1989,66 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .oe-turno dd { margin: 0; color: var(--cream); text-align: right; }
   .oe-extra { margin-top: 14px !important; }
   @media (max-width: 980px) { .oe { grid-template-columns: 1fr; gap: 22px; } .oe-cifra > b { font-size: 44px; } }
+
+  /* ============ Línea del gemelo en alambre (pantalla oscura, verde lima) ============ */
+  .ga-card .ga.ga-linea { --lima: #c6f432; --alambre: rgb(186 226 120 / 0.34); --alambre-2: rgb(186 226 120 / 0.16);
+    padding: 0; border-radius: 14px; background: #07090a; border: 1px solid rgb(198 244 50 / 0.14);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.02), 0 18px 40px -24px rgb(0 0 0 / 0.6); }
+  .ga-linea .ga-fondo { fill: #07090a; }
+  .ga-linea .ga-rej { fill: none; stroke: rgb(198 244 50 / 0.06); stroke-width: 1; }
+  .ga-linea .ga-zona3 { fill: rgb(198 244 50 / 0.018); stroke: var(--alambre-2); stroke-width: 1; stroke-dasharray: 5 5; }
+  .ga-linea .ga-zona3.robot { stroke: rgb(198 244 50 / 0.3); }
+  .ga-linea .ga-z3 { fill: rgb(230 240 215 / 0.6); font: 500 10.5px var(--mono); letter-spacing: 0.8px; }
+  .ga-linea .ga-s3 { fill: rgb(230 240 215 / 0.55); font: 400 11px var(--sans); }
+  .ga-linea .ga-v3 { fill: rgb(230 240 215 / 0.45); font: 400 10px var(--mono); }
+  .ga-linea .ga-cnt3 { fill: var(--lima); font: 500 12px var(--mono); }
+  .ga-linea .ga-estado { fill: rgb(230 240 215 / 0.75); font: 500 11px var(--mono); }
+  .ga-linea .ga-tag-t.vivo { fill: var(--lima); }
+  .ga-linea .ga-estado.mal { fill: #ff6b5b; }
+  .ga-linea .ga-vivo { fill: var(--lima); filter: drop-shadow(0 0 4px var(--lima)); animation: ga-late 1.6s ease-in-out infinite; }
+  @keyframes ga-late { 50% { opacity: 0.35; } }
+  .ga-linea .ga-l3-maq { fill: var(--lima); }
+  .ga-linea .ga-l3-banda { fill: none; stroke: var(--alambre); }
+  .ga-linea .ga-l3-sen { fill: #f5c542; }
+  .ga-linea .ga-l3-caja { fill: #e9ffb0; }
+  /* volúmenes en alambre */
+  .ga-linea .ga-base, .ga-linea .ga-tapa { fill: none; stroke: var(--alambre); stroke-width: 1.1; transition: stroke 250ms, fill 250ms; }
+  .ga-linea .ga-tapa { fill: rgb(198 244 50 / 0.025); }
+  .ga-linea .ga-arista { stroke: var(--alambre); stroke-width: 1.1; transition: stroke 250ms; }
+  .ga-linea .ga-maq3.on .ga-base, .ga-linea .ga-maq3.on .ga-tapa, .ga-linea .ga-maq3.on .ga-arista { stroke: var(--lima); }
+  .ga-linea .ga-maq3.on .ga-tapa { fill: rgb(198 244 50 / 0.16); }
+  .ga-linea .ga-maq3.on { filter: drop-shadow(0 0 6px rgb(198 244 50 / 0.55)); }
+  .ga-linea .ga-tag line { stroke: var(--alambre); stroke-width: 1; }
+  .ga-linea .ga-tag rect { fill: rgb(10 14 9 / 0.92); stroke: rgb(198 244 50 / 0.28); stroke-width: 1; }
+  .ga-linea .ga-tag-t { fill: rgb(235 245 220 / 0.85); font: 500 10px var(--mono); letter-spacing: 0.6px; }
+  /* bandas */
+  .ga-linea .ga-banda3 { fill: none; stroke: #0b0f0a; stroke-width: 18; stroke-linejoin: round; }
+  .ga-linea .ga-banda3.borde { stroke: var(--alambre); stroke-width: 21; }
+  .ga-linea .ga-rod3 { fill: none; stroke: rgb(186 226 120 / 0.14); stroke-width: 16; stroke-dasharray: 1.5 9; stroke-linejoin: round; }
+  .ga-linea .ga-rod3.on { stroke: rgb(198 244 50 / 0.42); animation: ga-mueve var(--dur, 1s) linear infinite; }
+  .ga-linea .ga-cajas3 path { fill: none; stroke: transparent; stroke-width: 12; stroke-dasharray: 14 42; stroke-linejoin: round; }
+  .ga-linea .ga-cajas3.on path { stroke: #6d8a2a; animation: ga-mueve2 calc(var(--dur, 1s) * 1.6) linear infinite; }
+  .ga-linea .ga-cajas3.on path.tapa { stroke: #e9ffb0; }
+  .ga-linea .ga-cajas3.on { filter: drop-shadow(0 0 5px rgb(198 244 50 / 0.45)); }
+  /* R-LINE, sensores, ventosa, estibas y robot */
+  .ga-linea .ga-vaso3 { fill: none; stroke: var(--alambre); stroke-width: 1; }
+  .ga-linea .ga-disco3.on .ga-tapa { stroke: var(--lima); fill: rgb(198 244 50 / 0.12); }
+  .ga-linea .ga-disco3.on .ga-vaso3 { stroke: var(--lima); fill: rgb(198 244 50 / 0.3); }
+  .ga-linea .ga-disco3.on { filter: drop-shadow(0 0 6px rgb(198 244 50 / 0.5)); }
+  .ga-linea .ga-eje3 { fill: rgb(198 244 50 / 0.5); }
+  .ga-linea .ga-sen3 { fill: #07090a; stroke: rgb(245 197 66 / 0.45); stroke-width: 1.3; transition: fill 150ms; }
+  .ga-linea .ga-sen3.on { fill: #f5c542; stroke: #f5c542; filter: drop-shadow(0 0 5px #f5c542); }
+  .ga-linea .ga-ventosa3 { fill: none; stroke: var(--alambre); stroke-width: 1.2; transition: transform 300ms var(--ease-out-expo), stroke 300ms; }
+  .ga-linea .ga-ventosa3.on { stroke: var(--lima); fill: rgb(198 244 50 / 0.3); transform: translateY(30px); }
+  .ga-linea .ga-estiba3 .ga-base, .ga-linea .ga-estiba3 .ga-tapa, .ga-linea .ga-estiba3 .ga-arista { stroke: rgb(186 226 120 / 0.22); }
+  .ga-linea .ga-slot3 .ga-base, .ga-linea .ga-slot3 .ga-arista { stroke: transparent; }
+  .ga-linea .ga-slot3 .ga-tapa { stroke: rgb(186 226 120 / 0.18); fill: none; stroke-dasharray: 3 3; }
+  .ga-linea .ga-slot3.on .ga-base, .ga-linea .ga-slot3.on .ga-arista, .ga-linea .ga-slot3.on .ga-tapa { stroke: var(--lima); stroke-dasharray: none; }
+  .ga-linea .ga-slot3.on .ga-tapa { fill: rgb(233 255 176 / 0.55); }
+  .ga-linea .ga-columna { stroke: var(--alambre); stroke-width: 6; stroke-linecap: round; }
+  .ga-linea .ga-arm3 { stroke: #0b0f0a; stroke-width: 11; stroke-linecap: round; }
+  .ga-linea .ga-arm3.fuera { stroke: var(--lima); stroke-width: 14; opacity: 0.85; }
+  .ga-linea .ga-pinza3 { fill: #0b0f0a; stroke: var(--lima); stroke-width: 1.3; transition: fill 200ms; }
+  .ga-linea .ga-pinza3.on { fill: var(--lima); filter: drop-shadow(0 0 6px var(--lima)); }
+  @media (prefers-reduced-motion: reduce) { .ga-linea .ga-rod3.on, .ga-linea .ga-cajas3.on path, .ga-linea .ga-vivo { animation: none; } }
 </style>

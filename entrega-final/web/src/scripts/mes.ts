@@ -2746,48 +2746,102 @@ function gaMaquina(k: string, x: number, y: number, w: number, hh: number, titul
     s('text', { x: x + w / 2, y: y + hh / 2 + (sub ? 1 : 5), class: 'ga-t', 'text-anchor': 'middle' }, titulo),
     sub ? s('text', { x: x + w / 2, y: y + hh / 2 + 16, class: 'ga-s', 'text-anchor': 'middle' }, sub) : null));
 }
-function gaLinea() {
-  const svg = s('svg', { viewBox: '0 0 1440 560', class: 'ga ga-linea', role: 'img', 'aria-label': 'Línea de yogurts en vivo' });
-  // zonas de cada línea y de la celda del robot
-  for (const [, t, y, hh] of GA_FILAS) svg.append(s('rect', { x: 12, y, width: 1140, height: hh, rx: 18, class: 'ga-zona' }), s('text', { x: 32, y: y + 24, class: 'ga-z' }, t));
-  svg.append(s('rect', { x: 1168, y: 96, width: 262, height: 452, rx: 18, class: 'ga-zona robot' }), s('text', { x: 1188, y: 120, class: 'ga-z' }, 'U341 · Celda IRB 660'));
-  // leyenda
-  const ley: [string, string][] = [['ga-l-banda', 'banda en marcha'], ['ga-l-maq', 'máquina activa'], ['ga-l-sen', 'sensor activo'], ['ga-l-caja', 'caja']];
-  ley.forEach(([c, t], i) => svg.append(s('rect', { x: 24 + i * 170, y: 30, width: 12, height: 12, rx: c === 'ga-l-sen' ? 6 : 3, class: c }), s('text', { x: 44 + i * 170, y: 40, class: 'ga-s' }, t)));
-  svg.append(gaReg('estado', s('text', { x: 1428, y: 40, class: 'ga-estado', 'text-anchor': 'end' }, '')));
-  // bandas: base + rodillos que se mueven + cajas que avanzan
-  for (const [b, d, t, xl] of GA_BANDAS) {
-    svg.append(s('path', { d, class: 'ga-banda' }), gaReg(`rod:${b}`, s('path', { d, class: 'ga-rod' })), gaReg(`caj:${b}`, s('path', { d, class: 'ga-cajas' })));
-    const y = Number(d.match(/M\d+,(\d+)/)![1]);
-    svg.append(gaReg(`vel:${b}`, s('text', { x: xl, y: y + 32, class: 'ga-v', 'text-anchor': 'middle' }, `${t} · — mm/s`)));
+// Vista en alambre de la línea: el plano (x, y) de la escena de NX se proyecta en perspectiva dimétrica y cada equipo se
+// levanta como un volumen de aristas finas; lo activo se enciende en verde lima. Lo que se mueve en el plano (rodillos, cajas,
+// disco de la R-LINE, brazo del robot) vive dentro de un grupo con la misma matriz, así sus animaciones siguen siendo planas.
+const GP = { a: 0.86, b: -0.1, c: 0.42, d: 0.46, e: 40, f: 180 };
+const gp = (x: number, y: number, z = 0): [number, number] => [GP.a * x + GP.c * y + GP.e, GP.b * x + GP.d * y + GP.f - z];
+const gpiso = (z = 0, attrs: Record<string, any> = {}, ...kids: SVGElement[]) =>
+  s('g', { ...attrs, transform: `translate(0,${-z}) matrix(${GP.a},${GP.b},${GP.c},${GP.d},${GP.e},${GP.f})` }, ...kids);
+const NSS = { 'vector-effect': 'non-scaling-stroke' };
+function gaVol(x: number, y: number, w: number, d: number, alto: number, cls = 'ga-vol') {
+  const g = s('g', { class: cls });
+  g.append(gpiso(0, {}, s('rect', { x, y, width: w, height: d, class: 'ga-base', ...NSS })));
+  for (const [px, py] of [[x, y], [x + w, y], [x + w, y + d], [x, y + d]]) {
+    const [x1, y1] = gp(px, py, 0), [, y2] = gp(px, py, alto);
+    g.append(s('line', { x1, y1, x2: x1, y2, class: 'ga-arista' }));
   }
-  // R-LINE: disco con 8 vasos que gira cuando la llenadora forma vasos
-  svg.append(gaReg('disco', s('g', { class: 'ga-disco' }, s('circle', { cx: 104, cy: 170, r: 44, class: 'ga-disco-b' }),
-    ...Array.from({ length: 8 }, (_, i) => s('circle', { cx: 104 + 28 * Math.cos((i * Math.PI) / 4), cy: 170 + 28 * Math.sin((i * Math.PI) / 4), r: 7, class: 'ga-vaso' })),
-    s('circle', { cx: 104, cy: 170, r: 8, class: 'ga-eje' }))));
-  svg.append(s('text', { x: 104, y: 232, class: 'ga-s', 'text-anchor': 'middle' }, 'Llenadora'));
-  svg.append(gaMaquina('maq:enc', 500, 132, 120, 76, 'Encajonadora', 'ventosas'), gaReg('ventosa', s('rect', { x: 540, y: 140, width: 40, height: 8, rx: 3, class: 'ga-ventosa' })),
-    gaMaquina('maq:c1', 755, 128, 70, 40, 'C1'), gaMaquina('maq:c2', 755, 176, 70, 40, 'C2'), s('text', { x: 790, y: 234, class: 'ga-s', 'text-anchor': 'middle' }, 'Cerradoras'),
-    gaMaquina('maq:e311', 860, 150, 75, 40, 'Etiqueta'),
-    gaMaquina('maq:u312', 36, 306, 126, 58, 'U312', 'llenadora botellas'), gaMaquina('maq:e312', 860, 315, 75, 40, 'Etiqueta'),
-    gaMaquina('maq:u313', 36, 456, 126, 58, 'U313', 'llenadora griego'), gaMaquina('maq:e313', 860, 465, 75, 40, 'Etiqueta'));
-  for (const [t, x, y] of GA_SENS) svg.append(gaReg(`sen:${t}`, s('circle', { cx: x, cy: y, r: 5, class: 'ga-sen' }, s('title', {}, t.replace(/_/g, ' ')))));
+  g.append(gpiso(alto, {}, s('rect', { x, y, width: w, height: d, class: 'ga-tapa', ...NSS })));
+  return g;
+}
+function gaEtiqueta(x: number, y: number, z: number, txt: string, k?: string) {
+  const [px, py] = gp(x, y, z), w = Math.max(txt.length, k ? 12 : 0) * 6.3 + 16;
+  const t = s('text', { x: px, y: py - 26, class: k ? 'ga-tag-t vivo' : 'ga-tag-t', 'text-anchor': 'middle' }, txt);
+  if (k) gaReg(k, t);
+  return s('g', { class: 'ga-tag' }, s('line', { x1: px, y1: py, x2: px, y2: py - 18 }),
+    s('rect', { x: px - w / 2, y: py - 40, width: w, height: 20, rx: 4 }), t);
+}
+function gaMaq3(k: string, x: number, y: number, w: number, d: number, alto: number, titulo: string, tx = x + w / 2) {
+  const g = gaVol(x, y, w, d, alto, 'ga-vol ga-maq3');
+  gaReg(k, g);
+  return s('g', {}, g, titulo ? gaEtiqueta(tx, y + d / 2, alto, titulo) : null);
+}
+function gaLinea() {
+  const svg = s('svg', { viewBox: '0 0 1530 455', class: 'ga ga-linea', role: 'img', 'aria-label': 'Línea de yogurts en vivo' });
+  svg.append(s('defs', {},
+    s('radialGradient', { id: 'ga-luz', cx: '55%', cy: '55%', r: '65%' }, s('stop', { offset: '0', 'stop-color': '#1b2a12', 'stop-opacity': '0.9' }), s('stop', { offset: '1', 'stop-color': '#07090a', 'stop-opacity': '0' })),
+    s('pattern', { id: 'ga-rejilla', width: 40, height: 40, patternUnits: 'userSpaceOnUse' }, s('path', { d: 'M40,0 H0 V40', class: 'ga-rej', ...NSS }))));
+  svg.append(s('rect', { x: 0, y: 0, width: 1530, height: 455, class: 'ga-fondo' }), s('rect', { x: 0, y: 0, width: 1530, height: 455, fill: 'url(#ga-luz)' }),
+    gpiso(0, {}, s('rect', { x: -40, y: 60, width: 1520, height: 520, fill: 'url(#ga-rejilla)' })));
+  // zonas de cada línea y de la celda del robot, en el piso
+  for (const [k, t, y, hh] of GA_FILAS) {
+    svg.append(gpiso(0, {}, s('rect', { x: 12, y, width: 1140, height: hh, rx: 10, class: 'ga-zona3', ...NSS })));
+    const [px, py] = gp(0, y + hh / 2);
+    svg.append(s('text', { x: px - 10, y: py + 4, class: 'ga-z3', 'text-anchor': 'end' }, `${k} · ${t.split(' · ')[1].toUpperCase()}`));
+  }
+  svg.append(gpiso(0, {}, s('rect', { x: 1168, y: 96, width: 262, height: 452, rx: 10, class: 'ga-zona3 robot', ...NSS })));
+  { const [px, py] = gp(1180, 96); svg.append(s('text', { x: px, y: py - 10, class: 'ga-z3' }, 'U341 · CELDA IRB 660')); }
+  // leyenda y estado
+  const ley: [string, string][] = [['ga-l3-maq', 'máquina activa'], ['ga-l3-banda', 'banda en marcha'], ['ga-l3-sen', 'sensor activo'], ['ga-l3-caja', 'caja']];
+  ley.forEach(([c, t], i) => svg.append(s('rect', { x: 26 + i * 150, y: 26, width: 10, height: 10, rx: c === 'ga-l3-sen' ? 5 : 2, class: c }), s('text', { x: 44 + i * 150, y: 35, class: 'ga-s3' }, t)));
+  svg.append(s('circle', { cx: 1222, cy: 31, r: 4, class: 'ga-vivo' }), gaReg('estado', s('text', { x: 1234, y: 35, class: 'ga-estado' }, '')));
+  // bandas: cuerpo con borde, rodillos y cajas con volumen
+  for (const [b, d, t, xl] of GA_BANDAS) {
+    const y = Number(d.match(/M\d+,(\d+)/)![1]);
+    svg.append(gpiso(0, {}, s('path', { d, class: 'ga-banda3 borde' })), gpiso(10, {}, s('path', { d, class: 'ga-banda3 borde' }), s('path', { d, class: 'ga-banda3' })),
+      gpiso(10, {}, gaReg(`rod:${b}`, s('path', { d, class: 'ga-rod3' }))));
+    const caj = s('g', { class: 'ga-cajas3' });
+    for (const z of [12, 15, 18, 21, 24]) caj.append(gpiso(z, {}, s('path', { d, class: z === 24 ? 'tapa' : '' })));
+    svg.append(gaReg(`caj:${b}`, caj));
+    const [px, py] = gp(xl, y + 26);
+    svg.append(gaReg(`vel:${b}`, s('text', { x: px, y: py + 10, class: 'ga-v3', 'text-anchor': 'middle' }, `${t} · — mm/s`)));
+  }
+  // R-LINE: cilindro con el disco de 8 vasos que gira arriba
+  svg.append(gpiso(0, {}, s('circle', { cx: 104, cy: 170, r: 44, class: 'ga-base', ...NSS })));
+  for (const dx of [-44, 44]) { const [x1, y1] = gp(104 + dx, 170), [, y2] = gp(104 + dx, 170, 34); svg.append(s('line', { x1, y1, x2: x1, y2, class: 'ga-arista' })); }
+  svg.append(gpiso(34, {}, gaReg('disco', s('g', { class: 'ga-disco ga-disco3' }, s('circle', { cx: 104, cy: 170, r: 44, class: 'ga-tapa', ...NSS }),
+    ...Array.from({ length: 8 }, (_, i) => s('circle', { cx: 104 + 28 * Math.cos((i * Math.PI) / 4), cy: 170 + 28 * Math.sin((i * Math.PI) / 4), r: 7, class: 'ga-vaso3', ...NSS })),
+    s('circle', { cx: 104, cy: 170, r: 6, class: 'ga-eje3' })))));
+  svg.append(gaEtiqueta(104, 170, 34, 'R-LINE'));
+  // máquinas
+  svg.append(gaMaq3('maq:enc', 500, 132, 120, 76, 56, 'ENCAJONADORA'));
+  { const [px, py] = gp(560, 170, 64); svg.append(gaReg('ventosa', s('rect', { x: px - 18, y: py - 4, width: 36, height: 7, rx: 2, class: 'ga-ventosa3' }))); }
+  svg.append(gaMaq3('maq:c1', 755, 128, 70, 40, 38, 'CERRADORAS'), gaMaq3('maq:c2', 755, 176, 70, 40, 38, ''), gaMaq3('maq:e311', 860, 150, 75, 40, 30, 'ETQ-311'),
+    gaMaq3('maq:u312', 36, 306, 126, 58, 46, 'U312', 50), gaMaq3('maq:e312', 860, 315, 75, 40, 30, 'ETQ-312'),
+    gaMaq3('maq:u313', 36, 456, 126, 58, 46, 'U313', 50), gaMaq3('maq:e313', 860, 465, 75, 40, 30, 'ETQ-313'));
+  for (const [t, x, y] of GA_SENS) { const [px, py] = gp(x, y, 12); svg.append(gaReg(`sen:${t}`, s('circle', { cx: px, cy: py, r: 4.5, class: 'ga-sen3' }, s('title', {}, t.replace(/_/g, ' '))))); }
   // contadores de cajas por línea
-  [['Cajas_U311', 132], ['Cajas_U312', 300], ['Cajas_U313', 450]].forEach(([t, y]) => svg.append(gaReg(`cnt:${t}`, s('text', { x: 1136, y: Number(y), class: 'ga-cnt', 'text-anchor': 'end' }, '— cajas'))));
-  // robot visto desde arriba y tres estibas de 2 × 3 cajas por capa
-  const rc = [1262, 335];
+  [['Cajas_U311', 170, 1040], ['Cajas_U312', 335, 1110], ['Cajas_U313', 485, 1110]].forEach(([t, y, x]) => svg.append(gaEtiqueta(Number(x), Number(y), 28, '— cajas', `cnt:${t}`)));
+  // tres estibas de 2 × 3 cajas por capa
   [[1372, 205, 'U311'], [1372, 335, 'U312'], [1372, 465, 'U313']].forEach(([x, y, l]) => {
-    const g = s('g', {}, s('rect', { x: Number(x) - 40, y: Number(y) - 48, width: 80, height: 96, rx: 6, class: 'ga-estiba' }));
-    for (let i = 0; i < 6; i++) g.append(gaReg(`slot:${l}:${i}`, s('rect', { x: Number(x) - 35 + (i % 2) * 36, y: Number(y) - 43 + Math.floor(i / 2) * 29, width: 34, height: 26, rx: 3, class: 'ga-slot' })));
-    g.append(gaReg(`capa:${l}`, s('text', { x: Number(x), y: Number(y) + 62, class: 'ga-s', 'text-anchor': 'middle' }, `${l} · capa —`)));
-    svg.append(g);
+    const X0 = Number(x) - 40, Y0 = Number(y) - 48;
+    svg.append(gaVol(X0, Y0, 80, 96, 8, 'ga-vol ga-estiba3'));
+    for (let i = 0; i < 6; i++) svg.append(gaReg(`slot:${l}:${i}`, gaVol(X0 + 5 + (i % 2) * 36, Y0 + 5 + Math.floor(i / 2) * 29, 34, 26, 16, 'ga-vol ga-slot3')));
+    const [px, py] = gp(Number(x), Number(y) + 48);
+    svg.append(gaReg(`capa:${l}`, s('text', { x: px, y: py + 16, class: 'ga-v3', 'text-anchor': 'middle' }, `${l} · capa —`)));
   });
-  svg.append(s('circle', { cx: rc[0], cy: rc[1], r: 30, class: 'ga-rbase' }),
-    gaReg('brazo', s('g', { class: 'ga-brazo', style: `transform-origin:${rc[0]}px ${rc[1]}px` },
-      s('line', { x1: rc[0], y1: rc[1], x2: rc[0] + 78, y2: rc[1], class: 'ga-arm' }),
-      gaReg('pinza', s('rect', { x: rc[0] + 74, y: rc[1] - 14, width: 26, height: 28, rx: 5, class: 'ga-pinza' })))),
-    s('circle', { cx: rc[0], cy: rc[1], r: 11, class: 'ga-eje' }),
-    gaReg('rob:txt', s('text', { x: 1299, y: 540, class: 'ga-s', 'text-anchor': 'middle' }, 'J1 — · pinza —')));
+  // robot: base cilíndrica, columna y brazo que gira en su plano
+  const rc = [1262, 335];
+  svg.append(gpiso(0, {}, s('circle', { cx: rc[0], cy: rc[1], r: 30, class: 'ga-base', ...NSS })));
+  for (const dx of [-30, 30]) { const [x1, y1] = gp(rc[0] + dx, rc[1]), [, y2] = gp(rc[0] + dx, rc[1], 26); svg.append(s('line', { x1, y1, x2: x1, y2, class: 'ga-arista' })); }
+  svg.append(gpiso(26, {}, s('circle', { cx: rc[0], cy: rc[1], r: 30, class: 'ga-tapa', ...NSS })));
+  { const [x1, y1] = gp(rc[0], rc[1], 26), [, y2] = gp(rc[0], rc[1], 64); svg.append(s('line', { x1, y1, x2: x1, y2, class: 'ga-columna' })); }
+  svg.append(gpiso(64, {}, gaReg('brazo', s('g', { class: 'ga-brazo', style: `transform-origin:${rc[0]}px ${rc[1]}px` },
+    s('line', { x1: rc[0], y1: rc[1], x2: rc[0] + 78, y2: rc[1], class: 'ga-arm3 fuera' }), s('line', { x1: rc[0], y1: rc[1], x2: rc[0] + 78, y2: rc[1], class: 'ga-arm3' }),
+    gaReg('pinza', s('rect', { x: rc[0] + 74, y: rc[1] - 14, width: 26, height: 28, rx: 4, class: 'ga-pinza3', ...NSS })))),
+    s('circle', { cx: rc[0], cy: rc[1], r: 9, class: 'ga-eje3' })));
+  svg.append(gaEtiqueta(rc[0], rc[1], 64, 'IRB 660'));
+  { const [px, py] = gp(1180, 548); svg.append(gaReg('rob:txt', s('text', { x: px, y: py + 18, class: 'ga-v3', 'text-anchor': 'middle' }, 'J1 — · pinza —'))); }
   return svg;
 }
 function gaProceso() {
