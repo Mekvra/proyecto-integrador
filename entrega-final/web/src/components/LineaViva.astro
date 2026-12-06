@@ -9,28 +9,29 @@ interface Props { esc?: 'hoy' | 'pro' }
 const { esc = 'hoy' } = Astro.props;
 const esPro = esc === 'pro';
 const uso = esPro ? usoPro : usoHoy;
+// Cifras del día: las del estado actual y las de la propuesta (los anillos son de la simulación)
 const cifrasDia = esPro
-  ? { leche: 88189, yogurt: 81499, cajas: 13000, estibas: 310 }
-  : { leche: 59253, yogurt: 55657, cajas: 8920, estibas: 212 };
+  ? { leche: 89187, yogurt: 82431, cajas: 13313, lotes: 52 }
+  : { leche: 59961, yogurt: 56362, cajas: 9132, lotes: 35 };
 
 const E = Object.fromEntries(uso.equipos.map((e) => [e.codigo, e]));
 const notas: Record<string, string> = {
   U201: 'Prepara la base de cada lote según la receta del producto.',
   U202: 'Homogeniza y trata térmicamente la base. Cada cambio de producto exige un CIP-C de 1,4 h.',
-  'U211–U218': 'Ocho fermentadores de 10.000 L. Cada lote los ocupa ≈ 8,5 h, con 0,75 h de CIP.',
+  'U211–U218': 'Fermentadores de 12.000 L: llenar, incubar a 43 °C hasta pH 4,50, vaciar y lavar. Ocupados el 52,0 % del día.',
   U215: 'Rompe el coágulo y enfría el yogurt al terminar la fermentación.',
   U216: 'Separa el suero del yogurt griego.',
   U311: 'Cuello de botella de la línea. Pierde 3,5 h al día en CIP, arranque y relevos de turno.',
   U312: 'Además de las 3,5 h de CIP y relevos, pierde 1,5 h al día en cambios de formato (1 kg ↔ 1,75 kg).',
   U313: 'Llena vasos y potes de yogurt griego. 3,5 h al día de CIP, arranque y relevos.',
-  U341: 'Dos personas estiban a mano las 8.920 cajas del día. Es lo que reemplaza la celda robotizada.',
+  U341: 'Ocho estibadores levantan a mano las 9.132 cajas del día, unas 56 t de yogurt. Es lo que reemplaza la celda robotizada.',
   U342: 'Envuelve con film las 212 estibas del día.',
 };
 if (esPro) Object.assign(notas, {
-  'U211–U218': 'Los mismos ocho fermentadores de 10.000 L, ahora con 52 lotes por semana.',
-  U311: 'Llenadora rotativa R-LINE de 21.600 vasos/h con OEE de 80 %. Mantiene las 3,5 h diarias de CIP, arranque y relevos.',
-  U312: 'El equipo más cargado con la propuesta: 38 lotes semanales de fresa y natural, 1,5 h de cambios de formato y sus fallas la llevan al 84 %.',
-  U341: 'Celda robotizada IRB 660: arma las 13.000 cajas del día, 634 por hora en promedio.',
+  'U211–U218': 'Los mismos fermentadores, ahora con 52 lotes por semana: ocupados el 77,3 % del día.',
+  U311: 'Llenadora rotativa R-LINE de 21.600 vasos/h con OEE de 80,0 %: llena los 189.011 vasos del día en el 63,6 % del día. Deja de ser el cuello de botella.',
+  U312: 'Con la propuesta es el equipo más cargado: 79,6 % del día en el cálculo y 84,0 % en la simulación, por debajo del techo de 85 %. No es cuello de botella.',
+  U341: 'Celda robotizada IRB 660: mueve las 13.313 cajas del día, 649 por hora en las 20,5 h de envasado, al 68,9 % de su capacidad de diseño.',
   U342: 'Envuelve con film las 310 estibas del día.',
 });
 const rotuloMax = esPro ? 'más cargado' : 'cuello de botella';
@@ -41,8 +42,8 @@ const N: [string, number, number, string][] = [
   ['U311', 840, 90, 'Vasos'], ['U312', 840, 200, 'Botellas'], ['U313', 840, 310, 'Griego'],
   ['U341', 990, 200, 'Paletizado'], ['U342', 1100, 200, 'Envolvedora'],
 ];
-// 4 × 2 tanques de 28 × 46 con 12 de margen dentro del recuadro (452–630 × 116–290)
-const tanques = Array.from({ length: 8 }, (_, i) => ({ x: 464 + (i % 4) * 42, y: i < 4 ? 150 : 224, k: i }));
+// 4 fermentadores (U211, U212, U213 y U218) de 28 × 46 dentro del recuadro (452–630 × 116–290)
+const tanques = Array.from({ length: 4 }, (_, i) => ({ x: 464 + i * 42, y: 180, k: i * 2 }));
 const flujos = [
   'M60,200 H140', 'M190,200 H220', 'M280,200 H330', 'M390,200 H452',
   'M630,200 C650,200 650,140 670,140', 'M630,200 C650,200 650,270 670,270',
@@ -60,7 +61,7 @@ const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, 
     <div class="lv-cifra"><span class="mono">Leche cruda</span><b data-contar={cifrasDia.leche}>0</b><small>L por día</small></div>
     <div class="lv-cifra"><span class="mono">Yogurt</span><b data-contar={cifrasDia.yogurt}>0</b><small>kg por día</small></div>
     <div class="lv-cifra"><span class="mono">Cajas</span><b data-contar={cifrasDia.cajas}>0</b><small>por día</small></div>
-    <div class="lv-cifra"><span class="mono">Estibas</span><b data-contar={cifrasDia.estibas}>0</b><small>por día</small></div>
+    <div class="lv-cifra"><span class="mono">Lotes</span><b data-contar={cifrasDia.lotes}>0</b><small>por semana</small></div>
     <div class="lv-cifra reloj"><span class="mono">Jornada simulada</span><b data-reloj>00:00</b><small><span data-cajas-hoy>0</span> cajas al ritmo promedio</small></div>
   </div>
 
@@ -128,7 +129,7 @@ const f1 = (v: number) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, 
       <span class="mono lv-d-pista">Seleccione un equipo del diagrama para ver su detalle</span>
     </aside>
   </div>
-  <p class="lv-nota mono">Ocupación diaria de cada equipo · simulación de doce semanas en Tecnomatix, {esPro ? 'con la propuesta' : 'escenario actual'} · techo de operación {uso.techo} % · animación ilustrativa.</p>
+  <p class="lv-nota mono">Cifras del día: {esPro ? 'propuesta' : 'estado actual de la planta'} · anillos: ocupación diaria de cada equipo en la simulación de doce semanas en Tecnomatix, {esPro ? 'con la propuesta' : 'escenario actual'} · techo de operación {uso.techo} % · animación ilustrativa.</p>
 </div>
 
 <script>

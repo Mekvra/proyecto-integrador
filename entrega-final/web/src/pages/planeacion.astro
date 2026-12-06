@@ -70,7 +70,7 @@ const por = (n: number) => `${((n / total) * 100).toLocaleString('es-CO', { mini
         <dl class="inv-ind">
           {P.indicadores.map((x) => <div><dt>{x.t}</dt><dd>{x.v}{x.u && <span> {x.u}</span>}</dd></div>)}
         </dl>
-        <p class="inv-fuente">Flujo de caja incremental a diez años, descontado al 12 % real; el volumen nuevo arranca al 60 % el primer año y al 85 % el segundo. El valor presente sigue siendo positivo con el precio de venta 10 % más bajo, la leche 10 % más cara, la inversión 25 % más alta o el volumen nuevo al 70 %.</p>
+        <p class="inv-fuente">Flujo de caja incremental a diez años, descontado al 12 % real; el volumen nuevo arranca al 60 % el primer año y al 85 % el segundo. El valor presente sigue siendo positivo aunque el volumen nuevo llegue solo al 20,9 % de lo previsto, aunque el precio de venta caiga 19,1 % o aunque la inversión cueste 531 % más.</p>
       </div>
     </section>
     <Siguiente actual="planeacion" />
