@@ -945,7 +945,7 @@ main:not(.mes) .sheet { border-radius: 6px; }
 .escenario-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .escenario-resumen { margin: 0; padding-right: 10px; color: var(--granite); font-size: 13px; }
 @media (max-width: 640px) {
-  .escenario { top: 64px; }
+  .escenario { position: static; }
   .escenario-tabs { width: 100%; }
   .escenario-tabs button { flex: 1; padding: 9px 10px; }
   .escenario { padding: 6px; }

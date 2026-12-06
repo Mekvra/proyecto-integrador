@@ -24,6 +24,7 @@
       const esc = b.dataset.escTab!;
       raiz.dataset.esc = esc;
       raiz.querySelectorAll<HTMLElement>('[data-uso]').forEach((u) => (u.dataset.esc = esc));
+      raiz.dispatchEvent(new CustomEvent('escenario'));
       tabs.forEach((t) => { const on = t === b; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
       history.replaceState(null, '', esc === 'pro' ? '#propuesta' : location.pathname + location.search);
       if (foco) b.focus();

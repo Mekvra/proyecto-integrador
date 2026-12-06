@@ -63,11 +63,13 @@ etapas:
   - nombre: Envasado
     tipo: Discreto
     variables:
-      - "U311 vasos 12.000/h · U312 botellas · U313 potes"
+      - "U311 vasos 12.000/h hoy · R-LINE 21.600/h con la propuesta"
+      - "U312 botellas · U313 potes"
       - "Fruta en línea al 13 % en fresa"
   - nombre: Fin de línea y frío
     tipo: Discreto · Batch
     variables:
-      - "Encajonado, estiba y envoltura"
+      - "Encajonado, estiba a mano hoy · celda robotizada IRB 660 con la propuesta"
+      - "Envoltura con film"
       - "Cámara 2–4 °C, reposo ≥ 12 h"
 ---

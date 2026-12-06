@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import sitio from '../data/sitio.json';
 import ParticleLogo from '../components/ParticleLogo.astro';
 import Recorrido from '../components/Recorrido.astro';
+import Escenario from '../components/Escenario.astro';
 import { PAGINAS, url } from '../lib/paginas';
 
 
@@ -35,12 +36,13 @@ const sinHuerfanas = (t: string) => t.replace(/\s(\p{L}{1,2})\s/gu, ' $1\u00a0')
       </div>
     </section>
 
-    <section class="section wrap" aria-labelledby="recorrido-t">
+    <section class="section wrap" aria-labelledby="recorrido-t" data-esc="hoy" data-escenario>
       <div class="section-head">
         <span class="mono">Un lote, de punta a punta</span>
         <h2 id="recorrido-t">De la leche al ERP.</h2>
         <p>El recorrido de un lote de yogurt por la planta, etapa por etapa, con la variable que gobierna cada una.</p>
       </div>
+      <Escenario />
       <Recorrido />
     </section>
 

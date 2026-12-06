@@ -1,20 +1,32 @@
 ---
 // Un lote de yogurt de punta a punta: el visor de la izquierda se queda fijo y cambia con cada paso
-// que entra en pantalla. Cifras de la guía técnica (hoy), las recetas y la simulación en Tecnomatix.
-const pasos = [
-  { k: 'Recepción', t: 'Recepción de la leche', d: 'La planta recibe la leche cruda y la enfría en silos. De ella, 59.253 L al día se destinan a la línea de yogurts en el escenario actual.', dato: '59.253 L/día' },
-  { k: 'Pasteurización', t: 'Pasteurización controlada', d: 'El tronco común la calienta a 72 °C o más. Si la temperatura cae por debajo, la válvula de desvío la devuelve: es el punto crítico PCC-2.', dato: '≥ 72 °C' },
-  { k: 'Fermentación', t: 'Fermentación', d: 'Cada lote de 10.000 L incuba a 43 °C hasta que el pH baja a 4,5 (4,55 en el griego). Ahí se corta, se enfría y pasa al tanque pulmón.', dato: 'pH 6,6 → 4,5' },
-  { k: 'Llenado', t: 'Llenado y encajonado', d: 'Tres llenadoras: vasos, botellas y potes. En la de vasos, ventosas encajan los grupos y dos cerradoras cierran las cajas.', dato: '8.920 cajas/día' },
-  { k: 'Paletizado', t: 'Paletizado robotizado', d: 'La propuesta reemplaza el estibado a mano por un robot IRB 660 que arma las estibas de las tres líneas, capa por capa.', dato: '212 estibas/día' },
-  { k: 'Gestión', t: 'Registro en el MES y el ERP', d: 'Cada lote queda registrado con su receta, consumos, calidad y cajas producidas. El MES lo reporta al ERP según ISA-95, sin digitar nada.', dato: 'ISA-95' },
+// que entra en pantalla. Cifras de la guía técnica, las recetas y las dos simulaciones en Tecnomatix (hoy y con la propuesta).
+// Cada paso puede cambiar con la propuesta (pro); si no, es igual hoy y con la propuesta.
+type Texto = { d: string; dato: string };
+const pasos: { k: string; t: string; tPro?: string; hoy: Texto; pro?: Texto }[] = [
+  { k: 'Recepción', t: 'Recepción de la leche',
+    hoy: { d: 'La planta recibe 160.000 L de leche cruda al día y la enfría en silos. De ella, 59.253 L al día se destinan a la línea de yogurts.', dato: '59.253 L/día' },
+    pro: { d: 'La planta pasa a recibir 190.000 L al día. La línea de yogurts toma 88.189 L al día, según la simulación con la propuesta.', dato: '88.189 L/día' } },
+  { k: 'Pasteurización', t: 'Pasteurización controlada',
+    hoy: { d: 'El tronco común la calienta a 72 °C o más. Si la temperatura cae por debajo, la válvula de desvío la devuelve: es el punto crítico PCC-2.', dato: '≥ 72 °C' } },
+  { k: 'Fermentación', t: 'Fermentación',
+    hoy: { d: 'Cada lote de 10.000 L incuba a 43 °C hasta que el pH baja a 4,5 (4,55 en el griego). Ahí se corta, se enfría y pasa al tanque pulmón. Hoy salen 35 lotes por semana.', dato: 'pH 6,6 → 4,5' },
+    pro: { d: 'El mismo proceso: cada lote de 10.000 L incuba a 43 °C hasta pH 4,5 (4,55 en el griego). Con la propuesta salen 52 lotes por semana.', dato: 'pH 6,6 → 4,5' } },
+  { k: 'Llenado', t: 'Llenado y encajonado',
+    hoy: { d: 'Tres llenadoras: vasos, botellas y potes. La de vasos es lineal, de 12.000 vasos/h, y es el cuello de botella de la línea: va al 83 % del día.', dato: '8.920 cajas/día' },
+    pro: { d: 'Una llenadora rotativa R-LINE de 21.600 vasos/h reemplaza a la lineal y deja de ser el cuello de botella: baja al 63 % del día. La de botellas queda como la más cargada, al 84 %, aún bajo el techo de 85 %.', dato: '13.000 cajas/día' } },
+  { k: 'Paletizado', t: 'Estibado a mano', tPro: 'Paletizado robotizado',
+    hoy: { d: 'Dos personas levantan a mano cada caja de las tres llenadoras y arman las estibas: un trabajo pesado y repetitivo.', dato: '212 estibas/día' },
+    pro: { d: 'Un robot IRB 660 recibe las cajas de las tres llenadoras y arma las estibas capa por capa. Se acaba el estibado a mano.', dato: '310 estibas/día' } },
+  { k: 'Gestión', t: 'Registro en el MES y el ERP',
+    hoy: { d: 'Cada lote queda registrado con su receta, consumos, calidad y cajas producidas. El MES lo reporta al ERP según ISA-95, sin digitar nada.', dato: 'ISA-95' } },
 ];
 ---
 
 <div class="rc" data-rc>
   <div class="rc-visor-col">
     <div class="rc-visor" data-visor data-paso="0">
-      <div class="rc-cab mono"><span data-rc-k>01 · Recepción</span><span data-rc-dato>{pasos[0].dato}</span></div>
+      <div class="rc-cab mono"><span data-rc-k>01 · Recepción</span><span data-rc-dato>{pasos[0].hoy.dato}</span></div>
       <svg viewBox="0 0 400 260" aria-hidden="true">
         <!-- 1 recepción: silo que se llena -->
         <g class="v v0">
@@ -50,7 +62,7 @@ const pasos = [
         <g class="v v3">
           {[70, 130, 190].map((y, i) => (
             <g>
-              <text x="20" y={y - 14}>{['Vasos · R-LINE', 'Botellas', 'Potes · griego'][i]}</text>
+              {i === 0 ? <><text x="20" y={y - 14} class="esc-hoy">Vasos · lineal</text><text x="20" y={y - 14} class="esc-pro">Vasos · R-LINE</text></> : <text x="20" y={y - 14}>{['', 'Botellas', 'Potes · griego'][i]}</text>}
               <rect x="20" y={y} width="360" height="8" rx="4" class="c-banda" />
               {[0, 1, 2, 3, 4, 5].map((k) => <rect x="0" y={y - 18} width="14" height="18" rx="3" class={`c-envase e${i}`} style={`--k:${k}`} />)}
             </g>
@@ -81,10 +93,10 @@ const pasos = [
   <ol class="rc-pasos">
     {
       pasos.map((p, i) => (
-        <li class:list={['rc-paso', { on: i === 0 }]} data-i={i} data-k={`${String(i + 1).padStart(2, '0')} · ${p.k}`} data-dato={p.dato}>
+        <li class:list={['rc-paso', { on: i === 0 }]} data-i={i} data-k={`${String(i + 1).padStart(2, '0')} · ${p.k}`} data-dato={p.hoy.dato} data-dato-pro={(p.pro ?? p.hoy).dato}>
           <span class="mono gold">{String(i + 1).padStart(2, '0')} · {p.k}</span>
-          <h3>{p.t}</h3>
-          <p>{p.d}</p>
+          {p.tPro ? <h3><span class="esc-hoy">{p.t}</span><span class="esc-pro">{p.tPro}</span></h3> : <h3>{p.t}</h3>}
+          {p.pro ? <p><span class="esc-hoy">{p.hoy.d}</span><span class="esc-pro">{p.pro.d}</span></p> : <p>{p.hoy.d}</p>}
         </li>
       ))
     }
@@ -96,13 +108,16 @@ const pasos = [
     const visor = rc.querySelector<HTMLElement>('[data-visor]')!;
     const pasos = [...rc.querySelectorAll<HTMLElement>('.rc-paso')];
     const puntos = [...rc.querySelectorAll('.rc-puntos li')];
+    const raiz = rc.closest<HTMLElement>('[data-escenario]');
+    const dato = (i: number) => (raiz?.dataset.esc === 'pro' ? pasos[i].dataset.datoPro : pasos[i].dataset.dato)!;
+    raiz?.addEventListener('escenario', () => { rc.querySelector('[data-rc-dato]')!.textContent = dato(Number(visor.dataset.paso)); });
     const activar = (i: number) => {
       if (visor.dataset.paso === String(i)) return;
       visor.dataset.paso = String(i);
       pasos.forEach((p, k) => p.classList.toggle('on', k === i));
       puntos.forEach((p, k) => p.classList.toggle('on', k <= i));
       rc.querySelector('[data-rc-k]')!.textContent = pasos[i].dataset.k!;
-      rc.querySelector('[data-rc-dato]')!.textContent = pasos[i].dataset.dato!;
+      rc.querySelector('[data-rc-dato]')!.textContent = dato(i);
       // reinicia las animaciones del cuadro que entra
       visor.querySelectorAll<SVGElement>(`.v${i} *`).forEach((e) => e.getAnimations().forEach((a) => { a.cancel(); a.play(); }));
     };
