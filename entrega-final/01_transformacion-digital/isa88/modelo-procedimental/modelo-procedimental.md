@@ -79,7 +79,7 @@ Este procedimiento es común a los nueve productos. Cada procedimiento de produc
 | U125A | Leche entera UHT y base de la de chocolate | 3,0 % |
 | U125B | Leche descremada UHT | 0,3 % |
 
-Hoy el pasteurizador trabaja unas 10,8 h al día con 160.000 L, contando arranques y dos lavados. Con la propuesta (190.000 L/día) el U121 y el U122 operan en continuo, 24 h al día, a unos 7.917 L/h; con tres turnos de 8 h la leche se procesa sin ventana fija. Las paradas se describen como teoría en el ISA-88, no en la simulación.
+Hoy el pasteurizador trabaja unas 10,8 h al día con 160.000 L, contando arranques y dos lavados. Con la propuesta (190.000 L/día) el U121 necesita 9,5 h a plena capacidad y el U122 8,2 h. Se corren cada vez que hay demanda dentro de los tres turnos de 8 h. Las paradas se describen como teoría en el ISA-88, no en la simulación.
 
 ## 3. Procedimiento de la línea de yogurts
 
