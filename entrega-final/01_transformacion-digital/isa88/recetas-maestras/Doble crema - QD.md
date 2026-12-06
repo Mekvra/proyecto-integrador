@@ -1,4 +1,4 @@
-# Receta maestra QD · Doble crema
+# Receta maestra QD: Doble crema
 
 Receta maestra ISA-88 de la referencia QD, ligada a la celda PC22 y a sus unidades. Sale del [modelo físico](../modelo-fisico/modelo-fisico.md), el [modelo procedimental](../modelo-procedimental/modelo-procedimental.md) y las [recetas de la planta](../Recetas_y_procesos_planta.pdf).
 
@@ -11,13 +11,13 @@ Receta maestra ISA-88 de la referencia QD, ligada a la celda PC22 y a sus unidad
 | Código | QD |
 | Producto | Doble crema |
 | Denominación | Queso de pasta hilada con más grasa y humedad, semiduro graso |
-| Línea · celda | Quesos · PC22 |
+| Línea: celda | Quesos: PC22 |
 | Tamaño del lote | 10.000 L de leche estandarizada |
 | Lotes por semana | 10 |
 | Orden de producción | Último del día |
 | Leche base | Silo U124A/B, grasa 3,6 % + crema (mezcla al 4,2 %) |
 | Producto por lote | ≈ 1.330 kg (≈ 7,5 L de leche por kg) |
-| Presentaciones | Bloque 500 g · U321 · Bloque 2,5 kg · U321 |
+| Presentaciones | Bloque 500 g: U321: Bloque 2,5 kg: U321 |
 | Vida útil | 30 días al vacío a 2 a 4 °C |
 
 ## 2. Fórmula por lote
@@ -43,7 +43,7 @@ Procedimientos de unidad en orden, con sus fases y los valores de esta receta. A
 
 | Procedimiento de unidad | Unidad | Fase | Valor de receta | PCC |
 |---|---|---|---|---|
-| UP-Q1 Tina | U221A · U221B · U221C | Agregar la crema al llenar | 160 L al 40 % por FQI-2212; solo crema liberada | PCC-3 |
+| UP-Q1 Tina | U221A / U221B / U221C | Agregar la crema al llenar | 160 L al 40 % por FQI-2212; solo crema liberada | PCC-3 |
 |  |  | Llenar y atemperar | leche al 3,6 % a 32 a 35 °C en E-2210 |  |
 |  |  | Madurar | CaCl₂ 5 L + cultivo mesófilo 100 U; 20 a 30 min, agitación lenta |  |
 |  |  | Coagular | cuajo 2,2 L; reposo 30 a 40 min hasta corte limpio |  |

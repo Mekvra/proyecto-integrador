@@ -4,28 +4,28 @@ La planta arranca con un **tronco común** que recibe 160.000 L/día de leche ho
 
 ```mermaid
 flowchart TB
-    subgraph A1["A1 · Tronco común"]
+    subgraph A1["A1: Tronco común"]
         direction LR
-        REC["U111 / U112<br/>Recepción e inspección<br/>PCC-1 antibióticos"] --> CRU["U113 / U114 y silo nuevo<br/>Leche cruda · 2 × 60.000 L + 30.000 L<br/>4 °C o menos, máx. 24 h"]
+        REC["U111 / U112<br/>Recepción e inspección<br/>PCC-1 antibióticos"] --> CRU["U113 / U114 y silo nuevo<br/>Leche cruda: 2 × 60.000 L + 30.000 L<br/>4 °C o menos, máx. 24 h"]
         CRU --> SEP["U121<br/>Clarificación y<br/>estandarización"]
-        SEP --> HTST["U122<br/>Pasteurización HTST<br/>75 °C por 15 s · PCC-2"]
-        SEP -.->|"crema al 40 %"| CR["U126 → U127<br/>Crema pasteurizada<br/>85 °C por 15 s · PCC-3"]
-        HTST --> SY["U123A/B · U123C<br/>Silos de yogurts"]
+        SEP --> HTST["U122<br/>Pasteurización HTST<br/>75 °C por 15 s: PCC-2"]
+        SEP -.->|"crema al 40 %"| CR["U126 → U127<br/>Crema pasteurizada<br/>85 °C por 15 s: PCC-3"]
+        HTST --> SY["U123A/B: U123C<br/>Silos de yogurts"]
         HTST --> SQ["U124A/B<br/>Silos de quesos"]
         HTST --> SL["U125A/B<br/>Silos de leche UHT"]
     end
 
-    subgraph Y["PC21 · Yogurts · 52 lotes/semana"]
+    subgraph Y["PC21: Yogurts: 52 lotes/semana"]
         direction TB
-        Y1["U201 Formulación"] --> Y2["U202 Tratamiento<br/>92 °C por 5 min · PCC-4"]
+        Y1["U201 Formulación"] --> Y2["U202 Tratamiento<br/>92 °C por 5 min: PCC-4"]
         Y2 --> Y3["U211 a U218<br/>Fermentación a 43 °C"]
-        Y3 --> Y4["U215 Ruptura y enfriamiento<br/>U214A/B Pulmones<br/>EM-2141 Fruta · PCC-6"]
+        Y3 --> Y4["U215 Ruptura y enfriamiento<br/>U214A/B Pulmones<br/>EM-2141 Fruta: PCC-6"]
         Y3 --> Y5["U216 Separación del griego<br/>U217A/B Pulmones"]
-        Y4 --> Y6["U311 · U312 · U313<br/>Envasado · PCC-5"]
+        Y4 --> Y6["U311 / U312 / U313<br/>Envasado: PCC-5"]
         Y5 --> Y6
     end
 
-    subgraph Q["PC22 · Quesos · 30 lotes/semana"]
+    subgraph Q["PC22: Quesos: 30 lotes/semana"]
         direction TB
         Q1["U221A/B/C Tinas<br/>coagular, cortar, cocer"] --> Q2["U222 Acidificación"]
         Q2 --> Q3["U223 Hilado"]
@@ -33,9 +33,9 @@ flowchart TB
         Q4 --> Q5["U321 Empaque al vacío<br/>PCC-7"]
     end
 
-    subgraph L["PC23 · Leche UHT · 26 lotes/semana"]
+    subgraph L["PC23: Leche UHT: 29 lotes/semana"]
         direction TB
-        L1["U231 Mezcla"] --> L2["U232 Planta UHT<br/>137 °C por 4 s · PCC-8"]
+        L1["U231 Mezcla"] --> L2["U232 Planta UHT<br/>137 °C por 4 s: PCC-8"]
         L2 --> L3["U233 Tanque aséptico"]
         L3 --> L4["U331 Envasado aséptico<br/>PCC-9"]
     end
@@ -44,7 +44,7 @@ flowchart TB
         direction LR
         PAL["U341 Celda robotizada ABB IRB 660<br/>U342 Envolvedora"] --> FRIO["U411 Cámara de yogurts<br/>U414 Cámara de quesos<br/>U413 Bodega UHT"]
         FRIO --> DES["U412 Despacho"]
-        SERV["U901 CIP · U905 Suero<br/>vapor · frío · aire · agua"]
+        SERV["U901 CIP: U905 Suero<br/>vapor: frío: aire: agua"]
     end
 
     SY --> Y1
