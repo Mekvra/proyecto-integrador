@@ -3,7 +3,7 @@
 | Nivel ISA-88 | Qué es | En la planta |
 |---|---|---|
 | Empresa | La organización dueña de la planta | Lácteos Altos de Teusacá |
-| Sitio | La planta física | Planta de Zipaquirá, 160.000 L/día hoy y 190.000 L/día con el contrato; operación de 24 h, 6 días a la semana (312 días al año) |
+| Sitio | La planta física | Planta de Sopó, 160.000 L/día hoy y 190.000 L/día con el contrato; operación de 24 h, 6 días a la semana (312 días al año) |
 | Área | Zona de la planta con una función | A1 tronco común, A2 elaboración, A3 envasado y fin de línea, A4 almacenamiento y despacho, A9 servicios |
 | Celda de proceso | Grupo de unidades que trabajan juntas para hacer un lote | Por ejemplo, PC21 línea de yogurts |
 | Unidad | Equipo donde ocurre una actividad sobre el lote | Por ejemplo, U211 primer fermentador |
@@ -53,7 +53,7 @@ Además, `TM` es una toma de muestra manual.
 
 ```mermaid
 flowchart LR
-    E["Empresa<br/>Lácteos Altos de Teusacá"] --> S["Sitio<br/>Planta de Zipaquirá"]
+    E["Empresa<br/>Lácteos Altos de Teusacá"] --> S["Sitio<br/>Planta de Sopó"]
     S --> A1["A1: Tronco común"]
     S --> A2["A2: Elaboración"]
     S --> A3["A3: Envasado y fin de línea"]
@@ -100,7 +100,7 @@ La bahía U112 tiene la misma instrumentación que U111. La aprobación de la ci
 |---|---|---|---|
 | U121 | Separadora-clarificadora con estandarización de grasa | 20.000 L/h, a 55 °C (50 a 60 °C); con la propuesta, 190.000 L/día = 9,5 h a plena capacidad; el U121 trabaja cada vez que hay demanda dentro del día (en la simulación se reparte en 24 h a 7.917 L/h) | C |
 | U122 | Pasteurizador HTST de placas con regeneración, tubo de retención y válvula de desvío | 20.000 L/h, 75 °C por 15 s; con la propuesta, 164.461 L/día de leche entera = 8,2 h a plena capacidad, según la demanda del día | C |
-| U123A, U123B | Silos de leche entera para yogurt, en alternancia | 2 × 40.000 L, grasa 3,50 %; el buffer depende del consumo de las líneas: con consumo constante la simulación da 87 L (cabe en 40.000 L) | B |
+| U123A, U123B | Silos de leche entera para yogurt, en alternancia | 2 × 40.000 L, a 2 a 4 °C, máximo 24 h, grasa 3,50 %; el buffer depende del consumo de las líneas: con consumo constante la simulación da 87 L (cabe en 40.000 L) | B |
 | U123C | Silo de leche descremada para griego | 25.000 L, grasa 0,05 % o menos | B |
 | U124A, U124B | Silos de leche para quesos, en alternancia | 2 × 25.000 L, grasa 3,0, 3,2 o 3,6 % según el queso | B |
 | U125A | Silo de leche UHT entera y base del chocolate | 25.000 L, grasa 3,0 % | B |
