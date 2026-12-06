@@ -1,0 +1,187 @@
+{
+ "fuente": "Propuesta de automatización, diciembre de 2026 (52 lotes por semana, R-LINE y robot IRB 660)",
+ "dias_produccion": 72,
+ "lotes_semana": {
+  "YF": 18,
+  "YN": 20,
+  "YG": 14
+ },
+ "parametros": {
+  "U311_s_por_entidad": 135,
+  "U321_s_por_entidad": 95,
+  "robot_s_por_entidad": 72.5,
+  "robot_cajas_h_diseno": 942,
+  "oee_rline": {
+   "A": 0.925,
+   "P": 0.883,
+   "Q": 0.98,
+   "OEE": 0.8004
+  }
+ },
+ "lotes_dia": {
+  "YF": 2.958,
+  "YN": 3.306,
+  "YG": 2.306
+ },
+ "lotes_dia_total": 8.569,
+ "leche_cruda_L_dia": 88189,
+ "yogurt_kg_dia": 81499,
+ "envases_dia": {
+  "YF150": 114555,
+  "YF1000": 13365,
+  "YF1750": 4364,
+  "YN200": 69996,
+  "YN1000": 20929,
+  "YG150": 29534,
+  "YG500": 5935
+ },
+ "cajas_dia": {
+  "YF150": 4773,
+  "YF1000": 1114,
+  "YF1750": 727,
+  "YN200": 2916,
+  "YN1000": 1744,
+  "YG150": 1231,
+  "YG500": 495
+ },
+ "cajas_dia_total": 13000,
+ "estibas_dia": 309.5,
+ "uso": {
+  "U111_Recepcion": {
+   "trabajando": 0.2167,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "bloqueado": 0.0,
+   "esperando": 0.7833,
+   "ocupado": 0.2167
+  },
+  "U121_Pasteurizador": {
+   "trabajando": 0.1803,
+   "cambio": 0.0,
+   "falla": 0.0005,
+   "bloqueado": 0.0,
+   "esperando": 0.8192,
+   "ocupado": 0.1808
+  },
+  "U201_Formulacion": {
+   "trabajando": 0.6707,
+   "cambio": 0.0,
+   "falla": 0.0083,
+   "bloqueado": 0.0089,
+   "esperando": 0.3122,
+   "ocupado": 0.679
+  },
+  "U202_Tratamiento": {
+   "trabajando": 0.4256,
+   "cambio": 0.1763,
+   "falla": 0.0089,
+   "bloqueado": 0.0028,
+   "esperando": 0.3865,
+   "ocupado": 0.6108
+  },
+  "U211_Fermentador": {
+   "trabajando": 0.7616,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "bloqueado": 0.0061,
+   "esperando": 0.2323,
+   "ocupado": 0.7616
+  },
+  "U212_Fermentador": {
+   "trabajando": 0.761,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "bloqueado": 0.0066,
+   "esperando": 0.2324,
+   "ocupado": 0.761
+  },
+  "U213_Fermentador": {
+   "trabajando": 0.7599,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "bloqueado": 0.0066,
+   "esperando": 0.2335,
+   "ocupado": 0.7599
+  },
+  "U218_Fermentador": {
+   "trabajando": 0.7575,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "bloqueado": 0.0015,
+   "esperando": 0.241,
+   "ocupado": 0.7575
+  },
+  "U215_Enfriamiento": {
+   "trabajando": 0.2747,
+   "cambio": 0.0,
+   "falla": 0.0053,
+   "bloqueado": 0.0413,
+   "esperando": 0.6787,
+   "ocupado": 0.28
+  },
+  "U216_Separador_griego": {
+   "trabajando": 0.1606,
+   "cambio": 0.0,
+   "falla": 0.0016,
+   "bloqueado": 0.0,
+   "esperando": 0.8378,
+   "ocupado": 0.1622
+  },
+  "U311_Vasos": {
+   "trabajando": 0.5208,
+   "cambio": 0.0,
+   "falla": 0.0411,
+   "bloqueado": 0.0,
+   "esperando": 0.4381,
+   "ocupado": 0.5619
+  },
+  "U312_Botellas": {
+   "trabajando": 0.7071,
+   "cambio": 0.0,
+   "falla": 0.0912,
+   "bloqueado": 0.0,
+   "esperando": 0.2017,
+   "ocupado": 0.7983
+  },
+  "U313_Griego": {
+   "trabajando": 0.4718,
+   "cambio": 0.0,
+   "falla": 0.0555,
+   "bloqueado": 0.0,
+   "esperando": 0.4727,
+   "ocupado": 0.5273
+  },
+  "U321_Encajonadora_vasos": {
+   "trabajando": 0.3665,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "bloqueado": 0.0,
+   "esperando": 0.6335,
+   "ocupado": 0.3665
+  },
+  "U341_Paletizado": {
+   "trabajando": 0.5803,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "bloqueado": 0.0,
+   "esperando": 0.4197,
+   "ocupado": 0.5803
+  },
+  "U342_Envolvedora": {
+   "trabajando": 0.5763,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "bloqueado": 0.0,
+   "esperando": 0.4237,
+   "ocupado": 0.5763
+  }
+ },
+ "fermentadores_prom": 0.76,
+ "uso_dia_guia": {
+  "U311_Vasos": 0.6258,
+  "U312_Botellas": 0.8403,
+  "U313_Griego": 0.5962
+ },
+ "robot_uso_envasado": 0.6794,
+ "robot_cajas_h": 634
+}

@@ -10,6 +10,9 @@ import Planos from '../components/Planos.astro';
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const blob = `${sitio.repositorio}/blob/main`;
 const repoTree = `${sitio.repositorio}/tree/main`;
+import pro from '../../../02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta/resultados_propuesta.json';
+const n = (x: number) => x.toLocaleString('es-CO', { maximumFractionDigits: 0 });
+const pc = (x: number) => `${(x * 100).toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 const galeria = [
   { img: 'planta-3d.webp', titulo: 'Planta con tres líneas en Tecnomatix', nota: 'Modelo de la primera entrega, con el tronco común de 150.000 L/día de octubre (hoy la planta recibe 160.000 L/día): yogurts, quesos y leche UHT con paletizado manual. 66 de los 80 objetos de la licencia.', doc: 'primera-entrega/02_gestion-produccion/simulacion-tecnomatix/planta-150k', tipo: 'Modelo 3D', ancho: true },
   { img: 'planta-vsm-hoy.webp', titulo: 'VSM de la planta', nota: 'Tronco común de 160.000 L/día y las tres líneas: 59.253 L/día a yogurts, 44.119 a quesos y 47.186 a leche UHT. La llenadora de vasos U311, al 83 %, es el cuello de botella.', doc: 'entrega-final/02_gestion-produccion/vsm/vsm_planta_hoy.pdf', tipo: 'VSM' },
@@ -118,6 +121,23 @@ const recetas = [
           </tbody>
         </table>
         <p class="nota-fuente mono">Simulación de doce semanas (72 días de producción) en Tecnomatix Plant Simulation, escenario actual. La simulación queda entre 1 y 2,5 % por debajo en volumen porque al cortar las doce semanas quedan lotes a medio hacer.</p>
+        <div class="section-head">
+          <span class="mono">Indicadores con la propuesta</span>
+          <h3>Cálculo de la propuesta frente a simulación.</h3>
+          <p>El mismo modelo con 52 lotes por semana, la llenadora rotativa R-LINE en U311 (21.600 vasos/h, OEE 80 %) y la celda robotizada IRB 660 en U341 (942 cajas/h de diseño).</p>
+        </div>
+        <table class="tabla-setup">
+          <thead><tr><th>Indicador</th><th>Propuesta (cálculo)</th><th>Simulación</th></tr></thead>
+          <tbody>
+            <tr><td>Leche cruda a yogurts</td><td class="mono">89.187 L/día</td><td class="mono">{n(pro.leche_cruda_L_dia)} L/día</td></tr>
+            <tr><td>Cajas por día</td><td class="mono">13.313</td><td class="mono">{n(pro.cajas_dia_total)}</td></tr>
+            <tr><td>Uso del día de la llenadora R-LINE U311</td><td class="mono">63,6 %</td><td class="mono">{pc(pro.uso_dia_guia.U311_Vasos)}</td></tr>
+            <tr><td>Uso del día de U312 · U313</td><td class="mono">79,6 % · 56,6 %</td><td class="mono">{pc(pro.uso_dia_guia.U312_Botellas)} · {pc(pro.uso_dia_guia.U313_Griego)}</td></tr>
+            <tr><td>Ocupación de los fermentadores</td><td class="mono">77,3 %</td><td class="mono">{pc(pro.fermentadores_prom)}</td></tr>
+            <tr><td>Robot IRB 660 · uso en las horas de envasado</td><td class="mono">68,9 %</td><td class="mono">{pc(pro.robot_uso_envasado)}</td></tr>
+          </tbody>
+        </table>
+        <p class="nota-fuente mono">Simulación de doce semanas en Tecnomatix, escenario con la propuesta. La llenadora de botellas U312 queda 4 puntos por encima del cálculo: con 38 lotes semanales de fresa y natural, sus cambios de formato y fallas la llevan al 84 % del día, justo debajo del techo de operación de 85 %.</p>
       </div>
       <div class="docs">
         {

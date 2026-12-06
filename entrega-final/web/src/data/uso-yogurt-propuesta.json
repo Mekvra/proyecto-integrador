@@ -1,0 +1,87 @@
+{
+ "titulo": "Uso de los equipos de la línea de yogurts",
+ "techo": 85,
+ "nota": "Simulación de 12 semanas en Tecnomatix de la línea de yogurts con la propuesta: 52 lotes por semana, llenadora rotativa R-LINE en U311 (21.600 vasos/h, OEE 80 %) y celda robotizada IRB 660 en U341. Uso = trabajo + cambios de formato y limpieza + fallas, en % del día; el robot, en % del día completo.",
+ "equipos": [
+  {
+   "codigo": "U201",
+   "nombre": "Formulación",
+   "trabajo": 67.1,
+   "cambio": 0.0,
+   "falla": 0.8,
+   "total": 67.9
+  },
+  {
+   "codigo": "U202",
+   "nombre": "Tratamiento de la base",
+   "trabajo": 42.6,
+   "cambio": 17.6,
+   "falla": 0.9,
+   "total": 61.1
+  },
+  {
+   "codigo": "U211–U218",
+   "nombre": "Fermentadores",
+   "trabajo": 76.0,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "total": 76.0
+  },
+  {
+   "codigo": "U215",
+   "nombre": "Ruptura y enfriamiento",
+   "trabajo": 27.5,
+   "cambio": 0.0,
+   "falla": 0.5,
+   "total": 28.0
+  },
+  {
+   "codigo": "U216",
+   "nombre": "Separador del griego",
+   "trabajo": 16.1,
+   "cambio": 0.0,
+   "falla": 0.2,
+   "total": 16.2
+  },
+  {
+   "codigo": "U311",
+   "nombre": "Llenadora R-LINE",
+   "trabajo": 44.5,
+   "cambio": 14.6,
+   "falla": 3.5,
+   "total": 62.6
+  },
+  {
+   "codigo": "U312",
+   "nombre": "Llenadora de botellas",
+   "trabajo": 56.0,
+   "cambio": 20.8,
+   "falla": 7.2,
+   "total": 84.0
+  },
+  {
+   "codigo": "U313",
+   "nombre": "Llenadora del griego",
+   "trabajo": 40.3,
+   "cambio": 14.6,
+   "falla": 4.7,
+   "total": 59.6
+  },
+  {
+   "codigo": "U341",
+   "nombre": "Paletizado robotizado",
+   "trabajo": 58.0,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "total": 58.0
+  },
+  {
+   "codigo": "U342",
+   "nombre": "Envolvedora",
+   "trabajo": 57.6,
+   "cambio": 0.0,
+   "falla": 0.0,
+   "total": 57.6
+  }
+ ]
+}

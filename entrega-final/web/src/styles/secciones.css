@@ -924,3 +924,10 @@ main:not(.mes) .sheet { border-radius: 6px; }
   .inv-ley li { grid-template-columns: 10px minmax(0, 1fr) auto; }
   .inv-ley .inv-m { display: none; }
 }
+
+/* Evidencias · hoy y con la propuesta */
+.comparar { display: grid; gap: 24px; margin-top: 72px; }
+.comparar .section-head { margin-bottom: 0; }
+.tabla-comparar td.pro { color: var(--cream); }
+.tabla-comparar td:last-child { color: var(--gold); }
+.tabla-comparar th:not(:first-child), .tabla-comparar td:not(:first-child) { text-align: right; }

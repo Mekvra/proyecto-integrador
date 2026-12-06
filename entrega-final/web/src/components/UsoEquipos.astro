@@ -1,61 +1,111 @@
 ---
-// Uso de los equipos de la línea de yogurts según la simulación de 12 semanas en Tecnomatix (estado actual).
-// Barras apiladas: trabajo, cambios de formato y limpieza, y fallas. El equipo más cargado es el cuello de botella.
-// Datos en src/data/uso-yogurt.json (salen de entrega-final/02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-hoy/resultados_hoy.json).
-import uso from '../data/uso-yogurt.json';
+// Uso de los equipos de la línea de yogurts según la simulación de 12 semanas en Tecnomatix: hoy y con la propuesta.
+// Barras apiladas: trabajo, cambios de formato y limpieza, y fallas. El equipo más cargado de cada escenario es su cuello de botella.
+// Un selector cambia de escenario; con la propuesta, una marca fina deja ver dónde estaba cada equipo hoy.
+// Datos: src/data/uso-yogurt.json (linea-yogurts-hoy/resultados_hoy.json) y uso-yogurt-propuesta.json (linea-yogurts-propuesta/a_web.py).
+import hoy from '../data/uso-yogurt.json';
+import pro from '../data/uso-yogurt-propuesta.json';
 
-const cuello = uso.equipos.reduce((a, b) => (b.total > a.total ? b : a));
+const mayor = (xs: typeof hoy.equipos) => xs.reduce((a, b) => (b.total > a.total ? b : a)).codigo;
+const cuelloH = mayor(hoy.equipos);
+const cuelloP = mayor(pro.equipos);
+const filas = hoy.equipos.map((h, i) => ({ h, p: pro.equipos[i] }));
 const f = (v: number) => v.toLocaleString('es-CO', { maximumFractionDigits: 0 });
+const pp = (a: number, b: number) => {
+  const d = Math.round(b) - Math.round(a);
+  return d === 0 ? '=' : `${d > 0 ? '+' : '−'}${Math.abs(d)}`;
+};
 ---
 
-<div class="frame chart" data-uso>
+<div class="frame chart" data-uso data-esc="hoy">
   <div class="frame-bar">
     <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="frame-title mono">Tablero de evidencias · línea de yogurts</span>
     <span class="frame-status mono"><span class="pulse"></span>Simulación · 12 semanas</span>
   </div>
 
+  <div class="esc">
+    <div class="esc-tabs" role="tablist" aria-label="Escenario">
+      <button type="button" role="tab" aria-selected="true" data-esc-tab="hoy">Hoy</button>
+      <button type="button" role="tab" aria-selected="false" tabindex="-1" data-esc-tab="pro">Con la propuesta</button>
+    </div>
+    <p class="esc-resumen">
+      <span class="esc-hoy">35 lotes por semana · llenadora lineal de vasos · estibado a mano</span>
+      <span class="esc-pro">52 lotes por semana · llenadora rotativa R-LINE · robot IRB 660</span>
+    </p>
+  </div>
+
   <slot />
 
   <div class="uso-body">
     <div class="uso-head">
-      <span class="mono uso-title">{uso.titulo}</span>
+      <span class="mono uso-title">{hoy.titulo}</span>
       <span class="uso-legend mono" aria-hidden="true">
         <i class="lg lg-t"></i>Trabajo <i class="lg lg-c"></i>Cambio y limpieza <i class="lg lg-f"></i>Fallas
+        <span class="esc-pro lg-antes-w"><i class="lg-antes"></i>Hoy</span>
       </span>
     </div>
 
-    <div class="bar-row techo-row mono" aria-hidden="true" style={`--techo:${uso.techo}%`}>
+    <div class="bar-row techo-row mono" aria-hidden="true" style={`--techo:${hoy.techo}%`}>
       <span></span>
-      <span class="techo-cell"><span>Techo de operación {uso.techo} %</span></span>
+      <span class="techo-cell"><span>Techo de operación {hoy.techo} %</span></span>
       <span></span>
     </div>
-    <ol class="bars" style={`--techo:${uso.techo}%`} aria-label={`${uso.titulo}, en % del tiempo de producción`}>
+    <ol class="bars" style={`--techo:${hoy.techo}%`} aria-label={`${hoy.titulo}, en % del tiempo de producción`}>
       {
-        uso.equipos.map((e, i) => (
-          <li class:list={['bar-row', { cuello: e === cuello }]} style={`--i:${i}`}>
+        filas.map(({ h, p }, i) => (
+          <li class:list={['bar-row', { 'cuello-h': h.codigo === cuelloH, 'cuello-p': p.codigo === cuelloP }]} style={`--i:${i}`}>
             <span class="bar-name">
-              <span class="mono bar-code">{e.codigo}</span>
-              <span>{e.nombre}</span>
+              <span class="mono bar-code">{h.codigo}</span>
+              {h.nombre === p.nombre ? <span>{h.nombre}</span> : <span><span class="esc-hoy">{h.nombre}</span><span class="esc-pro">{p.nombre}</span></span>}
             </span>
-            <span class="bar-track" role="img" aria-label={`${e.nombre}: ${f(e.total)} % ocupado (trabajo ${f(e.trabajo)} %, cambios ${f(e.cambio)} %, fallas ${f(e.falla)} %)`}>
+            <span class="bar-track" role="img"
+              aria-label={`${h.nombre}: hoy ${f(h.total)} %; con la propuesta, ${p.nombre}: ${f(p.total)} %`}
+              style={`--th:${h.trabajo}%;--ch:${h.cambio}%;--fh:${h.falla}%;--tp:${p.trabajo}%;--cp:${p.cambio}%;--fp:${p.falla}%;--antes:${h.total}%`}>
               <span class="bar-fill">
-                <span class="seg seg-t" style={`width:${e.trabajo}%`} />
-                <span class="seg seg-c" style={`width:${e.cambio}%`} />
-                <span class="seg seg-f" style={`width:${e.falla}%`} />
+                <span class="seg seg-t" />
+                <span class="seg seg-c" />
+                <span class="seg seg-f" />
               </span>
+              <span class="bar-antes esc-pro" aria-hidden="true" />
             </span>
             <span class="bar-val mono">
-              {f(e.total)} %{e === cuello && <span class="tag">Cuello de botella</span>}
+              <span class="esc-hoy">{f(h.total)} %{h.codigo === cuelloH && <span class="tag">Cuello de botella</span>}</span>
+              <span class="esc-pro">
+                {f(p.total)} %<span class="delta">{pp(h.total, p.total)}</span>{p.codigo === cuelloP && <span class="tag">Más cargado</span>}
+              </span>
             </span>
           </li>
         ))
       }
     </ol>
 
-    <p class="uso-note mono">{uso.nota}</p>
+    <p class="uso-note mono"><span class="esc-hoy">{hoy.nota}</span><span class="esc-pro">{pro.nota} La marca fina indica el uso de hoy; el cambio va en puntos porcentuales.</span></p>
   </div>
 </div>
+
+<script>
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-uso]')) {
+    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-esc-tab]')];
+    const elegir = (b: HTMLButtonElement, foco = false) => {
+      raiz.dataset.esc = b.dataset.escTab;
+      for (const t of tabs) {
+        const on = t === b;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+      }
+      if (foco) b.focus();
+    };
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => elegir(b));
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        elegir(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+      });
+    });
+  }
+</script>
 
 <style>
   .uso-body {
@@ -149,6 +199,10 @@ const f = (v: number) => v.toLocaleString('es-CO', { maximumFractionDigits: 0 })
     height: 14px;
     background: var(--cream-08);
     border-radius: 2px;
+  }
+
+  .bar-fill {
+    border-radius: 2px;
     overflow: hidden;
   }
 
@@ -177,6 +231,12 @@ const f = (v: number) => v.toLocaleString('es-CO', { maximumFractionDigits: 0 })
     font-size: 12px;
   }
 
+  .bar-val > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
   .tag {
     padding: 2px 6px;
     border: 1px solid var(--orange);
@@ -186,17 +246,122 @@ const f = (v: number) => v.toLocaleString('es-CO', { maximumFractionDigits: 0 })
     white-space: nowrap;
   }
 
-  .cuello {
+  [data-esc='hoy'] .cuello-h,
+  [data-esc='pro'] .cuello-p {
     color: var(--cream);
   }
 
-  .cuello .bar-code {
+  [data-esc='hoy'] .cuello-h .bar-code,
+  [data-esc='pro'] .cuello-p .bar-code {
     color: var(--gold);
   }
 
-  .cuello .bar-track {
+  [data-esc='hoy'] .cuello-h .bar-track,
+  [data-esc='pro'] .cuello-p .bar-track {
     outline: 1px solid var(--gold-60);
     outline-offset: 2px;
+  }
+
+  /* Escenario: hoy o con la propuesta. Los textos de cada uno se muestran según data-esc (también los KPI del slot). */
+  :global([data-esc='hoy'] .esc-pro),
+  :global([data-esc='pro'] .esc-hoy) {
+    display: none !important;
+  }
+
+  .esc {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--stroke);
+  }
+
+  .esc-tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--stroke);
+    border-radius: 99px;
+  }
+
+  .esc-tabs button {
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: var(--granite);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 200ms var(--ease-switch), color 200ms var(--ease-switch);
+  }
+
+  .esc-tabs button[aria-selected='true'] {
+    background: var(--cream-08);
+    color: var(--cream);
+  }
+
+  .esc-tabs button:hover {
+    color: var(--cream);
+  }
+
+  .esc-tabs button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .esc-resumen {
+    margin: 0;
+    color: var(--granite);
+    font-size: 13px;
+  }
+
+  .seg {
+    transition: width 700ms var(--ease-out-expo);
+  }
+
+  .seg-t { width: var(--th); }
+  .seg-c { width: var(--ch); }
+  .seg-f { width: var(--fh); }
+  [data-esc='pro'] .seg-t { width: var(--tp); }
+  [data-esc='pro'] .seg-c { width: var(--cp); }
+  [data-esc='pro'] .seg-f { width: var(--fp); }
+
+  /* Marca de dónde estaba el equipo hoy */
+  .bar-antes {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    left: var(--antes);
+    width: 2px;
+    margin-left: -1px;
+    background: var(--cream);
+    border-radius: 1px;
+    box-shadow: 0 0 0 1px var(--carbon, #141312);
+  }
+
+  .lg-antes-w {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lg-antes {
+    display: inline-block;
+    width: 2px;
+    height: 12px;
+    background: var(--cream);
+    border-radius: 1px;
+  }
+
+  .delta {
+    color: var(--granite);
+    font-size: 11px;
+  }
+
+  .esc-pro.bar-antes {
+    display: block;
   }
 
   /* Techo de operación: una marca discontinua en la misma posición de cada barra y su etiqueta encima. */
@@ -272,7 +437,9 @@ const f = (v: number) => v.toLocaleString('es-CO', { maximumFractionDigits: 0 })
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .bar-fill {
+    .bar-fill,
+    .seg,
+    .esc-tabs button {
       transform: none;
       transition: none;
     }

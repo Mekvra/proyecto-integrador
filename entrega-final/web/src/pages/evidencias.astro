@@ -6,11 +6,44 @@ import Siguiente from '../components/Siguiente.astro';
 import sitio from '../data/sitio.json';
 import UsoEquipos from '../components/UsoEquipos.astro';
 
+import hoy from '../../../02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-hoy/resultados_hoy.json';
+import pro from '../../../02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta/resultados_propuesta.json';
+
+const n = (x: number, d = 0) => x.toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pc = (x: number) => `${n(x * 100, 1)} %`;
+// Cada indicador con su valor de hoy y con la propuesta; el selector del tablero muestra uno u otro.
 const kpis = [
-  { nombre: 'OEE', valor: '69,8', unidad: '%', nota: 'Llenadoras: 0,90 × 0,80 × 0,97, dato de entrada del modelo', fuente: 'Diseño · recetas' },
-  { nombre: 'Takt Time', valor: '4,1', unidad: 'h/lote', nota: '144 h de la semana ÷ 35 lotes de 10.000 L', fuente: 'Simulación · Tecnomatix' },
-  { nombre: 'Throughput', valor: '2.319', unidad: 'kg/h', nota: '55.657 kg de yogurt al día con 59.253 L de leche', fuente: 'Simulación · Tecnomatix' },
-  { nombre: 'MLT', valor: '35,4', unidad: 'h', nota: 'Lote de fresa, de la recepción a la salida de la cámara', fuente: 'VSM · estado actual' },
+  { nombre: 'OEE', unidad: '%',
+    hoy: { valor: '69,8', nota: 'Llenadoras: 0,90 × 0,80 × 0,97', fuente: 'Dato de entrada del modelo' },
+    pro: { valor: '80,0', nota: 'R-LINE: 0,925 × 0,883 × 0,98 · hoy 69,8 %', fuente: 'Dato de entrada del modelo' } },
+  { nombre: 'Takt Time', unidad: 'h/lote',
+    hoy: { valor: '4,1', nota: '144 h de la semana ÷ 35 lotes de 10.000 L', fuente: 'Simulación · Tecnomatix' },
+    pro: { valor: '2,8', nota: '144 h ÷ 52 lotes · hoy 4,1 h', fuente: 'Simulación · Tecnomatix' } },
+  { nombre: 'Throughput', unidad: 'kg/h',
+    hoy: { valor: n(hoy.yogurt_kg_dia / 24), nota: `${n(hoy.yogurt_kg_dia)} kg de yogurt al día con ${n(hoy.leche_cruda_L_dia)} L de leche`, fuente: 'Simulación · Tecnomatix' },
+    pro: { valor: n(pro.yogurt_kg_dia / 24), nota: `${n(pro.yogurt_kg_dia)} kg al día con ${n(pro.leche_cruda_L_dia)} L · hoy ${n(hoy.yogurt_kg_dia / 24)} kg/h`, fuente: 'Simulación · Tecnomatix' } },
+  { nombre: 'MLT', unidad: 'h',
+    hoy: { valor: '35,4', nota: 'Lote de fresa, de la recepción a la salida de la cámara', fuente: 'VSM · estado actual' },
+    pro: { valor: '33,6', nota: 'El envasado del lote baja de 3,5 a 1,7 h · hoy 35,4 h', fuente: 'VSM · cálculo con la R-LINE' } },
+];
+
+// Hoy frente a la propuesta: las dos corridas de 12 semanas en Tecnomatix
+const cambio = (a: number, b: number, u = '%') => {
+  const d = (b - a) / a * 100;
+  return `${d > 0 ? '+' : '−'}${n(Math.abs(d), 0)} ${u}`;
+};
+const ppt = (a: number, b: number) => `${b > a ? '+' : '−'}${n(Math.abs(b - a) * 100, 1)} pp`;
+const comparar = [
+  { t: 'Lotes por semana', h: '35', p: '52', c: cambio(35, 52) },
+  { t: 'Leche cruda a yogurts', h: `${n(hoy.leche_cruda_L_dia)} L/día`, p: `${n(pro.leche_cruda_L_dia)} L/día`, c: cambio(hoy.leche_cruda_L_dia, pro.leche_cruda_L_dia) },
+  { t: 'Yogurt terminado', h: `${n(hoy.yogurt_kg_dia)} kg/día`, p: `${n(pro.yogurt_kg_dia)} kg/día`, c: cambio(hoy.yogurt_kg_dia, pro.yogurt_kg_dia) },
+  { t: 'Cajas por día', h: n(hoy.cajas_dia_total), p: n(pro.cajas_dia_total), c: cambio(hoy.cajas_dia_total, pro.cajas_dia_total) },
+  { t: 'Cajas estibadas a mano', h: n(hoy.cajas_dia_total), p: '0', c: 'robot IRB 660' },
+  { t: 'Llenadora de vasos U311 · uso del día', h: pc(hoy.uso_dia_guia.U311_Vasos), p: pc(pro.uso_dia_guia.U311_Vasos), c: ppt(hoy.uso_dia_guia.U311_Vasos, pro.uso_dia_guia.U311_Vasos) },
+  { t: 'Llenadora de botellas U312 · uso del día', h: pc(hoy.uso_dia_guia.U312_Botellas), p: pc(pro.uso_dia_guia.U312_Botellas), c: ppt(hoy.uso_dia_guia.U312_Botellas, pro.uso_dia_guia.U312_Botellas) },
+  { t: 'Llenadora del griego U313 · uso del día', h: pc(hoy.uso_dia_guia.U313_Griego), p: pc(pro.uso_dia_guia.U313_Griego), c: ppt(hoy.uso_dia_guia.U313_Griego, pro.uso_dia_guia.U313_Griego) },
+  { t: 'Fermentadores U211–U218', h: pc(hoy.fermentadores_prom), p: pc(pro.fermentadores_prom), c: ppt(hoy.fermentadores_prom, pro.fermentadores_prom) },
+  { t: 'Paletizado U341', h: `${pc(hoy.uso.U341_Paletizado.ocupado)} · a mano`, p: `${pc(pro.robot_uso_envasado)} · robot`, c: `${n(pro.robot_cajas_h)} cajas/h` },
 ];
 ---
 
@@ -24,8 +57,8 @@ const kpis = [
         <span class="mono">06 · Evidencias</span>
         <h2>Datos de proceso, no promesas.</h2>
         <p>
-          Indicadores de la línea de yogurts en la planta actual, con su memoria de cálculo en las recetas y en la
-          simulación de 12 semanas en Tecnomatix. Son valores de diseño y de simulación, no medidas de planta.
+          Indicadores de la línea de yogurts hoy y con la propuesta, con su memoria de cálculo en las recetas y en dos
+          simulaciones de 12 semanas en Tecnomatix. Son valores de diseño y de simulación, no medidas de planta.
         </p>
       </div>
 
@@ -35,16 +68,35 @@ const kpis = [
             kpis.map((k) => (
               <div class="kpi">
                 <span class="mono kpi-label">{k.nombre}</span>
-                <span class="kpi-value">
-                  {k.valor}<span class="mono unit">{k.unidad}</span>
-                </span>
-                <span class="kpi-note">{k.nota}</span>
-                <span class="mono kpi-pending">{k.fuente}</span>
+                {(['hoy', 'pro'] as const).map((e) => (
+                  <>
+                    <span class={`kpi-value esc-${e}`}>
+                      {k[e].valor}<span class="mono unit">{k.unidad}</span>
+                    </span>
+                    <span class={`kpi-note esc-${e}`}>{k[e].nota}</span>
+                    <span class={`mono kpi-pending esc-${e}`}>{k[e].fuente}</span>
+                  </>
+                ))}
               </div>
             ))
           }
         </div>
       </UsoEquipos>
+
+      <div class="comparar">
+        <div class="section-head">
+          <span class="mono">Hoy y con la propuesta</span>
+          <h3>Lo que cambia en la línea de yogurts.</h3>
+          <p>Las dos corridas de doce semanas en Tecnomatix, con el mismo modelo: la propuesta solo cambia el programa a 52 lotes por semana, la llenadora de vasos por una R-LINE y el estibado a mano por la celda robotizada.</p>
+        </div>
+        <table class="tabla-setup tabla-comparar">
+          <thead><tr><th>Indicador</th><th>Hoy</th><th>Con la propuesta</th><th>Cambio</th></tr></thead>
+          <tbody>
+            {comparar.map((r) => <tr><td>{r.t}</td><td class="mono">{r.h}</td><td class="mono pro">{r.p}</td><td class="mono">{r.c}</td></tr>)}
+          </tbody>
+        </table>
+        <p class="nota-fuente mono">Uso del día de las llenadoras = (tiempo ocupado + 3,5 h de CIP, arranque y relevos + cambios de formato) ÷ 24 h. El robot, en las 20,5 h de envasado frente a su capacidad de diseño de 942 cajas/h. Con la propuesta, la llenadora de botellas U312 pasa a ser el equipo más cargado de la línea.</p>
+      </div>
     </section>
     <Siguiente actual="evidencias" />
   </main>

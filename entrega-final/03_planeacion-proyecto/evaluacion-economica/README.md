@@ -8,4 +8,4 @@
 
 Inversión de 9.866,7 M COP con IVA · VPN de 36.625 M COP al 12 % real · TIR real de 57,2 % · recuperación en 2,3 años.
 
-Las cifras de operación de la propuesta (ocupación de las llenadoras, de los fermentadores y del robot) son cálculos de la evaluación; no salen de una simulación.
+Las cifras de operación de la propuesta (ocupación de las llenadoras, de los fermentadores y del robot) son cálculos de la evaluación. Su comparación con la simulación en Tecnomatix está en [`02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta`](../../02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta).
