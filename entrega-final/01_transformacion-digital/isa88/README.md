@@ -54,11 +54,19 @@ flowchart TD
 - **Pasteurización:** U121 y U122 a 20.000 L/h, trabajando según la demanda del día. Los silos de leche pasteurizada se guardan a 2 a 4 °C, con un máximo de 24 h.
 - **Operación:** 24 h al día, 6 días a la semana, 312 días al año.
 
-## Integración con la simulación y la comunicación
+## Integración con NX, ABB, SCADA y la simulación
 
-- **Simulink** (`Modelo Continuo Planta/Pasteurización`): pasteurizador U122 con PID y referencia de 75 °C (rango 72 a 76 °C); tronco común a 190.000 L/día con el balance del U121 (9,5 h a plena capacidad) y el U122 (8,2 h), según la demanda del día; modelos YN, YF y YG con la incubación de la receta de 5,25 h a 43 °C (tolerancia de 4,75 a 6,25 h).
-- **Página HTML** (`pasteurizacion_planta.html`): solo el tronco común, con referencia fija de 75 °C y conexión a Node-RED en la barra superior. La línea de yogur no va a la página.
-- **MQTT**: broker `broker.hivemq.com` (MATLAB publica por TCP 1883). Temas `MEVKRA/TRONCO/variables` y `MEVKRA/YOGUR/variables`, QoS 0, JSON plano. Los campos están en `Memoria_ISA88_simulacion_MQTT.md`.
+**Arquitectura de comunicaciones del reto (línea discreta, según el diagrama del equipo):**
+- **Portátil 1:** gemelo digital en Siemens NX MCD. Se conecta al servidor OPC RSLinx / FactoryTalk Linx por OPC DA (Línea_U311). El servidor se conecta al PLC virtual Logix Emulate 5570 por CIP, y el programa Ladder en Studio 5000 v32 se descarga y monitorea desde ahí. Node-RED actúa como gateway PLC a MQTT, por EtherNet/IP en el puerto 44818.
+- **Broker MQTT:** HiveMQ en `mqtt-dashboard.com`, por WebSocket en el puerto 8000. Temas `MEVKRA/NX/#` (datos de NX) y `APM_ROBOT/#` (robot).
+- **Portátil 2:** Node-RED como gateway OPC UA a MQTT, conectado al ABB IoT Gateway (datos del robot) y al robot virtual de ABB RobotStudio por PC Interface.
+- **Portátil 3:** SCADA en Node-RED (supervisión y mando, ISA-101), suscrito a `MEVKRA/NX/#` y `APM_ROBOT/#`.
+
+**Línea continua (simulación en Simulink, `Modelo Continuo Planta/Pasteurización`):** no tiene conexión con el SCADA ni con NX ni con ABB. El SCADA del portátil 3 no recibe ningún dato de la parte continua.
+- Pasteurizador U122 con PID y referencia de 75 °C; tronco común a 190.000 L/día, con U121 a 9,5 h a plena capacidad y U122 a 8,2 h, según la demanda del día.
+- Yogures YN, YF y YG con incubación de 5,25 h a 43 °C.
+- Publica por MQTT a `broker.hivemq.com`, con los temas `MEVKRA/TRONCO/variables` y `MEVKRA/YOGUR/variables`, para que Libardo los reciba. Esos temas no caen dentro de `MEVKRA/NX/#` ni `APM_ROBOT/#`.
+- **Página HTML** (`pasteurizacion_planta.html`): solo el tronco común, con referencia fija de 75 °C y conexión a Node-RED. La línea de yogur no va a la página.
 
 ## Norma de referencia
 
