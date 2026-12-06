@@ -33,6 +33,21 @@ Dos modelos de Plant Simulation 2404, corridos 12 semanas (72 días de producci�
 - **Throughput.** Yogurt terminado al día ÷ 24 h.
 - **Tiempo del lote de fresa.** Se mide de la entrada a U111 hasta la salida de su última caja de la cámara U411, en pasos de 15 min y sin la primera semana. Da más que el VSM porque suma las esperas por fermentador libre y por llenadora.
 
+### Desglose del tiempo de un lote de fresa (h)
+
+| Etapa | Hoy · VSM | Hoy · Tecnomatix | Propuesta · VSM | Propuesta · Tecnomatix |
+|---|---:|---:|---:|---:|
+| Recepción, pasteurización, silos y formulación | 9,0 | 9,1 | 9,0 | 9,1 |
+| Tratamiento y espera de fermentador libre | 1,2 | 1,9 | 1,2 | 1,7 |
+| Fermentación | 8,5 | 8,5 | 8,5 | 8,5 |
+| Ruptura y enfriamiento | 1,1 | 1,1 | 1,1 | 1,1 |
+| Espera en el pulmón | 0,0 | 1,7 | 0,0 | 1,2 |
+| Envasado y paletizado | 3,6 | 6,5 | 1,8 | 3,4 |
+| Cámara a 2–4 °C | 12,0 | 12,0 | 12,0 | 12,0 |
+| **Total** | **35,4** | **40,7** | **33,6** | **36,8** |
+
+Las etapas de proceso dan igual que el VSM. La diferencia son esperas que el VSM no suma: el lote fermentado espera en el pulmón a que la llenadora termine el lote anterior, y la llenadora de vasos alterna los lotes de fresa con los de natural, así que la última caja sale después.
+
 ```
 python medir_kpi.py
 ```

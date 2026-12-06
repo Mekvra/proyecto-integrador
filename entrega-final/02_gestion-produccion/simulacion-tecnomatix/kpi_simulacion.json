@@ -10,6 +10,15 @@
   "lotes_por_semana": 35.1,
   "takt_h": 4.1,
   "takt_entre_lotes_prom_h": 4.11,
+  "etapas_fresa_h": {
+   "recepcion_a_tratamiento": 9.06,
+   "tratamiento_y_espera_de_fermentador": 1.85,
+   "fermentacion": 8.46,
+   "acondicionamiento": 1.08,
+   "espera_en_pulmon": 1.74,
+   "envasado_y_paletizado": 6.49,
+   "camara": 12
+  },
   "U311_horas_dia": {
    "nominal": 11.43,
    "trabajando": 14.86,
@@ -31,6 +40,15 @@
   "lotes_por_semana": 52.1,
   "takt_h": 2.76,
   "takt_entre_lotes_prom_h": 2.77,
+  "etapas_fresa_h": {
+   "recepcion_a_tratamiento": 9.07,
+   "tratamiento_y_espera_de_fermentador": 1.67,
+   "fermentacion": 8.48,
+   "acondicionamiento": 1.06,
+   "espera_en_pulmon": 1.16,
+   "envasado_y_paletizado": 3.36,
+   "camara": 12
+  },
   "U311_horas_dia": {
    "nominal": 9.21,
    "trabajando": 10.71,

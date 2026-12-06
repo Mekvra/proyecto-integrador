@@ -13,6 +13,15 @@ const blob = `${sitio.repositorio}/blob/main`;
 const repoTree = `${sitio.repositorio}/tree/main`;
 import pro from '../../../02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta/resultados_propuesta.json';
 import kpi from '../../../02_gestion-produccion/simulacion-tecnomatix/kpi_simulacion.json';
+const etapas: [keyof typeof kpi.hoy.etapas_fresa_h, string, number, number][] = [
+  ['recepcion_a_tratamiento', 'Recepción, pasteurización, silos y formulación', 9.0, 9.0],
+  ['tratamiento_y_espera_de_fermentador', 'Tratamiento y espera de fermentador libre', 1.2, 1.2],
+  ['fermentacion', 'Fermentación', 8.5, 8.5],
+  ['acondicionamiento', 'Ruptura y enfriamiento', 1.1, 1.1],
+  ['espera_en_pulmon', 'Espera en el pulmón', 0, 0],
+  ['envasado_y_paletizado', 'Envasado y paletizado', 3.6, 1.8],
+  ['camara', 'Cámara a 2–4 °C', 12, 12],
+];
 const d = (x: number, k = 1) => x.toLocaleString('es-CO', { minimumFractionDigits: k, maximumFractionDigits: k });
 const n = (x: number) => x.toLocaleString('es-CO', { maximumFractionDigits: 0 });
 const pc = (x: number) => `${(x * 100).toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
@@ -135,6 +144,19 @@ const recetas = [
           </tbody>
         </table>
         <p class="nota-fuente mono">Simulación de doce semanas (72 días de producción) en Tecnomatix Plant Simulation, escenario actual. La simulación queda entre 1 y 2,5 % por debajo en volumen porque al cortar las doce semanas quedan lotes a medio hacer. La OEE sale de lo que hizo la llenadora en la corrida: {pc(kpi.hoy.U311_disponibilidad)} del tiempo trabajando frente a trabajando más en falla, por {pc(kpi.hoy.U311_rendimiento_x_calidad)} de rendimiento y calidad (horas a velocidad nominal de los vasos llenados frente a horas trabajando). El tiempo del lote de fresa da más que en el VSM porque la simulación suma las esperas por fermentador y por llenadora.</p>
+        <div class="section-head">
+          <span class="mono">Tiempo de un lote de fresa</span>
+          <h3>Dónde se va cada hora del lote.</h3>
+        </div>
+        <table class="tabla-setup">
+          <thead><tr><th>Etapa</th><th>VSM</th><th>Simulación</th></tr></thead>
+          <tbody>
+            {etapas.map((e) => <tr><td>{e[1]}</td><td class="mono">{d(e[2])} h</td><td class="mono">{d(kpi.hoy.etapas_fresa_h[e[0]])} h</td></tr>)}
+            <tr><td><b>Total</b></td><td class="mono"><b>35,4 h</b></td><td class="mono"><b>{d(kpi.hoy.lead_time_fresa_h)} h</b></td></tr>
+          </tbody>
+        </table>
+        <p class="nota-fuente mono">Promedio de {kpi.hoy.lotes_medidos} lotes de fresa, leyendo el modelo cada 15 minutos. Las etapas de proceso dan igual que el VSM; la diferencia son esperas que el VSM no suma: el lote fermentado espera en el pulmón a que la llenadora termine el lote anterior, y la llenadora de vasos alterna los lotes de fresa con los de natural, así que la última caja sale después.</p>
+
         </div>
         <div class="esc-pro">
         <div class="section-head">
@@ -157,6 +179,19 @@ const recetas = [
           </tbody>
         </table>
         <p class="nota-fuente mono">Simulación de doce semanas en Tecnomatix, escenario con la propuesta. U312 y U313 trabajan con la OEE de 75 % que fija la guía técnica para la propuesta. La llenadora de botellas U312 es la más ocupada, al 79,5 % del día, por debajo del techo de operación de 85 %: la línea queda sin cuello de botella. La OEE de la R-LINE sale de la corrida igual que la de hoy: {pc(kpi.propuesta.U311_disponibilidad)} × {pc(kpi.propuesta.U311_rendimiento_x_calidad)}.</p>
+        <div class="section-head">
+          <span class="mono">Tiempo de un lote de fresa</span>
+          <h3>Dónde se va cada hora del lote.</h3>
+        </div>
+        <table class="tabla-setup">
+          <thead><tr><th>Etapa</th><th>VSM</th><th>Simulación</th></tr></thead>
+          <tbody>
+            {etapas.map((e) => <tr><td>{e[1]}</td><td class="mono">{d(e[3])} h</td><td class="mono">{d(kpi.propuesta.etapas_fresa_h[e[0]])} h</td></tr>)}
+            <tr><td><b>Total</b></td><td class="mono"><b>33,6 h</b></td><td class="mono"><b>{d(kpi.propuesta.lead_time_fresa_h)} h</b></td></tr>
+          </tbody>
+        </table>
+        <p class="nota-fuente mono">Promedio de {kpi.propuesta.lotes_medidos} lotes de fresa, leyendo el modelo cada 15 minutos. Las etapas de proceso dan igual que el VSM; la diferencia son esperas que el VSM no suma: el lote fermentado espera en el pulmón a que la llenadora termine el lote anterior, y la llenadora de vasos alterna los lotes de fresa con los de natural, así que la última caja sale después.</p>
+
         </div>
       </div>
       <div class="docs">
