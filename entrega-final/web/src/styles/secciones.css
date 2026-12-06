@@ -206,6 +206,40 @@
     color: var(--cream);
   }
 
+  /* Debajo de cada indicador: de dónde sale (cálculo), lo que midió Tecnomatix y, con la propuesta, el valor de hoy. */
+  .kpi-filas {
+    display: grid;
+    gap: 7px;
+    margin: 6px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--stroke);
+  }
+  .kpi-filas > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .kpi-filas dt {
+    color: var(--granite);
+    font-size: 10.5px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+  .kpi-filas dd {
+    margin: 0;
+    color: var(--cream);
+    font-size: 13px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-filas .antes dd { color: var(--granite); }
+  @media (max-width: 720px) {
+    .kpi-filas { gap: 9px; }
+    .kpi-filas > div { flex-direction: column; align-items: flex-start; gap: 2px; }
+    .kpi-filas dd { text-align: left; white-space: nowrap; }
+  }
+
   /* Galería de simulación: capturas en marco fino, como pantallas de instrumento. */
   .gallery {
     display: grid;
