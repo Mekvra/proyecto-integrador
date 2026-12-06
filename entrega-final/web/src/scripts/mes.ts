@@ -751,7 +751,7 @@ function actividad() {
   return top.length ? ul : vacio('Sin actividad todavía.');
 }
 const vPlanta: Vista = {
-  id: 'planta', mod: 'mes', titulo: 'Planta en vivo', grupo: 'Piso de planta', roles: [...ROLES_MES, 'Gerencia', 'Planeación'],
+  id: 'planta', mod: 'mes', titulo: 'Planta en vivo', grupo: 'Piso de planta', roles: [...ROLES_MES, 'Planeación'],
   montar(c) {
     c.append(h('div', { 'data-p-kpi': '' }),
       h('div', { class: 'planta-grid' },
@@ -976,7 +976,7 @@ const vOrdenes: Vista = {
 
 // ---------- Lotes y trazabilidad
 const vLotes: Vista = {
-  id: 'lotes', mod: 'mes', titulo: 'Lotes y trazabilidad', grupo: 'Producción', roles: ['Supervisor', 'Calidad', 'Jefe de planta', 'Gerencia', 'Comercial'],
+  id: 'lotes', mod: 'mes', titulo: 'Lotes y trazabilidad', grupo: 'Producción', roles: ['Supervisor', 'Calidad', 'Jefe de planta', 'Comercial'],
   montar(c) {
     if (puede(['Supervisor', 'Calidad', 'Jefe de planta'])) {
       const f = h('form', { class: 'm-form' }) as HTMLFormElement;
@@ -1195,7 +1195,7 @@ function rangoDe(dias: number) {
   return { a: dias === 1 ? inicioDia() : inicioDia() - (dias - 1) * 864e5, b };
 }
 const vInd: Vista = {
-  id: 'indicadores', mod: 'mes', titulo: 'Desempeño y OEE', grupo: 'Gestión de planta', roles: ['Supervisor', 'Jefe de planta', 'Gerencia', 'Planeación'],
+  id: 'indicadores', mod: 'mes', titulo: 'Desempeño y OEE', grupo: 'Gestión de planta', roles: ['Supervisor', 'Jefe de planta', 'Planeación'],
   montar(c) {
     c.append(h('div', { class: 'barra' }, segmentos(periodo, (d) => { periodo = d; vInd.refrescar(); }), h('p', { class: 'nota mono' }, 'OEE = disponibilidad × cumplimiento del plan × calidad, con los registros del MES.')),
       h('div', { 'data-i-kpi': '' }),
@@ -1550,6 +1550,7 @@ const vTablero: Vista = {
       h('section', { class: 'm-card b-4' }, cab('Dónde están los pedidos', 'Litros por entregar en cada etapa'), h('div', { 'data-tb-embudo': '' })),
       h('section', { class: 'm-card b-5', 'data-tb-aten': '' }),
       h('aside', { class: 'm-card b-3 lectura', 'data-tb-res': '' }),
+      h('section', { class: 'm-card b-12' }, cab('La planta en el periodo', 'Lo que produjo y cuánto cumplió del plan · resumen del MES'), h('div', { class: 'card-stats tb-planta', 'data-tb-planta': '' })),
       h('section', { class: 'm-card b-6' }, cab('Clientes con más ventas', 'Facturado en el periodo'), h('div', { 'data-tb-cli': '' })),
       h('section', { class: 'm-card b-6' }, cab('Producto terminado en bodega', 'Existencias frente al mínimo'), h('div', { 'data-tb-pt': '' }))));
   },
@@ -1641,6 +1642,22 @@ const vTablero: Vista = {
       const xs = abiertos.filter((p) => p.estado === e2);
       return [e2 === 'Listo para despacho' ? 'Listo' : e2 === 'En producción' ? 'Producción' : e2, xs.reduce((x, p) => x + Number(p.litros), 0), xs.length] as [string, number, number];
     })), h('p', { class: 'nota' }, '«Producción» espera una orden que corre en el MES.'));
+    // la planta vista desde la gerencia: cuatro cifras del periodo, sin máquinas ni señales
+    const tP = tiempos(null, a, b);
+    const osP = D.ordenes.filter((o) => o.fin && Date.parse(o.fin) >= a && Date.parse(o.fin) < b);
+    const planP = osP.reduce((x, o) => x + Number(o.litros_plan), 0), realP = osP.reduce((x, o) => x + Number(o.litros_real), 0);
+    const cumP = planP ? Math.min(1, realP / planP) : null;
+    const lsP = D.lotes.filter((l) => Date.parse(l.creado) >= a && Date.parse(l.creado) < b);
+    const decP = lsP.filter((l) => ['Liberado', 'Retenido'].includes(l.estado));
+    const totP = decP.reduce((x, l) => x + Number(l.litros), 0);
+    const calP = totP ? decP.filter((l) => l.estado === 'Liberado').reduce((x, l) => x + Number(l.litros), 0) / totP : null;
+    const oeeP = tP.disp != null && cumP != null && calP != null ? tP.disp * cumP * calP : null;
+    const retP = lsP.filter((l) => l.estado === 'Retenido').length;
+    c.querySelector('[data-tb-planta]')!.replaceChildren(
+      h('div', {}, h('span', { class: 'mono' }, 'Producción'), h('b', {}, `${miles(lsP.reduce((x, l) => x + Number(l.litros), 0))} L`), h('small', {}, `${lsP.length} lotes`)),
+      h('div', {}, h('span', { class: 'mono' }, 'Cumplimiento del plan'), h('b', {}, pct(cumP)), h('small', {}, `${miles(realP)} de ${miles(planP)} L programados`)),
+      h('div', {}, h('span', { class: 'mono' }, 'Aprobado por calidad'), h('b', {}, pct(calP)), h('small', {}, retP ? `${retP} ${retP === 1 ? 'lote retenido' : 'lotes retenidos'}` : 'ningún lote retenido')),
+      h('div', {}, h('span', { class: 'mono' }, 'Eficiencia de la planta (OEE)'), h('b', {}, pct(oeeP)), h('small', {}, 'tiempo en marcha × plan cumplido × calidad')));
     const porCli: Record<string, number> = {};
     fact.forEach((p) => (porCli[p.cliente] = (porCli[p.cliente] ?? 0) + Number(p.valor)));
     c.querySelector('[data-tb-cli]')!.replaceChildren(barras(Object.entries(porCli).sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, v]) => [cliente(k), v] as [string, number]), cop));
@@ -1663,7 +1680,7 @@ function stockLista(ms: Fila[]) {
 const vPedidos: Vista = {
   id: 'pedidos', mod: 'erp', titulo: 'Ventas y pedidos', grupo: 'Comercial y logística', roles: ['Comercial', 'Gerencia', 'Planeación', 'Finanzas'],
   montar(c) {
-    if (puede(['Comercial', 'Gerencia'])) {
+    if (puede(['Comercial'])) {
       const f = h('form', { class: 'm-form' }) as HTMLFormElement;
       const cli = sel('cliente', D.clientes.map((x) => [x.codigo, `${x.nombre} · ${x.canal}`] as [string, string]));
       const pres = sel('presentacion', D.presentaciones.map((p) => [p.codigo, `${p.producto} · ${p.nombre} (${p.unidades_caja} por caja)`] as [string, string]));
@@ -1709,7 +1726,7 @@ const vPedidos: Vista = {
       kpiN('pv-h', 'Recibidos hoy', D.pedidos.filter((p) => Date.parse(p.creado) >= inicioDia()).length, (n) => String(Math.round(n))),
       kpiN('pv-l', 'Listos para despacho', D.pedidos.filter((p) => p.estado === 'Listo para despacho').length, (n) => String(Math.round(n)), 'reservados en bodega', 'k-cambio'),
       kpiN('pv-r', 'Atrasados', ab.filter(atrasado).length, (n) => String(Math.round(n)), 'entrega vencida', ab.some(atrasado) ? 'k-falla' : '')));
-    const gestiona = puede(['Comercial', 'Gerencia', 'Planeación']);
+    const gestiona = puede(['Comercial', 'Planeación']);
     const mover = (p: Fila, estado: string, extra: Fila = {}) => guardar(sb!.from('pedidos').update({ estado, ...extra }).eq('id', p.id), `${p.codigo}: ${estado.toLowerCase()}.`, 'pedidos');
     const acciones = (p: Fila) => {
       if (!gestiona && !(p.estado === 'Despachado' && puede(['Finanzas']))) return null;
@@ -1756,7 +1773,7 @@ const vPedidos: Vista = {
 
 // ---------- Planeación (plan maestro y necesidades)
 const vPlaneacion: Vista = {
-  id: 'planeacion', mod: 'erp', titulo: 'Planeación de la producción', grupo: 'Comercial y logística', roles: ['Planeación', 'Jefe de planta', 'Gerencia'],
+  id: 'planeacion', mod: 'erp', titulo: 'Planeación de la producción', grupo: 'Comercial y logística', roles: ['Planeación', 'Jefe de planta'],
   montar(c) {
     c.append(nota(sis('erp'), ' El plan sale de los pedidos y de las existencias del ERP. Cada orden creada aquí se envía al MES con un clic (', h('b', { class: 'mono' }, 'ProductionSchedule'),
       '); antes se exportaba a Excel y se imprimía una orden por lote.'));
@@ -1850,8 +1867,7 @@ function liquidacion(dias = 15) {
 const vCompras: Vista = {
   id: 'compras', mod: 'erp', titulo: 'Compras y pago de leche', grupo: 'Abastecimiento', roles: ['Compras', 'Finanzas', 'Gerencia'],
   montar(c) {
-    c.append(nota(sis('mes'), ' Cada cisterna que se recibe en planta llega al ERP con su volumen y su calidad (', h('b', { class: 'mono' }, 'MaterialLot'),
-      '). La liquidación a cada finca se arma sola; antes se digitaban los resultados desde el Excel del laboratorio.'),
+    c.append(nota(sis('mes'), ' Cada cisterna que se recibe en planta llega al ERP con su volumen y su calidad. La liquidación a cada finca se arma sola; antes se digitaban los resultados desde el Excel del laboratorio.'),
       h('div', { 'data-co-kpi': '' }), tarjeta('Liquidación de leche · últimos 15 días', h('div', { 'data-co-liq': '' }),
         h('p', { class: 'nota mono' }, 'Precio = precio base + bonificación por grasa − descuento por acidez (supuestos editables en Costos y rentabilidad). Las cisternas con antibióticos se rechazan y no se pagan.')));
     if (puede(['Compras'])) {
@@ -1991,7 +2007,7 @@ const vPersonal: Vista = {
     const area = sel('area', [['', 'Todas las áreas'], ...[...new Set(D.empleados.map((e) => e.area))].sort().map((a) => [a, a] as [string, string])]);
     const turno = sel('turno', [['', 'Todos los turnos'], ...['Mañana', 'Tarde', 'Noche', 'Administrativo'].map((t) => [t, t] as [string, string])]);
     [buscar, area, turno].forEach((x) => x.addEventListener('input', () => vPersonal.refrescar()));
-    c.append(nota(sis('mes'), ' Cada cambio de personal (turno, puesto, novedad) viaja al MES (', h('b', { class: 'mono' }, 'Personnel'), '): supervisión ve quién está en el turno y si tiene vigentes las certificaciones del puesto.'),
+    c.append(nota(sis('mes'), ' Cada cambio de personal (turno, puesto o novedad) llega a la planta al instante: supervisión ve quién está en el turno y si tiene vigentes las certificaciones del puesto.'),
       h('div', { 'data-pe-kpi': '' }), h('div', { class: 'barra' }, campo('Buscar', buscar, 'ancho'), campo('Área', area), campo('Turno', turno)),
       h('div', { class: 'lotes-grid' }, h('div', { 'data-pe-tabla': '' }), h('aside', { class: 'm-card traza', 'data-pe-ficha': '' })),
       h('div', { class: 'dos' }, tarjeta('Personas por área', h('div', { 'data-pe-area': '' })), tarjeta('Certificaciones por renovar', h('div', { 'data-pe-cert': '' }))));
@@ -2198,7 +2214,7 @@ const MENSAJES: Record<string, { s: string; t: string; antes: string }> = {
 };
 let filtroInt = '';
 const vIntegracion: Vista = {
-  id: 'integracion', mod: 'erp', titulo: 'Integración ERP ↔ MES', grupo: 'Integración ISA-95', roles: ['Gerencia', 'Planeación', 'Jefe de planta'],
+  id: 'integracion', mod: 'erp', titulo: 'Integración ERP ↔ MES', grupo: 'Integración ISA-95', roles: ['Planeación', 'Jefe de planta'],
   montar(c) {
     c.append(h('section', { class: 'm-card int-diagrama' }, h('div', { 'data-int-svg': '' }),
       h('p', { class: 'nota' }, 'Antes de Mekvra la planta tenía islas: un ERP en la oficina, PLC y pantallas sin red en las líneas, y el mismo dato escrito tres veces (registro del lote, Excel de producción y ERP), con uno a tres turnos de retraso. Ahora el ERP y el MES intercambian los mensajes de ISA-95 en el momento en que pasan las cosas.')),
@@ -2492,8 +2508,35 @@ function datosInicio(rol: string) {
     foco = { t: 'Personas por área', sub: 'Personal activo', nodo: barras(Object.entries(areas).sort((x, y) => y[1] - x[1]).slice(0, 7), (v) => String(v)) };
     feed = D.integracion.filter((x) => x.mensaje === 'Personnel').slice(0, 7).map((x) => ({ t: Date.parse(x.creado), x: h('span', { class: 'mono' }, 'Personnel'), d: x.resumen, c: 'e-limpieza' }));
     if (!feed.length) feed = nov.slice(0, 6).map((e) => ({ t: ahora, x: e.nombre, d: e.estado, c: 'e-cambio' }));
+  } else if (rol === 'Gerencia' || rol === 'Finanzas') {
+    // Nivel 4: el día del negocio por excepción (lo que se sale de lo normal y lo que espera su aprobación), sin señales de planta
+    const fact = D.pedidos.filter((p) => p.estado === 'Facturado');
+    const ventasHoy = fact.filter((p) => Date.parse(p.actualizado) >= hoy0).reduce((x, p) => x + Number(p.valor), 0);
+    const e5 = economia(hoy0 - 4 * 864e5, ahora);
+    const desp = D.pedidos.filter((p) => p.despachado && Date.parse(p.despachado) >= hoy0 - 6 * 864e5);
+    const aTiempo = desp.length ? desp.filter((p) => diaLocal(p.despachado) <= p.entrega).length / desp.length : null;
+    const porAprobar = D.compras.filter((x) => x.estado === 'Solicitada');
+    tarjetas.push(
+      tIni('Ventas de hoy', cop(ventasHoy), 'facturado hasta ahora', 'dinero', miniBarras(porDia(fact.map((p) => [Date.parse(p.actualizado), Number(p.valor)])))),
+      tIni('Margen · 5 días', cop(e5.margen), `${pct(e5.ingresos ? e5.margen / e5.ingresos : null)} de las ventas`, 'margen', miniSeg(e5.ingresos ? e5.margen / e5.ingresos : null, 'var(--viz-pos)')),
+      tIni('Entregas a tiempo', pct(aTiempo), `${desp.length} despachos · 7 días`, 'check', miniSeg(aTiempo, 'var(--viz-pos)'), aTiempo != null && aTiempo < 0.9 ? 'aviso' : ''),
+      tIni('Pedidos atrasados', String(atr.length), atr.length ? 'fecha de entrega vencida' : 'todo a tiempo', 'alerta', null, atr.length ? 'malo' : ''));
+    porAprobar.slice(0, 4).forEach((x) => { const m = D.materiales.find((y) => y.codigo === x.material); pend.push({ t: h('span', {}, 'Compra por aprobar · ', h('b', {}, String(m?.nombre ?? x.material).split(' · ').pop())), d: `${proveedor(x.proveedor)} · ${cop(Number(x.valor))}`, chip: chipPedido(x.estado), acc: [boton('Aprobar', () => guardar(sb!.from('compras').update({ estado: 'Aprobada' }).eq('id', x.id), `${x.codigo}: aprobada.`, 'compras', 'materiales', 'movimientos'), 'm-btn mini'), irBtn('Ver', 'compras')] }); });
+    atr.slice(0, 4).forEach((p) => pend.push({ t: h('span', {}, 'Pedido atrasado · ', h('b', {}, cliente(p.cliente))), d: `entrega pactada ${fechaCorta(p.entrega)} · ${cop(p.valor)} · ${p.estado.toLowerCase()}`, chip: chipPedido(p.estado), acc: [irBtn('Ver', 'pedidos')] }));
+    const d0 = inicioDia() - 6 * 864e5;
+    foco = { t: 'Ventas de la semana', sub: 'Facturado por día y línea', nodo: h('div', {}, barrasDia(Array.from({ length: 7 }, (_, i) => {
+      const x0 = d0 + i * 864e5;
+      const xs = fact.filter((p) => Date.parse(p.actualizado) >= x0 && Date.parse(p.actualizado) < x0 + 864e5);
+      return { x0, partes: LINEAS.map((l) => [l, xs.filter((p) => lineaDe(p.producto) === l).reduce((s2, p) => s2 + Number(p.valor), 0)] as [string, number]) };
+    }), cop), leyendaLineas()) };
+    const VERBO: Record<string, string> = { Recibido: 'Pedido recibido', Confirmado: 'Pedido confirmado', 'En producción': 'Pedido en producción', 'Listo para despacho': 'Pedido listo', Despachado: 'Pedido despachado', Facturado: 'Factura emitida', Anulado: 'Pedido anulado' };
+    feed = [
+      ...D.pedidos.map((p) => ({ t: Date.parse(p.actualizado), x: h('span', {}, `${VERBO[p.estado] ?? p.estado} · `, h('b', {}, cliente(p.cliente))), d: `${presentacion(p.presentacion)} · ${cop(p.valor)}`, c: p.estado === 'Facturado' ? 'e-marcha' : p.estado === 'Anulado' ? 'e-falla' : 'f-orden' })),
+      ...D.compras.filter((x) => x.estado !== 'Solicitada').map((x) => ({ t: Date.parse(x.actualizado), x: h('span', {}, x.estado === 'Recibida' ? 'Compra recibida en bodega · ' : 'Compra aprobada · ', h('b', {}, proveedor(x.proveedor))), d: cop(Number(x.valor)), c: 'e-limpieza' })),
+    ].filter((f) => Number.isFinite(f.t)).sort((x, y) => y.t - x.t).slice(0, 8);
+    feedT = 'Movimientos del negocio';
   } else {
-    // Gerencia, Finanzas y Administrador en el ERP
+    // Administrador en el ERP
     const fact = D.pedidos.filter((p) => p.estado === 'Facturado');
     const ventasHoy = fact.filter((p) => Date.parse(p.actualizado) >= hoy0).reduce((x, p) => x + Number(p.valor), 0);
     const e5 = economia(hoy0 - 4 * 864e5, ahora);
@@ -2520,7 +2563,8 @@ let pendInicio = 0;
 const vInicio: Vista = {
   id: 'inicio', mod: 'mes', titulo: 'Inicio', grupo: 'Mi día', roles: [...ROLES],
   montar(c) {
-    const verEquipo = pleno || esMekvra() || ['Administrador', 'Jefe de planta', 'Supervisor'].includes(rolVista);
+    // el gemelo es de planta: lo ven el administrador, el jefe de planta y supervisión, nunca los cargos del negocio (también al «ver como»)
+    const verEquipo = ['Administrador', 'Jefe de planta', 'Supervisor'].includes(rolVista);
     if (verEquipo) conectarGemelo();
     c.append(h('div', { class: 'inicio' },
       verEquipo ? h('section', { class: 'm-card in-equipo' }, h('div', { class: 'in-equipo-cab' }, h('h3', { class: 'card-t' }, 'Gemelo digital · conexión del equipo')), panelEquipo(true)) : null,

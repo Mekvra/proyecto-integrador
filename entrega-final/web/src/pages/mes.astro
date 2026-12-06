@@ -1099,6 +1099,12 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .card-cab .leyenda { margin: 0; }
   .card-stats { display: flex; flex-wrap: wrap; gap: 10px 32px; }
   .card-stats > div { display: grid; gap: 3px; }
+  .card-stats small { color: var(--granite); font-size: 12px; }
+  .tb-planta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+  .tb-planta > div { padding: 4px 22px; border-left: 1px solid var(--cream-08); }
+  .tb-planta > div:first-child { padding-left: 0; border-left: 0; }
+  .tb-planta b { font-size: 26px; }
+  @media (max-width: 760px) { .tb-planta { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; } .tb-planta > div:nth-child(3) { padding-left: 0; border-left: 0; } }
   .card-stats .mono { color: var(--granite); font-size: 10.5px; letter-spacing: 0.5px; text-transform: uppercase; }
   .card-stats b { color: var(--cream); font-size: 20px; font-weight: 500; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
   .card-stats b.pos { color: var(--viz-pos); } .card-stats b.neg { color: var(--viz-perdida); } .card-stats b.tenue { color: var(--granite); font-size: 15px; }
