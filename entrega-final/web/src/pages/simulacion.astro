@@ -43,21 +43,21 @@ const recetas = [
           y de la línea de yogurts. Abre cada uno para verlo en grande y descargar el documento completo.
         </p>
       </div>
-      <div class="escenario">
-        <div class="escenario-tabs" role="tablist" aria-label="Escenario">
-          <button type="button" role="tab" aria-selected="true" data-esc-tab="hoy">Hoy</button>
-          <button type="button" role="tab" aria-selected="false" tabindex="-1" data-esc-tab="pro">Con la propuesta</button>
-        </div>
-        <p class="escenario-resumen">
-          <span class="esc-hoy">35 lotes por semana · llenadora lineal de vasos · estibado a mano</span>
-          <span class="esc-pro">52 lotes por semana · llenadora rotativa R-LINE · celda robotizada IRB 660</span>
-        </p>
-      </div>
       <div class="linea-viva">
         <div class="section-head">
           <span class="mono"><span class="esc-hoy">Escenario actual · Tecnomatix</span><span class="esc-pro">Con la propuesta · Tecnomatix</span></span>
           <h3>La línea de yogurts, en movimiento.</h3>
           <p>Cada anillo representa la ocupación diaria de un equipo en la simulación de doce semanas. Al seleccionar un equipo se detalla cómo se distribuye su jornada.</p>
+        </div>
+        <div class="escenario">
+          <div class="escenario-tabs" role="tablist" aria-label="Escenario">
+            <button type="button" role="tab" aria-selected="true" data-esc-tab="hoy">Hoy</button>
+            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-esc-tab="pro">Con la propuesta</button>
+          </div>
+          <p class="escenario-resumen">
+            <span class="esc-hoy">35 lotes por semana · llenadora lineal de vasos · estibado a mano</span>
+            <span class="esc-pro">52 lotes por semana · llenadora rotativa R-LINE · celda robotizada IRB 660</span>
+          </p>
         </div>
         <div class="esc-hoy"><LineaViva esc="hoy" /></div>
         <div class="esc-pro"><LineaViva esc="pro" /></div>
