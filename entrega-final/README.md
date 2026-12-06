@@ -22,7 +22,8 @@ Si una carpeta todavía no existe, se crea al subir el primer archivo de esa ár
 ## Lo que ya está
 
 - [`02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-hoy`](02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-hoy): la línea de yogurts hoy en Tecnomatix, ajustada a la guía técnica del 1 de diciembre de 2026.
-- [`02_gestion-produccion/vsm`](02_gestion-produccion/vsm): el VSM de la línea de yogurts hoy, con los resultados de esa simulación.
+- [`02_gestion-produccion/vsm`](02_gestion-produccion/vsm): el VSM de la línea de yogurts y el de la planta completa hoy, con los resultados de esa simulación.
+- [`02_gestion-produccion/distribucion-planta`](02_gestion-produccion/distribucion-planta): el plano de la planta, el de la línea de yogurts y el diagrama de espagueti con los datos de hoy.
 - [`01_transformacion-digital/instrumentacion`](01_transformacion-digital/instrumentacion): el P&ID de la planta en su estado actual.
 - [`03_planeacion-proyecto/evaluacion-economica`](03_planeacion-proyecto/evaluacion-economica): estado actual, propuesta y evaluación económica.
 - [`web`](web): la página con las cifras de hoy de esa guía.

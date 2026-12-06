@@ -1,7 +1,7 @@
 ---
 nombre: Quesos
 orden: 2
-resumen: 50.000 L/día de leche para mozzarella, quesillo y doble crema, tres quesos de pasta hilada que comparten tinas, hiladora y salmuera.
+resumen: 44.119 L/día de leche para mozzarella, quesillo y doble crema, tres quesos de pasta hilada que comparten tinas, hiladora y salmuera.
 etapas:
   - nombre: Coagulación
     tipo: Batch

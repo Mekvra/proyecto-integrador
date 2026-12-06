@@ -1,7 +1,7 @@
 ---
 nombre: Leche UHT
 orden: 3
-resumen: 43.000 L/día de leche de larga vida, entera, descremada y con chocolate, en envase aséptico de 1 L. Reemplaza al kéfir desde el acta del 9 de octubre.
+resumen: 47.186 L/día de leche de larga vida, entera, descremada y con chocolate, en envase aséptico de 1 L. Reemplaza al kéfir desde el acta del 9 de octubre.
 etapas:
   - nombre: Mezcla y estandarización
     tipo: Batch
