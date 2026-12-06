@@ -5,10 +5,10 @@
 type Texto = { d: string; dato: string };
 const pasos: { k: string; t: string; tPro?: string; hoy: Texto; pro?: Texto }[] = [
   { k: 'Recepción', t: 'Recepción de la leche',
-    hoy: { d: 'La planta recibe 160.000 L de leche cruda al día y la enfría en silos. De ella, 59.961 L al día van a la línea de yogurts.', dato: '59.961 L/día' },
+    hoy: { d: 'La planta recibe 160.000 L de leche cruda al día en cisternas de 20.000 L, la enfría a 4 °C y la guarda en dos tanques de 60.000 L. De ella, 59.961 L al día van a la línea de yogurts.', dato: '59.961 L/día' },
     pro: { d: 'La planta pasa a recibir 190.000 L al día y la línea de yogurts, 89.187 L: 29.226 L más que hoy. Quesos y leche UHT siguen igual.', dato: '89.187 L/día' } },
   { k: 'Pasteurización', t: 'Pasteurización controlada',
-    hoy: { d: 'El tronco común la calienta a 72 °C o más. Si la temperatura cae por debajo, la válvula de desvío la devuelve: es el punto crítico PCC-2.', dato: '≥ 72 °C' } },
+    hoy: { d: 'El tronco común la descrema y la pasteuriza a 75 °C por 15 s, a 20.000 L/h. Si baja de 72 °C, la válvula de desvío la devuelve: es el punto crítico PCC-2.', dato: '75 °C × 15 s' } },
   { k: 'Fermentación', t: 'Fermentación',
     hoy: { d: 'Cada lote de 10.000 L incuba a 43 °C hasta que el pH baja a 4,5 (4,55 en el griego). Ahí se corta, se enfría y pasa al tanque pulmón. Hoy salen 35 lotes por semana.', dato: 'pH 6,6 → 4,5' },
     pro: { d: 'El mismo proceso: cada lote de 10.000 L incuba a 43 °C hasta pH 4,5 (4,55 en el griego). Con la propuesta salen 52 lotes por semana.', dato: 'pH 6,6 → 4,5' } },
@@ -18,8 +18,9 @@ const pasos: { k: string; t: string; tPro?: string; hoy: Texto; pro?: Texto }[] 
   { k: 'Paletizado', t: 'Estibado a mano', tPro: 'Paletizado robotizado',
     hoy: { d: 'Ocho estibadores levantan a mano las 9.132 cajas del día, unas 56 t de yogurt: un trabajo pesado y repetitivo.', dato: '9.132 cajas a mano' },
     pro: { d: 'Un robot IRB 660 recibe las cajas de las tres llenadoras y arma tres estibas de 42 cajas, capa por capa: 649 cajas por hora en promedio. Se acaba el estibado a mano.', dato: '0 cajas a mano' } },
-  { k: 'Gestión', t: 'Registro en el MES y el ERP',
-    hoy: { d: 'Cada lote queda registrado con su receta, consumos, calidad y cajas producidas. El MES lo reporta al ERP según ISA-95, sin digitar nada.', dato: 'ISA-95' } },
+  { k: 'Gestión', t: 'Registro en papel y Excel', tPro: 'Registro en el MES y el ERP',
+    hoy: { d: 'No hay MES. La orden sale impresa de un Excel, el operador digita la receta en cada máquina y anota el lote a mano. El mismo dato se escribe tres veces: en el registro del lote, en el Excel del turno y en el ERP.', dato: '3 veces el mismo dato' },
+    pro: { d: 'El MES baja la orden y la receta al PLC por el SCADA; los conteos y las alarmas suben solos, y los consumos llegan al ERP propio de la empresa. Nadie copia el dato y el OEE se mide en línea.', dato: '0 veces a mano' } },
 ];
 ---
 
@@ -35,18 +36,18 @@ const pasos: { k: string; t: string; tPro?: string; hoy: Texto; pro?: Texto }[] 
           <g clip-path="url(#rc-silo)"><rect x="150" y="44" width="100" height="166" class="c-leche llenar" /><path d="M140 120 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 v100 h-150z" class="c-leche ola" /></g>
           <path d="M40 150 H150" class="c-tubo" /><path d="M40 150 H150" class="c-flujo" />
           <circle cx="40" cy="150" r="14" class="c-borde" />
-          <text x="40" y="186" text-anchor="middle">Cisterna</text><text x="200" y="232" text-anchor="middle">Silo de leche cruda</text>
+          <text x="40" y="186" text-anchor="middle">Cisterna</text><text x="200" y="232" text-anchor="middle">Tanque de leche cruda</text>
         </g>
         <!-- 2 pasteurización: termómetro -->
         <g class="v v1">
           <rect x="182" y="30" width="36" height="170" rx="18" class="c-borde" />
           <circle cx="200" cy="206" r="28" class="c-calor" />
           <rect x="192" y="60" width="16" height="146" rx="8" class="c-calor sube" />
-          <line x1="230" y1="78" x2="300" y2="78" class="c-limite" /><text x="306" y="82">72 °C</text>
+          <line x1="230" y1="78" x2="300" y2="78" class="c-limite" /><text x="306" y="82">75 °C</text>
           <text x="306" y="98" class="sub">PCC-2</text>
           <path d="M60 120 h90" class="c-tubo" /><path d="M60 120 h90" class="c-flujo" />
           <path d="M250 150 h90" class="c-tubo" /><path d="M250 150 h90" class="c-flujo" />
-          <text x="200" y="252" text-anchor="middle">Pasteurizador U121 · desvío FDV-1212</text>
+          <text x="200" y="252" text-anchor="middle">Pasteurizador U122 · desvío FDV-1212</text>
         </g>
         <!-- 3 fermentación: curva de pH -->
         <g class="v v2">
@@ -81,7 +82,7 @@ const pasos: { k: string; t: string; tPro?: string; hoy: Texto; pro?: Texto }[] 
               <rect x="50" y={28 + i * 40} width="300" height="32" rx="8" class="c-borde" />
               <circle cx="72" cy={44 + i * 40} r="5" class="c-ok" />
               <text x="88" y={48 + i * 40}>{t}</text>
-              <text x="336" y={48 + i * 40} text-anchor="end" class="sub">MES → ERP</text>
+              <text x="336" y={48 + i * 40} text-anchor="end" class="sub esc-hoy">a mano</text><text x="336" y={48 + i * 40} text-anchor="end" class="sub esc-pro">MES → ERP</text>
             </g>
           ))}
         </g>

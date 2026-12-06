@@ -8,7 +8,7 @@ const saltos = [
   { n: 'N2', t: 'Broker', h: 'HiveMQ', p: 'MQTT', dato: 'MEVKRA/NX/Sensor_Robot_U311', d: 'El broker reparte el mensaje a quien esté suscrito: el SCADA, RobotStudio y el portal. Así hablan portátiles distintos.' },
   { n: 'N2', t: 'SCADA', h: 'Node-RED Dashboard 2.0', p: 'WebSocket', dato: 'Mímico: caja en celda ●', d: 'El operador ve la caja llegar en el mímico, con alarmas, históricos y OEE, y desde ahí da arranque, paro y receta.' },
   { n: 'N3', t: 'MES', h: 'Portal Mekvra · Supabase', p: 'ISA-95', dato: 'Lote YF-01 · +1 caja', d: 'El MES suma la caja al lote en curso con su receta, consumos y calidad. El portal muestra la línea en vivo en la ventana Gemelo.' },
-  { n: 'N4', t: 'ERP', h: 'Siesa Enterprise (simulado)', p: '', dato: 'Producción reportada ✓', d: 'Al cerrar el lote, el MES reporta al ERP la producción real, los consumos y el personal, sin digitar nada.' },
+  { n: 'N4', t: 'ERP', h: 'ERP propio de la empresa (simulado)', p: '', dato: 'Producción reportada ✓', d: 'Al cerrar el lote, el MES reporta al ERP la producción real, los consumos y el personal, sin digitar nada.' },
 ];
 ---
 

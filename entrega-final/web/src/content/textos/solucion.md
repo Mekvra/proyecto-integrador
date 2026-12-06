@@ -7,7 +7,7 @@ niveles:
     capa: Gestión
     icono: erp
     nombre: ERP
-    herramienta: Siesa Enterprise del cliente (simulado en el portal)
+    herramienta: ERP propio de la empresa, sin licencias (simulado en el portal)
     funcion: Gestiona la empresa. Pedidos, inventarios, compras, costos, ventas y logística. Horizonte de días a meses.
     sube:
       - "Producción real por orden"

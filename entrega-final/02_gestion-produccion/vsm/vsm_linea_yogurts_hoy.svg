@@ -6,7 +6,7 @@
 <text x="127.0" y="160" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#000000" text-anchor="middle">Ganaderos</text>
 <rect x="52" y="188" width="150" height="52" fill="#fff" stroke="#000000" stroke-width="1.5" />
 <text x="60" y="211" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="400" fill="#000000" text-anchor="start">160.000 L/día planta</text>
-<text x="60" y="232" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="400" fill="#000000" text-anchor="start">59.253 L/día yogurt</text>
+<text x="60" y="232" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="400" fill="#000000" text-anchor="start">59.961 L/día yogurt</text>
 <rect x="60" y="262" width="62" height="32" fill="#fff" stroke="#000000" stroke-width="1.5" />
 <rect x="122" y="272" width="24" height="22" fill="#fff" stroke="#000000" stroke-width="1.5" />
 <circle cx="74" cy="298" r="6" fill="#fff" stroke="#000000" stroke-width="1.5"/>
@@ -21,7 +21,7 @@
 <text x="1398" y="123" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="400" fill="#000000" text-anchor="start">128.150 vasos/día</text>
 <text x="1398" y="144" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="400" fill="#000000" text-anchor="start">26.447 botellas/día</text>
 <text x="1398" y="165" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="400" fill="#000000" text-anchor="start">22.907 potes/día</text>
-<text x="1398" y="186" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="400" fill="#000000" text-anchor="start">8.920 cajas/día</text>
+<text x="1398" y="186" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="400" fill="#000000" text-anchor="start">9.132 cajas/día</text>
 <text x="1398" y="207" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="400" fill="#000000" text-anchor="start">35 lotes/semana · takt 4,1 h</text>
 <rect x="1632" y="200" width="62" height="32" fill="#fff" stroke="#000000" stroke-width="1.5" />
 <rect x="1694" y="210" width="24" height="22" fill="#fff" stroke="#000000" stroke-width="1.5" />
@@ -111,7 +111,7 @@
 <text x="860" y="519" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#000000" text-anchor="start">C/T = 8,1–9,0 h</text>
 <text x="860" y="540" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#000000" text-anchor="start">C/O = CIP 0,75 h</text>
 <text x="860" y="561" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#000000" text-anchor="start">Disp. = 100 %</text>
-<text x="860" y="582" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#000000" text-anchor="start">Uso = 51 %</text>
+<text x="860" y="582" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#000000" text-anchor="start">Uso = 52,0 %</text>
 <rect x="1007" y="437" width="8" height="12" fill="#000000" stroke="#000000" stroke-width="1" />
 <rect x="1015" y="437" width="8" height="12" fill="#fff" stroke="#000000" stroke-width="1" />
 <rect x="1023" y="437" width="8" height="12" fill="#000000" stroke="#000000" stroke-width="1" />
@@ -140,7 +140,7 @@
 <text x="1260" y="519" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#000000" text-anchor="start">C/T = 3,5 h</text>
 <text x="1260" y="540" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#000000" text-anchor="start">C/O = U312 1,5 h/día</text>
 <text x="1260" y="561" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#000000" text-anchor="start">OEE = 69,8 %</text>
-<text x="1260" y="582" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#000000" text-anchor="start">Uso U311 = 83 %</text>
+<text x="1260" y="582" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="400" fill="#000000" text-anchor="start">Uso U311 = 84,5 %</text>
 <rect x="1407" y="437" width="8" height="12" fill="#000000" stroke="#000000" stroke-width="1" />
 <rect x="1415" y="437" width="8" height="12" fill="#fff" stroke="#000000" stroke-width="1" />
 <rect x="1423" y="437" width="8" height="12" fill="#000000" stroke="#000000" stroke-width="1" />
@@ -204,5 +204,5 @@
 <text x="1572" y="886" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#000000" text-anchor="start">Lead time = 35,4 h</text>
 <text x="1572" y="910" font-family="Arial, Helvetica, sans-serif" font-size="13.5" font-weight="400" fill="#000000" text-anchor="start">T. valor agregado = 10,5 h</text>
 <text x="1572" y="928" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="400" fill="#555555" text-anchor="start">(30 % del lead time)</text>
-<text x="36" y="1030" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="400" fill="#555555" text-anchor="start">C/T y C/O por lote de 10.000 L, según las recetas. Uso = trabajo + alistamiento + fallas, de la simulación de 12 semanas en Tecnomatix (escenario hoy); en las llenadoras, uso del día con 3,5 h de CIP y relevos.</text>
+<text x="36" y="1030" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="400" fill="#555555" text-anchor="start">C/T y C/O por lote de 10.000 L, según las recetas. Uso de fermentadores y llenadora de vasos, del estado actual de la planta (documento 11); el resto y los envases, de la simulación de 12 semanas en Tecnomatix.</text>
 <text x="36" y="1050" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="400" fill="#555555" text-anchor="start">La espera en pulmones (≤ 8 h) no se suma al lead time: el lote se envasa mientras el siguiente fermenta.</text></svg>

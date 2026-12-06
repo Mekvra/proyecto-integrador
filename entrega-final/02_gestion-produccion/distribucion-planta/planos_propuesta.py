@@ -35,7 +35,7 @@ def viajes(leche, lotes, estibas):
             'calidad': round(6 * lotes + 24), 'montacargas': estibas, 'despacho': estibas, 'supervisor': 9}
 
 
-HOY = viajes(RH['leche_cruda_L_dia'], RH['lotes_dia_total'], round(RH['estibas_dia']))
+HOY = viajes(59_961, RH['lotes_dia_total'], round(9_132 / CAJAS_ESTIBA))          # hoy, con las cifras del documento 11
 PRO = viajes(LECHE, LOTES, ESTIBAS)
 TOT_HOY = sum(P.largo(pts) * 2 * HOY[k] for k, (_, _, pts) in P.RUTAS.items())
 P.NOTAS = dict(P.NOTAS)
@@ -91,7 +91,7 @@ h.S = [s for s in h.S if 'menos que hoy' not in s]
 y -= 42
 h.t(1585, y, f'0 cajas estibadas a mano (hoy 9.132)', 13, AZ, 700, A)
 h.t(1585, y + 17, 'El robot arma las estibas dentro de la celda cerrada.', 10, '#444', 400, A)
-m_hoy, m_pro = TOT_HOY / RH['leche_cruda_L_dia'] * 1000, tot / LECHE * 1000
+m_hoy, m_pro = TOT_HOY / 59_961 * 1000, tot / LECHE * 1000
 h.t(1585, y + 46, 'Metros por cada 1.000 L de leche', 13, '#000', 700, A)
 for i, (lab, v, c) in enumerate((('Hoy', m_hoy, '#9a9a9a'), ('Propuesta', m_pro, AZ))):
     yy = y + 60 + i * 28

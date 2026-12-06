@@ -165,7 +165,7 @@ caja(960, 1205, 330, 110, 'Las cajas ya no se estiban a mano:\nel robot las toma
 
 # ── panel 3 · control e información
 panel(1810, 745, 'CONTROL E INFORMACIÓN · ISA-95 NIVELES 1 A 4', '—')
-NIV = [(225, 'ERP del cliente [Siesa]\npedidos · inventario · costos', 'Nivel 4', K),
+NIV = [(225, 'ERP propio de la empresa\ncompras · ventas · inventarios · nómina', 'Nivel 4', K),
        (395, 'MES web Mekvra\nórdenes · recetas ISA-88 · OEE · trazabilidad', 'Nivel 3', AZ),
        (565, 'SCADA Node-RED\nplanta completa · alarmas · históricos', 'Nivel 2', AZ)]
 for y, txt, niv, c in NIV:

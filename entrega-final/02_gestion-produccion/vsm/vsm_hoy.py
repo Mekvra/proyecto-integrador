@@ -135,13 +135,13 @@ t(36, 76, 'Línea de yogurts (natural, griego y fresa) · Lácteos Altos de Teus
 
 # ---------------- proveedor, control de producción y cliente ----------------
 fabrica(52, 100, 'Ganaderos')
-caja_datos(52, 188, 150, ['160.000 L/día planta', f'{miles(R["leche_cruda_L_dia"])} L/día yogurt'], 12.5)
+caja_datos(52, 188, 150, ['160.000 L/día planta', '59.961 L/día yogurt'], 12.5)
 camion(60, 262, '')
 t(156, 290, '≈ 8 cisternas/día', 12.5)
 envio_v(103, 312, 396)
 fabrica(1612, 100, 'Clientes')
 caja_datos(1390, 100, 205, [f'{miles(E["YF150"] + E["YN200"])} vasos/día', f'{miles(E["YF1000"] + E["YF1750"] + E["YN1000"])} botellas/día',
-                            f'{miles(E["YG150"] + E["YG500"])} potes/día', f'{miles(R["cajas_dia_total"])} cajas/día',
+                            f'{miles(E["YG150"] + E["YG500"])} potes/día', '9.132 cajas/día',
                             '35 lotes/semana · takt 4,1 h'], 12.5)
 camion(1632, 200, '')
 t(1622, 236, 'Despacho diario', 12.5, K, 400, 'end')
@@ -164,9 +164,9 @@ P = [
     ('Pasteurización', 'U121 · U122 HTST', None, ['C/T = 0,5 h', 'C/O = CIP 1,4 h', 'Disp. = 98 %', f'Uso = {pct("U121_Pasteurizador")}']),
     ('Formulación', 'U201', '1', ['C/T = 1,9 h', 'C/O = CIP 1/día', 'Disp. = 98 %', f'Uso = {pct("U201_Formulacion")}']),
     ('Tratamiento', 'U202 · 92 °C, 5 min', None, ['C/T = 1,2 h', 'C/O = CIP 1,4 h', 'Disp. = 98 %', f'Uso = {pct("U202_Tratamiento")}']),
-    ('Fermentación', '4 tanques × 12.000 L', '2', ['C/T = 8,1–9,0 h', 'C/O = CIP 0,75 h', 'Disp. = 100 %', f'Uso = {pct("Fermentadores")}']),
+    ('Fermentación', '4 tanques × 12.000 L', '2', ['C/T = 8,1–9,0 h', 'C/O = CIP 0,75 h', 'Disp. = 100 %', 'Uso = 52,0 %']),
     ('Acondicionam.', 'U215 · U216', None, ['C/T = 1,0–1,7 h', 'C/O = CIP 1/día', 'Disp. = 98 %', f'Uso = {pct("U215_Enfriamiento")}']),
-    ('Envasado', 'U311 · U312 · U313', '4', ['C/T = 3,5 h', 'C/O = U312 1,5 h/día', 'OEE = 69,8 %', f'Uso U311 = {pct("U311_Vasos")}']),
+    ('Envasado', 'U311 · U312 · U313', '4', ['C/T = 3,5 h', 'C/O = U312 1,5 h/día', 'OEE = 69,8 %', 'Uso U311 = 84,5 %']),
     ('Paletizado', 'manual · U341', '2', ['C/T = 150 s/bulto', 'C/O = —', 'Disp. = 100 %', f'Uso = {pct("U341_Paletizado")}']),
 ]
 XS = [X0 + i * (BW + GAP) for i in range(len(P))]
@@ -216,7 +216,7 @@ t(1572, YT + 120, 'T. valor agregado = 10,5 h', 13.5)
 t(1572, YT + 138, '(30 % del lead time)', 12, G)
 
 # ---------------- pie ----------------
-t(36, H - 70, 'C/T y C/O por lote de 10.000 L, según las recetas. Uso = trabajo + alistamiento + fallas, de la simulación de 12 semanas en Tecnomatix (escenario hoy); en las llenadoras, uso del día con 3,5 h de CIP y relevos.', 12.5, G)
+t(36, H - 70, 'C/T y C/O por lote de 10.000 L, según las recetas. Uso de fermentadores y llenadora de vasos, del estado actual de la planta (documento 11); el resto y los envases, de la simulación de 12 semanas en Tecnomatix.', 12.5, G)
 t(36, H - 50, 'La espera en pulmones (≤ 8 h) no se suma al lead time: el lote se envasa mientras el siguiente fermenta.', 12.5, G)
 defs = (f'<defs><marker id="p" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">'
         f'<path d="M0,0 L10,5 L0,10 z" fill="{K}"/></marker></defs>')

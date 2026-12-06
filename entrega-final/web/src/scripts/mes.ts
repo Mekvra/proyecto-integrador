@@ -1481,7 +1481,7 @@ const vArchivos: Vista = {
   },
 };
 
-// ================================================================= ERP del cliente (nivel 4) · Siesa Enterprise (simulado)
+// ================================================================= ERP del cliente (nivel 4) · ERP propio de la empresa (simulado)
 function cliente(c: string) { return D.clientes.find((x) => x.codigo === c)?.nombre ?? c; }
 function presentacion(c: string) {
   const p = D.presentaciones.find((x) => x.codigo === c);
@@ -2234,7 +2234,7 @@ const vIntegracion: Vista = {
       s('rect', { width: 250, height: 210, rx: 10 }), s('text', { x: 18, y: 34, class: 'int-t' }, titulo), s('text', { x: 18, y: 54, class: 'int-s' }, sub),
       ...items.map((it, i) => s('text', { x: 18, y: 88 + i * 22, class: 'int-i' }, `· ${it}`)));
     svg.append(
-      caja(10, 'erp', 'ERP · Siesa Enterprise', 'Nivel 4 · negocio', ['Pedidos y facturación', 'Planeación', 'Compras y pago de leche', 'Inventarios y costos', 'Nómina y personal']),
+      caja(10, 'erp', 'ERP propio de la empresa', 'Nivel 4 · negocio', ['Pedidos y facturación', 'Planeación', 'Compras y pago de leche', 'Inventarios y costos', 'Nómina y personal']),
       caja(640, 'mes', 'MES · Mekvra', 'Nivel 3 · operaciones', ['Despacho de órdenes', 'Lotes y trazabilidad', 'Calidad y liberación', 'Mantenimiento', 'Personal del turno']));
     const flujos: [string, number, boolean][] = [['ProductionSchedule', 62, true], ['Personnel', 98, true], ['ProductionPerformance', 162, false], ['MaterialLot', 198, false]];
     flujos.forEach(([k, y, ida], i) => {
@@ -3561,7 +3561,7 @@ function pintarMarca() {
   marca.replaceChildren(mk ? logoMekvra() : logoLAT(), h('div', {},
     h('span', { class: 'mono gold' }, mk ? 'Mekvra S.A.S' : 'Portal de planta'),
     h('b', {}, mk ? 'Consola del integrador' : 'Lácteos Altos de Teusacá'),
-    h('span', { class: 'mono' }, mk ? 'Clientes, pasarela y usuarios' : modulo === 'erp' ? 'ERP · Siesa Enterprise' : 'MES · Planta 160.000 L/día')));
+    h('span', { class: 'mono' }, mk ? 'Clientes, pasarela y usuarios' : modulo === 'erp' ? 'ERP propio de la empresa' : 'MES · Planta 160.000 L/día')));
   raiz.querySelector('.mes-app')?.setAttribute('data-modulo', modulo);
   const sop = raiz.querySelector<HTMLElement>('[data-soporte]')!;
   sop.hidden = !(esMekvra() && !mk);

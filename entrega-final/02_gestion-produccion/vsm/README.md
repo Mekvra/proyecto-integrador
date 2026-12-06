@@ -1,13 +1,13 @@
 # VSM · estado actual
 
-Mapa de flujo de valor del estado actual de la línea de yogurts, en notación de Rother y Shook. El uso de cada equipo sale de la simulación de 12 semanas en Tecnomatix ([`../simulacion-tecnomatix/linea-yogurts-hoy`](../simulacion-tecnomatix/linea-yogurts-hoy)).
+Mapa de flujo de valor del estado actual de la línea de yogurts, en notación de Rother y Shook. Las cifras clave son las del estado actual de la planta; el uso de los demás equipos sale de la simulación de 12 semanas en Tecnomatix ([`../simulacion-tecnomatix/linea-yogurts-hoy`](../simulacion-tecnomatix/linea-yogurts-hoy)).
 
 | Dato | Valor |
 |:--|--:|
-| Leche cruda a yogurts | 59.253 L/día |
-| Cajas por día | 8.920 |
+| Leche cruda a yogurts | 59.961 L/día |
+| Cajas por día | 9.132 |
 | Takt | 4,1 h por lote (35 lotes por semana) |
-| Uso del día de U311 (cuello de botella) | 83 % |
+| Uso del día de U311 (cuello de botella) | 84,5 % |
 | Lead time de un lote de fresa | 35,4 h |
 | Tiempo de valor agregado | 10,5 h (30 %) |
 

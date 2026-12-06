@@ -54,11 +54,11 @@ line(190, 380, 190, 350 + 2 * 240 + 44, 1.5)      # reparto a las tres líneas
 
 # ---------------- tres líneas ----------------
 LINEAS = [
-    ('Yogurts', '59.253 L/día', [
+    ('Yogurts', '59.961 L/día', [
         ('Formulación', 'U201 · U202', '3,1 h', pct('U202_Tratamiento'), '1'),
-        ('Fermentación', '4 × 12.000 L', '8,1–9,0 h', pct('Fermentadores'), '2'),
+        ('Fermentación', '4 × 12.000 L', '8,1–9,0 h', '52,0 %', '2'),
         ('Acondicionam.', 'U215 · U216', '1,0–1,7 h', pct('U215_Enfriamiento'), None),
-        ('Envasado', 'U311 · U312 · U313', '3,5 h', pct('U311_Vasos'), '4'),
+        ('Envasado', 'U311 · U312 · U313', '3,5 h', '84,5 %', '4'),
         ('Paletizado', 'manual · U341', '150 s/bulto', pct('U341_Paletizado'), '2')],
      (2, '≤ 8 h', 'pulmones'), ('12 h', 'cámara'), 3, (35.4, 10.5), ('Llenadora', 'más vasos por hora')),
     ('Quesos', '44.119 L/día · 30 lotes por semana', [
@@ -102,7 +102,7 @@ for k, (nom, cap, procs, inv_mid, inv_fin, cuello, (lead, va), kz) in enumerate(
     kaizen(1620, y + 44, kz[0], kz[1], 100, 34)
     envio(1504, 1540, y + 140) if False else None
 # ---------------- pie y cajetín ----------------
-t(36, H - 70, 'C/T por lote de 10.000 L, según las recetas. Uso en yogurts = trabajo + alistamiento + fallas, de la simulación de 12 semanas en Tecnomatix (escenario hoy).', 12.5, G)
+t(36, H - 70, 'C/T por lote de 10.000 L, según las recetas. Uso de fermentadores y llenadora de vasos, del estado actual de la planta; el resto de yogurts, de la simulación de 12 semanas en Tecnomatix.', 12.5, G)
 t(36, H - 50, 'Quesos y leche UHT, con los volúmenes y lotes del estado actual de la planta: se indica el número de lotes por día de cada equipo.', 12.5, G)
 defs = (f'<defs><marker id="p" markerWidth="12" markerHeight="12" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse">'
         f'<path d="M0,0 L10,5 L0,10 z" fill="{K}"/></marker></defs>')

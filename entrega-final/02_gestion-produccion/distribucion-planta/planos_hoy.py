@@ -1,7 +1,7 @@
 # Plano de distribución y diagrama de espagueti de la planta con los datos de hoy, en el formato clásico de la primera
 # entrega (Arial, trazo negro, rutas en color). Reutiliza la geometría de
 # primera-entrega/02_gestion-produccion/distribucion-planta/plano.py y cambia solo los datos:
-#   · leche a yogurts, cajas y estibas de la simulación de 12 semanas en Tecnomatix (escenario «Hoy»);
+#   · leche a yogurts y cajas del estado actual (documento 11); estibas a 42 cajas; lotes por día de la simulación;
 #   · volúmenes de quesos y leche UHT del estado actual de la planta (diciembre de 2026).
 # Uso: python planos_hoy.py → svg + html; luego node ../vsm/exportar.mjs <archivo>.html 2000 1414
 import json, os, sys
@@ -12,7 +12,8 @@ import plano as P
 
 R = json.load(open(os.path.join(D, '..', 'simulacion-tecnomatix', 'linea-yogurts-hoy', 'resultados_hoy.json'), encoding='utf-8'))
 miles = lambda x: f'{x:,.0f}'.replace(',', '.')
-LECHE, CAJAS, ESTIBAS = R['leche_cruda_L_dia'], R['cajas_dia_total'], round(R['estibas_dia'])
+LECHE, CAJAS = 59_961, 9_132                                        # estado actual de la planta (documento 11)
+ESTIBAS = round(CAJAS / (R['cajas_dia_total'] / R['estibas_dia']))   # 42 cajas por estiba, como en la simulación
 LOTES = R['lotes_dia_total']
 
 P.D = D                                              # los archivos se escriben aquí, no en la primera entrega
@@ -35,8 +36,8 @@ HOY = {'envases': round(50 * LECHE / 57_600),         # proporcional a la leche 
 P.NOTAS = dict(P.NOTAS)
 P.NOTAS.update({'insumos': (f'≈ 2 estibas por lote · {LOTES:.1f} lotes/día'.replace('.', ','), ''),
                 'calidad': ('≈ 6 muestras por lote + revisión horaria', ''),
-                'montacargas': (f'{ESTIBAS} estibas por día (Tecnomatix)', ''),
-                'despacho': (f'{ESTIBAS} estibas por día (Tecnomatix)', '')})
+                'montacargas': (f'{ESTIBAS} estibas por día (42 cajas por estiba)', ''),
+                'despacho': (f'{ESTIBAS} estibas por día (42 cajas por estiba)', '')})
 
 
 def limpiar(h):
@@ -47,7 +48,7 @@ def limpiar(h):
 # espagueti
 h = P.Hoja()
 P.plano(h, 'yogurt', '', 'Diagrama de espagueti – estado actual',
-        f'Línea de yogurts · recorridos que se repiten cada día con {miles(LECHE)} L/día de leche a yogurts (Tecnomatix, escenario hoy)', etiquetas_equipo=False)
+        f'Línea de yogurts · recorridos que se repiten cada día con {miles(LECHE)} L/día de leche a yogurts', etiquetas_equipo=False)
 limpiar(h)
 xp = f'x="{P.X(86):.1f}"'
 h.S = [s.replace(xp, f'x="{P.X(91.5):.1f}"') if 'PASILLO' in s else s for s in h.S]

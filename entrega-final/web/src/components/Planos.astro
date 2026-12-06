@@ -10,7 +10,7 @@ const cifras = [
   { hoy: '35,4 h', pro: '33,6 h', t: 'lead time de un lote de fresa' },
   { hoy: '30 %', pro: '31 %', t: 'del lead time agrega valor' },
   { hoy: '4,1 h', pro: '2,77 h', t: 'takt por lote', th: '35 lotes por semana', tp: '52 lotes por semana' },
-  { hoy: pct(hoy.uso_dia_guia.U311_Vasos), pro: '79,6 %', t: '', th: 'uso del día de U311, el cuello de botella', tp: 'uso de U312, la más cargada, sin cuello de botella' },
+  { hoy: '84,5 %', pro: '79,6 %', t: '', th: 'uso del día de U311, el cuello de botella', tp: 'uso de U312, la más cargada, sin cuello de botella' },
 ];
 const laminas = [
   { g: 'Tronco común', t: 'Recepción y leche cruda', u: 'U111 · U112 · U113 · U114' },
@@ -63,7 +63,7 @@ const pidDoc = `${blob}/entrega-final/01_transformacion-digital/instrumentacion/
       ))}
     </dl>
     <p class="pl-pie">
-      <span class="esc-hoy">Estado actual · uso de cada equipo según la simulación de doce semanas en Tecnomatix.</span>
+      <span class="esc-hoy">Estado actual · cifras clave del documento del estado actual; el resto, de la simulación de doce semanas en Tecnomatix.</span>
       <span class="esc-pro">Con la propuesta · cifras del documento de la propuesta; el resto, de la simulación de doce semanas en Tecnomatix.</span>
       <a class="ghost-link esc-hoy" href={vsmDoc} target="_blank" rel="noopener">Documento PDF <span class="arrow" aria-hidden="true">→</span></a>
       <a class="ghost-link esc-pro" href={vsmPro} target="_blank" rel="noopener">Documento PDF <span class="arrow" aria-hidden="true">→</span></a>
