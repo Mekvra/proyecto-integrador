@@ -2705,11 +2705,12 @@ const GM_TRONCO: [string, string, string, number?][] = [
   ['TT_1211', 'TT-1211 · temperatura', '°C'], ['TT_1212', 'TT-1212 · temperatura', '°C', 72], ['TCV_1211', 'TCV-1211 · válvula de temperatura', '%'], ['FDV_1212', 'FDV-1212 · válvula de desvío', ''],
   ['FT_1214', 'FT-1214 · caudal', 'L/h'], ['Q_silo_Lh', 'Caudal al silo', 'L/h'], ['nivel_tanque_pct', 'Nivel del tanque', '%'], ['nivel_silo_pct', 'Nivel del silo', '%'],
 ];
-// Lazo TIC-1212: si el modelo no publica el punto de consigna se usa el de la receta (75 °C); la salida del PID es la apertura de la TCV-1211.
+// Lazo TIC-1212: si el modelo no publica el punto de consigna se usa el de la receta (75 °C). TIC_1212_out es la salida del PID
+// sin la apertura base de 66,67 %; la TCV-1211 es esa salida más la base. TI_1201 es una constante del modelo (55 °C).
 const trNum = (d: Record<string, any>, ks: string[]) => { for (const k of ks) { const n = Number(d[k]); if (d[k] != null && d[k] !== '' && Number.isFinite(n)) return n; } return null; };
 const trSp = (d: Record<string, any>) => { const v = trNum(d, ['TIC_1212_sp', 'TIC_1212_SP', 'SP_1212', 'sp_1212']); return v == null ? { v: 75, receta: true } : { v, receta: false }; };
 const trT = (v: any) => { const n = Number(v); return !Number.isFinite(n) ? '—' : n < 3600 ? `${miles(n, 1)} s` : gmHoras(n); };
-const trOut = (d: Record<string, any>) => trNum(d, ['TIC_1212_out', 'TIC_1212_OUT', 'OUT_1212', 'out_1212', 'TCV_1211']);
+const trOut = (d: Record<string, any>) => trNum(d, ['TIC_1212_out', 'TIC_1212_OUT', 'OUT_1212', 'out_1212']);
 const GM_YOGUR: [string, string, string][] = [['T_fermentador', 'Temperatura', '°C'], ['pH', 'pH', ''], ['Qcamisa_kW', 'Calor en la camisa', 'kW']];
 // fases que publica Simulink (Luis, 2-dic): 1 llenado, 2 incubación, 3 corte y enfriamiento, 4 listo para pulmón
 const GM_FASES = ['Llenado', 'Incubación', 'Corte y enfriamiento', 'Listo para pulmón'];
@@ -3024,7 +3025,7 @@ function gaProceso() {
   svg.append(gaIntercambiador(330, 230, 80, 162), gaTxt(null, 350, 410, 'Regeneración', 'tr-eq', 'middle'),
     gaBurbuja('i:pdt', 370, 150, 'PDT', '1213', [370, 230]), gaTxt(null, 396, 146, '0,3 bar', 'tr-val'), gaTxt(null, 396, 162, 'valor de diseño', 'tr-cap'),
     s('rect', { x: 440, y: 280, width: 50, height: 40, rx: 4, class: 'tr-caja' }), gaTxt(null, 465, 305, 'U121', 'tr-eq', 'middle'), gaTxt(null, 465, 338, 'separadora', 'tr-cap', 'middle'),
-    gaBurbuja('i:ti', 465, 212, 'TI', '1201', [465, 280]), gaTxt('ti', 441, 208, '—', 'tr-val', 'end'), gaTxt(null, 441, 224, 'precalentada', 'tr-cap', 'end'),
+    gaBurbuja('i:ti', 465, 212, 'TI', '1201', [465, 280]), gaTxt('ti', 441, 208, '—', 'tr-val', 'end'), gaTxt(null, 441, 224, 'precalentada · constante', 'tr-cap', 'end'),
     gaIntercambiador(520, 230, 80, 140), gaReg('maq:u122', gaTxt(null, 560, 390, 'Calentamiento', 'tr-eq', 'middle')),
     gaTxt(null, 560, 80, 'Agua caliente', 'tr-eq', 'middle'), gaValvula(560, 170), s('rect', { x: 549, y: 140, width: 22, height: 12, rx: 2, class: 'tr-act' }),
     gaTxt(null, 540, 160, 'TCV-1211', 'tr-eq', 'end'), gaTxt('tcv', 540, 176, '—', 'tr-val', 'end'), gaTxt(null, 540, 191, 'apertura', 'tr-cap', 'end'),
@@ -3120,7 +3121,7 @@ function gaActualizar() {
     GA.tcv.textContent = `${miles(tcv, 1)} %`;
     GA.ti.textContent = ti == null ? 'sin dato' : `${miles(ti, 1)} °C`;
     GA['tic:sp'].textContent = `SP ${miles(sp.v, 1)} °C${sp.receta ? ' (receta)' : ''}`;
-    GA['tic:out'].textContent = out == null ? 'salida —' : `salida ${miles(out, 1)} %`;
+    GA['tic:out'].textContent = out == null ? 'PID —' : `PID ${out > 0 ? '+' : ''}${miles(out, 1)} %`;
     GA['silo:q'].textContent = `${miles(Number(d.Q_silo_Lh))} L/h`;
     GA['fdv:v'].textContent = `FDV_1212 = ${desvia ? 1 : 0}`;
     GA['fdv:t'].textContent = !vivo ? 'Sin datos en vivo · últimos valores recibidos' : desvia ? 'Desvío abierto · la leche vuelve al tanque de balance' : 'Desvío cerrado · leche pasteurizada al silo';
@@ -3574,8 +3575,9 @@ const vGemelo: Vista = {
         ['TT_1211', 'temperatura medida del lazo', gmFmt(d.TT_1211, '°C'), hi.TT_1211],
         ['TIC_1212 · sp', `punto de consigna${sp.receta ? ' (receta)' : ''}`, `${miles(sp.v, 1)} °C`, undefined],
         ['TIC_1212 · pv', 'medida que usa el PID', gmFmt(d.TT_1211, '°C'), undefined],
-        ['TIC_1212 · out', 'salida del PID', out == null ? '—' : `${miles(out, 1)} %`, undefined],
-        ['TCV_1211', 'apertura de agua caliente', gmFmt(d.TCV_1211, '%'), hi.TCV_1211],
+        ['TIC_1212 · out', 'salida del PID, sin la base de 66,67 %', out == null ? '—' : `${out > 0 ? '+' : ''}${miles(out, 1)} %`, undefined],
+        ['TCV_1211', 'apertura de agua caliente: salida del PID + 66,67 %', gmFmt(d.TCV_1211, '%'), hi.TCV_1211],
+        ['TI_1201', 'leche precalentada (constante del modelo)', gmFmt(d.TI_1201, '°C'), undefined],
         ['TT_1212', 'temperatura al final del tubo de retención', gmFmt(d.TT_1212, '°C'), hi.TT_1212, tt2 < 72],
         ['FDV_1212', 'desvío (1 = activo)', d.FDV_1212 == null ? '—' : desvia ? '1' : '0', undefined, desvia],
         ['FT_1214', 'caudal de alimentación', gmFmt(d.FT_1214, 'L/h'), hi.FT_1214],

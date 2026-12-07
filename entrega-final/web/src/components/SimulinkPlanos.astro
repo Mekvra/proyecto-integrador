@@ -1,0 +1,105 @@
+---
+// Planos de los modelos de Simulink (Luis Alberto Mendoza): tronco común U122 y fermentación de los tres yogurts.
+// Las cifras son resultados de simulación, copiadas de cada plano.
+import sitio from '../data/sitio.json';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const carpeta = `${sitio.repositorio}/blob/main/entrega-final/05_gemelo-digital/simulink`;
+const incub = ['Temperatura en incubación', '42,65 a 43,26 °C'];
+const modelos = [
+  { k: 'tronco', t: 'Tronco común U122', m: '24 h', pdf: 'Plano_tronco_comun.pdf', alt: 'Plano del modelo de Simulink del tronco común U122: lazo PID TIC-1212, retardo, tubo de retención con desvío, balance de tanques y gráficas de 24 horas',
+    sub: 'Simulación de 24 h en continuo, con recepción de 190.000 L al día.',
+    filas: [['TT-1211, promedio desde la hora 2', '75,00 °C'], ['Tiempo con desvío FDV-1212', '0,1 % del día'], ['Tanque de balance LT-1217', '60 % de 10.000 L'], ['Leche cruda, máximo almacenado', '20.000 L'], ['Silo U123A/B, reserva requerida', '87 L'], ['Descremada U123C, reserva requerida', '1 L'], ['Crema U126 al final del día', '1.844 kg']] },
+  { k: 'yn', t: 'Yogurt natural', m: 'YN', pdf: 'Plano_yogur_YN.pdf', alt: 'Plano del modelo de Simulink de la fermentación del yogurt natural YN: temperatura del producto y curva de pH en 10 horas',
+    sub: 'Simulación de 10 h en continuo, del llenado del fermentador al producto listo.',
+    filas: [['Llenado del fermentador', '60 min'], ['Incubación hasta el corte', '5,25 h'], ['pH de corte', '4,50'], incub, ['Enfriamiento hasta listo', '1,07 h'], ['Temperatura al listo', '20,5 °C']] },
+  { k: 'yg', t: 'Yogurt griego', m: 'YG', pdf: 'Plano_yogur_YG.pdf', alt: 'Plano del modelo de Simulink de la fermentación del yogurt griego YG: temperatura del producto, separación U216 y curva de pH en 10 horas',
+    sub: 'Simulación de 10 h en continuo; después del corte, el concentrado pasa por la separadora U216.',
+    filas: [['Llenado del fermentador', '60 min'], ['Incubación hasta el corte', '5,25 h'], ['pH de corte', '4,55'], incub, ['Separación U216', '1,4 h'], ['Enfriamiento hasta listo', '0,98 h'], ['Temperatura al listo', '12,5 °C'], ['Del corte al producto listo', '2,38 h']] },
+  { k: 'yf', t: 'Yogurt con fresa', m: 'YF', pdf: 'Plano_yogur_YF.pdf', alt: 'Plano del modelo de Simulink de la fermentación del yogurt con fresa YF: temperatura del producto y curva de pH en 10 horas',
+    sub: 'Simulación de 10 h en continuo, del llenado del fermentador al producto listo.',
+    filas: [['Llenado del fermentador', '60 min'], ['Incubación hasta el corte', '5,25 h'], ['pH de corte', '4,50'], incub, ['Enfriamiento hasta listo', '1,07 h'], ['Temperatura al listo', '20,5 °C']] },
+];
+---
+
+<div class="sm" data-sm>
+  <div class="sm-tabs" role="tablist" aria-label="Modelo de Simulink">
+    {modelos.map((v, i) => (
+      <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-sm-v={v.k}>
+        {v.t} <span class="mono">{v.m}</span>
+      </button>
+    ))}
+  </div>
+
+  {modelos.map((v, i) => (
+    <div class="sm-cuerpo" data-sm-p={v.k} hidden={i !== 0}>
+      <a class="sm-marco" href={`${base}evidencias/simulink/${v.k}.webp`} target="_blank" rel="noopener" aria-label={`Abrir el plano de ${v.t} en tamaño completo`}>
+        <img src={`${base}evidencias/simulink/${v.k}.webp`} alt={v.alt} width="3143" height="2222" loading="lazy" />
+        <span class="sm-zoom mono" aria-hidden="true">Ver en tamaño completo ↗</span>
+      </a>
+      <aside class="sm-datos">
+        <p class="mono sm-rot">Resultados de la simulación</p>
+        <p class="sm-sub">{v.sub}</p>
+        <dl>
+          {v.filas.map(([a, b]) => (
+            <div><dt>{a}</dt><dd class="mono">{b}</dd></div>
+          ))}
+        </dl>
+        <a class="ghost-link" href={`${carpeta}/${v.pdf}`} target="_blank" rel="noopener">Plano en PDF <span class="arrow" aria-hidden="true">→</span></a>
+      </aside>
+    </div>
+  ))}
+</div>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-sm]');
+  if (raiz) {
+    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-sm-v]')];
+    const paneles = [...raiz.querySelectorAll<HTMLElement>('[data-sm-p]')];
+    const ver = (k: string) => {
+      tabs.forEach((t) => { const si = t.dataset.smV === k; t.setAttribute('aria-selected', String(si)); t.tabIndex = si ? 0 : -1; });
+      paneles.forEach((p) => { p.hidden = p.dataset.smP !== k; });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => ver(t.dataset.smV!));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const o = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        ver(o.dataset.smV!); o.focus();
+      });
+    });
+  }
+</script>
+
+<style>
+  .sm-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-bottom: 22px; border: 1px solid var(--stroke); border-radius: 99px; }
+  .sm-tabs button { display: inline-flex; align-items: baseline; gap: 8px; padding: 9px 18px; border: 0; border-radius: 99px; background: none; color: var(--granite); font: inherit; font-size: 14px; cursor: pointer; transition: background-color 200ms var(--ease-switch), color 200ms var(--ease-switch); }
+  .sm-tabs button .mono { font-size: 11px; color: inherit; opacity: 0.8; }
+  .sm-tabs button[aria-selected='true'] { background: var(--cream-08); color: var(--cream); }
+  .sm-tabs button[aria-selected='true'] .mono { color: var(--gold); opacity: 1; }
+  .sm-tabs button:hover { color: var(--cream); }
+  .sm-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .sm-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; animation: sm-entra 320ms var(--ease-switch); }
+  .sm-cuerpo[hidden] { display: none; }
+  .sm-marco { position: relative; display: block; border: 1px solid var(--stroke); border-radius: var(--radius-frame); background: #fff; overflow: hidden; }
+  .sm-marco img { display: block; width: 100%; height: auto; transition: transform 500ms var(--ease-switch); }
+  .sm-marco:hover img { transform: scale(1.015); }
+  .sm-zoom { position: absolute; right: 12px; bottom: 12px; padding: 6px 10px; border-radius: 99px; background: rgb(20 19 18 / 0.78); color: #fff7dd; font-size: 11px; opacity: 0; transform: translateY(4px); transition: opacity 200ms var(--ease-switch), transform 200ms var(--ease-switch); }
+  .sm-marco:hover .sm-zoom, .sm-marco:focus-visible .sm-zoom { opacity: 1; transform: none; }
+  .sm-marco:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  @keyframes sm-entra { from { opacity: 0; } to { opacity: 1; } }
+
+  .sm-datos { display: grid; gap: 14px; }
+  .sm-rot { margin: 0; font-size: 11px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.4px; }
+  .sm-sub { margin: 0; color: var(--cream-70); font-size: 14px; line-height: 1.55; }
+  .sm-datos dl { margin: 0; display: grid; }
+  .sm-datos dl div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--stroke); font-size: 13.5px; }
+  .sm-datos dl div:last-child { border-bottom: 1px solid var(--stroke); }
+  .sm-datos dt { color: var(--cream-70); }
+  .sm-datos dd { margin: 0; color: var(--cream); font-size: 12.5px; white-space: nowrap; text-transform: none; letter-spacing: 0; }
+
+  @media (max-width: 900px) { .sm-cuerpo { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .sm-tabs { display: grid; grid-template-columns: 1fr 1fr; border-radius: 18px; } .sm-tabs button { justify-content: center; padding: 9px 10px; border-radius: 14px; } .sm-tabs button .mono { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .sm-cuerpo, .sm-marco img { animation: none; transition: none; } }
+</style>

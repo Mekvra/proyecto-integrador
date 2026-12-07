@@ -9,6 +9,7 @@ import GemeloPasos from '../components/GemeloPasos.astro';
 import RobotSync from '../components/RobotSync.astro';
 import Grafcet from '../components/Grafcet.astro';
 import CeldaPlano from '../components/CeldaPlano.astro';
+import SimulinkPlanos from '../components/SimulinkPlanos.astro';
 
 ---
 
@@ -51,6 +52,12 @@ import CeldaPlano from '../components/CeldaPlano.astro';
           <div class="fact"><dt class="fact-value">123</dt><dd>tags del PLC publicados por MQTT, leídos por 6 conexiones EtherNet/IP</dd></div>
           <div class="fact"><dt class="fact-value">4</dt><dd>ejes del robot que llegan de RobotStudio y mueven el robot de NX</dd></div>
         </dl>
+        <div class="section-head cp-head">
+          <span class="mono">Modelos de Simulink</span>
+          <h3>El tronco común y la fermentación, simulados en Simulink.</h3>
+          <p>El pasteurizador U122 se modeló con su lazo PID TIC-1212, el tubo de retención y la válvula de desvío; cada yogurt, con su fermentador, desde el llenado hasta el corte de pH y el enfriamiento. Los modelos publican sus variables por MQTT, y el portal las muestra en el gemelo.</p>
+        </div>
+        <SimulinkPlanos />
         <div class="section-head cp-head">
           <span class="mono">Celda de paletizado U341</span>
           <h3>Un robot, tres estibas y un cercado de 8,36 × 8,36 m.</h3>

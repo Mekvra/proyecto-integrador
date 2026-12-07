@@ -118,6 +118,7 @@ Cada imagen abre el documento completo.
   <tr><td><a href="entrega-final/02_gestion-produccion/simulacion-tecnomatix">Simulación en Tecnomatix</a></td><td>Modelos de doce semanas, hoy y con la propuesta</td></tr>
   <tr><td><a href="entrega-final/02_gestion-produccion/mes-erp">MES y ERP</a></td><td>Portal ERP · MES sobre ISA-95</td></tr>
   <tr><td valign="top"><b>Controladores</b></td><td><a href="entrega-final/04_controladores">Grafcet</a></td><td>Nueve Grafcet de la línea de yogurts en tres niveles: funcional, tecnológico y operativo</td></tr>
+  <tr><td valign="top"><b>Gemelo digital</b></td><td><a href="entrega-final/05_gemelo-digital">Modelos de Simulink</a></td><td>Tronco común U122 con su lazo PID y fermentación de los yogurts natural, griego y con fresa</td></tr>
   <tr><td valign="top"><b>Celda robotizada</b></td><td><a href="entrega-final/06_celda-robotizada/layout/Layout_celda_plano.pdf">Plano de la celda U341</a></td><td>Planta a escala 1:50 con cotas, estibas, puertas y puesto del operador, y su vista en RobotStudio</td></tr>
   <tr><td rowspan="4" valign="top"><b>Planeación del proyecto</b></td><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/11_Estado_actual_resumido_Lacteos_Altos_de_Teusaca.pdf">Estado actual</a></td><td>Producción, ocupación y costos de la planta hoy</td></tr>
   <tr><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/12_Propuesta_resumida_Lacteos_Altos_de_Teusaca.pdf">Propuesta</a></td><td>Propuesta de automatización y su justificación</td></tr>
