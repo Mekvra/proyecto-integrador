@@ -71,8 +71,8 @@ const estaciones = [
     </span>
   </div>
   <div class="lu-cuerpo">
+    <div class="lu-svgw"><svg class="lu-svg" viewBox="-8 22 1106 196" role="img" aria-label="Línea de vasos: llenadora, banda B311, encajonadora, cerradoras, etiquetadora y celda del robot" data-lu-svg></svg></div>
     <div class="lu-lienzo">
-      <div class="lu-svgw"><svg class="lu-svg" viewBox="0 12 1030 200" role="img" aria-label="Línea de vasos: llenadora, banda B311, encajonadora, cerradoras, etiquetadora y celda del robot" data-lu-svg></svg></div>
       <div class="lu-grafcet">
         <div class="lu-gcab">
           <span class="mono lu-gt">GRAFCET</span>
@@ -80,6 +80,13 @@ const estaciones = [
         </div>
         <div class="lu-gw"><ol class="lu-pasos" data-lu-pasos></ol></div>
         <p class="lu-gpaso" aria-live="polite" data-lu-gpaso></p>
+      </div>
+      <div class="lu-rec">
+        <span class="mono lu-gt">Recorrido de la caja</span>
+        <ol class="lu-rec-l" data-lu-rec>
+          {estaciones.map((e) => <li><button type="button" data-rec={e.id}><span class="mono">{e.n.split(' · ')[0]}</span>{e.n.split(' · ')[1]}</button></li>)}
+        </ol>
+        <div class="lu-rec-barra" aria-hidden="true"><i data-lu-rec-p></i></div>
       </div>
     </div>
     <aside class="lu-ficha" data-lu-ficha aria-live="polite"></aside>
@@ -124,70 +131,184 @@ const estaciones = [
     const gpaso = raiz.querySelector<HTMLElement>('[data-lu-gpaso]')!;
     const cont = raiz.querySelector<HTMLElement>('[data-lu-cont]')!;
     const play = raiz.querySelector<HTMLButtonElement>('[data-lu-play]')!;
+    const recBtns = [...raiz.querySelectorAll<HTMLButtonElement>('[data-rec]')];
+    const recP = raiz.querySelector<HTMLElement>('[data-lu-rec-p]')!;
+    const svgw = raiz.querySelector<HTMLElement>('.lu-svgw')!;
+    let tramoAnt = '', manual = false;
+    ['pointerdown', 'wheel', 'touchstart'].forEach((ev) => svgw.addEventListener(ev, () => (manual = true), { passive: true }));
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let maqSel = 'llenadora', maqFija = false, estSel = '', estFija = false, corre = !quieto, t0 = performance.now(), tPausa = 0, ciclo = 0, cajas = 0;
 
-    // ---------- escena fija
-    const Y = 120;
+    // ---------- escena fija, en proyección oblicua (x a lo largo de la línea, y hacia el frente, z hacia arriba)
+    const Y = 120, K = 0.38, H = 0.42, BASE = 150;
+    const pr = (x: number, y: number, z = 0): [number, number] => [x + (Y - y) * K, BASE - (Y - y) * H - z];
+    const rl = (x: number, y: number, z = 0): [number, number] => [x - y * K, y * H - z];
+    const P2 = (a: [number, number][]) => a.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
     const capa = (cls: string) => { const g = el('g', { class: cls }); svg.append(g); return g; };
-    const fondo = capa('lu-fondo'), movil = capa('lu-movil'), sens = capa('lu-sens'), hits = capa('lu-hits');
-    // bandas
-    const banda = (x1: number, x2: number, y = Y, et = '') => {
-      fondo.append(el('rect', { x: x1, y: y - 9, width: x2 - x1, height: 18, rx: 9, class: 'lu-banda' }));
-      if (et) fondo.append(el('text', { x: (x1 + x2) / 2, y: y + 32, 'text-anchor': 'middle', class: 'lu-et' }, et));
+    const piso = el('g', { class: 'lu-piso', transform: `matrix(1 0 ${-K} ${H} ${K * Y} ${BASE - H * Y})` }); svg.append(piso);
+    const fondo = capa('lu-fondo'), movil = capa('lu-movil'), frente = capa('lu-frente'), sens = capa('lu-sens'), rotulos = capa('lu-rotulos'), hits = capa('lu-hits');
+    type F = (x: number, y: number, z?: number) => [number, number];
+    const bloque = (par: Element, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, cls = '', f: F = pr) => {
+      const g = el('g', { class: `lu-b ${cls}` });
+      g.append(
+        el('polygon', { class: 'f-fr', points: P2([f(x0, y1, z0), f(x1, y1, z0), f(x1, y1, z1), f(x0, y1, z1)]) }),
+        el('polygon', { class: 'f-sd', points: P2([f(x1, y1, z0), f(x1, y0, z0), f(x1, y0, z1), f(x1, y1, z1)]) }),
+        el('polygon', { class: 'f-tp', points: P2([f(x0, y0, z1), f(x1, y0, z1), f(x1, y1, z1), f(x0, y1, z1)]) }));
+      par.append(g);
+      return g;
     };
-    banda(128, 352, Y, 'B311');
-    banda(520, 600, Y, 'índice');
-    banda(812, 912, Y, 'BC311');
-    fondo.append(el('rect', { x: 600, y: Y - 9, width: 212, height: 18, rx: 2, class: 'lu-banda tenue' }));
-    // llenadora: disco
+    const rotulo = (x: number, y: number, z: number, txt: string, dy: number) => { const [sx, sy] = pr(x, y, z); rotulos.append(el('text', { x: sx, y: sy + dy, 'text-anchor': 'middle', class: 'lu-et' }, txt)); };
+    // piso: retícula y marcaje de la celda
+    for (let x = -40; x <= 1080; x += 40) piso.append(el('line', { x1: x, x2: x, y1: Y - 130, y2: Y + 92, class: 'lu-grid' }));
+    for (let y = Y - 130; y <= Y + 92; y += 37) piso.append(el('line', { x1: -40, x2: 1080, y1: y, y2: y, class: 'lu-grid' }));
+    const C0 = 868, C1x = 1046, CY0 = Y - 122, CY1 = Y + 80;
+    piso.append(el('rect', { x: C0, y: CY0, width: C1x - C0, height: CY1 - CY0, class: 'lu-marca' }));
+    // bandas, con su lona en movimiento
+    const lonas: Record<string, SVGElement> = {};
+    const banda = (id: string, x1: number, x2: number, tenue = false) => {
+      bloque(fondo, x1, x2, Y - 12, Y + 12, 0, 8, tenue ? 'lu-cinta tenue' : 'lu-cinta');
+      const [ax, ay] = pr(x1 + 3, Y, 8), [bx, by] = pr(x2 - 3, Y, 8);
+      const l = el('line', { x1: ax, y1: ay, x2: bx, y2: by, class: 'lu-lona' }); fondo.append(l); lonas[id] = l;
+    };
+    // R-LINE: columna, base, disco y cabezales
+    bloque(fondo, 44, 88, Y - 60, Y - 48, 0, 72, 'lu-maq');
+    const rBase = bloque(fondo, 18, 114, Y - 48, Y + 48, 0, 18, 'lu-maq');
+    const [dx, dy] = pr(66, Y, 18);
+    const discoW = el('g', { transform: `matrix(1 0 ${-K} ${H} ${dx} ${dy})` });
     const disco = el('g', { class: 'lu-disco' });
-    disco.append(el('circle', { cx: 0, cy: 0, r: 46, class: 'lu-maq' }));
-    for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; disco.append(el('circle', { cx: Math.cos(a) * 30, cy: Math.sin(a) * 30, r: 7, class: 'lu-puesto' })); }
-    disco.append(el('circle', { cx: 0, cy: 0, r: 9, class: 'lu-eje' }));
-    const discoW = el('g', { transform: `translate(66 ${Y})` }); discoW.append(disco); fondo.append(discoW);
-    fondo.append(el('text', { x: 66, y: Y + 72, 'text-anchor': 'middle', class: 'lu-et' }, 'R-LINE'));
-    // encajonadora: pórtico, formadora y zona de llenado
-    fondo.append(el('rect', { x: 366, y: Y - 62, width: 160, height: 124, rx: 6, class: 'lu-zona' }));
-    fondo.append(el('line', { x1: 372, x2: 520, y1: Y - 48, y2: Y - 48, class: 'lu-riel' }));
-    fondo.append(el('rect', { x: 452, y: Y + 26, width: 60, height: 28, rx: 3, class: 'lu-maq' }));
-    fondo.append(el('text', { x: 482, y: Y + 72, 'text-anchor': 'middle', class: 'lu-et' }, 'formadora'));
-    fondo.append(el('text', { x: 446, y: Y - 70, 'text-anchor': 'middle', class: 'lu-et' }, 'encajonadora'));
-    // cerradoras y etiquetadora
-    [[650, 'C1'], [740, 'C2']].forEach(([x, n]) => {
-      fondo.append(el('rect', { x: Number(x) - 26, y: Y - 34, width: 52, height: 22, rx: 3, class: 'lu-maq', 'data-cer': n }));
-      fondo.append(el('text', { x: Number(x), y: Y - 44, 'text-anchor': 'middle', class: 'lu-et' }, String(n)));
-    });
-    fondo.append(el('rect', { x: 790, y: Y + 14, width: 26, height: 22, rx: 3, class: 'lu-maq', 'data-eti': '' }));
-    fondo.append(el('text', { x: 803, y: Y + 52, 'text-anchor': 'middle', class: 'lu-et' }, 'etiq.'));
-    // celda del robot
-    fondo.append(el('circle', { cx: 958, cy: Y, r: 40, class: 'lu-alcance' }));
-    [[958, Y - 72], [992, Y + 44], [924, Y + 44]].forEach(([x, y], i) => fondo.append(el('rect', { x: x - 14, y: y - 11, width: 28, height: 22, rx: 2, class: i === 0 ? 'lu-estiba act' : 'lu-estiba' })));
-    fondo.append(el('text', { x: 958, y: Y - 92, 'text-anchor': 'middle', class: 'lu-et' }, 'estiba vasos'));
-    const brazo = el('line', { x1: 958, y1: Y, x2: 958, y2: Y - 34, class: 'lu-brazo' });
-    fondo.append(brazo, el('circle', { cx: 958, cy: Y, r: 8, class: 'lu-eje' }));
-    fondo.append(el('text', { x: 958, y: Y + 82, 'text-anchor': 'middle', class: 'lu-et' }, 'IRB 660'));
-    // sensores (posición en x sobre la banda)
-    const SENS: [string, number, number][] = [['Sensor_Entrada_B311', 140, Y - 16], ['Sensor_Acumulacion_U311', 200, Y - 16], ['Sensor_Cola_2_U311', 250, Y - 16], ['Sensor_Cola_1_U311', 285, Y - 16], ['Sensor_Grupo_Completo_U311', 312, Y - 16], ['Sensor_Grupo_Medio_U311', 334, Y - 16], ['Sensor_Grupo_En_Tope_U311', 350, Y - 16],
-      ['Sensor_Caja_Formada_A_U311', 470, Y + 20], ['Sensor_Caja_Formada_B_U311', 494, Y + 20], ['Sensor_Zona_Llenado_U311', 446, Y - 16], ['Sensor_Paso_Cerradora_U311', 606, Y + 16],
-      ['Sensor_Caja_En_Cerradora_U311', 650, Y + 16], ['Sensor_Caja_En_Cerradora_2_U311', 740, Y + 16], ['Sensor_Caja_En_Etiquetadora_U311', 790, Y - 16], ['Sensor_Robot_U311', 905, Y - 16]];
+    disco.append(el('circle', { cx: 0, cy: 0, r: 42, class: 'lu-plato' }));
+    for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; disco.append(el('circle', { cx: Math.cos(a) * 29, cy: Math.sin(a) * 29, r: 6.5, class: 'lu-puesto' })); }
+    disco.append(el('circle', { cx: 0, cy: 0, r: 8, class: 'lu-eje' }));
+    discoW.append(disco); fondo.append(discoW);
+    bloque(fondo, 56, 78, Y - 48, Y - 16, 58, 66, 'lu-maq');
+    bloque(fondo, 60, 74, Y - 24, Y - 14, 40, 58, 'lu-maq');
+    // B311 y tope fijo
+    banda('b311', 120, 356);
+    bloque(fondo, 352, 360, Y - 12, Y + 12, 8, 18, 'lu-tope');
+    // encajonadora: pórtico, formadora, banda índice
+    bloque(fondo, 312, 316, Y - 46, Y - 42, 0, 76, 'lu-poste');
+    bloque(fondo, 526, 530, Y - 46, Y - 42, 0, 76, 'lu-poste');
+    bloque(fondo, 312, 530, Y - 46, Y - 42, 72, 76, 'lu-poste');
+    banda('indice', 436, 600);
+    bloque(fondo, 452, 512, Y + 26, Y + 56, 0, 8, 'lu-maq');
+    // cerradoras: túnel sobre la banda; etiquetadora al fondo
+    banda('cerr', 600, 812, true);
+    const cer: Record<string, SVGElement[]> = { C1: [], C2: [] };
+    ([[650, 'C1'], [740, 'C2']] as [number, string][]).forEach(([x, n]) => cer[n].push(bloque(fondo, x - 26, x + 26, Y - 24, Y - 14, 0, 40, 'lu-maq')));
+    const eti = bloque(fondo, 788, 814, Y - 38, Y - 16, 0, 32, 'lu-maq');
+    bloque(fondo, 796, 806, Y - 16, Y - 10, 18, 26, 'lu-maq');
+    banda('bc311', 812, 916);
+    // celda: cercado del fondo e izquierda, puerta de vasos, palés y robot
+    const malla = (par: Element, a: [number, number], b: [number, number], h = 54) => {
+      const [x0, y0] = a, [x1, y1] = b;
+      par.append(el('polygon', { class: 'lu-malla', points: P2([pr(x0, y0, 0), pr(x1, y1, 0), pr(x1, y1, h), pr(x0, y0, h)]) }));
+      const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / 30));
+      for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n, y = y0 + ((y1 - y0) * i) / n; const [p, q] = [pr(x, y, 0), pr(x, y, h)]; par.append(el('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], class: 'lu-poste-c' })); }
+    };
+    // puerta rápida enrollable: dos guías, caja del rollo arriba y lona translúcida
+    const puerta = (par: Element, eje: 'x' | 'y', fijo: number, a: number, b: number) => {
+      const q = (u: number, z: number) => (eje === 'x' ? pr(u, fijo, z) : pr(fijo, u, z));
+      par.append(el('polygon', { class: 'lu-cortina', points: P2([q(a, 0), q(b, 0), q(b, 54), q(a, 54)]) }));
+      const caja = (u0: number, u1: number, z0: number, z1: number) => (eje === 'x' ? bloque(par, u0, u1, fijo - 3, fijo + 3, z0, z1, 'lu-guia') : bloque(par, fijo - 3, fijo + 3, u0, u1, z0, z1, 'lu-guia'));
+      caja(a, a + 3, 0, 56); caja(b - 3, b, 0, 56); caja(a - 2, b + 2, 54, 62);
+    };
+    malla(fondo, [C0, CY0], [937, CY0]); malla(fondo, [979, CY0], [C1x, CY0]);
+    puerta(fondo, 'x', CY0, 935, 981);
+    malla(fondo, [C0, CY0], [C0, Y - 16]); malla(fondo, [C0, Y + 16], [C0, CY1]);
+    const PALE: Record<string, [number, number, number, number]> = { vasos: [958, Y - 86, 84, 56], potes: [918, Y + 50, 56, 44], botellas: [1010, Y + 32, 56, 44] };
+    Object.entries(PALE).forEach(([k, [x, y, w, d]]) => bloque(fondo, x - w / 2, x + w / 2, y - d / 2, y + d / 2, 0, 5, k === 'vasos' ? 'lu-pale act' : 'lu-pale'));
+    bloque(fondo, 946, 970, Y - 12, Y + 12, 0, 14, 'lu-maq');
+    // frente de la celda y de los túneles
+    ([[650, 'C1'], [740, 'C2']] as [number, string][]).forEach(([x, n]) => { cer[n].push(bloque(frente, x - 26, x + 26, Y - 24, Y + 18, 40, 46, 'lu-maq')); bloque(frente, x - 26, x + 26, Y + 14, Y + 18, 0, 12, 'lu-maq'); });
+    bloque(frente, 312, 316, Y + 42, Y + 46, 0, 76, 'lu-poste');
+    bloque(frente, 526, 530, Y + 42, Y + 46, 0, 76, 'lu-poste');
+    bloque(frente, 312, 530, Y + 42, Y + 46, 72, 76, 'lu-poste');
+    malla(frente, [C0, CY1], [897, CY1]); malla(frente, [939, CY1], [C1x, CY1]);
+    puerta(frente, 'x', CY1, 897, 939);
+    malla(frente, [C1x, CY0], [C1x, Y + 10]); malla(frente, [C1x, Y + 54], [C1x, CY1]);
+    puerta(frente, 'y', C1x, Y + 10, Y + 54);
+    // rótulos
+    rotulo(66, Y + 48, 0, 'R-LINE', 16);
+    rotulo(238, Y + 12, 0, 'B311', 16);
+    rotulo(568, Y + 12, 0, 'índice', 16);
+    rotulo(482, Y + 56, 0, 'formadora', 16);
+    rotulo(421, Y - 46, 76, 'encajonadora', -8);
+    rotulo(650, Y - 24, 46, 'C1', -8);
+    rotulo(740, Y - 24, 46, 'C2', -8);
+    rotulo(801, Y - 38, 32, 'etiquetadora', -8);
+    rotulo(826, Y + 12, 0, 'BC311', 16);
+    rotulo(958, CY0, 60, 'estiba de vasos', -8);
+    rotulo(958, CY1, 0, 'IRB 660 · U341', 16);
+    // sensores (fotoceldas sobre la banda)
+    const SENS: [string, number, number][] = [['Sensor_Entrada_B311', 132, Y - 16], ['Sensor_Acumulacion_U311', 200, Y - 16], ['Sensor_Cola_2_U311', 262, Y - 16], ['Sensor_Cola_1_U311', 290, Y - 16], ['Sensor_Grupo_Completo_U311', 316, Y - 16], ['Sensor_Grupo_Medio_U311', 332, Y - 16], ['Sensor_Grupo_En_Tope_U311', 346, Y - 16],
+      ['Sensor_Caja_Formada_A_U311', 464, Y + 60], ['Sensor_Caja_Formada_B_U311', 500, Y + 60], ['Sensor_Zona_Llenado_U311', 446, Y - 16], ['Sensor_Paso_Cerradora_U311', 606, Y + 16],
+      ['Sensor_Caja_En_Cerradora_U311', 660, Y - 16], ['Sensor_Caja_En_Cerradora_2_U311', 750, Y - 16], ['Sensor_Caja_En_Etiquetadora_U311', 790, Y + 16], ['Sensor_Robot_U311', 905, Y - 16]];
     const sensEl = new Map<string, SVGElement>();
-    SENS.forEach(([k, x, y]) => { const c = el('circle', { cx: x, cy: y, r: 3.4, class: 'lu-s' }); c.append(el('title', {}, k)); sens.append(c); sensEl.set(k, c); });
+    SENS.forEach(([k, x, y]) => {
+      const [a, b] = pr(x, y, 0), [c, d] = pr(x, y, 14);
+      const g = el('g', { class: 'lu-s' });
+      g.append(el('line', { x1: a, y1: b, x2: c, y2: d }), el('circle', { cx: c, cy: d, r: 3.2 }), el('title', {}, k));
+      (y > Y ? frente : fondo).append(g); sensEl.set(k, g);
+    });
     // zonas sensibles de cada estación
-    const ZONAS: Record<string, [number, number, number, number]> = { llenadora: [10, 40, 116, 170], b311: [124, 60, 236, 110], encajonadora: [360, 40, 172, 170], cerradoras: [604, 60, 176, 110], etiquetadora: [780, 60, 50, 110], celda: [870, 20, 130, 220] };
-    Object.entries(ZONAS).forEach(([id, [x, y, w, h]]) => {
-      const r = el('rect', { x, y, width: w, height: h, rx: 8, class: 'lu-hit', tabindex: 0, role: 'button', 'data-est': id, 'aria-label': E.find((e) => e.id === id)!.n });
-      hits.append(r);
+    const ZONAS: Record<string, [number, number, number, number, number]> = { llenadora: [10, 118, Y - 62, Y + 52, 74], b311: [120, 360, Y - 22, Y + 24, 24], encajonadora: [366, 532, Y - 48, Y + 64, 80], cerradoras: [600, 778, Y - 26, Y + 26, 48], etiquetadora: [780, 818, Y - 40, Y + 20, 36], celda: [864, 1050, CY0 - 4, CY1 + 4, 62] };
+    Object.entries(ZONAS).forEach(([id, [x0, x1, y0, y1, h]]) => {
+      hits.append(el('polygon', { points: P2([pr(x0, y1, 0), pr(x1, y1, 0), pr(x1, y0, 0), pr(x1, y0, h), pr(x0, y0, h), pr(x0, y1, h)]), class: 'lu-hit', tabindex: 0, role: 'button', 'data-est': id, 'aria-label': E.find((e) => e.id === id)!.n }));
     });
 
     // ---------- piezas móviles
-    const plantilla = () => { const g = el('g', { class: 'lu-plant' }); g.append(el('rect', { x: -10, y: -6, width: 20, height: 12, rx: 2 })); [-5, 0, 5].forEach((dx) => g.append(el('circle', { cx: dx, cy: 0, r: 2 }))); return g; };
+    const plantilla = (dx = 0) => {
+      const g = el('g', { class: 'lu-plant' });
+      bloque(g, dx - 6, dx + 6, -5, 5, 0, 6, '', rl);
+      [-2.6, 2.6].forEach((v) => { const [cx, cy] = rl(dx + v, 0, 6); g.append(el('ellipse', { cx, cy, rx: 2.2, ry: 1.3, class: 'lu-vaso' })); });
+      return g;
+    };
     const P = [plantilla(), plantilla(), plantilla()];
-    const grupo = el('g', { class: 'lu-grupo' }); [-22, 0, 22].forEach((dx) => { const p = plantilla(); p.setAttribute('transform', `translate(${dx} 0)`); grupo.append(p); });
-    const caja = el('rect', { x: -15, y: -11, width: 30, height: 22, rx: 3, class: 'lu-caja' });
-    const cabezal = el('g', { class: 'lu-cabezal' }); cabezal.append(el('rect', { x: -36, y: -8, width: 72, height: 16, rx: 3 }), el('line', { x1: 0, x2: 0, y1: -8, y2: -24 }));
-    movil.append(...P, grupo, caja, cabezal);
-    const pon = (g: SVGElement, x: number, y: number, vis = true) => { g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); g.style.opacity = vis ? '1' : '0'; };
+    const grupo = el('g', { class: 'lu-grupo' }); [-13, 0, 13].forEach((dx) => grupo.append(plantilla(dx)));
+    const cajaG = (g: SVGElement) => {
+      bloque(g, -20, 20, -13, 13, 0, 14, '', rl);
+      const [a, b] = rl(-20, 0, 14), [c, d] = rl(20, 0, 14);
+      g.append(el('line', { x1: a, y1: b, x2: c, y2: d, class: 'lu-cinta-c' }));
+      const [e1, e2] = rl(-8, 13, 11), [f1, f2] = rl(8, 13, 11), [g1, g2] = rl(8, 13, 4), [h1, h2] = rl(-8, 13, 4);
+      g.append(el('polygon', { points: P2([[e1, e2], [f1, f2], [g1, g2], [h1, h2]]), class: 'lu-etiq' }));
+      return g;
+    };
+    const caja = cajaG(el('g', { class: 'lu-caja' }));
+    const pila = el('g', { class: 'lu-pila' });
+    const robot = el('g', { class: 'lu-robot' });
+    const brazoAs = el('polyline', { class: 'lu-brazo-s a' }), brazoBs = el('polyline', { class: 'lu-brazo-s b' });
+    const brazoA = el('polyline', { class: 'lu-brazo a' }), brazoB = el('polyline', { class: 'lu-brazo b' }), pinza = el('polyline', { class: 'lu-pinza' });
+    const juntas = [0, 1, 2].map(() => el('circle', { r: 4.2, class: 'lu-junta' }));
+    robot.append(brazoAs, brazoBs, brazoA, brazoB, pinza, ...juntas);
+    const carro = el('g', { class: 'lu-carro' }); bloque(carro, -4, 4, -42, 42, 0, 5, 'lu-poste', rl);
+    const vastago = el('line', { class: 'lu-vastago' });
+    const cabezal = el('g', { class: 'lu-cabezal' }); bloque(cabezal, -22, 22, -8, 8, 0, 6, '', rl);
+    movil.append(pila, ...P, caja, grupo, vastago, cabezal, carro, robot);
+    const pon = (g: SVGElement, x: number, y: number, z: number, vis = true) => {
+      const [sx, sy] = pr(x, y, z);
+      g.setAttribute('transform', `translate(${sx.toFixed(1)} ${sy.toFixed(1)})`);
+      g.style.opacity = vis ? '1' : '0';
+      g.dataset.px = String(x); g.dataset.vis = vis ? '1' : '';
+    };
+    // palé de vasos: 4 cajas por capa, 2 capas
+    const [pvx, pvy] = PALE.vasos;
+    const RANURAS: [number, number, number][] = [];
+    for (let c = 0; c < 2; c++) for (const yy of [-13.5, 13.5]) for (const xx of [-20.5, 20.5]) RANURAS.push([pvx + xx, pvy + yy, 5 + c * 14]);
+    let pilaN = -1;
+    const pintarPila = (n: number) => {
+      if (n === pilaN) return; pilaN = n;
+      pila.replaceChildren(...RANURAS.slice(0, n).map(([x, y, z]) => { const g = cajaG(el('g', { class: 'lu-caja cerrada etiq' })); const [sx, sy] = pr(x, y, z); g.setAttribute('transform', `translate(${sx} ${sy})`); return g; }));
+    };
+    const ponRobot = (tx: number, ty: number, tz: number) => {
+      const ang = Math.atan2(ty - Y, tx - 958), r = Math.hypot(tx - 958, ty - Y);
+      const S = pr(958, Y, 34), Ec = pr(958 + Math.cos(ang) * r * 0.32, Y + Math.sin(ang) * r * 0.32, 92), W = pr(tx, ty, tz + 22), T = pr(tx, ty, tz);
+      const [b0, b1] = pr(958, Y, 14);
+      const pa = P2([[b0, b1], S, Ec]), pb = P2([Ec, W]);
+      brazoA.setAttribute('points', pa); brazoAs.setAttribute('points', pa);
+      brazoB.setAttribute('points', pb); brazoBs.setAttribute('points', pb);
+      pinza.setAttribute('points', P2([W, T]));
+      [S, Ec, W].forEach((p, i) => { juntas[i].setAttribute('cx', p[0].toFixed(1)); juntas[i].setAttribute('cy', p[1].toFixed(1)); });
+    };
 
     // ---------- GRAFCET
     maqsEl.replaceChildren(...M.map((m) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mono'; b.dataset.m = m.id; b.setAttribute('role', 'tab'); b.textContent = m.n.replace(' de la encajonadora', '').replace('Formadora y expulsor', 'Cajas'); return b; }));
@@ -232,55 +353,72 @@ const estaciones = [
     }
 
     // ---------- un cuadro
-    let fichaClave = '';
+    let fichaClave = '', tPrev = 0;
+    const off: Record<string, number> = { b311: 0, indice: 0, cerr: 0, bc311: 0 };
     function cuadro(t: number) {
       const impar = ciclo % 2 === 1;
       const pasos: Record<string, number> = {};
       M.forEach((m) => (pasos[m.id] = pasoEn((impar && GUION_B[m.id]) || GUION[m.id], t)));
       // disco: 45° por ciclo de llenadora
-      const giro = tramo(t, 0, 700) * 45 + ciclo * 45;
-      disco.setAttribute('transform', `rotate(${giro})`);
-      // plantillas: salen de la llenadora y avanzan al tope
+      disco.setAttribute('transform', `rotate(${tramo(t, 0, 700) * 45 + ciclo * 45})`);
+      // lonas de las bandas: avanzan solo cuando la banda lleva una pieza
+      const dt = Math.max(0, Math.min(80, t - tPrev)); tPrev = t;
+      const marcha: Record<string, boolean> = {
+        b311: t >= 2500 && t < 4700,
+        indice: (t >= 4200 && t < 5000) || (t >= 8500 && t < 9300),
+        cerr: (t >= 8500 && t < 9300) || (t >= 11000 && t < 11600) || (t >= 12100 && t < 12700),
+        bc311: t >= 12100 && t < 13300,
+      };
+      Object.entries(lonas).forEach(([k, l]) => { if (marcha[k]) off[k] -= dt * 0.06; l.style.strokeDashoffset = off[k].toFixed(1); });
+      // plantillas: salen de la llenadora y avanzan hasta el tope
       P.forEach((p, i) => {
-        const sale = 2500 + i * 260, llega = 4300 + i * 120, xf = 350 - 10 - i * 22;
-        const x = 112 + (xf - 112) * tramo(t, sale, llega);
-        pon(p, x, Y, t >= sale - 50 && t < 5300);
+        const sale = 2500 + i * 260, llega = 4300 + i * 120, xf = 340 - i * 13;
+        pon(p, 118 + (xf - 118) * tramo(t, sale, llega), Y, 8, t >= sale - 50 && t < 5800);
       });
-      // ventosas: grupo tomado → carro → caja
-      const zX = 340 - 22, cajaX = 470;
+      // ventosas: bajan, toman el grupo, el carro lo lleva y lo sueltan en la caja
+      const zX = 327, cajaX = 470;
       const xCab = t < 6500 ? zX : t < 6900 ? zX + (cajaX - zX) * tramo(t, 6500, 6900) : t < 7800 ? cajaX : cajaX + (zX - cajaX) * tramo(t, 7800, 8400);
-      const yCab = (() => { const baja = (a: number, b: number) => Math.sin(Math.PI * tramo(t, a, b)) * 18; return t >= 5300 && t < 6300 ? baja(5300, 6300) : t >= 6900 && t < 7800 ? baja(6900, 7800) : 0; })();
-      pon(cabezal, xCab, Y - 48 + yCab);
+      const baja = (a: number, b: number) => Math.sin(Math.PI * tramo(t, a, b));
+      const bajada = t >= 5300 && t < 6300 ? baja(5300, 6300) : t >= 6900 && t < 7800 ? baja(6900, 7800) : 0;
+      const zCab = 62 - bajada * 48;
+      pon(carro, xCab, Y, 70);
+      pon(cabezal, xCab, Y, zCab);
+      const [v0, v1] = pr(xCab, Y, 70), [v2, v3] = pr(xCab, Y, zCab + 6);
+      vastago.setAttribute('x1', v0.toFixed(1)); vastago.setAttribute('y1', v1.toFixed(1)); vastago.setAttribute('x2', v2.toFixed(1)); vastago.setAttribute('y2', v3.toFixed(1));
       cabezal.classList.toggle('vacio', pasos.ventosas >= 2 && pasos.ventosas <= 7);
-      pon(grupo, xCab, Y + yCab - 2, t >= 5300 && t < 7500);
-      // caja: formadora → zona de llenado → índice → cerradora → etiquetadora → BC311 → toma
-      const cer = impar ? 740 : 650;
-      const tray: [number, number, number][] = [[3000, 482, Y + 40], [4200, 482, Y + 40], [5000, cajaX, Y], [8500, cajaX, Y], [9300, cer, Y], [11000, cer, Y], [11600, 803, Y], [12100, 803, Y], [13300, 905, Y], [14200, 905, Y]];
-      let cx = tray[0][1], cy = tray[0][2];
+      pon(grupo, xCab, Y, zCab - 6, t >= 5800 && t < 7400);
+      // caja: formadora → zona de llenado → índice → cerradora → etiquetadora → BC311 → robot → palé
+      const cerX = impar ? 740 : 650;
+      const tray: [number, number, number][] = [[3000, 482, Y + 41], [4200, 482, Y + 41], [5000, cajaX, Y], [8500, cajaX, Y], [9300, cerX, Y], [11000, cerX, Y], [11600, 801, Y], [12100, 801, Y], [13300, 905, Y], [14200, 905, Y]];
+      let cx = tray[0][1], cy = tray[0][2], cz = 8;
       for (let i = 1; i < tray.length; i++) { const [a, x0, y0] = tray[i - 1], [b, x1, y1] = tray[i]; if (t >= a) { const k = tramo(t, a, b); cx = x0 + (x1 - x0) * k; cy = y0 + (y1 - y0) * k; } }
-      const robotLleva = t >= 14200;
-      if (robotLleva) { const k = tramo(t, 14200, 14900); const ang = -Math.PI / 2 * k; cx = 958 + Math.cos(Math.PI + ang) * 52 * (1 - k * 0.1); cy = Y + Math.sin(Math.PI + ang) * 52; }
-      pon(caja, cx, cy, t >= 3000);
-      caja.classList.toggle('llena', t >= 7500);
+      // robot: espera sobre la toma, baja, toma la caja y la deja en su lugar del palé
+      const sl = RANURAS[cajas % 8], ant = RANURAS[(cajas + 7) % 8];
+      let tx = 905, ty = Y, tz = 46;
+      if (t < 1500 && cajas > 0) { const k = tramo(t, 0, 1500); tx = ant[0] + (905 - ant[0]) * k; ty = ant[1] + (Y - ant[1]) * k; tz = ant[2] + 14 + (46 - ant[2] - 14) * k + Math.sin(Math.PI * k) * 18; }
+      else if (t >= 13300 && t < 14200) tz = 46 - 24 * tramo(t, 13300, 13800);
+      else if (t >= 14200) { const k = tramo(t, 14200, 14900); tx = 905 + (sl[0] - 905) * k; ty = Y + (sl[1] - Y) * k; tz = 22 + (sl[2] + 14 - 22) * k + Math.sin(Math.PI * k) * 34; cx = tx; cy = ty; cz = tz - 14; }
+      ponRobot(tx, ty, tz);
+      robot.classList.toggle('on', t >= 13300);
+      pintarPila(cajas % 8);
+      pon(caja, cx, cy, cz, t >= 3000);
+      caja.classList.toggle('llena', t >= 7400);
       caja.classList.toggle('cerrada', t >= (impar ? 10500 : 10700));
       caja.classList.toggle('etiq', t >= 11900);
-      // robot: apunta a la toma y luego a la estiba
-      const angR = t < 13300 ? Math.PI : t < 14200 ? Math.PI : Math.PI - (Math.PI / 2) * tramo(t, 14200, 14900);
-      brazo.setAttribute('x2', String(958 + Math.cos(angR) * 44)); brazo.setAttribute('y2', String(Y + Math.sin(angR) * 44));
       // máquinas activas
-      svg.querySelector('[data-cer="C1"]')!.classList.toggle('on', pasos.cerradora >= 1 && pasos.cerradora <= 3);
-      svg.querySelector('[data-cer="C2"]')!.classList.toggle('on', pasos.cerradora2 >= 1 && pasos.cerradora2 <= 3);
-      svg.querySelector('[data-eti]')!.classList.toggle('on', t >= 11600 && t < 12100);
+      cer.C1.forEach((g) => g.classList.toggle('on', pasos.cerradora >= 1 && pasos.cerradora <= 3));
+      cer.C2.forEach((g) => g.classList.toggle('on', pasos.cerradora2 >= 1 && pasos.cerradora2 <= 3));
+      eti.classList.toggle('on', t >= 11600 && t < 12100);
+      rBase.classList.toggle('on', pasos.llenadora > 0);
       discoW.classList.toggle('on', pasos.llenadora > 0);
-      brazo.classList.toggle('on', t >= 13300);
-      // sensores: encendidos si hay una pieza encima
-      const piezas: [number, number][] = [...P.filter((p) => p.style.opacity === '1').map((p) => { const m = /translate\(([-\d.]+) ([-\d.]+)/.exec(p.getAttribute('transform')!)!; return [Number(m[1]), Number(m[2])] as [number, number]; }), [cx, cy]];
+      // sensores: encendidos si hay una pieza frente a la fotocelda
+      const piezas: number[] = [...P.filter((p) => p.dataset.vis).map((p) => Number(p.dataset.px)), ...(Math.abs(cy - Y) < 14 ? [cx] : [])];
       const activos = new Set<string>();
-      SENS.forEach(([k, x, y]) => {
-        let on = piezas.some(([px, py]) => Math.abs(px - x) < 11 && Math.abs(py - (y > Y ? Y : Y)) < 14 && (k.includes('Formada') ? false : true));
+      SENS.forEach(([k, x]) => {
+        let on = piezas.some((px) => Math.abs(px - x) < 12);
         if (k.includes('Formada')) on = t >= 3500 && t < 4200;
         if (k === 'Sensor_Zona_Llenado_U311') on = t >= 5000 && t < 8500;
-        if (k === 'Sensor_Grupo_En_Tope_U311' || k === 'Sensor_Grupo_Medio_U311' || k === 'Sensor_Grupo_Completo_U311') on = t >= 4300 && t < 6000;
+        if (k === 'Sensor_Grupo_En_Tope_U311' || k === 'Sensor_Grupo_Medio_U311' || k === 'Sensor_Grupo_Completo_U311') on = t >= 4300 && t < 5800;
         if (k === 'Sensor_Robot_U311') on = t >= 13300 && t < 14200;
         sensEl.get(k)!.classList.toggle('on', on);
         if (on) activos.add(k);
@@ -291,11 +429,20 @@ const estaciones = [
         if (t >= 9300 && t < 11300) maqSel = impar ? 'cerradora2' : 'cerradora'; else maqSel = orden;
       }
       pintarGrafcet(pasos);
+      const tramoEst = t < 2500 ? 'llenadora' : t < 5300 ? 'b311' : t < 8500 ? 'encajonadora' : t < 11000 ? 'cerradoras' : t < 12100 ? 'etiquetadora' : 'celda';
+      recBtns.forEach((b) => { b.classList.toggle('on', b.dataset.rec === tramoEst); b.setAttribute('aria-pressed', String(estFija && b.dataset.rec === estSel)); });
+      if (tramoEst !== tramoAnt) {
+        tramoAnt = tramoEst;
+        if (!manual && svgw.scrollWidth > svgw.clientWidth + 4) {
+          const cx0 = ({ llenadora: 66, b311: 240, encajonadora: 440, cerradoras: 690, etiquetadora: 800, celda: 958 } as Record<string, number>)[tramoEst];
+          svgw.scrollTo({ left: ((cx0 + 8) * svg.clientWidth) / 1106 - svgw.clientWidth / 2, behavior: quieto ? 'auto' : 'smooth' });
+        }
+      }
+      recP.style.transform = `scaleX(${(t / CICLO).toFixed(4)})`;
       const fc = `${estSel}|${estFija}|${[...activos].join()}`;
       if (fc !== fichaClave) { fichaClave = fc; pintarFicha(activos); }
       svg.querySelectorAll<SVGElement>('.lu-hit').forEach((r) => r.classList.toggle('sel', r.dataset.est === estSel));
     }
-
     let raf = 0, ultimoT = 0;
     function bucle(ahora: number) {
       let t = ahora - t0;
@@ -320,6 +467,7 @@ const estaciones = [
     svg.addEventListener('focusin', (ev) => { estSel = est(ev); cuadro(ultimoT); });
     const fijar = (ev: Event) => { const e = est(ev); if (!e) return; estFija = !(estFija && estSel === e); estSel = e; cuadro(ultimoT); };
     svg.addEventListener('click', fijar);
+    recBtns.forEach((b) => b.addEventListener('click', () => { const e = b.dataset.rec!; estFija = !(estFija && estSel === e); estSel = estFija ? e : ''; fichaClave = ''; cuadro(ultimoT); }));
     svg.addEventListener('keydown', (ev) => { if ((ev as KeyboardEvent).key === 'Enter') fijar(ev); });
 
     if (quieto) { play.textContent = 'Seguir'; play.setAttribute('aria-pressed', 'false'); tPausa = 7400; ultimoT = 7400; cuadro(7400); return; }
@@ -338,39 +486,71 @@ const estaciones = [
   .lu-cont { font-size: 11px; color: var(--gold); font-variant-numeric: tabular-nums; }
   .lu-btn { padding: 5px 10px; font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--granite); background: transparent; border: 1px solid var(--stroke); border-radius: var(--radius); cursor: pointer; transition: color 160ms, border-color 160ms; }
   .lu-btn:hover { color: var(--cream); border-color: var(--cream-40); }
-  .lu-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
-  .lu-lienzo { min-width: 0; padding: 14px 20px 18px; display: grid; gap: 14px; }
+  .lu-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
+  .lu-svgw { grid-column: 1 / -1; padding: 22px 24px 10px; border-bottom: 1px solid var(--stroke); }
+  .lu-lienzo { min-width: 0; padding: 18px 24px 20px; display: grid; gap: 14px; align-content: start; }
   .lu-svg { display: block; width: 100%; height: auto; }
   .lu-svg :global(text) { font-family: var(--mono); }
-  .lu-svg :global(.lu-banda) { fill: var(--cream-08); stroke: var(--cream-16); }
-  .lu-svg :global(.lu-banda.tenue) { fill: none; stroke: var(--cream-12); stroke-dasharray: 3 4; }
-  .lu-svg :global(.lu-et) { fill: var(--granite); font-size: 10.5px; letter-spacing: 0.4px; }
-  .lu-svg :global(.lu-maq) { fill: var(--carbon); stroke: var(--cream-40); stroke-width: 1.2; transition: stroke 200ms, fill 200ms; }
-  .lu-svg :global(.lu-maq.on), .lu-svg :global(.on > .lu-disco .lu-maq) { stroke: var(--gold); fill: var(--gold-08); }
-  .lu-svg :global(.lu-puesto) { fill: none; stroke: var(--cream-40); }
+  .lu-svg { --tp: color-mix(in srgb, var(--cream) 24%, var(--carbon)); --sd: color-mix(in srgb, var(--cream) 15%, var(--carbon)); --fr: color-mix(in srgb, var(--cream) 10%, var(--carbon)); --arista: var(--cream-16); --carton: #b48a55; --madera: #8d6c43; }
+  :global(:root[data-theme='light']) .lu-svg { --tp: #ffffff; --sd: #ebe6dc; --fr: #ddd6c9; --arista: #b9b0a1; --carton: #c79a62; --madera: #a98457; }
+  .lu-svg :global(.lu-grid) { stroke: var(--cream-08); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .lu-svg :global(.lu-marca) { fill: color-mix(in srgb, var(--gold) 9%, transparent); stroke: var(--gold-60); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+  .lu-svg :global(.lu-b polygon) { stroke: var(--arista); stroke-width: 0.7; stroke-linejoin: round; transition: fill 240ms; }
+  .lu-svg :global(.f-tp) { fill: var(--tp); }
+  .lu-svg :global(.f-sd) { fill: var(--sd); }
+  .lu-svg :global(.f-fr) { fill: var(--fr); }
+  .lu-svg :global(.lu-b.on .f-tp) { fill: color-mix(in srgb, var(--gold) 55%, var(--tp)); }
+  .lu-svg :global(.lu-b.on .f-fr), .lu-svg :global(.lu-b.on .f-sd) { fill: color-mix(in srgb, var(--gold) 30%, var(--fr)); }
+  .lu-svg :global(.lu-cinta .f-tp) { fill: color-mix(in srgb, var(--cream) 22%, var(--carbon)); }
+  :global(:root[data-theme='light']) .lu-svg :global(.lu-cinta .f-tp) { fill: #4a4640; }
+  .lu-svg :global(.lu-cinta.tenue .f-tp) { fill: color-mix(in srgb, var(--cream) 12%, var(--carbon)); }
+  :global(:root[data-theme='light']) .lu-svg :global(.lu-cinta.tenue .f-tp) { fill: #6a655d; }
+  .lu-svg :global(.lu-lona) { stroke: var(--carbon); stroke-width: 7; stroke-dasharray: 1.4 5; opacity: 0.55; }
+  .lu-svg :global(.lu-poste .f-tp), .lu-svg :global(.lu-poste .f-sd), .lu-svg :global(.lu-poste .f-fr) { fill: color-mix(in srgb, var(--cream) 30%, var(--carbon)); }
+  .lu-svg :global(.lu-tope .f-tp), .lu-svg :global(.lu-tope .f-fr), .lu-svg :global(.lu-tope .f-sd) { fill: var(--gold-60); }
+  .lu-svg :global(.lu-plato) { fill: var(--sd); stroke: var(--arista); stroke-width: 1; }
+  .lu-svg :global(.on .lu-plato) { stroke: var(--gold); }
+  .lu-svg :global(.lu-puesto) { fill: var(--fr); stroke: var(--arista); }
   .lu-svg :global(.lu-eje) { fill: var(--cream-40); }
-  .lu-svg :global(.lu-zona) { fill: none; stroke: var(--cream-12); stroke-dasharray: 2 4; }
-  .lu-svg :global(.lu-riel) { stroke: var(--cream-40); stroke-width: 2; }
-  .lu-svg :global(.lu-alcance) { fill: var(--cream-08); stroke: var(--cream-16); stroke-dasharray: 2 4; }
-  .lu-svg :global(.lu-estiba) { fill: none; stroke: var(--cream-40); }
-  .lu-svg :global(.lu-estiba.act) { stroke: var(--gold-60); }
-  .lu-svg :global(.lu-brazo) { stroke: var(--cream-70); stroke-width: 6; stroke-linecap: round; transition: stroke 200ms; }
-  .lu-svg :global(.lu-brazo.on) { stroke: var(--gold); }
-  .lu-svg :global(.lu-plant rect) { fill: var(--carbon); stroke: var(--cream-70); }
-  .lu-svg :global(.lu-plant circle) { fill: var(--cream-70); }
+  .lu-svg :global(.lu-malla) { fill: color-mix(in srgb, var(--gold) 5%, transparent); stroke: var(--gold-60); stroke-width: 0.9; }
+  .lu-svg :global(.lu-poste-c) { stroke: var(--gold); stroke-width: 1.3; opacity: 0.6; }
+  .lu-svg :global(.lu-cortina) { fill: color-mix(in srgb, var(--gold) 16%, transparent); stroke: var(--gold-60); stroke-width: 0.8; }
+  .lu-svg :global(.lu-guia polygon) { fill: color-mix(in srgb, var(--cream) 34%, var(--carbon)); }
+  .lu-svg :global(.lu-pale polygon) { fill: var(--madera); }
+  .lu-svg :global(.lu-pale .f-tp) { fill: color-mix(in srgb, var(--madera) 80%, #fff); }
+  .lu-svg :global(.lu-plant .f-tp) { fill: color-mix(in srgb, #fff 92%, var(--gold)); }
+  .lu-svg :global(.lu-plant .f-fr), .lu-svg :global(.lu-plant .f-sd) { fill: #d9d2c4; }
+  .lu-svg :global(.lu-vaso) { fill: #e5484d; opacity: 0.85; }
   .lu-svg :global(.lu-plant), .lu-svg :global(.lu-grupo), .lu-svg :global(.lu-caja) { transition: opacity 180ms; }
-  .lu-svg :global(.lu-caja) { fill: var(--carbon); stroke: var(--cream-70); stroke-width: 1.2; }
-  .lu-svg :global(.lu-caja.llena) { fill: color-mix(in srgb, var(--gold) 30%, var(--carbon)); }
-  .lu-svg :global(.lu-caja.cerrada) { stroke: var(--gold); }
-  .lu-svg :global(.lu-caja.etiq) { stroke-width: 2.4; }
-  .lu-svg :global(.lu-cabezal rect) { fill: var(--carbon); stroke: var(--cream-70); }
-  .lu-svg :global(.lu-cabezal line) { stroke: var(--cream-40); stroke-width: 2; }
-  .lu-svg :global(.lu-cabezal.vacio rect) { stroke: var(--gold); }
-  .lu-svg :global(.lu-s) { fill: var(--carbon); stroke: var(--granite); stroke-width: 1.2; transition: fill 120ms, stroke 120ms; }
-  .lu-svg :global(.lu-s.on) { fill: var(--gold); stroke: var(--gold); }
+  .lu-svg :global(.lu-caja .f-tp) { fill: color-mix(in srgb, var(--carton) 45%, #2a2116); }
+  .lu-svg :global(.lu-caja.llena .f-tp) { fill: color-mix(in srgb, var(--carton) 60%, #2a2116); }
+  .lu-svg :global(.lu-caja.cerrada .f-tp) { fill: color-mix(in srgb, var(--carton) 100%, #fff 12%); }
+  .lu-svg :global(.lu-caja .f-sd) { fill: color-mix(in srgb, var(--carton) 86%, #000); }
+  .lu-svg :global(.lu-caja .f-fr) { fill: color-mix(in srgb, var(--carton) 74%, #000); }
+  .lu-svg :global(.lu-caja polygon) { stroke: color-mix(in srgb, var(--carton) 60%, #000); }
+  .lu-svg :global(.lu-cinta-c) { stroke: #e9dcc4; stroke-width: 2.2; opacity: 0; }
+  .lu-svg :global(.lu-caja.cerrada .lu-cinta-c) { opacity: 0.9; }
+  .lu-svg :global(.lu-etiq) { fill: #fff; opacity: 0; }
+  .lu-svg :global(.lu-caja.etiq .lu-etiq) { opacity: 0.95; }
+  .lu-svg :global(.lu-cabezal.vacio .f-tp) { fill: color-mix(in srgb, var(--gold) 60%, var(--tp)); }
+  .lu-svg :global(.lu-vastago) { stroke: var(--cream-40); stroke-width: 2.4; }
+  .lu-svg :global(.lu-brazo) { fill: none; stroke: #e8e4dc; stroke-linecap: round; stroke-linejoin: round; }
+  :global(:root[data-theme='light']) .lu-svg :global(.lu-brazo) { stroke: #cfc8bb; }
+  .lu-svg :global(.lu-brazo.a) { stroke-width: 10; }
+  .lu-svg :global(.lu-brazo.b) { stroke-width: 7; }
+  .lu-svg :global(.lu-brazo-s) { fill: none; stroke: color-mix(in srgb, var(--cream) 55%, var(--carbon)); stroke-linecap: round; stroke-linejoin: round; }
+  .lu-svg :global(.lu-brazo-s.a) { stroke-width: 12.4; }
+  .lu-svg :global(.lu-brazo-s.b) { stroke-width: 9.4; }
+  .lu-svg :global(.lu-pinza) { fill: none; stroke: var(--cream-70); stroke-width: 3; stroke-linecap: round; }
+  .lu-svg :global(.lu-junta) { fill: var(--carbon); stroke: var(--cream-70); stroke-width: 1.4; }
+  .lu-svg :global(.lu-robot.on .lu-junta) { stroke: var(--gold); }
+  .lu-svg :global(.lu-s line) { stroke: var(--cream-40); stroke-width: 1.2; }
+  .lu-svg :global(.lu-s circle) { fill: var(--carbon); stroke: var(--granite); stroke-width: 1.2; transition: fill 120ms, stroke 120ms; }
+  .lu-svg :global(.lu-s.on circle) { fill: var(--gold); stroke: var(--gold); filter: drop-shadow(0 0 3px var(--gold)); }
+  .lu-svg :global(.lu-et) { fill: var(--granite); font-size: 10.5px; letter-spacing: 0.4px; paint-order: stroke; stroke: var(--carbon); stroke-width: 3px; stroke-linejoin: round; }
   .lu-svg :global(.lu-hit) { fill: transparent; stroke: transparent; cursor: pointer; outline: none; transition: stroke 160ms, fill 160ms; }
   .lu-svg :global(.lu-hit.sel), .lu-svg :global(.lu-hit:focus-visible) { stroke: var(--gold-60); fill: var(--gold-08); stroke-dasharray: 3 4; }
-  .lu-grafcet { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--stroke); }
+  .lu-grafcet { display: grid; gap: 12px; }
   .lu-gcab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
   .lu-gt { font-size: 10.5px; letter-spacing: 1px; color: var(--gold); }
   .lu-maqs { display: inline-flex; flex-wrap: wrap; gap: 4px; }
@@ -393,6 +573,17 @@ const estaciones = [
   .lu-gpaso :global(.mono) { font-size: 11px; color: var(--gold); }
   .lu-gpaso :global(b) { color: var(--cream); font-weight: 500; }
   .lu-gpaso :global(em) { font-style: normal; color: var(--cream-70); }
+  .lu-rec { display: grid; gap: 12px; margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--stroke); }
+  .lu-rec-l { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .lu-rec-l button { display: grid; gap: 3px; width: 100%; height: 100%; padding: 9px 10px; text-align: left; font: inherit; font-size: 12.5px; line-height: 1.3; color: var(--granite); background: transparent; border: 1px solid var(--stroke); border-radius: var(--radius); cursor: pointer; transition: color 200ms, border-color 200ms, background 200ms; }
+  .lu-rec-l button .mono { font-size: 10px; letter-spacing: 0.4px; color: var(--granite); }
+  .lu-rec-l button:hover { color: var(--cream); border-color: var(--cream-40); }
+  .lu-rec-l button.on { color: var(--cream); border-color: var(--gold-60); background: var(--gold-08); }
+  .lu-rec-l button.on .mono { color: var(--gold); }
+  .lu-rec-l button[aria-pressed='true'] { outline: 1px solid var(--gold); outline-offset: 2px; }
+  .lu-rec-l button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .lu-rec-barra { height: 2px; background: var(--stroke); border-radius: 2px; overflow: hidden; }
+  .lu-rec-barra i { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(0); }
   .lu-ficha { display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; border-left: 1px solid var(--stroke); }
   .lu-ficha :global(.lu-fk) { color: var(--gold); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
   .lu-ficha :global(h4) { margin: 0; font-size: 20px; font-weight: 400; letter-spacing: -0.4px; color: var(--cream); line-height: 1.25; }
@@ -414,10 +605,12 @@ const estaciones = [
     .lu-cuerpo { grid-template-columns: 1fr; }
     .lu-ficha { border-left: 0; border-top: 1px solid var(--stroke); }
   }
+  @media (max-width: 1100px) { .lu-rec-l { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 640px) {
+    .lu-rec-l { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lu .frame-title { display: none; }
     .lu-lienzo { padding: 12px; }
-    .lu-svgw { overflow-x: auto; }
-    .lu-svg { width: 820px; max-width: none; }
+    .lu-svgw { overflow-x: auto; padding: 14px 12px 8px; }
+    .lu-svg { width: 900px; max-width: none; }
   }
 </style>
