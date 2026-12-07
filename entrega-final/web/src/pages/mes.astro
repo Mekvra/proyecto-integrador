@@ -2170,21 +2170,26 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .ga-linea .ga-arista { stroke: var(--alambre); stroke-width: 1.1; transition: stroke 250ms; }
   /* caras visibles: el volumen se lee sólido sin perder el alambre */
   .ga-linea .ga-cara { stroke: none; transition: fill 250ms; }
-  .ga-linea .ga-cara.iz { fill: rgb(198 244 50 / 0.035); }
-  .ga-linea .ga-cara.fr { fill: rgb(198 244 50 / 0.06); }
-  .ga-linea .ga-maq3.on .ga-cara.iz { fill: rgb(198 244 50 / 0.13); }
-  .ga-linea .ga-maq3.on .ga-cara.fr { fill: rgb(198 244 50 / 0.2); }
+  .ga-linea .ga-cara.iz { fill: url(#ga-g-iz); }
+  .ga-linea .ga-cara.fr { fill: url(#ga-g-fr); }
+  .ga-linea .ga-tapa { fill: rgb(198 244 50 / 0.07); }
+  .ga-linea .ga-maq3.on .ga-cara.iz { fill: url(#ga-g-iz-on); }
+  .ga-linea .ga-maq3.on .ga-cara.fr { fill: url(#ga-g-fr-on); }
   .ga-linea .ga-slot3 .ga-cara { fill: none; }
-  .ga-linea .ga-slot3.on .ga-cara.iz { fill: rgb(233 255 176 / 0.3); }
-  .ga-linea .ga-slot3.on .ga-cara.fr { fill: rgb(233 255 176 / 0.42); }
-  .ga-linea .ga-estiba3 .ga-cara.fr { fill: rgb(198 244 50 / 0.08); }
-  /* bandas en volumen */
-  .ga-linea .ga-sombra3 { fill: none; stroke: rgb(0 0 0 / 0.55); stroke-width: 30; stroke-linejoin: round; filter: blur(4px); }
-  .ga-linea .ga-pata3 { stroke: rgb(186 226 120 / 0.38); stroke-width: 1.6; stroke-linecap: round; }
-  .ga-linea .ga-pata3.atras { stroke: rgb(186 226 120 / 0.16); }
-  .ga-linea .ga-faldon { fill: #0e150c; stroke: rgb(186 226 120 / 0.4); stroke-width: 1; stroke-linejoin: round; }
-  .ga-linea .ga-faldon.lado { fill: #0b1109; }
-  .ga-linea .ga-poste3 { stroke: rgb(245 197 66 / 0.3); stroke-width: 1.2; }
+  .ga-linea .ga-slot3.on .ga-cara.iz { fill: rgb(233 255 176 / 0.34); }
+  .ga-linea .ga-slot3.on .ga-cara.fr { fill: rgb(233 255 176 / 0.5); }
+  .ga-linea .ga-slot3.on .ga-tapa { fill: rgb(233 255 176 / 0.7); stroke: #e9ffb0; }
+  .ga-linea .ga-estiba3 .ga-cara.fr { fill: url(#ga-g-fald); }
+  .ga-linea .ga-sombra-vol { fill: rgb(0 0 0 / 0.6); filter: blur(5px); }
+  .ga-linea .ga-losa { stroke: none; }
+  .ga-linea .ga-losa.fr { fill: url(#ga-g-losa); }
+  .ga-linea .ga-losa.iz { fill: rgb(198 244 50 / 0.03); }
+  .ga-linea .ga-sombra3 { fill: none; stroke: rgb(0 0 0 / 0.6); stroke-width: 34; stroke-linejoin: round; filter: blur(5px); transform: translate(6px, 6px); }
+  .ga-linea .ga-pata3 { stroke: rgb(198 244 50 / 0.5); stroke-width: 1.8; stroke-linecap: round; }
+  .ga-linea .ga-pata3.atras { stroke: rgb(198 244 50 / 0.2); }
+  .ga-linea .ga-faldon { fill: url(#ga-g-fald); stroke: rgb(198 244 50 / 0.5); stroke-width: 1; stroke-linejoin: round; }
+  .ga-linea .ga-faldon.lado { fill: url(#ga-g-iz); }
+  .ga-linea .ga-poste3 { stroke: rgb(245 197 66 / 0.45); stroke-width: 1.4; }
   .ga-linea .ga-maq3.on .ga-base, .ga-linea .ga-maq3.on .ga-tapa, .ga-linea .ga-maq3.on .ga-arista { stroke: var(--lima); }
   .ga-linea .ga-maq3.on .ga-tapa { fill: rgb(198 244 50 / 0.16); }
   .ga-linea .ga-maq3.on { filter: drop-shadow(0 0 6px rgb(198 244 50 / 0.55)); }

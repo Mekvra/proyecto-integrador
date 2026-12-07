@@ -2768,6 +2768,10 @@ function gaVol(x: number, y: number, w: number, d: number, alto: number, cls = '
     const pts = [gp(a[0], a[1], 0), gp(b[0], b[1], 0), gp(b[0], b[1], alto), gp(a[0], a[1], alto)];
     return s('polygon', { points: pts.map((q) => q.join(',')).join(' '), class: c });
   };
+  if (!cls.includes('slot3')) {
+    const sb = [gp(x + 4, y + 4), gp(x + w + 10, y + 4), gp(x + w + 10, y + d + 12), gp(x + 4, y + d + 12)];
+    g.append(s('polygon', { points: sb.map((q) => q.join(',')).join(' '), class: 'ga-sombra-vol' }));
+  }
   g.append(gpiso(0, {}, s('rect', { x, y, width: w, height: d, class: 'ga-base', ...NSS })),
     cara([x, y], [x, y + d], 'ga-cara iz'), cara([x, y + d], [x + w, y + d], 'ga-cara fr'));
   for (const [px, py] of [[x, y], [x + w, y], [x + w, y + d], [x, y + d]]) {
@@ -2807,7 +2811,7 @@ function gaBandaSolida(d: string) {
     const [, c, a, b] = m, ult = pts[pts.length - 1];
     pts.push(c === 'M' ? [Number(a), Number(b)] : c === 'H' ? [Number(a), ult[1]] : [ult[0], Number(a)]);
   }
-  const out: SVGElement[] = [], A = 9, ZT = 10, ZF = 3;
+  const out: SVGElement[] = [], A = 9, ZT = 16, ZF = 7;
   const pol = (q: [number, number, number][], c: string) => s('polygon', { points: q.map(([x, y, z]) => gp(x, y, z).join(',')).join(' '), class: c });
   for (let i = 1; i < pts.length; i++) {
     const [x1, y1] = pts[i - 1], [x2, y2] = pts[i];
@@ -2828,16 +2832,21 @@ function gaLinea() {
   const svg = s('svg', { viewBox: '0 0 1530 455', class: 'ga ga-linea', role: 'img', 'aria-label': 'Línea de yogurts en vivo' });
   svg.append(s('defs', {},
     s('radialGradient', { id: 'ga-luz', cx: '55%', cy: '55%', r: '65%' }, s('stop', { offset: '0', 'stop-color': '#1b2a12', 'stop-opacity': '0.9' }), s('stop', { offset: '1', 'stop-color': '#07090a', 'stop-opacity': '0' })),
+    ...([['ga-g-fr', 0.2, 0.03], ['ga-g-iz', 0.11, 0.015], ['ga-g-fr-on', 0.55, 0.12], ['ga-g-iz-on', 0.32, 0.06], ['ga-g-fald', 0.3, 0.05], ['ga-g-losa', 0.09, 0]] as [string, number, number][])
+      .map(([id, a, b]) => s('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, s('stop', { offset: '0', 'stop-color': '#c6f432', 'stop-opacity': String(a) }), s('stop', { offset: '1', 'stop-color': '#c6f432', 'stop-opacity': String(b) }))),
     s('pattern', { id: 'ga-rejilla', width: 40, height: 40, patternUnits: 'userSpaceOnUse' }, s('path', { d: 'M40,0 H0 V40', class: 'ga-rej', ...NSS }))));
   svg.append(s('rect', { x: 0, y: 0, width: 1530, height: 455, class: 'ga-fondo' }), s('rect', { x: 0, y: 0, width: 1530, height: 455, fill: 'url(#ga-luz)' }),
     gpiso(0, {}, s('rect', { x: -40, y: 60, width: 1520, height: 520, fill: 'url(#ga-rejilla)' })));
   // zonas de cada línea y de la celda del robot, en el piso
   for (const [k, t, y, hh] of GA_FILAS) {
     const [px, py] = gp(0, y + hh / 2);
-    svg.append(gaL(k, gpiso(0, {}, s('rect', { x: 12, y, width: 1140, height: hh, rx: 10, class: 'ga-zona3', ...NSS })),
+    const losa = (q: [number, number, number][], c: string) => s('polygon', { points: q.map(([a, b, z]) => gp(a, b, z).join(',')).join(' '), class: c });
+    svg.append(gaL(k, losa([[12, y + hh, 0], [1152, y + hh, 0], [1152, y + hh, -6], [12, y + hh, -6]], 'ga-losa fr'),
+      losa([[12, y, 0], [12, y + hh, 0], [12, y + hh, -6], [12, y, -6]], 'ga-losa iz'),
+      gpiso(0, {}, s('rect', { x: 12, y, width: 1140, height: hh, rx: 10, class: 'ga-zona3', ...NSS })),
       s('text', { x: px - 10, y: py + 4, class: 'ga-z3', 'text-anchor': 'end' }, `${k} · ${t.split(' · ')[1].toUpperCase()}`)));
   }
-  { const [px, py] = gp(1180, 96); svg.append(gaL('U341', gpiso(0, {}, s('rect', { x: 1168, y: 96, width: 262, height: 452, rx: 10, class: 'ga-zona3 robot', ...NSS })),
+  { const [px, py] = gp(1180, 96); svg.append(gaL('U341', s('polygon', { points: [[1168, 548, 0], [1430, 548, 0], [1430, 548, -6], [1168, 548, -6]].map(([a, b, z]) => gp(a, b, z).join(',')).join(' '), class: 'ga-losa fr robot' }), gpiso(0, {}, s('rect', { x: 1168, y: 96, width: 262, height: 452, rx: 10, class: 'ga-zona3 robot', ...NSS })),
     s('text', { x: px, y: py - 10, class: 'ga-z3' }, 'U341 · CELDA IRB 660'))); }
   // leyenda y estado
   const ley: [string, string][] = [['ga-l3-maq', 'máquina activa'], ['ga-l3-banda', 'banda en marcha'], ['ga-l3-sen', 'sensor activo'], ['ga-l3-caja', 'caja']];
@@ -2847,10 +2856,10 @@ function gaLinea() {
   for (const [b, d, t, xl] of GA_BANDAS) {
     const y = Number(d.match(/M\d+,(\d+)/)![1]);
     const g = gaL(b.endsWith('312') ? 'U312' : b.endsWith('313') ? 'U313' : 'U311');
-    g.append(gpiso(0, {}, s('path', { d, class: 'ga-sombra3' })), ...gaBandaSolida(d), gpiso(10, {}, s('path', { d, class: 'ga-banda3 borde' }), s('path', { d, class: 'ga-banda3' })),
-      gpiso(10, {}, gaReg(`rod:${b}`, s('path', { d, class: 'ga-rod3' }))));
+    g.append(gpiso(0, {}, s('path', { d, class: 'ga-sombra3' })), ...gaBandaSolida(d), gpiso(16, {}, s('path', { d, class: 'ga-banda3 borde' }), s('path', { d, class: 'ga-banda3' })),
+      gpiso(16, {}, gaReg(`rod:${b}`, s('path', { d, class: 'ga-rod3' }))));
     const caj = s('g', { class: 'ga-cajas3' });
-    for (const z of [12, 15, 18, 21, 24]) caj.append(gpiso(z, {}, s('path', { d, class: z === 24 ? 'tapa' : '' })));
+    for (const z of [18, 21, 24, 27, 30]) caj.append(gpiso(z, {}, s('path', { d, class: z === 30 ? 'tapa' : '' })));
     g.append(gaReg(`caj:${b}`, caj));
     const [px, py] = gp(xl, y + 26);
     g.append(gaReg(`vel:${b}`, s('text', { x: px, y: py + 10, class: 'ga-v3', 'text-anchor': 'middle' }, `${t} · — mm/s`)));
@@ -2875,9 +2884,9 @@ function gaLinea() {
     gaEq('e312', 'U312', [860, 315, 75, 40, 30], gaMaq3('maq:e312', 860, 315, 75, 40, 30, 'ETQ-312')),
     gaEq('u313', 'U313', [36, 456, 126, 58, 46], gaMaq3('maq:u313', 36, 456, 126, 58, 46, 'U313', 50)),
     gaEq('e313', 'U313', [860, 465, 75, 40, 30], gaMaq3('maq:e313', 860, 465, 75, 40, 30, 'ETQ-313')));
-  for (const [t, x, y] of GA_SENS) { const [px, py] = gp(x, y, 12), [, py0] = gp(x, y, 0); svg.append(gaL('U31' + t.slice(-1), s('line', { x1: px, y1: py0, x2: px, y2: py, class: 'ga-poste3' }))); svg.append(gaL('U31' + t.slice(-1), gaReg(`sen:${t}`, s('circle', { cx: px, cy: py, r: 4.5, class: 'ga-sen3' }, s('title', {}, t.replace(/_/g, ' ')))))); }
+  for (const [t, x, y] of GA_SENS) { const [px, py] = gp(x, y, 22), [, py0] = gp(x, y, 0); svg.append(gaL('U31' + t.slice(-1), s('line', { x1: px, y1: py0, x2: px, y2: py, class: 'ga-poste3' }))); svg.append(gaL('U31' + t.slice(-1), gaReg(`sen:${t}`, s('circle', { cx: px, cy: py, r: 4.5, class: 'ga-sen3' }, s('title', {}, t.replace(/_/g, ' ')))))); }
   // contadores de cajas por línea
-  [['Cajas_U311', 170, 1040], ['Cajas_U312', 335, 1110], ['Cajas_U313', 485, 1110]].forEach(([t, y, x]) => svg.append(gaL('U31' + String(t).slice(-1), gaEtiqueta(Number(x), Number(y), 28, '— cajas', `cnt:${t}`))));
+  [['Cajas_U311', 170, 1040], ['Cajas_U312', 335, 1110], ['Cajas_U313', 485, 1110]].forEach(([t, y, x]) => svg.append(gaL('U31' + String(t).slice(-1), gaEtiqueta(Number(x), Number(y), 34, '— cajas', `cnt:${t}`))));
   // tres estibas de 2 × 3 cajas por capa
   [[1372, 205, 'U311'], [1372, 335, 'U312'], [1372, 465, 'U313']].forEach(([x, y, l]) => {
     const X0 = Number(x) - 40, Y0 = Number(y) - 48;
