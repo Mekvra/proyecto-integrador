@@ -4,7 +4,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Siguiente from '../components/Siguiente.astro';
 import sitio from '../data/sitio.json';
-import AutomationCell from '../components/AutomationCell.astro';
+import LineaU311 from '../components/LineaU311.astro';
 import GemeloPasos from '../components/GemeloPasos.astro';
 import RobotSync from '../components/RobotSync.astro';
 
@@ -19,13 +19,9 @@ import RobotSync from '../components/RobotSync.astro';
       <div class="section-head">
         <span class="mono">03 · Automatización</span>
         <h2>Máquinas que trabajan, datos que suben.</h2>
-        <p>
-          Así se verá la celda de paletizado de la línea de yogurts: el sensor detecta la caja, la banda se detiene,
-          el PLC ordena el ciclo y el brazo apila. Hoy lo hacen ocho estibadores a mano; con la celda, cada evento llega al
-          tablero en tiempo real.
-        </p>
+        <p>La línea de vasos U311 en el gemelo digital, gobernada por el PLC. Cada máquina avanza por las etapas de su GRAFCET, programado en Ladder en Logix Emulate; cada paso espera un sensor o la posición real de un eje, y cada señal sube por MQTT al SCADA y al MES.</p>
       </div>
-      <AutomationCell />
+      <LineaU311 />
       <div class="gemelo-cifras">
         <div class="section-head">
           <span class="mono">Gemelo digital</span>
