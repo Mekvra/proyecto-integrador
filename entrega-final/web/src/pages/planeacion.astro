@@ -7,6 +7,7 @@ import sitio from '../data/sitio.json';
 import Edt from '../components/Edt.astro';
 import Gantt from '../components/Gantt.astro';
 import PlanSemanas from '../components/PlanSemanas.astro';
+import Escenarios from '../components/Escenarios.astro';
 import crono from '../data/cronograma.json';
 const corte = new Date(crono.corte + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -75,6 +76,7 @@ const por = (n: number) => `${((n / total) * 100).toLocaleString('es-CO', { mini
         <dl class="inv-ind">
           {P.indicadores.map((x) => <div><dt>{x.t}</dt><dd>{x.v}{x.u && <span> {x.u}</span>}</dd></div>)}
         </dl>
+        <Escenarios />
         <p class="inv-fuente">Flujo de caja incremental a diez años, descontado al 12 % real; el volumen nuevo arranca al 60 % el primer año y al 85 % el segundo. El valor presente sigue siendo positivo aunque el volumen nuevo llegue solo al 20,9 % de lo previsto, aunque el precio de venta caiga 19,1 % o aunque la inversión cueste 531 % más.</p>
       </div>
     </section>
