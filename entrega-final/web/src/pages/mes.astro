@@ -2168,6 +2168,23 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .ga-linea .ga-base, .ga-linea .ga-tapa { fill: none; stroke: var(--alambre); stroke-width: 1.1; transition: stroke 250ms, fill 250ms; }
   .ga-linea .ga-tapa { fill: rgb(198 244 50 / 0.025); }
   .ga-linea .ga-arista { stroke: var(--alambre); stroke-width: 1.1; transition: stroke 250ms; }
+  /* caras visibles: el volumen se lee sólido sin perder el alambre */
+  .ga-linea .ga-cara { stroke: none; transition: fill 250ms; }
+  .ga-linea .ga-cara.iz { fill: rgb(198 244 50 / 0.035); }
+  .ga-linea .ga-cara.fr { fill: rgb(198 244 50 / 0.06); }
+  .ga-linea .ga-maq3.on .ga-cara.iz { fill: rgb(198 244 50 / 0.13); }
+  .ga-linea .ga-maq3.on .ga-cara.fr { fill: rgb(198 244 50 / 0.2); }
+  .ga-linea .ga-slot3 .ga-cara { fill: none; }
+  .ga-linea .ga-slot3.on .ga-cara.iz { fill: rgb(233 255 176 / 0.3); }
+  .ga-linea .ga-slot3.on .ga-cara.fr { fill: rgb(233 255 176 / 0.42); }
+  .ga-linea .ga-estiba3 .ga-cara.fr { fill: rgb(198 244 50 / 0.08); }
+  /* bandas en volumen */
+  .ga-linea .ga-sombra3 { fill: none; stroke: rgb(0 0 0 / 0.55); stroke-width: 30; stroke-linejoin: round; filter: blur(4px); }
+  .ga-linea .ga-pata3 { stroke: rgb(186 226 120 / 0.38); stroke-width: 1.6; stroke-linecap: round; }
+  .ga-linea .ga-pata3.atras { stroke: rgb(186 226 120 / 0.16); }
+  .ga-linea .ga-faldon { fill: #0e150c; stroke: rgb(186 226 120 / 0.4); stroke-width: 1; stroke-linejoin: round; }
+  .ga-linea .ga-faldon.lado { fill: #0b1109; }
+  .ga-linea .ga-poste3 { stroke: rgb(245 197 66 / 0.3); stroke-width: 1.2; }
   .ga-linea .ga-maq3.on .ga-base, .ga-linea .ga-maq3.on .ga-tapa, .ga-linea .ga-maq3.on .ga-arista { stroke: var(--lima); }
   .ga-linea .ga-maq3.on .ga-tapa { fill: rgb(198 244 50 / 0.16); }
   .ga-linea .ga-maq3.on { filter: drop-shadow(0 0 6px rgb(198 244 50 / 0.55)); }

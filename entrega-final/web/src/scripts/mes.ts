@@ -2764,7 +2764,12 @@ const gpiso = (z = 0, attrs: Record<string, any> = {}, ...kids: SVGElement[]) =>
 const NSS = { 'vector-effect': 'non-scaling-stroke' };
 function gaVol(x: number, y: number, w: number, d: number, alto: number, cls = 'ga-vol') {
   const g = s('g', { class: cls });
-  g.append(gpiso(0, {}, s('rect', { x, y, width: w, height: d, class: 'ga-base', ...NSS })));
+  const cara = (a: [number, number], b: [number, number], c: string) => {
+    const pts = [gp(a[0], a[1], 0), gp(b[0], b[1], 0), gp(b[0], b[1], alto), gp(a[0], a[1], alto)];
+    return s('polygon', { points: pts.map((q) => q.join(',')).join(' '), class: c });
+  };
+  g.append(gpiso(0, {}, s('rect', { x, y, width: w, height: d, class: 'ga-base', ...NSS })),
+    cara([x, y], [x, y + d], 'ga-cara iz'), cara([x, y + d], [x + w, y + d], 'ga-cara fr'));
   for (const [px, py] of [[x, y], [x + w, y], [x + w, y + d], [x, y + d]]) {
     const [x1, y1] = gp(px, py, 0), [, y2] = gp(px, py, alto);
     g.append(s('line', { x1, y1, x2: x1, y2, class: 'ga-arista' }));
@@ -2795,6 +2800,30 @@ function gaEq(id: string, l: string, caja: [number, number, number, number, numb
   return s('g', { class: 'ga-eq', 'data-eq': id, 'data-l': l, tabindex: 0, role: 'button', 'aria-label': GA_EQ[id]?.t ?? id },
     s('rect', { x: x0, y: y0, width: Math.max(...xs) + 8 - x0, height: Math.max(...ys) + 8 - y0, rx: 8, class: 'ga-hit' }), ...kids);
 }
+// Banda en volumen: patas cada tramo, faldón del frente (o del costado en los tramos que bajan) y el cuerpo encima.
+function gaBandaSolida(d: string) {
+  const pts: [number, number][] = [];
+  for (const m of d.matchAll(/([MHV])(\d+)(?:,(\d+))?/g)) {
+    const [, c, a, b] = m, ult = pts[pts.length - 1];
+    pts.push(c === 'M' ? [Number(a), Number(b)] : c === 'H' ? [Number(a), ult[1]] : [ult[0], Number(a)]);
+  }
+  const out: SVGElement[] = [], A = 9, ZT = 10, ZF = 3;
+  const pol = (q: [number, number, number][], c: string) => s('polygon', { points: q.map(([x, y, z]) => gp(x, y, z).join(',')).join(' '), class: c });
+  for (let i = 1; i < pts.length; i++) {
+    const [x1, y1] = pts[i - 1], [x2, y2] = pts[i];
+    if (y1 === y2) {
+      const a = Math.min(x1, x2) - (i > 1 ? A : 0), b = Math.max(x1, x2) + (i < pts.length - 1 ? A : 0);
+      for (let x = a + 14; x < b - 6; x += 64) out.push(s('line', { x1: gp(x, y1 + A, 0)[0], y1: gp(x, y1 + A, 0)[1], x2: gp(x, y1 + A, ZF)[0], y2: gp(x, y1 + A, ZF)[1], class: 'ga-pata3' }),
+        s('line', { x1: gp(x, y1 - A, 0)[0], y1: gp(x, y1 - A, 0)[1], x2: gp(x, y1 - A, ZF)[0], y2: gp(x, y1 - A, ZF)[1], class: 'ga-pata3 atras' }));
+      out.push(pol([[a, y1 + A, ZF], [b, y1 + A, ZF], [b, y1 + A, ZT], [a, y1 + A, ZT]], 'ga-faldon'));
+    } else {
+      const a = Math.min(y1, y2), b = Math.max(y1, y2) + A;
+      for (let y = a + 20; y < b - 6; y += 64) out.push(s('line', { x1: gp(x1 - A, y, 0)[0], y1: gp(x1 - A, y, 0)[1], x2: gp(x1 - A, y, ZF)[0], y2: gp(x1 - A, y, ZF)[1], class: 'ga-pata3' }));
+      out.push(pol([[x1 - A, a, ZF], [x1 - A, b, ZF], [x1 - A, b, ZT], [x1 - A, a, ZT]], 'ga-faldon lado'));
+    }
+  }
+  return out;
+}
 function gaLinea() {
   const svg = s('svg', { viewBox: '0 0 1530 455', class: 'ga ga-linea', role: 'img', 'aria-label': 'Línea de yogurts en vivo' });
   svg.append(s('defs', {},
@@ -2818,7 +2847,7 @@ function gaLinea() {
   for (const [b, d, t, xl] of GA_BANDAS) {
     const y = Number(d.match(/M\d+,(\d+)/)![1]);
     const g = gaL(b.endsWith('312') ? 'U312' : b.endsWith('313') ? 'U313' : 'U311');
-    g.append(gpiso(0, {}, s('path', { d, class: 'ga-banda3 borde' })), gpiso(10, {}, s('path', { d, class: 'ga-banda3 borde' }), s('path', { d, class: 'ga-banda3' })),
+    g.append(gpiso(0, {}, s('path', { d, class: 'ga-sombra3' })), ...gaBandaSolida(d), gpiso(10, {}, s('path', { d, class: 'ga-banda3 borde' }), s('path', { d, class: 'ga-banda3' })),
       gpiso(10, {}, gaReg(`rod:${b}`, s('path', { d, class: 'ga-rod3' }))));
     const caj = s('g', { class: 'ga-cajas3' });
     for (const z of [12, 15, 18, 21, 24]) caj.append(gpiso(z, {}, s('path', { d, class: z === 24 ? 'tapa' : '' })));
@@ -2846,7 +2875,7 @@ function gaLinea() {
     gaEq('e312', 'U312', [860, 315, 75, 40, 30], gaMaq3('maq:e312', 860, 315, 75, 40, 30, 'ETQ-312')),
     gaEq('u313', 'U313', [36, 456, 126, 58, 46], gaMaq3('maq:u313', 36, 456, 126, 58, 46, 'U313', 50)),
     gaEq('e313', 'U313', [860, 465, 75, 40, 30], gaMaq3('maq:e313', 860, 465, 75, 40, 30, 'ETQ-313')));
-  for (const [t, x, y] of GA_SENS) { const [px, py] = gp(x, y, 12); svg.append(gaL('U31' + t.slice(-1), gaReg(`sen:${t}`, s('circle', { cx: px, cy: py, r: 4.5, class: 'ga-sen3' }, s('title', {}, t.replace(/_/g, ' ')))))); }
+  for (const [t, x, y] of GA_SENS) { const [px, py] = gp(x, y, 12), [, py0] = gp(x, y, 0); svg.append(gaL('U31' + t.slice(-1), s('line', { x1: px, y1: py0, x2: px, y2: py, class: 'ga-poste3' }))); svg.append(gaL('U31' + t.slice(-1), gaReg(`sen:${t}`, s('circle', { cx: px, cy: py, r: 4.5, class: 'ga-sen3' }, s('title', {}, t.replace(/_/g, ' ')))))); }
   // contadores de cajas por línea
   [['Cajas_U311', 170, 1040], ['Cajas_U312', 335, 1110], ['Cajas_U313', 485, 1110]].forEach(([t, y, x]) => svg.append(gaL('U31' + String(t).slice(-1), gaEtiqueta(Number(x), Number(y), 28, '— cajas', `cnt:${t}`))));
   // tres estibas de 2 × 3 cajas por capa
