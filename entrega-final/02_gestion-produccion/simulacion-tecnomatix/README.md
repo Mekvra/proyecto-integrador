@@ -4,7 +4,6 @@ Dos modelos de Plant Simulation 2404, corridos 12 semanas (72 días de producci�
 
 - [`linea-yogurts-hoy/`](linea-yogurts-hoy): estado actual (documento 11).
 - [`linea-yogurts-propuesta/`](linea-yogurts-propuesta): con la propuesta (documento 12): 52 lotes por semana, R-LINE en U311 y celda robotizada en U341.
-- [`Resultados_Tecnomatix_hoy_y_propuesta.pdf`](Resultados_Tecnomatix_hoy_y_propuesta.pdf): tablas, de dónde sale cada indicador, archivos y capturas.
 
 ## Indicadores medidos en los modelos
 

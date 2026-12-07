@@ -114,7 +114,7 @@ Cada imagen abre el documento completo.
   <tr><td><a href="entrega-final/01_transformacion-digital/instrumentacion/pid_propuesta_envasado_celda.pdf">P&amp;ID con la propuesta</a></td><td>Llenadoras en red, transportadores, celda U341 y control ISA-95</td></tr>
   <tr><td rowspan="4" valign="top"><b>Gestión de la producción</b></td><td><a href="entrega-final/02_gestion-produccion/vsm">VSM</a></td><td>Planta y línea de yogurts, hoy y con la propuesta</td></tr>
   <tr><td><a href="entrega-final/02_gestion-produccion/distribucion-planta">Layout y espagueti</a></td><td>Distribución en planta y recorridos, hoy y con la propuesta</td></tr>
-  <tr><td><a href="entrega-final/02_gestion-produccion/simulacion-tecnomatix/Resultados_Tecnomatix_hoy_y_propuesta.pdf">Simulación en Tecnomatix</a></td><td>Modelos de doce semanas, hoy y con la propuesta</td></tr>
+  <tr><td><a href="entrega-final/02_gestion-produccion/simulacion-tecnomatix">Simulación en Tecnomatix</a></td><td>Modelos de doce semanas, hoy y con la propuesta</td></tr>
   <tr><td><a href="entrega-final/02_gestion-produccion/mes-erp">MES y ERP</a></td><td>Portal ERP · MES sobre ISA-95</td></tr>
   <tr><td rowspan="3" valign="top"><b>Planeación del proyecto</b></td><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/11_Estado_actual_resumido_Lacteos_Altos_de_Teusaca.pdf">Estado actual</a></td><td>Producción, ocupación y costos de la planta hoy</td></tr>
   <tr><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/12_Propuesta_resumida_Lacteos_Altos_de_Teusaca.pdf">Propuesta</a></td><td>Propuesta de automatización y su justificación</td></tr>
