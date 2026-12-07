@@ -56,7 +56,7 @@ export function estadoEquipo(m: Map<string, Msg>, ahora: number, brokerOk: boole
   try { operador = String(JSON.parse(m.get('MEVKRA/SCADA/Turno')?.v ?? '{}').operador ?? '').trim(); } catch { /* sin JSON */ }
   out.push({ ...base[2], ultimo: tSc ?? tCmd,
     ...(cerrado && (tSc == null || est!.t >= tSc) ? { luz: 'off', estado: 'SCADA cerrado', detalle: `se desconectó hace ${hace(ahora - est!.t)}` }
-      : fresco(tSc) ? { luz: 'ok', estado: 'En línea', detalle: `latido hace ${hace(ahora - tSc!)}${operador ? ` · turno de ${operador}` : ''}` }
+      : fresco(tSc) ? { luz: 'ok', estado: 'En línea', detalle: `latido hace ${hace(ahora - tSc!)}${operador ? ` · operador en turno: ${operador}` : ''}` }
       : fresco(tCmd, 10 * 60000) ? { luz: 'espera', estado: 'Sin latido', detalle: `última orden hace ${hace(ahora - tCmd!)}` }
         : { luz: 'off', estado: 'Desconectado', detalle: tSc ? `último latido hace ${hace(ahora - tSc)}` : 'sin latido del SCADA' }) } as Sistema);
 
