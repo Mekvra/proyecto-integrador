@@ -15,3 +15,11 @@ Nueve Grafcet de la línea, cada uno en tres niveles:
 Los nueve Grafcet: general de la línea, conducción de la línea, llenadora de vasos, encajonadora de vasos (cabezal de ventosas), formadora de cajas y expulsor, cerradora 1, cerradora 2, línea de botellas y línea de potes.
 
 En la página se pueden ver por nivel en Automatización.
+
+## Del Grafcet al Ladder
+
+| Archivo | Qué muestra |
+|:--|:--|
+| [`ladder/Grafcet_a_Ladder_encajonadora.pdf`](ladder/Grafcet_a_Ladder_encajonadora.pdf) | La encajonadora de vasos: su Grafcet en los tres niveles y la conversión del nivel 3 a la rutina Ventosas en Ladder (Studio 5000 en línea con Logix Emulate), transición por transición. |
+
+Cada etapa del Grafcet es un valor del registro `Paso_Ventosas`; cada transición es un peldaño que compara ese valor con un sensor o con la posición real de un eje y carga la etapa siguiente. La rutina tiene 16 peldaños (P0 a P15) para las 11 etapas.

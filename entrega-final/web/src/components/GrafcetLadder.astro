@@ -1,0 +1,97 @@
+---
+// Encajonadora de vasos (Pablo de Jesús Arcila): el Grafcet en sus tres niveles y su conversión al Ladder
+// de la rutina Ventosas en Studio 5000, en línea con Logix Emulate.
+import sitio from '../data/sitio.json';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const pdf = `${sitio.repositorio}/blob/main/entrega-final/04_controladores/ladder/Grafcet_a_Ladder_encajonadora.pdf`;
+const vistas = [
+  { k: 'niveles', t: 'Grafcet en tres niveles', img: 'encajonadora-grafcet.webp', alt: 'Grafcet de la encajonadora de vasos en sus niveles funcional, tecnológico y operativo, con dos ejemplos que se siguen de un nivel al otro hasta el Ladder' },
+  { k: 'ladder', t: 'Del Grafcet al Ladder', img: 'encajonadora-ladder.webp', alt: 'Grafcet de nivel 3 de la encajonadora de vasos y la rutina Ventosas en Ladder de Studio 5000, con cada transición ligada a su peldaño' },
+];
+const filas = [
+  ['Etapas del Grafcet', '11 (0 a 10)'],
+  ['Peldaños de la rutina Ventosas', '16 (P0 a P15)'],
+  ['Registro de etapa', 'Paso_Ventosas'],
+  ['Transiciones', 'EQU + comparación de posición'],
+  ['Acciones', 'MOV de destino y velocidad'],
+  ['Vacío en etapas 2 a 7', 'LIM → Ventosas_Vacio'],
+  ['Divergencia en O', 'etapa 3 → 4 o 3 → 0'],
+];
+---
+
+<div class="gl" data-gl>
+  <div class="gl-tabs" role="tablist" aria-label="Encajonadora de vasos">
+    {vistas.map((v, i) => (
+      <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-gl-v={v.k}>{v.t}</button>
+    ))}
+  </div>
+  <div class="gl-cuerpo">
+    <div class="gl-imgs">
+      {vistas.map((v, i) => (
+        <a class="gl-marco" data-gl-p={v.k} hidden={i !== 0} href={`${base}evidencias/ladder/${v.img}`} target="_blank" rel="noopener" aria-label={`Abrir ${v.t} en tamaño completo`}>
+          <img src={`${base}evidencias/ladder/${v.img}`} alt={v.alt} width="3309" height="2339" loading="lazy" />
+          <span class="gl-zoom mono" aria-hidden="true">Ver en tamaño completo ↗</span>
+        </a>
+      ))}
+    </div>
+    <aside class="gl-datos">
+      <p class="mono gl-rot">Encajonadora de vasos · U311</p>
+      <p class="gl-sub">Cada etapa del Grafcet es un valor del registro Paso_Ventosas; cada transición, un peldaño que compara ese valor con un sensor o la posición real de un eje y carga la etapa siguiente.</p>
+      <dl>
+        {filas.map(([a, b]) => (
+          <div><dt>{a}</dt><dd class="mono">{b}</dd></div>
+        ))}
+      </dl>
+      <a class="ghost-link" href={pdf} target="_blank" rel="noopener">Documento en PDF <span class="arrow" aria-hidden="true">→</span></a>
+    </aside>
+  </div>
+</div>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-gl]');
+  if (raiz) {
+    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-gl-v]')];
+    const paneles = [...raiz.querySelectorAll<HTMLElement>('[data-gl-p]')];
+    const ver = (k: string) => {
+      tabs.forEach((t) => { const si = t.dataset.glV === k; t.setAttribute('aria-selected', String(si)); t.tabIndex = si ? 0 : -1; });
+      paneles.forEach((p) => { p.hidden = p.dataset.glP !== k; });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => ver(t.dataset.glV!));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const o = tabs[(i + 1) % tabs.length];
+        ver(o.dataset.glV!); o.focus();
+      });
+    });
+  }
+</script>
+
+<style>
+  .gl-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-bottom: 22px; border: 1px solid var(--stroke); border-radius: 99px; }
+  .gl-tabs button { padding: 9px 18px; border: 0; border-radius: 99px; background: none; color: var(--granite); font: inherit; font-size: 14px; cursor: pointer; transition: background-color 200ms var(--ease-switch), color 200ms var(--ease-switch); }
+  .gl-tabs button[aria-selected='true'] { background: var(--cream-08); color: var(--cream); box-shadow: inset 0 0 0 1px var(--gold-60); }
+  .gl-tabs button:hover { color: var(--cream); }
+  .gl-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .gl-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+  .gl-marco { position: relative; display: block; border: 1px solid var(--stroke); border-radius: var(--radius-frame); background: #fff; overflow: hidden; animation: gl-entra 320ms var(--ease-switch); }
+  .gl-marco[hidden] { display: none; }
+  .gl-marco img { display: block; width: 100%; height: auto; transition: transform 500ms var(--ease-switch); }
+  .gl-marco:hover img { transform: scale(1.012); }
+  .gl-zoom { position: absolute; right: 12px; bottom: 12px; padding: 6px 10px; border-radius: 99px; background: rgb(20 19 18 / 0.78); color: #fff7dd; font-size: 11px; opacity: 0; transform: translateY(4px); transition: opacity 200ms var(--ease-switch), transform 200ms var(--ease-switch); }
+  .gl-marco:hover .gl-zoom, .gl-marco:focus-visible .gl-zoom { opacity: 1; transform: none; }
+  .gl-marco:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  @keyframes gl-entra { from { opacity: 0; } to { opacity: 1; } }
+  .gl-datos { display: grid; gap: 14px; }
+  .gl-rot { margin: 0; font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; }
+  .gl-sub { margin: 0; color: var(--cream-70); font-size: 14px; line-height: 1.55; }
+  .gl-datos dl { margin: 0; display: grid; }
+  .gl-datos dl div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--stroke); font-size: 13.5px; }
+  .gl-datos dl div:last-child { border-bottom: 1px solid var(--stroke); }
+  .gl-datos dt { color: var(--cream-70); }
+  .gl-datos dd { margin: 0; color: var(--cream); font-size: 12.5px; text-align: right; text-transform: none; letter-spacing: 0; }
+  @media (max-width: 900px) { .gl-cuerpo { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .gl-tabs { display: grid; grid-template-columns: 1fr 1fr; border-radius: 18px; } .gl-tabs button { padding: 9px 10px; border-radius: 14px; } }
+  @media (prefers-reduced-motion: reduce) { .gl-marco, .gl-marco img { animation: none; transition: none; } }
+</style>

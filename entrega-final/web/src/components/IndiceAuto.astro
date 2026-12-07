@@ -3,6 +3,7 @@
 const items = [
   ['linea', 'Línea U311'],
   ['grafcet', 'Grafcet'],
+  ['ladder', 'Ladder'],
   ['gemelo', 'Gemelo en NX'],
   ['robot', 'Robot sincronizado'],
   ['simulink', 'Simulink'],
@@ -84,7 +85,7 @@ const items = [
   .ix a:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
   .ix-prog { position: absolute; left: 22px; right: 22px; bottom: 0; height: 1.5px; background: var(--cream-08); }
   .ix-prog span { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(0); }
-  :global(#linea), :global(#grafcet), :global(#gemelo), :global(#robot), :global(#simulink), :global(#celda) { scroll-margin-top: calc(var(--nav-offset, 0px) + 96px); }
+  :global(#linea), :global(#grafcet), :global(#ladder), :global(#gemelo), :global(#robot), :global(#simulink), :global(#celda) { scroll-margin-top: calc(var(--nav-offset, 0px) + 96px); }
   @media (max-width: 720px) {
     .ix { border-radius: 16px; }
     .ix a { padding: 8px 12px; font-size: 13px; }

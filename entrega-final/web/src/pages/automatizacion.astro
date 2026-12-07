@@ -11,6 +11,7 @@ import Grafcet from '../components/Grafcet.astro';
 import CeldaPlano from '../components/CeldaPlano.astro';
 import SimulinkPlanos from '../components/SimulinkPlanos.astro';
 import IndiceAuto from '../components/IndiceAuto.astro';
+import GrafcetLadder from '../components/GrafcetLadder.astro';
 
 ---
 
@@ -34,6 +35,12 @@ import IndiceAuto from '../components/IndiceAuto.astro';
           <p>El control de la línea de yogurts se diseñó en Grafcet antes de programarse en Ladder: el nivel funcional describe el proceso, el tecnológico nombra los sensores y actuadores reales, y el operativo usa los mismos tags del PLC.</p>
         </div>
         <Grafcet />
+        <div class="section-head cp-head" id="ladder">
+          <span class="mono">Del Grafcet al Ladder</span>
+          <h3>La encajonadora de vasos, del papel al PLC.</h3>
+          <p>El Grafcet de la encajonadora se llevó de su nivel funcional al operativo y de ahí, transición por transición, a la rutina Ventosas en Ladder, programada en Studio 5000 y ejecutada en Logix Emulate.</p>
+        </div>
+        <GrafcetLadder />
       </div>
       <div class="gemelo-cifras">
         <div class="section-head" id="gemelo">
