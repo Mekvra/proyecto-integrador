@@ -1,5 +1,6 @@
 {
- "fuente": "17_Cronograma_proyecto_Lacteos_Altos_de_Teusaca.xlsx",
+ "fuente": "17_Cronograma_proyecto_Lacteos_Altos_de_Teusaca.xlsx + _reorganizado.xlsx",
+ "semanas": 43,
  "inicio": "2026-09-21",
  "fin": "2027-04-09",
  "corte": "2026-12-16",
@@ -618,154 +619,344 @@
  "plan52": [
   {
    "edt": "1",
-   "nombre": "Gestión del proyecto",
+   "nombre": "Planeación de la gestión del proyecto",
+   "fase": false,
    "responsable": "Director de proyecto",
    "inicio": 1,
-   "fin": 52,
+   "fin": 8,
    "hito": false
   },
   {
    "edt": "2",
-   "nombre": "Diagnóstico y diseño básico",
+   "nombre": "Diagnóstico, diseño básico y levantamiento",
+   "fase": false,
    "responsable": "Ingeniero líder",
    "inicio": 1,
    "fin": 4,
    "hito": false
   },
   {
-   "edt": "H1",
-   "nombre": "Firma del contrato y órdenes de compra",
-   "responsable": "Director de proyecto",
-   "inicio": 5,
-   "fin": 5,
-   "hito": true
-  },
-  {
    "edt": "3",
-   "nombre": "Ingeniería de detalle",
+   "nombre": "Ingeniería conceptual, básica y de detalle",
+   "fase": false,
    "responsable": "Ingeniero líder",
    "inicio": 5,
    "fin": 12,
    "hito": false
   },
   {
+   "edt": "4",
+   "nombre": "Adquisiciones",
+   "fase": true,
+   "responsable": null,
+   "inicio": 1,
+   "fin": 37,
+   "hito": false
+  },
+  {
    "edt": "4.1",
+   "nombre": "Planeación y selección de proveedores",
+   "fase": true,
+   "responsable": null,
+   "inicio": 1,
+   "fin": 5,
+   "hito": false
+  },
+  {
+   "edt": "4.1.1",
+   "nombre": "Plan de adquisiciones y paquetes de compra",
+   "fase": false,
+   "responsable": "Director de proyecto",
+   "inicio": 1,
+   "fin": 2,
+   "hito": false
+  },
+  {
+   "edt": "4.1.2",
+   "nombre": "Especificaciones técnicas y solicitud de cotización (RFQ)",
+   "fase": false,
+   "responsable": "Ingeniero líder",
+   "inicio": 2,
+   "fin": 3,
+   "hito": false
+  },
+  {
+   "edt": "4.1.3",
+   "nombre": "Evaluación de ofertas y negociación",
+   "fase": false,
+   "responsable": "Director de proyecto",
+   "inicio": 4,
+   "fin": 4,
+   "hito": false
+  },
+  {
+   "edt": "H1",
+   "nombre": "Firma del contrato y órdenes de compra",
+   "fase": false,
+   "responsable": "Director de proyecto",
+   "inicio": 5,
+   "fin": 5,
+   "hito": true
+  },
+  {
+   "edt": "4.2",
+   "nombre": "Llenadora rotativa (ruta crítica)",
+   "fase": true,
+   "responsable": null,
+   "inicio": 6,
+   "fin": 37,
+   "hito": false
+  },
+  {
+   "edt": "4.2.1",
    "nombre": "Fabricación de la llenadora rotativa (proveedor)",
+   "fase": false,
    "responsable": "Proveedor",
    "inicio": 6,
    "fin": 29,
    "hito": false
   },
   {
-   "edt": "4.1",
+   "edt": "4.2.2",
    "nombre": "Pruebas FAT de la llenadora en fábrica",
+   "fase": false,
    "responsable": "Ingeniero líder",
-   "inicio": 30,
+   "inicio": 29,
+   "fin": 30,
+   "hito": false
+  },
+  {
+   "edt": "4.2.3",
+   "nombre": "Embalaje, seguro y despacho en origen",
+   "fase": false,
+   "responsable": "Proveedor",
+   "inicio": 31,
    "fin": 31,
    "hito": false
   },
   {
-   "edt": "4.1",
-   "nombre": "Transporte, nacionalización y llegada a planta",
+   "edt": "4.2.4",
+   "nombre": "Transporte internacional",
+   "fase": false,
    "responsable": "Ingeniero de robótica y gestión",
    "inicio": 32,
+   "fin": 35,
+   "hito": false
+  },
+  {
+   "edt": "4.2.5",
+   "nombre": "Nacionalización (declaración, inspección y levante DIAN)",
+   "fase": false,
+   "responsable": "Ingeniero de robótica y gestión",
+   "inicio": 36,
+   "fin": 36,
+   "hito": false
+  },
+  {
+   "edt": "4.2.6",
+   "nombre": "Transporte terrestre y recepción en planta",
+   "fase": false,
+   "responsable": "Ingeniero de robótica y gestión",
+   "inicio": 37,
    "fin": 37,
    "hito": false
   },
   {
-   "edt": "4.2-4.4",
-   "nombre": "Robot, celda, PLC y servidores",
-   "responsable": "Ingeniero de robótica y gestión",
+   "edt": "4.3",
+   "nombre": "Robot industrial y celda",
+   "fase": true,
+   "responsable": null,
    "inicio": 6,
    "fin": 21,
    "hito": false
   },
   {
-   "edt": "6",
-   "nombre": "Programación del PLC y pruebas en el gemelo digital",
-   "responsable": "Ingeniero líder",
-   "inicio": 10,
-   "fin": 28,
+   "edt": "4.3.1",
+   "nombre": "Suministro de robot, controlador y componentes de la celda",
+   "fase": false,
+   "responsable": "Proveedor",
+   "inicio": 6,
+   "fin": 15,
    "hito": false
   },
   {
-   "edt": "6",
-   "nombre": "Programación del robot en RobotStudio",
+   "edt": "4.3.2",
+   "nombre": "Transporte, nacionalización y recepción en planta",
+   "fase": false,
    "responsable": "Ingeniero de robótica y gestión",
-   "inicio": 10,
-   "fin": 28,
+   "inicio": 16,
+   "fin": 21,
    "hito": false
   },
   {
-   "edt": "7.1",
-   "nombre": "SCADA en Node-RED",
-   "responsable": "Director de proyecto",
-   "inicio": 14,
-   "fin": 30,
+   "edt": "4.4",
+   "nombre": "Suministro de PLC, tableros y red industrial",
+   "fase": false,
+   "responsable": "Proveedor",
+   "inicio": 6,
+   "fin": 13,
    "hito": false
   },
   {
-   "edt": "7.2-7.3",
-   "nombre": "MES web e interfaz con el ERP",
-   "responsable": "Ingeniero de software",
-   "inicio": 12,
-   "fin": 36,
+   "edt": "4.5",
+   "nombre": "Suministro de servidores y equipos de cómputo",
+   "fase": false,
+   "responsable": "Proveedor",
+   "inicio": 6,
+   "fin": 11,
+   "hito": false
+  },
+  {
+   "edt": "4.6",
+   "nombre": "Seguimiento y control de adquisiciones",
+   "fase": false,
+   "responsable": "Ingeniero de robótica y gestión",
+   "inicio": 6,
+   "fin": 37,
+   "hito": false
+  },
+  {
+   "edt": "5",
+   "nombre": "Obras civiles y montaje",
+   "fase": true,
+   "responsable": null,
+   "inicio": 32,
+   "fin": 40,
    "hito": false
   },
   {
    "edt": "5.1",
    "nombre": "Obras civiles y acometidas",
+   "fase": false,
    "responsable": "Ingeniero de planta",
-   "inicio": 26,
+   "inicio": 32,
    "fin": 35,
    "hito": false
   },
   {
    "edt": "5.2",
    "nombre": "Montaje de la celda del robot",
+   "fase": false,
    "responsable": "Técnicos de montaje",
-   "inicio": 30,
-   "fin": 34,
+   "inicio": 35,
+   "fin": 37,
    "hito": false
   },
   {
    "edt": "5.3",
    "nombre": "Montaje de la llenadora rotativa",
+   "fase": false,
    "responsable": "Técnicos de montaje",
    "inicio": 38,
-   "fin": 42,
+   "fin": 39,
    "hito": false
   },
   {
    "edt": "H2",
    "nombre": "Cambio de la llenadora de vasos (parada breve)",
+   "fase": false,
    "responsable": "Ingeniero líder",
-   "inicio": 43,
-   "fin": 43,
+   "inicio": 40,
+   "fin": 40,
    "hito": true
+  },
+  {
+   "edt": "6",
+   "nombre": "Programación y pruebas virtuales",
+   "fase": true,
+   "responsable": null,
+   "inicio": 15,
+   "fin": 30,
+   "hito": false
+  },
+  {
+   "edt": "6.1",
+   "nombre": "Programación del PLC y pruebas en el gemelo digital",
+   "fase": false,
+   "responsable": "Ingeniero líder",
+   "inicio": 15,
+   "fin": 30,
+   "hito": false
+  },
+  {
+   "edt": "6.2",
+   "nombre": "Programación del robot en RobotStudio",
+   "fase": false,
+   "responsable": "Ingeniero de robótica y gestión",
+   "inicio": 20,
+   "fin": 28,
+   "hito": false
+  },
+  {
+   "edt": "7",
+   "nombre": "SCADA, MES e interfaz con el ERP",
+   "fase": true,
+   "responsable": null,
+   "inicio": 12,
+   "fin": 36,
+   "hito": false
+  },
+  {
+   "edt": "7.1",
+   "nombre": "SCADA en Node-RED",
+   "fase": false,
+   "responsable": "Director de proyecto",
+   "inicio": 14,
+   "fin": 30,
+   "hito": false
+  },
+  {
+   "edt": "7.2",
+   "nombre": "MES web e interfaz con el ERP",
+   "fase": false,
+   "responsable": "Ingeniero de software",
+   "inicio": 12,
+   "fin": 36,
+   "hito": false
+  },
+  {
+   "edt": "8",
+   "nombre": "Pruebas, capacitación y cierre",
+   "fase": true,
+   "responsable": null,
+   "inicio": 38,
+   "fin": 43,
+   "hito": false
   },
   {
    "edt": "8.1",
    "nombre": "Pruebas SAT y puesta en marcha",
+   "fase": false,
    "responsable": "Ingeniero líder",
-   "inicio": 44,
-   "fin": 47,
+   "inicio": 40,
+   "fin": 42,
    "hito": false
   },
   {
    "edt": "8.2",
    "nombre": "Capacitación y manuales",
+   "fase": false,
    "responsable": "Ingeniero de robótica y gestión",
-   "inicio": 44,
-   "fin": 49,
+   "inicio": 38,
+   "fin": 40,
    "hito": false
   },
   {
    "edt": "8.3",
    "nombre": "Rampa de producción y cierre",
+   "fase": false,
    "responsable": "Director de proyecto",
-   "inicio": 48,
-   "fin": 52,
+   "inicio": 40,
+   "fin": 43,
+   "hito": false
+  },
+  {
+   "edt": "8.4",
+   "nombre": "Soporte posventa",
+   "fase": false,
+   "responsable": "Director de proyecto",
+   "inicio": 44,
+   "fin": 46,
    "hito": false
   }
  ]

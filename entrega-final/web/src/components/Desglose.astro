@@ -1,29 +1,30 @@
 ---
-// Desglose de la inversión: los ocho rubros y los equipos que se importan, con las horas de ingeniería.
-// Cifras del documento 12 (secciones 2 y 3), puestas en planta con IVA, en millones de pesos.
+// Desglose de la inversión: rubros de la cotización de Mekvra (5 de diciembre de 2026) y equipos con su precio antes de
+// IVA, en millones de pesos. El total con IVA es 12.306,3 M; la contingencia no lleva IVA.
 const rubros = [
-  { t: 'Equipos importados puestos en planta', v: 6676.6, eq: true, d: 'Los nueve equipos de la tabla siguiente, puestos en la planta de Sopó con IVA.' },
-  { t: 'Ingeniería, software SCADA y MES, y montaje', v: 1284.5, d: 'La ingeniería suma 8.100 horas de trabajo del equipo de MEVKRA y de los técnicos de montaje. El SCADA y el MES son desarrollos propios, sin pago de licencias.', horas: 8100 },
-  { t: 'Contingencias', v: 738.9, d: '' },
-  { t: 'Obras civiles', v: 454.3, d: '' },
-  { t: 'Acometidas', v: 297.5, d: '' },
-  { t: 'Materiales de montaje', v: 225.5, d: '' },
-  { t: 'Pólizas', v: 118.0, d: '' },
-  { t: 'Viajes a pruebas en fábrica', v: 71.4, d: '' },
+  { t: 'Equipos e instrumentación puestos en planta', v: 7807.5, eq: true, d: 'R-LINE, robot IRB 660, celda de estibado, control y servidores, con flete, aduana y transporte hasta Sopó.' },
+  { t: 'IVA (19 %)', v: 1837.9, d: 'Sobre los servicios y los equipos. La contingencia no lleva IVA.' },
+  { t: 'Instalación y puesta en marcha', v: 1250.5, d: 'Incluye obras civiles, acometidas y materiales de montaje.', horas: 1020 },
+  { t: 'Contingencia', v: 795.1, d: 'Reserva para imprevistos del proyecto.' },
+  { t: 'Gestión y coordinación', v: 239.5, d: 'Según el cronograma. Incluye pólizas y viajes a pruebas en fábrica.', horas: 360 },
+  { t: 'Ingeniería conceptual, básica y de detalle', v: 169.7, d: 'Según el alcance aprobado.', horas: 640 },
+  { t: 'Programación de PLC, HMI y SCADA', v: 127.3, d: 'Incluye las pruebas descritas en la propuesta. El SCADA y el MES son desarrollos propios, sin pago de licencias.', horas: 790 },
+  { t: 'Diagnóstico y levantamiento', v: 54.8, d: 'Alcance sujeto a validación en planta.', horas: 445 },
+  { t: 'Soporte posventa (opcional)', v: 23.9, d: 'Garantía según contrato.', horas: 135 },
 ];
 const equipos = [
-  { t: 'Llenadora-selladora rotativa R-LINE L', n: 1, v: 4868.1, d: '21.600 vasos por hora. Reemplaza a la llenadora lineal de vasos, que hoy es el cuello de botella.', g: 'Llenado' },
-  { t: 'Robot paletizador IRB 660 + controlador IRC5', n: 1, v: 596.2, d: 'Alcance de 3.150 mm y 180 kg en la muñeca; arma las estibas de las tres llenadoras de yogurt.', g: 'Celda' },
-  { t: 'Seguridad de la celda', n: 1, v: 223.6, d: 'Cerramiento, cortinas de luz, escáner láser y SafeMove.', g: 'Celda' },
-  { t: 'Pinza de vacío para una caja', n: 1, v: 124.2, d: 'Toma una caja por ciclo: 25 kg de pinza más 13 kg de la caja más pesada.', g: 'Celda' },
-  { t: 'Almacenes de toma de 3 cajas', n: 3, v: 119.2, d: 'Uno por llenadora: vasos, botellas y potes.', g: 'Celda' },
-  { t: 'Estaciones de estibado 1.200 × 1.000 mm', n: 3, v: 74.5, d: 'Tres estibas de 42 cajas: 6 cajas por capa y 7 capas.', g: 'Celda' },
-  { t: 'PLC, gabinetes, switches y pasarelas', n: 1, v: 347.8, d: '', g: 'Control' },
-  { t: 'Transportadores de acumulación y convergencia', n: 1, v: 198.7, d: 'Llevan las cajas de las tres llenadoras hasta el robot.', g: 'Celda' },
-  { t: 'Servidores redundantes + UPS para SCADA y MES', n: 1, v: 124.2, d: '', g: 'Control' },
+  { t: 'Llenadora-selladora rotativa R-LINE L', n: 1, v: 5665.2, d: '21.600 vasos por hora. Reemplaza a la llenadora lineal de vasos, que hoy es el cuello de botella.', g: 'Llenado' },
+  { t: 'Robot paletizador IRB 660 + controlador IRC5', n: 1, v: 630.0, d: 'Alcance de 3.150 mm y 180 kg en la muñeca; arma las estibas de las tres llenadoras de yogurt.', g: 'Celda' },
+  { t: 'Servidores SCADA y MES con UPS', n: 1, v: 396.7, d: '', g: 'Control' },
+  { t: 'PLC ControlLogix, E/S remotas, red, tableros y pasarelas', n: 1, v: 378.1, d: 'PLC, tres cajas de E/S Compact 5000, cinco nodos Stratix 5700, tableros inox IP66, fibra, pasarelas ProSoft, sensores y torres de señalización.', g: 'Control' },
+  { t: 'Banda transportadora serie 7350', n: 1, v: 256.1, d: 'Lleva las cajas de las tres llenadoras hasta el robot.', g: 'Celda' },
+  { t: 'Pinza de vacío para una caja', n: 1, v: 150.7, d: 'Toma una caja por ciclo.', g: 'Celda' },
+  { t: 'Almacenes de toma', n: 3, v: 141.8, d: 'Uno por llenadora: vasos, botellas y potes.', g: 'Celda' },
+  { t: 'Seguridad de la celda', n: 1, v: 94.5, d: 'Cerramiento, cortinas de luz, escáner láser y SafeMove.', g: 'Celda' },
+  { t: 'Estaciones de estibado 1.200 × 1.000 mm', n: 3, v: 94.5, d: 'Tres estibas de 42 cajas: 6 cajas por capa y 7 capas.', g: 'Celda' },
 ];
 equipos.sort((a, b) => b.v - a.v);
-const TOTAL = 9866.7, EQ = 6676.6;
+const TOTAL = 12306.3, EQ = 7807.5;
 ---
 
 <figure class="frame dg" data-dg data-rubros={JSON.stringify(rubros)} data-equipos={JSON.stringify(equipos)} data-total={TOTAL} data-eq={EQ}>
@@ -32,7 +33,7 @@ const TOTAL = 9866.7, EQ = 6676.6;
     <span class="mono frame-title">Desglose de la inversión</span>
     <span class="dg-vistas" role="tablist" aria-label="Vista">
       <button type="button" class="mono" role="tab" aria-selected="true" data-dg-v="rubros">Rubros</button>
-      <button type="button" class="mono" role="tab" aria-selected="false" data-dg-v="equipos">Equipos importados</button>
+      <button type="button" class="mono" role="tab" aria-selected="false" data-dg-v="equipos">Equipos</button>
     </span>
   </div>
   <div class="dg-cuerpo">
@@ -43,7 +44,7 @@ const TOTAL = 9866.7, EQ = 6676.6;
     </div>
     <aside class="dg-ficha" data-dg-ficha aria-live="polite"></aside>
   </div>
-  <figcaption class="mono dg-pie">Millones de pesos con IVA, puestos en planta (documento 12, secciones 2 y 3). Las horas de ingeniería van dentro del rubro de ingeniería.</figcaption>
+  <figcaption class="mono dg-pie">Millones de pesos, puestos en planta (cotización de Mekvra, 5 de diciembre de 2026). Los rubros suman el total con IVA; los equipos van antes de IVA.</figcaption>
 </figure>
 
 <script>
@@ -80,7 +81,7 @@ const TOTAL = 9866.7, EQ = 6676.6;
           <span class="mono dg-v">${m1(x.v)}</span><span class="mono dg-p">${m1((x.v / B) * 100)} %</span>`;
         return li;
       }));
-      tot.innerHTML = vista === 'rubros' ? `<span>Total con IVA</span><b>${m1(TOTAL)}</b><span>100 %</span>` : `<span>Total equipos importados</span><b>${m1(TEQ)}</b><span>100 %</span>`;
+      tot.innerHTML = vista === 'rubros' ? `<span>Total con IVA</span><b>${m1(TOTAL)}</b><span>100 %</span>` : `<span>Total equipos</span><b>${m1(TEQ)}</b><span>100 %</span>`;
       marcar();
       if (visto) crecer();
     }
@@ -99,20 +100,20 @@ const TOTAL = 9866.7, EQ = 6676.6;
     function pintarFicha(i: number) {
       if (i < 0) {
         ficha.innerHTML = vista === 'rubros'
-          ? `<span class="mono dg-fk">Inversión total</span><h4>${m1(TOTAL)} M COP</h4><p>Con IVA, llave en mano; 8.364,6 M antes de IVA. Dos de cada tres pesos son equipos importados.</p>
-            <dl><div><dt>Equipos importados</dt><dd class="mono">67,7 %</dd></div><div><dt>Ingeniería y montaje</dt><dd class="mono">13,0 %</dd></div><div><dt>Horas de ingeniería</dt><dd class="mono">8.100 h</dd></div></dl>
+          ? `<span class="mono dg-fk">Inversión total</span><h4>${m1(TOTAL)} M COP</h4><p>Con IVA, llave en mano; 10.468,4 M antes de IVA. Casi dos de cada tres pesos son equipos.</p>
+            <dl><div><dt>Equipos e instrumentación</dt><dd class="mono">63,4 %</dd></div><div><dt>Servicios de Mekvra</dt><dd class="mono">15,2 %</dd></div><div><dt>Horas de trabajo</dt><dd class="mono">3.390 h</dd></div></dl>
             <p class="mono dg-ayuda">Señale un rubro para ver qué cubre.</p>`
-          : `<span class="mono dg-fk">Equipos importados</span><h4>${m1(TEQ)} M COP</h4><p>Nueve partidas puestas en planta con IVA: el 67,7 % de la inversión. La llenadora R-LINE sola es el 72,9 % de los equipos.</p>
+          : `<span class="mono dg-fk">Equipos e instrumentación</span><h4>${m1(TEQ)} M COP</h4><p>Nueve partidas puestas en planta, antes de IVA: el 63,4 % de la inversión. La llenadora R-LINE sola es el 72,6 % de los equipos.</p>
             <p class="mono dg-ayuda">Señale un equipo para ver su detalle.</p>`;
         return;
       }
       const x = lista()[i];
       ficha.innerHTML = `<span class="mono dg-fk">${vista === 'rubros' ? 'Rubro' : x.g}${fijo >= 0 ? ' · fijo' : ''}</span><h4>${x.t}</h4>${x.d ? `<p>${x.d}</p>` : ''}
-        <dl><div><dt>Valor con IVA</dt><dd class="mono">${m1(x.v)} M COP</dd></div>
+        <dl><div><dt>Valor</dt><dd class="mono">${m1(x.v)} M COP</dd></div>
         <div><dt>${vista === 'rubros' ? 'Parte de la inversión' : 'Parte de los equipos'}</dt><dd class="mono">${m1((x.v / base()) * 100)} %</dd></div>
         ${vista === 'equipos' ? `<div><dt>Parte de la inversión</dt><dd class="mono">${m1((x.v / TOTAL) * 100)} %</dd></div>` : ''}
         ${x.n && x.n > 1 ? `<div><dt>Cantidad</dt><dd class="mono">${x.n} · ${m1(x.v / x.n)} M c/u</dd></div>` : ''}
-        ${x.horas ? `<div><dt>Horas de ingeniería</dt><dd class="mono">${x.horas.toLocaleString('es-CO')} h</dd></div>` : ''}</dl>
+        ${x.horas ? `<div><dt>Horas de trabajo</dt><dd class="mono">${x.horas.toLocaleString('es-CO')} h</dd></div>` : ''}</dl>
         ${x.eq ? '<button type="button" class="mono dg-btn" data-dg-ir>Ver los nueve equipos →</button>' : ''}`;
     }
     function cambiar(v: typeof vista) {

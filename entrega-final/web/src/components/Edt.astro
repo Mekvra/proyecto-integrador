@@ -1,20 +1,22 @@
 ---
 // EDT como diagrama clásico de desglose: el proyecto arriba, una barra horizontal de la que bajan las fases en
 // columnas, y los entregables de cada fase debajo de ella con una sola guía. En celular pasa a árbol vertical.
-// Datos: src/data/edt.json (se genera desde EDT_Completo.docx del Drive del grupo).
-import edt from '../data/edt.json';
+// Datos: src/data/edt.json (EDT del proyecto) y src/data/edt-proceso.json (EDT del proceso), de la presentación final.
+import edtProyecto from '../data/edt.json';
+interface Props { datos?: typeof edtProyecto; nombre?: string }
+const { datos: edt = edtProyecto, nombre = 'EDT del proyecto' } = Astro.props;
 
 const fases = edt.fases;
 const total = fases.reduce((n, f) => n + f.entregables.length, 0);
 ---
 
-<figure class="wbs" aria-label={`EDT del proyecto: ${fases.length} fases y ${total} entregables`}>
+<figure class="wbs" aria-label={`${nombre}: ${fases.length} ramas y ${total} elementos`}>
   <div class="wbs-scroll">
     <div class="wbs-canvas" style={`--n:${fases.length}`}>
       <div class="wbs-root">
         <span class="mono gold">EDT · nivel 0</span>
         <strong>{edt.titulo}</strong>
-        <span class="mono wbs-meta">{fases.length} fases · {total} entregables</span>
+        <span class="mono wbs-meta">{fases.length} ramas · {total} elementos</span>
       </div>
 
       <ol class="wbs-cols">

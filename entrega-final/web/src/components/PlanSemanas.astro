@@ -1,22 +1,26 @@
 ---
-// Plan del proyecto de 52 semanas (hoja «Cronograma» de 17_Cronograma_proyecto): de la firma del contrato a la rampa
-// de producción. La ruta crítica es la llenadora rotativa: fabricación, pruebas FAT, transporte, montaje y cambio.
+// Plan del proyecto de 43 semanas (hoja «Cronograma» de 17_Cronograma_proyecto_..._reorganizado): del diagnóstico a la
+// rampa de producción, más el soporte posventa. La ruta crítica es la llenadora rotativa: fabricación, pruebas FAT,
+// transporte, nacionalización, montaje y cambio.
 // Señalar una actividad abre su ficha; el botón resalta la ruta crítica.
 import crono from '../data/cronograma.json';
 
 const plan = crono.plan52;
-const CRITICA = ['Fabricación de la llenadora rotativa (proveedor)', 'Pruebas FAT de la llenadora en fábrica', 'Transporte, nacionalización y llegada a planta', 'Montaje de la llenadora rotativa', 'Cambio de la llenadora de vasos (parada breve)'];
-const filas = plan.map((p) => ({ ...p, critica: CRITICA.includes(p.nombre), sem: p.fin - p.inicio + 1 }));
-const x = (s: number) => ((s - 1) / 52) * 100;
-const w = (a: number, b: number) => ((b - a + 1) / 52) * 100;
-const meses = Array.from({ length: 12 }, (_, i) => ({ l: `M${i + 1}`, left: (i / 12) * 100 }));
-const semCritica = filas.filter((f) => f.critica).reduce((a, f) => a + f.sem, 0);
+const CRITICA = ['4.2', '4.2.1', '4.2.2', '4.2.3', '4.2.4', '4.2.5', '4.2.6', '5.3', 'H2'];
+const filas = plan.map((p) => ({ ...p, responsable: p.responsable ?? 'Varios responsables', critica: CRITICA.includes(p.edt), sem: p.fin - p.inicio + 1 }));
+const N = Math.max(...plan.map((p) => p.fin));
+const MES = 52 / 12;
+const x = (s: number) => ((s - 1) / N) * 100;
+const w = (a: number, b: number) => ((b - a + 1) / N) * 100;
+const meses = Array.from({ length: Math.ceil(N / MES) }, (_, i) => ({ l: `M${i + 1}`, left: ((i * MES) / N) * 100 }));
+const crit = filas.filter((f) => f.critica);
+const semCritica = Math.max(...crit.map((f) => f.fin)) - Math.min(...crit.map((f) => f.inicio)) + 1;
 ---
 
 <figure class="frame ps" data-ps>
   <div class="frame-bar">
     <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="mono frame-title">Plan del proyecto · 52 semanas</span>
+    <span class="mono frame-title">Plan del proyecto · 43 semanas</span>
     <button type="button" class="mono ps-btn" aria-pressed="false" data-ps-critica>Ruta crítica</button>
   </div>
   <div class="ps-cuerpo">
@@ -27,8 +31,8 @@ const semCritica = filas.filter((f) => f.critica).reduce((a, f) => a + f.sem, 0)
       </div>
       {
         filas.map((f, i) => (
-          <div class:list={['ps-fila', { 'ps-hito': f.hito, 'ps-crit': f.critica }]} role="listitem" tabindex="0" data-i={i}
-            data-ficha={JSON.stringify({ n: f.nombre, edt: f.edt, r: f.responsable, a: f.inicio, b: f.fin, s: f.sem, h: f.hito, c: f.critica })}>
+          <div class:list={['ps-fila', { 'ps-hito': f.hito, 'ps-crit': f.critica, 'ps-fase': f.fase }]} role="listitem" tabindex="0" data-i={i}
+            data-ficha={JSON.stringify({ n: f.nombre, edt: f.edt, r: f.responsable, a: f.inicio, b: f.fin, s: f.sem, h: f.hito, c: f.critica, m: MES })}>
             <span class="ps-nom"><span class="mono ps-edt">{f.edt}</span>{f.nombre}</span>
             <div class="ps-pista">
               {meses.map((m) => <i class="ps-tick" style={`left:${m.left}%`} />)}
@@ -41,13 +45,13 @@ const semCritica = filas.filter((f) => f.critica).reduce((a, f) => a + f.sem, 0)
       }
     </div>
     <aside class="ps-ficha" data-ps-ficha aria-live="polite">
-      <span class="mono ps-fk">52 semanas</span>
-      <h4>Un año, de la firma a la rampa</h4>
-      <p>La semana 1 empieza el diagnóstico y la firma del contrato es la semana 5. La ruta crítica es la llenadora rotativa: {semCritica} semanas entre fabricación, pruebas en fábrica, transporte, montaje y cambio. La celda del robot se monta antes, mientras sigue el estibado a mano.</p>
+      <span class="mono ps-fk">43 semanas</span>
+      <h4>Del diagnóstico a la rampa de producción</h4>
+      <p>La semana 1 empieza el diagnóstico y la firma del contrato es la semana 5. La ruta crítica es la llenadora rotativa: {semCritica} semanas entre fabricación, pruebas en fábrica, transporte, nacionalización, montaje y cambio. La celda del robot se monta antes, mientras sigue el estibado a mano. El soporte posventa sigue tres semanas después del cierre.</p>
       <p class="mono ps-ayuda">Señale una actividad para ver sus semanas.</p>
     </aside>
   </div>
-  <figcaption class="mono ps-pie">Hoja «Cronograma» del documento 17. Semana 1 = inicio del diagnóstico. Rombo: hito.</figcaption>
+  <figcaption class="mono ps-pie">Hoja «Cronograma» del documento 17, versión reorganizada. Semana 1 = inicio del diagnóstico. Barra fina: fase. Rombo: hito.</figcaption>
 </figure>
 
 <script>
@@ -62,7 +66,7 @@ const semCritica = filas.filter((f) => f.critica).reduce((a, f) => a + f.sem, 0)
       raiz.classList.toggle('con-sel', !!f);
       if (!f) { ficha.innerHTML = base; return; }
       const d = JSON.parse(f.dataset.ficha!);
-      const mes = (s: number) => Math.ceil((s / 52) * 12);
+      const mes = (s: number) => Math.ceil(s / d.m);
       ficha.innerHTML = `<span class="mono ps-fk">EDT ${d.edt}${d.c ? ' · ruta crítica' : ''}${fija === f ? ' · fija' : ''}</span>
         <h4>${d.n}</h4>
         <dl><div><dt>${d.h ? 'Semana' : 'Semanas'}</dt><dd class="mono">${d.h ? d.a : `${d.a} a ${d.b}`}</dd></div>
@@ -104,6 +108,8 @@ const semCritica = filas.filter((f) => f.critica).reduce((a, f) => a + f.sem, 0)
   .ps-barra { position: absolute; top: 8px; height: 10px; border-radius: 2px; background: var(--cream-40); transform-origin: left; transform: scaleX(0); transition: transform 700ms var(--ease-switch, ease) calc(var(--i) * 30ms), background 200ms; }
   .ps.dibujado .ps-barra { transform: scaleX(1); }
   .ps-rombo { position: absolute; top: 7px; width: 12px; height: 12px; background: var(--gold); transform: rotate(45deg); }
+  .ps-fase .ps-nom { color: var(--cream); font-weight: 500; }
+  .ps-fase .ps-barra { top: 11px; height: 4px; background: var(--granite); }
   .ps-fila.sel { background: var(--cream-08); }
   .ps-fila.sel .ps-nom { color: var(--cream); }
   .ps-fila.sel .ps-barra { background: var(--cream-70); }

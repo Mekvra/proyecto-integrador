@@ -1,0 +1,236 @@
+{
+ "titulo": "Proceso de la planta de Lácteos Altos de Teusacá con la propuesta de automatización",
+ "fases": [
+  {
+   "codigo": "1",
+   "nombre": "Recepción de leche cruda",
+   "nota": "",
+   "entregables": [
+    {
+     "codigo": "1.1",
+     "nombre": "Descarga e inspección de carrotanques",
+     "detalle": ""
+    },
+    {
+     "codigo": "1.2",
+     "nombre": "Filtrado de la leche",
+     "detalle": ""
+    },
+    {
+     "codigo": "1.3",
+     "nombre": "Enfriamiento de la leche cruda",
+     "detalle": ""
+    },
+    {
+     "codigo": "1.4",
+     "nombre": "Tanques de leche cruda",
+     "detalle": ""
+    }
+   ]
+  },
+  {
+   "codigo": "2",
+   "nombre": "Tratamiento común",
+   "nota": "",
+   "entregables": [
+    {
+     "codigo": "2.1",
+     "nombre": "Clarificación",
+     "detalle": ""
+    },
+    {
+     "codigo": "2.2",
+     "nombre": "Estandarización de grasa",
+     "detalle": ""
+    },
+    {
+     "codigo": "2.3",
+     "nombre": "Pasteurización HTST",
+     "detalle": ""
+    },
+    {
+     "codigo": "2.4",
+     "nombre": "Silos de leche pasteurizada",
+     "detalle": ""
+    },
+    {
+     "codigo": "2.5",
+     "nombre": "Crema pasteurizada",
+     "detalle": ""
+    }
+   ]
+  },
+  {
+   "codigo": "3",
+   "nombre": "Línea de yogurts",
+   "nota": "",
+   "entregables": [
+    {
+     "codigo": "3.1",
+     "nombre": "Formulación y fortificación de la base",
+     "detalle": ""
+    },
+    {
+     "codigo": "3.2",
+     "nombre": "Tratamiento térmico de la base",
+     "detalle": ""
+    },
+    {
+     "codigo": "3.3",
+     "nombre": "Inoculación y fermentación",
+     "detalle": ""
+    },
+    {
+     "codigo": "3.4",
+     "nombre": "Enfriamiento, pulmón y fruta",
+     "detalle": ""
+    },
+    {
+     "codigo": "3.5",
+     "nombre": "Concentración del yogurt griego",
+     "detalle": ""
+    },
+    {
+     "codigo": "3.6",
+     "nombre": "Envasado en vasos, botellas y potes",
+     "detalle": ""
+    },
+    {
+     "codigo": "3.7",
+     "nombre": "Encajonado, etiquetado y paletizado con robot",
+     "detalle": ""
+    }
+   ]
+  },
+  {
+   "codigo": "4",
+   "nombre": "Línea de quesos",
+   "nota": "",
+   "entregables": [
+    {
+     "codigo": "4.1",
+     "nombre": "Tinas queseras: mozzarella, quesillo y doble crema",
+     "detalle": ""
+    },
+    {
+     "codigo": "4.2",
+     "nombre": "Acidificación, hilado y moldeo",
+     "detalle": ""
+    },
+    {
+     "codigo": "4.3",
+     "nombre": "Enfriamiento y salmuera",
+     "detalle": ""
+    },
+    {
+     "codigo": "4.4",
+     "nombre": "Empaque",
+     "detalle": ""
+    }
+   ]
+  },
+  {
+   "codigo": "5",
+   "nombre": "Línea de leche UHT",
+   "nota": "",
+   "entregables": [
+    {
+     "codigo": "5.1",
+     "nombre": "Mezcla y estandarización",
+     "detalle": ""
+    },
+    {
+     "codigo": "5.2",
+     "nombre": "Planta UHT indirecta",
+     "detalle": ""
+    },
+    {
+     "codigo": "5.3",
+     "nombre": "Tanque aséptico",
+     "detalle": ""
+    },
+    {
+     "codigo": "5.4",
+     "nombre": "Envasado aséptico",
+     "detalle": ""
+    }
+   ]
+  },
+  {
+   "codigo": "6",
+   "nombre": "Almacenamiento y despacho",
+   "nota": "",
+   "entregables": [
+    {
+     "codigo": "6.1",
+     "nombre": "Cámara de yogurt",
+     "detalle": ""
+    },
+    {
+     "codigo": "6.2",
+     "nombre": "Cámara de quesos",
+     "detalle": ""
+    },
+    {
+     "codigo": "6.3",
+     "nombre": "Bodega de leche UHT",
+     "detalle": ""
+    },
+    {
+     "codigo": "6.4",
+     "nombre": "Despacho",
+     "detalle": ""
+    }
+   ]
+  },
+  {
+   "codigo": "7",
+   "nombre": "Servicios",
+   "nota": "",
+   "entregables": [
+    {
+     "codigo": "7.1",
+     "nombre": "Limpieza CIP central",
+     "detalle": ""
+    },
+    {
+     "codigo": "7.2",
+     "nombre": "Manejo de suero",
+     "detalle": ""
+    },
+    {
+     "codigo": "7.3",
+     "nombre": "Vapor y agua helada de los intercambiadores",
+     "detalle": ""
+    }
+   ]
+  },
+  {
+   "codigo": "8",
+   "nombre": "Calidad e inocuidad",
+   "nota": "",
+   "entregables": [
+    {
+     "codigo": "8.1",
+     "nombre": "Puntos críticos de control en los tratamientos térmicos",
+     "detalle": ""
+    },
+    {
+     "codigo": "8.2",
+     "nombre": "pH y acidez en la fermentación",
+     "detalle": ""
+    },
+    {
+     "codigo": "8.3",
+     "nombre": "Recetas y registro de lote ISA-88",
+     "detalle": ""
+    },
+    {
+     "codigo": "8.4",
+     "nombre": "Trazabilidad del lote hasta el despacho",
+     "detalle": ""
+    }
+   ]
+  }
+ ]
+}

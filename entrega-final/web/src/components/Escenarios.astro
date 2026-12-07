@@ -1,17 +1,10 @@
 ---
-// Evaluación económica del proyecto: flujo de caja a 10 años y escenarios de riesgo.
-// Cifras del documento 12 (secciones 12 y 13) y del libro 10_Evaluacion_economica. El acumulado descontado se calcula
-// al 12 % real a partir del mismo flujo y da la recuperación de 2,6 años que informa el documento.
-const flujo = [-9867, 1412, 6235, 8502, 9678, 9678, 9678, 9678, 9678, 9678, 18277];
+// Evaluación económica del proyecto: flujo de caja incremental a 10 años (hoja «Propuesta de mejora» del estado
+// financiero de Lácteos Altos de Teusacá, con la inversión de la cotización de Mekvra del 5 de diciembre de 2026).
+// El acumulado descontado se calcula al 12 % real a partir del mismo flujo.
+const flujo = [-12306.3, 1439.5, 6490.8, 8701.0, 9819.9, 9819.9, 9819.9, 9819.9, 9819.9, 9819.9, 18510.1];
 const escenarios = [
-  { t: 'Caso base', vpn: 36625, tir: 57.2, d: 'Flujo incremental a 10 años descontado al 12 % real; el volumen nuevo arranca al 60 % el primer año y al 85 % el segundo.' },
-  { t: 'Precio de venta −10 %', vpn: 17407, tir: 34.9, d: 'El precio de venta es la variable que más mueve el resultado. El VPN deja de ser positivo solo si el precio cae 19,1 %.' },
-  { t: 'Volumen nuevo al 70 %', vpn: 22728, tir: 43.8, d: 'La línea vende solo el 70 % del volumen nuevo previsto. El VPN sigue positivo hasta que el volumen nuevo baja al 20,9 %.' },
-  { t: 'Gastos comerciales +5 pp', vpn: 24588, tir: 42.8, d: 'Cinco puntos porcentuales más de gastos comerciales y de lanzamiento.' },
-  { t: 'Precio de la leche +10 %', vpn: 29418, tir: 48.6, d: 'La leche cruda es el costo más grande de la empresa: se lleva el 36,1 % de cada peso que entra.' },
-  { t: 'Tasa de descuento 15 % real', vpn: 30268, tir: 57.2, d: 'Se descuenta al 15 % real en lugar del 12 %; la TIR no cambia porque el flujo es el mismo.' },
-  { t: 'Inversión +25 %', vpn: 34902, tir: 49.4, d: 'La inversión pesa poco frente al flujo: el VPN sigue positivo aunque cueste 531 % más.' },
-  { t: 'Estrés combinado', vpn: 2509, tir: 15.4, d: 'Todo en contra a la vez: precio −10 %, leche +10 %, inversión +25 % y volumen nuevo al 70 %. Aun así el VPN es positivo.' },
+  { t: 'Caso base', vpn: 35044, tir: 49.2, d: 'Flujo incremental a 10 años descontado al 12 % real; el volumen nuevo arranca al 60 % el primer año y al 85 % el segundo.' },
 ];
 ---
 
@@ -21,7 +14,6 @@ const escenarios = [
     <span class="mono frame-title">Evaluación a diez años</span>
     <span class="es-vistas" role="tablist" aria-label="Vista">
       <button type="button" class="mono" role="tab" aria-selected="true" data-es-v="flujo">Flujo de caja</button>
-      <button type="button" class="mono" role="tab" aria-selected="false" data-es-v="riesgo">Si sale peor</button>
     </span>
   </div>
   <div class="es-cuerpo">
@@ -30,7 +22,7 @@ const escenarios = [
         <button type="button" class="mono" aria-pressed="true" data-es-acum="simple">Acumulado</button>
         <button type="button" class="mono" aria-pressed="false" data-es-acum="desc">Descontado al 12 %</button>
       </div>
-      <svg class="es-svg" viewBox="0 0 760 330" role="img" aria-label="Flujo de caja del proyecto y escenarios de riesgo" data-es-svg></svg>
+      <svg class="es-svg" viewBox="0 0 760 330" role="img" aria-label="Flujo de caja del proyecto" data-es-svg></svg>
     </div>
     <aside class="es-ficha" data-es-ficha aria-live="polite"></aside>
   </div>
@@ -50,7 +42,7 @@ const escenarios = [
   const d1 = (x: number) => x.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const sg = (x: number) => (x < 0 ? '−' : '');
   const PIES = {
-    flujo: 'Flujo de caja incremental del proyecto en millones de pesos (documento 12). La inversión se recupera en 2,3 años con el flujo simple y en 2,6 años con el flujo descontado al 12 % real.',
+    flujo: 'Flujo de caja incremental del proyecto en millones de pesos (estado financiero de la empresa con la propuesta). La inversión se recupera en 2,5 años con el flujo simple y en 2,9 años con el flujo descontado al 12 % real.',
     riesgo: 'VPN de cada escenario en millones de pesos al 12 % real (documento 12). La línea punteada es el caso base. En todos los escenarios el VPN sigue positivo.',
   };
 
@@ -73,7 +65,7 @@ const escenarios = [
 
     function pintarFlujo() {
       const A = acum === 'simple' ? AS : AD, flujoV = acum === 'simple' ? F : desc;
-      const X0 = 70, X1 = 740, Y0 = 20, Y1 = 290, MIN = -12000, MAX = 92000;
+      const X0 = 70, X1 = 740, Y0 = 20, Y1 = 290, MIN = -14000, MAX = 92000;
       const y = (v: number) => Y1 - ((v - MIN) / (MAX - MIN)) * (Y1 - Y0);
       const paso = (X1 - X0) / F.length, bw = paso * 0.46, cx = (i: number) => X0 + paso * (i + 0.5);
       svg.setAttribute('viewBox', '0 0 760 330');
@@ -96,7 +88,7 @@ const escenarios = [
       if (k === 1) {
         const p = pago(A), xp = cx(0) + p * paso;
         svg.append(el('line', { x1: xp, x2: xp, y1: Y0 + 10, y2: Y1, class: 'es-pago' }),
-          el('text', { x: xp + 6, y: Y0 + 20, class: 'es-pago-t' }, `recupera en ${d1(acum === 'simple' ? 2.3 : 2.6)} años`));
+          el('text', { x: xp + 6, y: Y0 + 20, class: 'es-pago-t' }, `recupera en ${d1(acum === 'simple' ? 2.5 : 2.9)} años`));
         svg.append(el('text', { x: cx(10) - 4, y: y(A[10]) - 12, 'text-anchor': 'end', class: 'es-v' }, `${m(A[10])} acumulado`));
       }
       svg.append(el('text', { x: X1, y: Y1 + 22, 'text-anchor': 'end', class: 'es-eje' }, 'año'));
@@ -133,14 +125,14 @@ const escenarios = [
       const i = fijo >= 0 ? fijo : sel;
       if (vista === 'flujo') {
         if (i < 0) {
-          ficha.innerHTML = `<span class="mono es-fk">Caso base</span><h4>36.625 M COP de VPN</h4>
-            <p>La inversión de 9.866,7 M COP con IVA se paga con el flujo que el proyecto agrega a la empresa.</p>
-            <dl><div><dt>TIR real</dt><dd class="mono">57,2 %</dd></div><div><dt>Beneficio / costo</dt><dd class="mono">4,71</dd></div>
-            <div><dt>Recuperación</dt><dd class="mono">2,3 años</dd></div><div><dt>Con flujo descontado</dt><dd class="mono">2,6 años</dd></div></dl>
+          ficha.innerHTML = `<span class="mono es-fk">Caso base</span><h4>35.044 M COP de VPN</h4>
+            <p>La inversión de 12.306,3 M COP con IVA se paga con el flujo que el proyecto agrega a la empresa.</p>
+            <dl><div><dt>TIR real</dt><dd class="mono">49,2 %</dd></div><div><dt>Beneficio / costo</dt><dd class="mono">3,85</dd></div>
+            <div><dt>Recuperación</dt><dd class="mono">2,5 años</dd></div><div><dt>Con flujo descontado</dt><dd class="mono">2,9 años</dd></div></dl>
             <p class="mono es-ayuda">Señale un año para ver su flujo.</p>`;
           return;
         }
-        const nota = i === 0 ? 'La inversión con IVA.' : i === 1 ? 'El volumen nuevo arranca al 60 %.' : i === 2 ? 'El volumen nuevo sube al 85 %.' : i === 10 ? 'Se recuperan el capital de trabajo (7.840 M) y el rescate de equipos y obras (759 M).' : 'El volumen nuevo ya está completo.';
+        const nota = i === 0 ? 'La inversión con IVA.' : i === 1 ? 'El volumen nuevo arranca al 60 %.' : i === 2 ? 'El volumen nuevo sube al 85 %.' : i === 10 ? 'Se recuperan el capital de trabajo (7.460 M) y el valor de salvamento de los equipos (1.231 M).' : 'El volumen nuevo ya está completo.';
         ficha.innerHTML = `<span class="mono es-fk">Año ${i}${fijo >= 0 ? ' · fijo' : ''}</span><h4>${sg(F[i])}${m(Math.abs(F[i]))} M COP</h4><p>${nota}</p>
           <dl><div><dt>Acumulado</dt><dd class="mono">${sg(AS[i])}${m(Math.abs(AS[i]))}</dd></div>
           <div><dt>Flujo descontado</dt><dd class="mono">${sg(desc[i])}${m(Math.abs(desc[i]))}</dd></div>

@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import Siguiente from '../components/Siguiente.astro';
 import sitio from '../data/sitio.json';
 import Edt from '../components/Edt.astro';
+import edtProceso from '../data/edt-proceso.json';
 import Gantt from '../components/Gantt.astro';
 import PlanSemanas from '../components/PlanSemanas.astro';
 import Escenarios from '../components/Escenarios.astro';
@@ -15,7 +16,7 @@ const corte = new Date(crono.corte + 'T12:00:00').toLocaleDateString('es-CO', { 
 const P = sitio.proyecto;
 const total = P.rubros.reduce((x, r) => x + (r[1] as number), 0);
 const principales = P.rubros.slice(0, 3).map(([t, v]) => ({ t: t as string, v: v as number }));
-const otros = { t: 'Obras, acometidas, materiales, pólizas y viajes', v: total - principales.reduce((x, r) => x + r.v, 0) };
+const otros = { t: 'Contingencia, gestión, ingeniería, programación y soporte', v: total - principales.reduce((x, r) => x + r.v, 0) };
 const partes = [...principales, otros];
 const mil = (n: number) => n.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const por = (n: number) => `${((n / total) * 100).toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
@@ -30,22 +31,28 @@ const por = (n: number) => `${((n / total) * 100).toLocaleString('es-CO', { mini
     <section id="planeacion" class="section wrap">
       <div class="section-head">
         <span class="mono">08 · Planeación</span>
-        <h2>Doce meses, de la ingeniería a la operación.</h2>
-        <p>El proyecto dura 52 semanas, del diagnóstico a la rampa de producción, y su ruta crítica es la llenadora rotativa. El equipo lo trabaja en un plan propio: el estudio y la propuesta hasta el 11 de diciembre, y luego la contratación y la implementación de la base común, la línea de yogurts y el MES–ERP, con dos paradas programadas.</p>
+        <h2>Cuarenta y tres semanas, del diagnóstico a la operación.</h2>
+        <p>El proyecto dura 43 semanas, del diagnóstico a la rampa de producción, y su ruta crítica es la llenadora rotativa: 24 semanas de fabricación y 34 hasta quedar montada en planta. El equipo lo trabaja en un plan propio: el estudio y la propuesta hasta el 11 de diciembre, y luego la contratación y la implementación de la base común, la línea de yogurts y el MES–ERP, con dos paradas programadas.</p>
       </div>
 
       <div class="plan-block">
         <div class="plan-head">
-          <h3>Estructura de desglose del trabajo</h3>
-          <a class="ghost-link" href="https://github.com/Mekvra/proyecto-integrador/blob/main/primera-entrega/03_planeacion-proyecto/edt-cronograma/EDT_Completo_v1.0.pdf" target="_blank" rel="noopener">Ver PDF <span class="arrow" aria-hidden="true">→</span></a>
+          <h3>EDT del proyecto</h3>
         </div>
         <Edt />
       </div>
 
       <div class="plan-block">
         <div class="plan-head">
+          <h3>EDT del proceso</h3>
+        </div>
+        <Edt datos={edtProceso} nombre="EDT del proceso" />
+      </div>
+
+      <div class="plan-block">
+        <div class="plan-head">
           <h3>Cronograma</h3>
-          <a class="ghost-link" href="https://github.com/Mekvra/proyecto-integrador/blob/main/entrega-final/03_planeacion-proyecto/cronograma/17_Cronograma_proyecto_Lacteos_Altos_de_Teusaca.xlsx" target="_blank" rel="noopener">Ver Excel <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="ghost-link" href="https://github.com/Mekvra/proyecto-integrador/blob/main/entrega-final/03_planeacion-proyecto/cronograma/17_Cronograma_proyecto_Lacteos_Altos_de_Teusaca_reorganizado.xlsx" target="_blank" rel="noopener">Ver Excel <span class="arrow" aria-hidden="true">→</span></a>
         </div>
         <PlanSemanas />
         <h4 class="mono plan-sub">Plan de trabajo del equipo · al corte del {corte}</h4>
@@ -60,8 +67,8 @@ const por = (n: number) => `${((n / total) * 100).toLocaleString('es-CO', { mini
         <div class="inv">
           <div class="inv-cifra">
             <span class="mono">Con IVA · pesos colombianos</span>
-            <p class="inv-valor">$9.866,7<span> millones</span></p>
-            <p class="inv-nota">$8.364,6 millones antes de IVA · oferta llave en mano</p>
+            <p class="inv-valor">$12.306,3<span> millones</span></p>
+            <p class="inv-nota">$10.468,4 millones antes de IVA · oferta llave en mano</p>
           </div>
           <div class="inv-reparto">
             <div class="inv-barra" role="img" aria-label="Reparto de la inversión por rubro">

@@ -15,7 +15,7 @@ export const PAGINAS: Pagina[] = [
   { slug: 'arquitectura', num: '05', label: 'Arquitectura', resumen: 'La pirámide ISA-95: del sensor en planta al ERP de la empresa.' },
   { slug: 'evidencias', num: '06', label: 'Evidencias', resumen: 'Indicadores de la línea de yogurts, hoy y con la propuesta.' },
   { slug: 'simulacion', num: '07', label: 'Simulación', resumen: 'Modelos de Tecnomatix, VSM, distribución en planta y espagueti.' },
-  { slug: 'planeacion', num: '08', label: 'Planeación', resumen: 'EDT y cronograma de doce meses, de la ingeniería a la operación.' },
+  { slug: 'planeacion', num: '08', label: 'Planeación', resumen: 'EDT y cronograma de 43 semanas, del diagnóstico a la operación.' },
   { slug: 'modulos', num: '09', label: 'Módulos', resumen: 'Los entregables de cada módulo del curso y la propuesta de valor.' },
   { slug: 'equipo', num: '10', label: 'Equipo', resumen: 'Las cinco personas detrás de Mekvra S.A.S.' },
   { slug: 'mes', num: '11', label: 'MES', resumen: 'Plataforma de la planta: lotes, paros, calidad y archivos compartidos entre equipos.' },

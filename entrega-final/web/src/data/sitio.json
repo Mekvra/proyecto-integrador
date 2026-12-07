@@ -57,43 +57,47 @@
   ],
   "proyecto": {
     "alcance": "Automatizar la línea de yogurts de Lácteos Altos de Teusacá (fresa, natural y griego; 35 lotes de 10.000 L por semana) y conectarla con la gestión: gemelo digital en NX con su PLC, celda robotizada de paletizado, SCADA y MES integrado al ERP de la empresa, sin tocar las recetas ni la calidad del producto.",
-    "tiempo": "12 meses",
-    "tiempo_nota": "De la ingeniería a la operación, según la EDT y el cronograma del proyecto.",
-    "costo": "$9.866,7 millones",
-    "costo_nota": "COP con IVA · $8.364,6 millones antes de IVA. Oferta llave en mano.",
-    "costo_doc": "entrega-final/03_planeacion-proyecto/evaluacion-economica/10_Evaluacion_economica_Lacteos_Altos_de_Teusaca.xlsx",
+    "tiempo": "43 semanas",
+    "tiempo_nota": "Del diagnóstico a la rampa de producción, según la EDT y el cronograma del proyecto.",
+    "costo": "$12.306,3 millones",
+    "costo_nota": "COP con IVA · $10.468,4 millones antes de IVA. Oferta llave en mano.",
+    "costo_doc": "entrega-final/03_planeacion-proyecto/evaluacion-economica/Cotizacion_Mekvra_Lacteos_Altos_de_Teusaca.xlsx",
     "rubros": [
       [
-        "Equipos importados puestos en planta",
-        6676.6
+        "Equipos e instrumentación puestos en planta",
+        7807.5
       ],
       [
-        "Ingeniería, software SCADA y MES, y montaje",
-        1284.5
+        "IVA",
+        1837.9
       ],
       [
-        "Contingencias",
-        738.9
+        "Instalación y puesta en marcha",
+        1250.5
       ],
       [
-        "Obras civiles",
-        454.3
+        "Contingencia",
+        795.1
       ],
       [
-        "Acometidas",
-        297.5
+        "Gestión y coordinación",
+        239.5
       ],
       [
-        "Materiales de montaje",
-        225.5
+        "Ingeniería",
+        169.7
       ],
       [
-        "Pólizas",
-        118.0
+        "Programación de PLC, HMI y SCADA",
+        127.3
       ],
       [
-        "Viajes a pruebas en fábrica",
-        71.4
+        "Diagnóstico y levantamiento",
+        54.8
+      ],
+      [
+        "Soporte posventa",
+        23.9
       ]
     ],
     "valor": [
@@ -118,22 +122,22 @@
     ],
     "indicadores": [
       {
-        "v": "36.625",
+        "v": "35.044",
         "u": "M COP",
         "t": "VPN al 12 % real"
       },
       {
-        "v": "57,2 %",
+        "v": "49,2 %",
         "u": "",
         "t": "TIR real"
       },
       {
-        "v": "4,71",
+        "v": "3,85",
         "u": "",
         "t": "beneficio / costo"
       },
       {
-        "v": "2,3",
+        "v": "2,5",
         "u": "años",
         "t": "recuperación de la inversión"
       }
