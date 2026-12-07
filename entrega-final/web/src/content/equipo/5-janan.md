@@ -19,7 +19,11 @@ Como líder de instrumentación y software, mi aporte fue convertir el trabajo t
 
 #### Lo que aprendí
 
-Aprendí que integrar sistemas de distintos fabricantes es, sobre todo, un problema de acuerdos: el PLC, el robot, el SCADA y el MES solo pudieron hablar entre sí cuando el equipo fijó los nombres de cada señal, sus unidades y quién la publica. Aprendí también a trabajar con control de versiones en un equipo de cinco personas, donde cada cambio debe poder rastrearse y revertirse sin afectar el trabajo de los demás. La simulación me enseñó a no confiar en los promedios: la restricción de la línea apareció en la llenadora de vasos, ocupada el 84,5 % del día, solo al incluir limpiezas, cambios de formato y fallas. Y comprobé que una cifra solo tiene valor si se puede rastrear hasta el cálculo que la respalda.
+Aprendí a diseñar la comunicación entre el piso de planta y la gestión. En el gemelo digital, cada máquina publica su estado por MQTT y el MES debe distinguir entre un estado y un evento: un mensaje retenido del broker describe cómo estaba la línea, no algo que acaba de ocurrir, y tratarlo como evento habría registrado paros que nunca sucedieron. Por la misma razón, el MES vigila el silencio del PLC: si en quince segundos no llega ninguna señal, la línea se reporta sin comunicación en lugar de mostrarse como detenida.
+
+En el portal aprendí que la seguridad de los datos se define en la base de datos y no en la pantalla: cada operario, supervisor o cliente solo puede leer y escribir las filas que le corresponden, aunque intente acceder a ellas por otro camino.
+
+Y con Tecnomatix aprendí que la capacidad de una línea no se calcula con tiempos de ciclo promedio. La llenadora de vasos parecía holgada en el papel, pero al modelar las limpiezas CIP, los cambios de formato y las fallas resultó ocupada el 84,5 % del día: ahí estaba la restricción que la propuesta debía resolver.
 
 #### Lo difícil
 
