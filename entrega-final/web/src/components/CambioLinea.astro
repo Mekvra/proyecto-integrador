@@ -1,0 +1,289 @@
+---
+// Lo que cambia en la línea de yogurts entre hoy y la propuesta. Dos vistas de los mismos indicadores:
+// variación en % (barras que divergen desde cero) y ocupación del día de cada equipo (de hoy a la propuesta,
+// con el techo de operación de 85 %). Cifras del estado actual (documento 11) y de la propuesta (documento 12).
+// Señalar una fila abre su ficha; el escenario resalta el valor de hoy o el de la propuesta.
+const cambios = [
+  { g: 'Volumen', t: 'Leche recibida por la planta', h: 160000, p: 190000, u: 'L/día', d: 'Los 30.000 L/día que la planta recibe de más van a la línea de yogurts; quesos y leche UHT siguen igual.' },
+  { g: 'Volumen', t: 'Leche a yogurts', h: 59961, p: 89187, u: 'L/día', d: 'La línea de yogurts procesa 29.226 L más al día.' },
+  { g: 'Volumen', t: 'Lotes de yogurt por semana', h: 35, p: 52, u: 'lotes', d: 'El programa pasa de 35 a 52 lotes por semana.' },
+  { g: 'Volumen', t: 'Yogurt terminado', h: 56362, p: 82431, u: 'kg/día', d: 'El yogurt que sale de la línea cada día, en las tres presentaciones.' },
+  { g: 'Volumen', t: 'Cajas de yogurt', h: 9132, p: 13313, u: 'cajas/día', d: 'Las cajas que llegan al final de la línea para estibar.' },
+  { g: 'Ritmo', t: 'Takt por lote de yogurt', h: 4.11, p: 2.77, u: 'h', dec: 2, menos: true, d: '144 h de producción a la semana repartidas entre los lotes: sale un lote cada 2,77 h en lugar de cada 4,11 h.' },
+  { g: 'Ritmo', t: 'Tiempo de un lote de fresa', h: 35.4, p: 33.6, u: 'h', dec: 1, menos: true, d: 'Lead time del VSM, de la recepción a la cámara. El envasado baja de 3,5 a 1,7 h con la R-LINE.' },
+  { g: 'Personas', t: 'Cajas estibadas a mano', h: 9132, p: 0, u: 'cajas/día', menos: true, d: 'La celda robotizada con el IRB 660 estiba todas las cajas: nadie levanta cajas a mano.' },
+  { g: 'Personas', t: 'Trabajadores de la empresa', h: 230, p: 235, u: 'personas', d: 'La empresa pasa de 230 a 235 personas con la propuesta.' },
+];
+const ocupacion = [
+  { t: 'Llenadora de vasos', c: 'U311', h: 84.5, p: 63.6, d: 'Hoy es el cuello de botella de la línea. Con la R-LINE, de 21.600 vasos/h, baja a 63,6 % aunque llene más vasos.' },
+  { t: 'Llenadora de botellas', c: 'U312', h: 64.1, p: 79.6, d: 'Con la propuesta es el equipo más ocupado, al 79,6 %, por debajo del techo de 85 %: la línea queda sin cuello de botella.' },
+  { t: 'Llenadora de potes', c: 'U313', h: 43.6, p: 56.6, d: 'Sube con el programa de 52 lotes por semana y sigue lejos del techo.' },
+  { t: 'Fermentadores', c: 'Fermentación', h: 52.0, p: 77.3, d: 'Con 52 lotes a la semana los fermentadores pasan más horas ocupados.' },
+  { t: 'Robot de estibado', c: 'U341', h: null, p: 68.9, d: 'IRB 660 en las 20,5 h de envasado: 649 cajas/h frente a su capacidad de diseño de 942 cajas/h. Hoy se estiba a mano.' },
+  { t: 'OEE de la llenadora de vasos', c: 'OEE', h: 69.8, p: 80.0, d: 'Disponibilidad × rendimiento × calidad: 0,90 × 0,80 × 0,97 hoy y 0,925 × 0,883 × 0,98 con la R-LINE.' },
+];
+const n = (x: number, d = 0) => x.toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d });
+---
+
+<figure class="frame cl" data-cl data-cambios={JSON.stringify(cambios)} data-ocupacion={JSON.stringify(ocupacion)}>
+  <div class="frame-bar">
+    <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="mono frame-title">Hoy frente a la propuesta · línea de yogurts</span>
+    <span class="cl-vistas" role="tablist" aria-label="Vista">
+      <button type="button" class="mono" role="tab" aria-selected="true" data-cl-v="cambio">Cambio</button>
+      <button type="button" class="mono" role="tab" aria-selected="false" data-cl-v="ocupacion">Ocupación</button>
+      <button type="button" class="mono" role="tab" aria-selected="false" data-cl-v="tabla">Tabla</button>
+    </span>
+  </div>
+  <div class="cl-cuerpo">
+    <div class="cl-lienzo" data-cl-graf>
+      <svg class="cl-svg" viewBox="0 0 820 400" role="img" aria-label="Cambio de cada indicador entre hoy y la propuesta" data-cl-svg></svg>
+    </div>
+    <div class="cl-tabla" data-cl-tabla hidden>
+      <table class="tabla-setup tabla-comparar">
+        <thead><tr><th>Indicador</th><th class="col-hoy">Hoy</th><th class="col-pro">Con la propuesta</th></tr></thead>
+        <tbody>
+          {cambios.map((r) => <tr><td>{r.t}</td><td class="mono col-hoy">{n(r.h, r.dec ?? 0)} {r.u}</td><td class="mono col-pro">{n(r.p, r.dec ?? 0)} {r.u}</td></tr>)}
+          {ocupacion.map((r) => <tr><td>{r.c === 'OEE' ? r.t : `${r.t} · ocupación del día`}</td><td class="mono col-hoy">{r.h == null ? '—' : `${n(r.h, 1)} %`}</td><td class="mono col-pro">{n(r.p, 1)} %</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <aside class="cl-ficha" data-cl-ficha aria-live="polite"></aside>
+  </div>
+  <figcaption class="mono cl-pie" data-cl-pie></figcaption>
+</figure>
+
+<script>
+  type C = { g: string; t: string; h: number; p: number; u: string; dec?: number; menos?: boolean; d: string };
+  type O = { t: string; c: string; h: number | null; p: number; d: string };
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t: string, a: Record<string, string | number> = {}, txt?: string) => {
+    const e = document.createElementNS(NS, t);
+    for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v));
+    if (txt != null) e.textContent = txt;
+    return e;
+  };
+  const n = (x: number, d = 0) => x.toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = (c: C) => ((c.p - c.h) / c.h) * 100;
+  const sg = (x: number) => (x > 0 ? '+' : x < 0 ? '−' : '');
+
+  const PIES = {
+    cambio: 'Variación de cada indicador con la propuesta, en % de su valor de hoy. Hacia la derecha crece; hacia la izquierda baja. En el ritmo y el estibado a mano, bajar es mejorar.',
+    ocupacion: 'Ocupación del día contando 3,5 h de CIP, arranque y relevos; la línea punteada es el techo de operación de 85 %. El círculo vacío es hoy y el lleno, la propuesta. La simulación de Tecnomatix da lo mismo con diferencias de 1 a 2 %.',
+    tabla: 'Cifras del estado actual de la planta y de la propuesta.',
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-cl]').forEach((raiz) => {
+    const CB = JSON.parse(raiz.dataset.cambios!) as C[];
+    const OC = JSON.parse(raiz.dataset.ocupacion!) as O[];
+    const svg = raiz.querySelector<SVGSVGElement>('[data-cl-svg]')!;
+    const graf = raiz.querySelector<HTMLElement>('[data-cl-graf]')!;
+    const tabla = raiz.querySelector<HTMLElement>('[data-cl-tabla]')!;
+    const ficha = raiz.querySelector<HTMLElement>('[data-cl-ficha]')!;
+    const pie = raiz.querySelector<HTMLElement>('[data-cl-pie]')!;
+    const vistas = [...raiz.querySelectorAll<HTMLButtonElement>('[data-cl-v]')];
+    const cont = raiz.closest<HTMLElement>('[data-escenario]');
+    let esc: 'hoy' | 'pro' = cont?.dataset.esc === 'pro' ? 'pro' : 'hoy';
+    let vista: 'cambio' | 'ocupacion' | 'tabla' = 'cambio';
+    let sel = -1, fijo = -1, k = 0; // k: avance del dibujo, 0 → 1
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const TOP = 34;
+    let cmp = false; // modo compacto (celular): la etiqueta va encima de la barra
+    const ancho = () => (cmp ? 380 : 820);
+
+    function pintarCambio() {
+      // escala de −100 % a +60 %
+      const W = ancho(), LX = cmp ? 0 : 250, R2 = cmp ? W - 44 : 620, FILA = cmp ? 46 : 34;
+      const MIN = -100, MAX = 60, x = (v: number) => LX + ((v - MIN) / (MAX - MIN)) * (R2 - LX), x0 = x(0);
+      let yy = TOP, grupo = '';
+      const filas: { c: C; y: number; i: number }[] = [];
+      CB.forEach((c, i) => {
+        if (c.g !== grupo) { grupo = c.g; yy += grupo === CB[0].g ? 0 : 14; svg.append(el('text', { x: 0, y: yy + 4, class: 'cl-grupo' }, grupo.toUpperCase())); yy += 18; }
+        filas.push({ c, y: yy, i }); yy += FILA;
+      });
+      const alto = yy + 30;
+      svg.setAttribute('viewBox', `0 0 ${W} ${alto}`);
+      [-100, -50, 0, 50].forEach((v) => {
+        svg.append(el('line', { x1: x(v), x2: x(v), y1: TOP - 6, y2: alto - 30, class: v === 0 ? 'cl-cero' : 'cl-grid' }),
+          el('text', { x: Math.max(14, x(v)), y: alto - 12, 'text-anchor': 'middle', class: 'cl-eje' }, `${sg(v)}${Math.abs(v)} %`));
+      });
+      filas.forEach(({ c, y, i }) => {
+        const v = pct(c) * k, bueno = c.menos ? v < 0 : v > 0;
+        const g = el('g', { class: `cl-fila${sel === i ? ' sel' : ''}${bueno ? ' bueno' : ''}`, 'data-i': i, tabindex: 0, role: 'button', 'aria-label': `${c.t}: ${n(c.h, c.dec ?? 0)} a ${n(c.p, c.dec ?? 0)} ${c.u}` });
+        g.append(el('rect', { x: 0, y: y - 4, width: W, height: FILA - 2, class: 'cl-hit' }));
+        const by = cmp ? y + 20 : y + 5, bh = cmp ? 12 : 16, ty = cmp ? y + 12 : y + 17;
+        g.append(el('text', { x: 0, y: ty, class: 'cl-t' }, c.t));
+        const xa = Math.min(x0, x(v)), w = Math.abs(x(v) - x0);
+        g.append(el('rect', { x: xa, y: by, width: w, height: bh, rx: 2, class: 'cl-bar' }));
+        const neg = v < 0, lx = neg ? (cmp ? x0 + 6 : x(v) - 8) : x(v) + 8;
+        g.append(el('text', { x: lx, y: by + bh - 2, 'text-anchor': neg && !cmp ? 'end' : 'start', class: 'cl-pct' }, `${sg(v)}${n(Math.abs(v), 0)} %`));
+        const valor = esc === 'pro' ? c.p : c.h;
+        g.append(el('text', { x: W, y: ty, 'text-anchor': 'end', class: 'cl-val' }, `${n(valor, c.dec ?? 0)} ${c.u}`));
+        svg.append(g);
+      });
+    }
+
+    function pintarOcupacion() {
+      const W = ancho(), LX = cmp ? 8 : 250, RX = cmp ? W - 8 : 690, FILA = cmp ? 52 : 40;
+      const x = (v: number) => LX + (v / 100) * (RX - LX);
+      const alto = TOP + 18 + OC.length * FILA + 30;
+      svg.setAttribute('viewBox', `0 0 ${W} ${alto}`);
+      svg.append(el('text', { x: 0, y: TOP + 4, class: 'cl-grupo' }, 'OCUPACIÓN DEL DÍA'));
+      [0, 25, 50, 75, 100].forEach((v) => {
+        svg.append(el('line', { x1: x(v), x2: x(v), y1: TOP + 14, y2: alto - 30, class: 'cl-grid' }),
+          el('text', { x: Math.min(W - 16, Math.max(12, x(v))), y: alto - 12, 'text-anchor': 'middle', class: 'cl-eje' }, `${v} %`));
+      });
+      svg.append(el('line', { x1: x(85), x2: x(85), y1: TOP + 10, y2: alto - 30, class: 'cl-techo' }),
+        el('text', { x: x(85) + (cmp ? -6 : 6), y: TOP + 4, 'text-anchor': cmp ? 'end' : 'start', class: 'cl-techo-t' }, 'techo 85 %'));
+      OC.forEach((o, i) => {
+        const y = TOP + 18 + i * FILA, cy = cmp ? y + 30 : y + 13;
+        const g = el('g', { class: `cl-fila${sel === i ? ' sel' : ''}`, 'data-i': i, tabindex: 0, role: 'button', 'aria-label': `${o.t}: ${o.h == null ? 'sin dato hoy' : n(o.h, 1) + ' %'} a ${n(o.p, 1)} %` });
+        g.append(el('rect', { x: 0, y: y - 4, width: W, height: FILA - 4, class: 'cl-hit' }));
+        g.append(el('text', { x: 0, y: cmp ? y + 12 : cy + 4, class: 'cl-t' }, o.t));
+        g.append(el('line', { x1: LX, x2: RX, y1: cy, y2: cy, class: 'cl-riel' }));
+        const xh = o.h == null ? null : x(o.h), xp = x(o.h == null ? o.p * k : o.h + (o.p - o.h) * k);
+        if (xh != null) g.append(el('line', { x1: xh, x2: xp, y1: cy, y2: cy, class: 'cl-tramo' }));
+        if (xh != null) g.append(el('circle', { cx: xh, cy, r: 5, class: `cl-p-hoy${esc === 'hoy' ? ' on' : ''}` }));
+        g.append(el('circle', { cx: xp, cy, r: 5.5, class: `cl-p-pro${esc === 'pro' ? ' on' : ''}` }));
+        const valor = esc === 'pro' ? `${n(o.p, 1)} %` : o.h == null ? 'a mano' : `${n(o.h, 1)} %`;
+        const d = o.h == null ? 'nuevo' : `${sg(o.p - o.h)}${n(Math.abs(o.p - o.h), 1)} pp`;
+        if (cmp) g.append(el('text', { x: W, y: y + 12, 'text-anchor': 'end', class: 'cl-val' }, `${valor} · ${d}`));
+        else g.append(el('text', { x: W, y: cy - 1, 'text-anchor': 'end', class: 'cl-val' }, valor),
+          el('text', { x: W, y: cy + 13, 'text-anchor': 'end', class: 'cl-sub' }, d));
+        svg.append(g);
+      });
+    }
+
+    function pintar() {
+      cmp = graf.clientWidth > 0 && graf.clientWidth < 600;
+      svg.replaceChildren();
+      svg.classList.toggle('con-sel', sel >= 0);
+      if (vista === 'cambio') pintarCambio(); else if (vista === 'ocupacion') pintarOcupacion();
+    }
+
+    function pintarFicha() {
+      const i = fijo >= 0 ? fijo : sel;
+      if (vista === 'tabla') { ficha.hidden = true; return; }
+      ficha.hidden = false;
+      if (i < 0) {
+        ficha.innerHTML = vista === 'cambio'
+          ? `<span class="mono cl-fk">${esc === 'pro' ? 'Con la propuesta' : 'Hoy'}</span><h4>+46 % de yogurt al día</h4>
+             <p>La propuesta solo cambia tres cosas: el programa a 52 lotes por semana, la llenadora de vasos por una R-LINE y el estibado a mano por la celda robotizada. Quesos y leche UHT siguen igual.</p>
+             <p class="mono cl-ayuda">Señale un indicador para ver su detalle.</p>`
+          : `<span class="mono cl-fk">${esc === 'pro' ? 'Con la propuesta' : 'Hoy'}</span><h4>${esc === 'pro' ? 'Sin cuello de botella' : 'Cuello de botella: vasos'}</h4>
+             <p>${esc === 'pro' ? 'El equipo más ocupado es la llenadora de botellas, al 79,6 %, por debajo del techo de 85 %.' : 'La llenadora de vasos trabaja el 84,5 % del día, al borde del techo de 85 %: la línea no puede crecer.'}</p>
+             <p class="mono cl-ayuda">Señale un equipo para ver su detalle.</p>`;
+        return;
+      }
+      if (vista === 'cambio') {
+        const c = CB[i], v = pct(c);
+        ficha.innerHTML = `<span class="mono cl-fk">${c.g}${fijo >= 0 ? ' · fija' : ''}</span><h4>${c.t}</h4><p>${c.d}</p>
+          <dl><div><dt>Hoy</dt><dd class="mono">${n(c.h, c.dec ?? 0)} ${c.u}</dd></div>
+          <div><dt>Con la propuesta</dt><dd class="mono">${n(c.p, c.dec ?? 0)} ${c.u}</dd></div>
+          <div><dt>Cambio</dt><dd class="mono">${sg(v)}${n(Math.abs(v), 1)} %</dd></div></dl>`;
+      } else {
+        const o = OC[i];
+        ficha.innerHTML = `<span class="mono cl-fk">${o.c}${fijo >= 0 ? ' · fija' : ''}</span><h4>${o.t}</h4><p>${o.d}</p>
+          <dl><div><dt>Hoy</dt><dd class="mono">${o.h == null ? 'estibado a mano' : n(o.h, 1) + ' %'}</dd></div>
+          <div><dt>Con la propuesta</dt><dd class="mono">${n(o.p, 1)} %</dd></div>
+          <div><dt>Margen al techo</dt><dd class="mono">${n(85 - o.p, 1)} pp</dd></div></dl>`;
+      }
+    }
+
+    let raf = 0;
+    function dibujar() {
+      cancelAnimationFrame(raf);
+      const t0 = performance.now();
+      const paso = (t: number) => {
+        const p = quieto ? 1 : Math.min(1, (t - t0) / 800);
+        k = 1 - Math.pow(1 - p, 4);
+        pintar();
+        if (p < 1) raf = requestAnimationFrame(paso);
+      };
+      raf = requestAnimationFrame(paso);
+    }
+
+    function verVista(v: typeof vista) {
+      vista = v; sel = -1; fijo = -1;
+      vistas.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.clV === v)));
+      graf.hidden = v === 'tabla'; tabla.hidden = v !== 'tabla';
+      pie.textContent = PIES[v];
+      pintarFicha();
+      if (v !== 'tabla') dibujar();
+    }
+    vistas.forEach((b) => b.addEventListener('click', () => verVista(b.dataset.clV as typeof vista)));
+
+    const idx = (ev: Event) => Number((ev.target as Element).closest<SVGElement>('[data-i]')?.dataset.i ?? -1);
+    svg.addEventListener('pointerover', (ev) => { const i = idx(ev); if (i !== sel) { sel = i; pintar(); pintarFicha(); } });
+    svg.addEventListener('pointerleave', () => { sel = -1; pintar(); pintarFicha(); });
+    svg.addEventListener('click', (ev) => { const i = idx(ev); fijo = i === fijo ? -1 : i; pintarFicha(); });
+    svg.addEventListener('focusin', (ev) => { sel = idx(ev); pintar(); pintarFicha(); });
+    svg.addEventListener('keydown', (ev) => { if ((ev as KeyboardEvent).key === 'Enter') { const i = idx(ev); fijo = i === fijo ? -1 : i; pintarFicha(); } });
+    cont?.addEventListener('escenario', () => { esc = cont.dataset.esc === 'pro' ? 'pro' : 'hoy'; pintar(); pintarFicha(); });
+
+    pie.textContent = PIES.cambio;
+    let ultimo = cmp;
+    new ResizeObserver(() => { const c = graf.clientWidth > 0 && graf.clientWidth < 600; if (c !== ultimo) { ultimo = c; pintar(); } }).observe(graf);
+    pintar(); pintarFicha();
+    new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); dibujar(); } }, { threshold: 0.3 }).observe(svg);
+  });
+</script>
+
+<style>
+  .cl { margin: 0; }
+  .cl-vistas { display: inline-flex; gap: 4px; margin-left: auto; }
+  .cl-vistas button { padding: 5px 10px; font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--granite); background: transparent; border: 1px solid var(--stroke); border-radius: var(--radius); cursor: pointer; transition: color 160ms, border-color 160ms, background 160ms; }
+  .cl-vistas button:hover { color: var(--cream); }
+  .cl-vistas button[aria-selected='true'] { color: var(--gold); border-color: var(--gold-60); background: var(--gold-08); }
+  .cl-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+  .cl-cuerpo:has(.cl-ficha[hidden]) { grid-template-columns: 1fr; }
+  .cl-lienzo { min-width: 0; padding: 20px 20px 4px; }
+  .cl-lienzo[hidden], .cl-tabla[hidden], .cl-ficha[hidden] { display: none; }
+  .cl-tabla { padding: 8px 20px 4px; overflow-x: auto; }
+  .cl-tabla .tabla-comparar { margin: 0; }
+  .cl-svg { display: block; width: 100%; height: auto; }
+  .cl-svg :global(text) { font-family: var(--mono); }
+  .cl-svg :global(.cl-grupo) { fill: var(--gold); font-size: 10.5px; letter-spacing: 1.2px; }
+  .cl-svg :global(.cl-grid) { stroke: var(--stroke); stroke-width: 1; }
+  .cl-svg :global(.cl-cero) { stroke: var(--cream-40); stroke-width: 1; }
+  .cl-svg :global(.cl-eje) { fill: var(--granite); font-size: 10.5px; }
+  .cl-svg :global(.cl-fila) { cursor: pointer; outline: none; transition: opacity 200ms; }
+  .cl-svg.con-sel :global(.cl-fila:not(.sel)) { opacity: 0.35; }
+  .cl-svg :global(.cl-hit) { fill: transparent; }
+  .cl-svg :global(.cl-fila.sel .cl-hit) { fill: var(--cream-08); }
+  .cl-svg :global(.cl-fila:focus-visible .cl-hit) { stroke: var(--gold-60); }
+  .cl-svg :global(.cl-t) { fill: var(--cream-70); font: 400 13px var(--sans); }
+  .cl-svg :global(.cl-fila.sel .cl-t) { fill: var(--cream); }
+  .cl-svg :global(.cl-bar) { fill: var(--cream-40); }
+  .cl-svg :global(.cl-fila.bueno .cl-bar) { fill: var(--gold); }
+  .cl-svg :global(.cl-pct) { fill: var(--cream); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .cl-svg :global(.cl-val) { fill: var(--cream-70); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .cl-svg :global(.cl-sub) { fill: var(--granite); font-size: 10.5px; }
+  .cl-svg :global(.cl-riel) { stroke: var(--stroke); stroke-width: 1; }
+  .cl-svg :global(.cl-tramo) { stroke: var(--gold-60); stroke-width: 2; }
+  .cl-svg :global(.cl-p-hoy) { fill: var(--carbon); stroke: var(--cream-70); stroke-width: 1.5; }
+  .cl-svg :global(.cl-p-pro) { fill: var(--gold); stroke: var(--carbon); stroke-width: 2; }
+  .cl-svg :global(.cl-p-hoy.on) { stroke: var(--cream); stroke-width: 2.5; }
+  .cl-svg :global(.cl-p-pro:not(.on)) { opacity: 0.55; }
+  .cl-svg :global(.cl-techo) { stroke: var(--orange); stroke-width: 1; stroke-dasharray: 2 3; }
+  .cl-svg :global(.cl-techo-t) { fill: var(--orange); font-size: 10.5px; }
+  .cl-ficha { display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; border-left: 1px solid var(--stroke); }
+  .cl-ficha :global(.cl-fk) { color: var(--gold); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+  .cl-ficha :global(h4) { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.6px; color: var(--cream); line-height: 1.2; }
+  .cl-ficha :global(p) { margin: 0; font-size: 13px; line-height: 1.55; color: var(--granite); }
+  .cl-ficha :global(dl) { margin: 6px 0 0; display: grid; }
+  .cl-ficha :global(dl div) { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--stroke); font-size: 13px; }
+  .cl-ficha :global(dt) { color: var(--granite); }
+  .cl-ficha :global(dd) { margin: 0; color: var(--cream); font-size: 12px; text-align: right; }
+  .cl-ficha :global(.cl-ayuda) { margin-top: auto; font-size: 11px; }
+  .cl-pie { padding: 12px 20px; border-top: 1px solid var(--stroke); font-size: 11px; color: var(--granite); line-height: 1.5; }
+  @media (max-width: 900px) {
+    .cl-cuerpo { grid-template-columns: 1fr; }
+    .cl-ficha { border-left: 0; border-top: 1px solid var(--stroke); }
+  }
+  @media (max-width: 640px) {
+    .cl-lienzo { padding: 16px 14px 4px; }
+    .cl .frame-title { display: none; }
+  }
+</style>

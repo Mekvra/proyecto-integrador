@@ -6,6 +6,8 @@ import Siguiente from '../components/Siguiente.astro';
 import sitio from '../data/sitio.json';
 import UsoEquipos from '../components/UsoEquipos.astro';
 import Escenario from '../components/Escenario.astro';
+import OeeCascada from '../components/OeeCascada.astro';
+import CambioLinea from '../components/CambioLinea.astro';
 
 import hoy from '../../../02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-hoy/resultados_hoy.json';
 import pro from '../../../02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta/resultados_propuesta.json';
@@ -29,29 +31,6 @@ const kpis = [
     pro: { valor: '33,6', filas: [['Cálculo', 'VSM, lote de fresa'], ['Tecnomatix', `${n(kpi.propuesta.lead_time_fresa_h, 1)} h`], ['Hoy', '35,4 h']] } },
 ];
 
-// Indicadores que cambian, del estado actual y de la propuesta
-const cambio = (a: number, b: number) => {
-  const d = (b - a) / a * 100;
-  return `${d > 0 ? '+' : '−'}${n(Math.abs(d), 0)} %`;
-};
-const ppt = (a: number, b: number) => `${b > a ? '+' : '−'}${n(Math.abs(b - a), 1)} pp`;
-const comparar = [
-  { t: 'Leche recibida por la planta', h: '160.000 L/día', p: '190.000 L/día', c: cambio(160000, 190000) },
-  { t: 'Leche a yogurts', h: '59.961 L/día', p: '89.187 L/día', c: cambio(59961, 89187) },
-  { t: 'Lotes de yogurt por semana', h: '35', p: '52', c: cambio(35, 52) },
-  { t: 'Yogurt terminado', h: '56.362 kg/día', p: '82.431 kg/día', c: cambio(56362, 82431) },
-  { t: 'Takt por lote de yogurt', h: '4,11 h', p: '2,77 h', c: cambio(4.11, 2.77) },
-  { t: 'Llenadora de vasos · ocupación del día', h: '84,5 %', p: '63,6 %', c: ppt(84.5, 63.6) },
-  { t: 'Llenadora de botellas · ocupación del día', h: '64,1 %', p: '79,6 %', c: ppt(64.1, 79.6) },
-  { t: 'Llenadora de potes · ocupación del día', h: '43,6 %', p: '56,6 %', c: ppt(43.6, 56.6) },
-  { t: 'Fermentadores · ocupación del día', h: '52,0 %', p: '77,3 %', c: ppt(52.0, 77.3) },
-  { t: 'Cajas de yogurt', h: '9.132 /día', p: '13.313 /día', c: cambio(9132, 13313) },
-  { t: 'Cajas estibadas a mano', h: '9.132 /día', p: '0', c: 'robot IRB 660' },
-  { t: 'Ocupación del robot', h: '—', p: '68,9 %', c: '649 cajas/h' },
-  { t: 'Tiempo de un lote de fresa', h: '35,4 h', p: '33,6 h', c: cambio(35.4, 33.6) },
-  { t: 'OEE de la llenadora de vasos', h: '69,8 %', p: '80,0 %', c: ppt(69.8, 80.0) },
-  { t: 'Trabajadores de la empresa', h: '230', p: '235', c: '+5' },
-];
 ---
 
 <Base title={`Evidencias · ${sitio.nombre}`}>
@@ -94,17 +73,21 @@ const comparar = [
 
       <div class="comparar">
         <div class="section-head">
+          <span class="mono">Eficiencia global</span>
+          <h3>De dónde sale el OEE.</h3>
+          <p>El OEE de la llenadora de vasos parte del tiempo de producción y le resta tres pérdidas: fallas y paros, velocidad y vasos rechazados. Con la R-LINE las tres se achican.</p>
+        </div>
+        <OeeCascada />
+      </div>
+
+      <div class="comparar">
+        <div class="section-head">
           <span class="mono">Hoy y con la propuesta</span>
           <h3>Lo que cambia en la línea de yogurts.</h3>
           <p>Los indicadores del estado actual de la planta y de la propuesta. La propuesta solo cambia el programa a 52 lotes por semana, la llenadora de vasos por una R-LINE y el estibado a mano por la celda robotizada; quesos y leche UHT siguen igual.</p>
         </div>
-        <table class="tabla-setup tabla-comparar">
-          <thead><tr><th>Indicador</th><th class="col-hoy">Hoy</th><th class="col-pro">Con la propuesta</th><th>Cambio</th></tr></thead>
-          <tbody>
-            {comparar.map((r) => <tr><td>{r.t}</td><td class="mono col-hoy">{r.h}</td><td class="mono col-pro">{r.p}</td><td class="mono">{r.c}</td></tr>)}
-          </tbody>
-        </table>
-        <p class="nota-fuente mono">Ocupación del día de las llenadoras contando 3,5 h de CIP, arranque y relevos. El robot, en las 20,5 h de envasado frente a su capacidad de diseño de 942 cajas/h. Con la propuesta la llenadora de botellas es la más ocupada, al 79,6 %, por debajo del techo de 85 %: la línea queda sin cuello de botella. Las dos simulaciones de doce semanas en Tecnomatix dan lo mismo con diferencias de 1 a 2 %; la de botellas da 79,5 %. El MLT de Tecnomatix es mayor que el del VSM porque suma las esperas por fermentador y por llenadora; su desglose por etapas está en Simulación.</p>
+        <CambioLinea />
+        <p class="nota-fuente mono">Las dos simulaciones de doce semanas en Tecnomatix dan lo mismo con diferencias de 1 a 2 %. El MLT de Tecnomatix es mayor que el del VSM porque suma las esperas por fermentador y por llenadora; su desglose por etapas está en Simulación.</p>
       </div>
     </section>
     <Siguiente actual="evidencias" />
