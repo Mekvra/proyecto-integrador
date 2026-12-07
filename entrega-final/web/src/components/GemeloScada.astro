@@ -1,0 +1,76 @@
+---
+// SCADA en Node-RED Dashboard (portátil 3, Daniel Felipe Castro): capturas de las diapositivas 43 a 46.
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const vistas = [
+  { img: 'scada-general', w: 1530, h: 871, t: 'Vista general', g: 'Estados y variables', d: 'Producción, disponibilidad de la línea y del robot, paletizado y el estado de cada máquina de las tres líneas.' },
+  { img: 'scada-vasos', w: 1530, h: 871, t: 'Envasado de vasos', g: 'Estados y variables', d: 'La línea U311 de la llenadora a la etiquetadora, con velocidades de bandas, acumulación y cajas producidas.' },
+  { img: 'scada-llenadora', w: 1530, h: 871, t: 'Llenadora rotativa', g: 'Máquina y robot', d: 'El disco con sus puestos de formar, llenar, tapar y sellar; los cabezales, el elevador y el empujador con su posición, destino y velocidad.' },
+  { img: 'scada-robot', w: 1530, h: 871, t: 'Celda del robot', g: 'Máquina y robot', d: 'Las tres estibas, los ejes J1, J2, J3 y J6 del robot de ABB y del de NX lado a lado, y el paletizado contra la producción.' },
+  { img: 'scada-mando', w: 1530, h: 871, t: 'Mando', g: 'Lotes, recetas e indicadores', d: 'Arranque y paro de la línea, seguridad de puertas, robot y la receta de 540 a 900 cajas/h con sus velocidades.' },
+  { img: 'scada-reporte', w: 1530, h: 871, t: 'Reporte del turno', g: 'Lotes, recetas e indicadores', d: 'Indicadores del turno, alarmas y bitácora de eventos, con descarga en CSV y en PDF.' },
+  { img: 'scada-alarmas', w: 1530, h: 434, t: 'Alarmas', g: 'Alarmas y tendencias', d: 'Alarmas ordenadas por prioridad según la ISA-18.2, con hora de entrada y duración.' },
+  { img: 'scada-tendencias', w: 1530, h: 690, t: 'Tendencias', g: 'Alarmas y tendencias', d: 'Tendencias de producción y de paletizado a lo largo del turno.' },
+];
+---
+
+<div class="sc" data-sc>
+  <div class="sc-visor">
+    <div class="sc-barra" aria-hidden="true"><span class="sc-puntos"><i /><i /><i /></span><span class="mono" data-sc-g>SCADA · {vistas[0].g}</span><span class="mono sc-cont" data-sc-c>01 / {String(vistas.length).padStart(2, '0')}</span></div>
+    <div class="sc-fotos">
+      {vistas.map((v, i) => (
+        <a class:list={['sc-foto', { on: i === 0 }]} data-sc-f={i} href={`${base}evidencias/gemelo/${v.img}.webp`} target="_blank" rel="noopener" tabindex={i === 0 ? 0 : -1} aria-label={`Abrir la captura del SCADA: ${v.t}`}>
+          <img src={`${base}evidencias/gemelo/${v.img}.webp`} alt={`SCADA de la línea de yogurts: ${v.t}`} width={v.w} height={v.h} loading="lazy" />
+        </a>
+      ))}
+    </div>
+  </div>
+  <div class="sc-lado">
+    <ol class="sc-lista">
+      {vistas.map((v, i) => (
+        <li><button type="button" data-sc-b={i} data-g={v.g} aria-pressed={i === 0 ? 'true' : 'false'}><span class="mono">{String(i + 1).padStart(2, '0')}</span><span class="sc-t">{v.t}</span><span class="sc-d">{v.d}</span></button></li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-sc]');
+  if (raiz) {
+    const botones = [...raiz.querySelectorAll<HTMLButtonElement>('[data-sc-b]')];
+    const fotos = [...raiz.querySelectorAll<HTMLElement>('[data-sc-f]')];
+    const g = raiz.querySelector('[data-sc-g]')!, c = raiz.querySelector('[data-sc-c]')!;
+    botones.forEach((b, i) => b.addEventListener('click', () => {
+      botones.forEach((x, k) => x.setAttribute('aria-pressed', String(k === i)));
+      fotos.forEach((f, k) => { f.classList.toggle('on', k === i); f.tabIndex = k === i ? 0 : -1; });
+      g.textContent = `SCADA · ${b.dataset.g}`;
+      c.textContent = `${String(i + 1).padStart(2, '0')} / ${String(botones.length).padStart(2, '0')}`;
+    }));
+  }
+</script>
+
+<style>
+  .sc { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
+  .sc-visor { border: 1px solid var(--stroke); border-radius: var(--radius-frame); overflow: hidden; background: var(--carbon); }
+  .sc-barra { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-bottom: 1px solid var(--stroke); font-size: 11px; color: var(--granite); }
+  .sc-puntos { display: inline-flex; gap: 6px; }
+  .sc-puntos i { width: 9px; height: 9px; border-radius: 50%; background: var(--cream-12); }
+  .sc-cont { margin-left: auto; }
+  .sc-fotos { display: grid; background: #c9c9c9; }
+  .sc-foto { grid-area: 1 / 1; display: grid; place-items: center; opacity: 0; visibility: hidden; transition: opacity 360ms var(--ease-switch), visibility 0s 360ms; }
+  .sc-foto.on { opacity: 1; visibility: visible; transition: opacity 360ms var(--ease-switch); }
+  .sc-foto img { display: block; width: 100%; height: auto; }
+  .sc-foto:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
+  .sc-lista { list-style: none; margin: 0; padding: 0; }
+  .sc-lista button { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 2px 10px; width: 100%; padding: 10px 2px; border: 0; border-top: 1px solid var(--stroke); background: none; color: var(--cream-70); font: inherit; text-align: left; cursor: pointer; }
+  .sc-lista li:last-child button { border-bottom: 1px solid var(--stroke); }
+  .sc-lista .mono { font-size: 10.5px; color: var(--cream-40); padding-top: 3px; }
+  .sc-t { font-size: 14.5px; color: inherit; transition: color 200ms var(--ease-switch); }
+  .sc-d { grid-column: 2; overflow: hidden; max-height: 0; font-size: 12.5px; line-height: 1.5; color: var(--granite); transition: max-height 360ms var(--ease-switch); }
+  .sc-lista button[aria-pressed='true'] .sc-d { max-height: 96px; }
+  .sc-lista button[aria-pressed='true'], .sc-lista button:hover { color: var(--cream); }
+  .sc-lista button[aria-pressed='true'] .mono { color: var(--gold); }
+  .sc-lista button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (max-width: 960px) { .sc { grid-template-columns: 1fr; } .sc-lista { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; } }
+  @media (max-width: 520px) { .sc-lista { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .sc-foto, .sc-d { transition: none; } }
+</style>

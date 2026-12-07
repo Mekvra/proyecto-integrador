@@ -1,0 +1,462 @@
+---
+// La línea completa del gemelo digital en 3D: la distribución de la escena de NX (vista superior de la
+// diapositiva 26) dibujada en proyección ortográfica, con las cajas que viajan al robot IRB 660.
+import { ELEMENTOS, ESTACIONES } from '../data/gemelo';
+
+// Proyección: x a lo largo de la línea, y hacia el frente, z hacia arriba (cámara a 25° de giro y 35° de altura).
+const OX = -125, OY = 350;
+const P = (x: number, y: number, z = 0) => [OX + 0.906 * x + 0.423 * y, OY - 0.242 * x + 0.52 * y - 0.819 * z];
+const pt = (a: number[][]) => a.map(([x, y, z]) => P(x, y, z).map((v) => v.toFixed(1)).join(',')).join(' ');
+const poly = (a: number[][], c: string) => `<polygon class="${c}" points="${pt(a)}"/>`;
+const prof = (x: number, y: number, z = 0) => -0.346 * x + 0.742 * y + 0.574 * z;
+
+function caja(x: number, y: number, z: number, w: number, d: number, h: number, c = '') {
+  const t = [[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]];
+  const f = [[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]];
+  const l = [[x, y, z], [x, y + d, z], [x, y + d, z + h], [x, y, z + h]];
+  return `<g class="${c}">${poly(l, 'f-sd')}${poly(f, 'f-fr')}${poly(t, 'f-tp')}</g>`;
+}
+// Prisma de n lados: devuelve las caras de atrás y las de adelante por separado (para el vidrio).
+function prisma(cx: number, cy: number, z: number, r: number, h: number, n: number, giro = 0) {
+  const v = Array.from({ length: n }, (_, i) => { const a = giro + (i / n) * Math.PI * 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+  const atras: string[] = [], frente: string[] = [];
+  v.forEach((a, i) => {
+    const b = v[(i + 1) % n];
+    const mx = (a[0] + b[0]) / 2 - cx, my = (a[1] + b[1]) / 2 - cy;
+    const vis = -0.346 * mx + 0.742 * my > 0;
+    const cara = [[a[0], a[1], z], [b[0], b[1], z], [b[0], b[1], z + h], [a[0], a[1], z + h]];
+    const cls = Math.abs(my) > Math.abs(mx) ? 'f-fr' : 'f-sd';
+    (vis ? frente : atras).push(poly(cara, cls));
+  });
+  const tapa = poly(v.map(([x, y]) => [x, y, z + h]), 'f-tp');
+  return { atras: atras.join(''), frente: frente.join(''), tapa, v };
+}
+const torre = (x: number, y: number, z: number) =>
+  `<g class="torre">${caja(x, y, z, 3, 3, 4, 'lz-v')}${caja(x, y, z + 4, 3, 3, 4, 'lz-a')}${caja(x, y, z + 8, 3, 3, 4, 'lz-r')}</g>`;
+const poste = (x: number, y: number, h: number, z = 0) => caja(x, y, z, 3, 3, h, 'marco');
+// Marco con paneles de vidrio atrás y a la izquierda, y postes en las esquinas.
+function cabina(x: number, y: number, w: number, d: number, h: number) {
+  const vidrio = `${poly([[x, y, 0], [x + w, y, 0], [x + w, y, h], [x, y, h]], 'vidrio')}${poly([[x, y, 0], [x, y + d, 0], [x, y + d, h], [x, y, h]], 'vidrio')}`;
+  const postes = [poste(x, y, h), poste(x + w - 3, y, h), poste(x, y + d - 3, h), poste(x + w - 3, y + d - 3, h)].join('');
+  const vigas = caja(x, y, h - 3, w, 3, 3, 'marco') + caja(x, y + d - 3, h - 3, w, 3, 3, 'marco') + caja(x, y, h - 3, 3, d, 3, 'marco') + caja(x + w - 3, y, h - 3, 3, d, 3, 'marco');
+  const frente = poly([[x, y + d, 0], [x + w, y + d, 0], [x + w, y + d, h], [x, y + d, h]], 'vidrio frente');
+  return { atras: vidrio, marco: postes + vigas, frente };
+}
+function mesa(x: number, y: number, w: number, d: number, h: number) {
+  const patas = [[x, y], [x + w - 3, y], [x, y + d - 3], [x + w - 3, y + d - 3]].map(([a, b]) => caja(a, b, 0, 3, 3, h, 'marco')).join('');
+  return patas + caja(x, y, 8, w, d, 2, 'marco') + caja(x, y, h, w, d, 3, 'acero');
+}
+
+// ---------- bandas (capa baja) ----------
+const ZB = 20;
+function banda(x: number, y: number, w: number, d: number, cls: string, el: number) {
+  const patas: string[] = [];
+  if (w > d) for (let k = x + 6; k < x + w - 4; k += 64) patas.push(caja(k, y + d - 2, 0, 2, 2, ZB, 'pata'));
+  else for (let k = y + 6; k < y + d - 4; k += 64) patas.push(caja(x + w - 2, k, 0, 2, 2, ZB, 'pata'));
+  const riel = w > d
+    ? `<line class="riel" x1="${P(x, y, ZB + 5)[0]}" y1="${P(x, y, ZB + 5)[1]}" x2="${P(x + w, y, ZB + 5)[0]}" y2="${P(x + w, y, ZB + 5)[1]}"/><line class="riel" x1="${P(x, y + d, ZB + 5)[0]}" y1="${P(x, y + d, ZB + 5)[1]}" x2="${P(x + w, y + d, ZB + 5)[0]}" y2="${P(x + w, y + d, ZB + 5)[1]}"/>`
+    : '';
+  return `<g data-el="${el}">${patas.join('')}${caja(x, y, ZB, w, d, 4, cls)}${riel}</g>`;
+}
+const bandas = [
+  banda(283, 181, 80, 10, 'cinta', 1), banda(363, 181, 67, 10, 'cinta azul', 2), banda(430, 181, 92, 10, 'cinta verde', 4),
+  banda(598, 180, 228, 12, 'cinta oro', 11), banda(814, 192, 12, 88, 'cinta oro', 11), banda(826, 280, 166, 12, 'cinta oro', 12),
+  banda(108, 317, 332, 10, 'cinta', 7), banda(466, 316, 70, 12, 'cinta verde', 9), banda(552, 316, 328, 12, 'cinta oro', 11), banda(880, 316, 120, 12, 'cinta oro', 12),
+  banda(297, 461, 143, 10, 'cinta', 8), banda(466, 460, 70, 12, 'cinta verde', 10), banda(552, 460, 274, 12, 'cinta oro', 11), banda(814, 372, 12, 88, 'cinta oro', 11), banda(826, 360, 166, 12, 'cinta oro', 12),
+].join('');
+
+// ---------- máquinas (ordenadas por profundidad) ----------
+const items: { k: number; el: number; s: string }[] = [];
+const add = (el: number, x: number, y: number, s: string) => items.push({ k: prof(x, y), el, s });
+
+// 1 · Llenadora rotativa: octágono de vidrio, disco y columna; módulo de sellado y tolva roja.
+{
+  const g = prisma(235, 186, 0, 48, 80, 8, Math.PI / 8);
+  const disco = prisma(235, 186, 26, 30, 6, 20);
+  const aristas = g.v.map(([x, y]) => { const a = P(x, y, 0), b = P(x, y, 80); return `<line class="arista-v" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`; }).join('');
+  const aro = `<polygon class="aro" points="${pt(g.v.map(([x, y]) => [x, y, 80]))}"/><polygon class="aro" points="${pt(g.v.map(([x, y]) => [x, y, 0]))}"/>`;
+  const s = `<g class="vidrio-g">${g.atras.replaceAll('f-fr', 'vidrio').replaceAll('f-sd', 'vidrio')}</g>`
+    + caja(222, 158, 0, 26, 18, 66, 'acero') + disco.atras + disco.frente + disco.tapa
+    + `<g data-disco></g>`
+    + `<g class="vidrio-g">${g.frente.replaceAll('f-fr', 'vidrio frente').replaceAll('f-sd', 'vidrio frente')}</g>` + aristas + aro;
+  add(1, 235, 150, s);
+  add(1, 300, 172, caja(296, 170, 0, 54, 26, 34) + caja(318, 166, 34, 2, 2, 14, 'pata') + caja(312, 164, 48, 16, 3, 10, 'pantalla') + torre(344, 172, 34));
+  add(1, 356, 199, caja(356, 197, 0, 14, 12, 22, 'rojo'));
+}
+// 3 · Encajonadora: pórtico con vidrio, rieles y el cabezal de ventosas que se mueve.
+{
+  const c = cabina(420, 148, 86, 72, 96);
+  const rieles = caja(424, 160, 92, 80, 3, 3, 'oscuro') + caja(424, 200, 92, 80, 3, 3, 'oscuro');
+  const cab = `<g data-cabezal>${caja(452, 158, 84, 22, 46, 8, 'acero')}${caja(461, 178, 52, 3, 3, 32, 'pata')}${caja(452, 174, 46, 22, 14, 6, 'oscuro')}</g>`;
+  add(3, 420, 148, c.atras + c.marco + rieles + cab + c.frente + torre(502, 216, 96));
+}
+// 4 · Formadora de cajas, con cartones adentro.
+{
+  const c = cabina(452, 226, 60, 56, 62);
+  add(4, 452, 226, c.atras + caja(460, 240, 0, 20, 24, 18, 'carton') + caja(484, 244, 0, 18, 20, 14, 'carton') + c.marco + c.frente + torre(508, 278, 62));
+}
+// 5 · Dos cerradoras.
+for (const x of [524, 554]) {
+  const c = cabina(x, 168, 26, 34, 46);
+  add(5, x, 168, c.atras + caja(x + 6, 178, ZB + 4, 14, 12, 10, 'carton') + c.marco + c.frente + torre(x + 22, 198, 46));
+}
+// 6 · Etiquetadoras (una por línea).
+for (const [x, y] of [[584, 172], [538, 304], [538, 448]]) add(6, x, y, caja(x, y, 0, 14, 30, 36, 'acero') + caja(x - 4, y + 8, 22, 4, 12, 10, 'oscuro') + torre(x + 10, y + 26, 36));
+// 7 · Llenadora de botellas: cabina de vidrio y tapadora.
+{
+  const c = cabina(118, 300, 48, 42, 48);
+  add(7, 118, 300, c.atras + caja(126, 312, 0, 30, 22, 26, 'acero') + c.marco + c.frente + torre(162, 338, 48));
+  add(7, 190, 306, caja(190, 306, 0, 26, 28, 30, 'acero') + caja(197, 314, 30, 10, 10, 14, 'oscuro'));
+}
+// 8 · Llenadora de potes: cuerpo de acero y prensa.
+add(8, 205, 438, caja(205, 438, 0, 92, 54, 40, 'acero') + caja(236, 448, 40, 34, 30, 16, 'acero') + caja(246, 456, 56, 12, 12, 8, 'oscuro') + torre(290, 488, 40));
+// 9 y 10 · Mesas de encajonado manual.
+add(9, 430, 336, mesa(430, 336, 46, 26, 26) + caja(440, 342, 29, 16, 13, 10, 'carton'));
+add(10, 430, 480, mesa(430, 480, 46, 26, 26) + caja(446, 486, 29, 16, 13, 10, 'carton'));
+// 11 · Empujadores de esquina; 12 · topes de los almacenes.
+for (const [x, y] of [[810, 172], [828, 286], [810, 474], [828, 366]]) add(11, x, y, caja(x, y, ZB + 4, 6, 6, 10, 'oscuro'));
+for (const [x, y] of [[994, 278], [1002, 314], [994, 358]]) add(12, x, y, caja(x, y, 0, 6, 16, 30, 'oscuro'));
+// 14 · Estibas.
+const PALES = { n: [1040, 238, 44, 48], e: [1110, 304, 48, 44], s: [1040, 378, 44, 48] };
+for (const [x, y, w, d] of Object.values(PALES)) add(14, x, y, caja(x, y, 0, w, d, 7, 'pale'));
+
+items.sort((a, b) => a.k - b.k);
+const maquinas = items.map((i) => `<g data-el="${i.el}">${i.s}</g>`).join('');
+
+// Piso: plano y cuadrícula.
+const piso = poly([[90, 130, 0], [1200, 130, 0], [1200, 520, 0], [90, 520, 0]], 'piso');
+const rejilla: string[] = [];
+for (let x = 120; x < 1200; x += 60) { const a = P(x, 130), b = P(x, 520); rejilla.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`); }
+for (let y = 160; y < 520; y += 60) { const a = P(90, y), b = P(1200, y); rejilla.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`); }
+// Cercado de la celda: solo los lados del fondo, para no tapar al robot.
+const cerca = [[1012, 222, 1196, 222], [1196, 222, 1196, 436]].map(([x1, y1, x2, y2]) => {
+  const a = P(x1, y1, 0), b = P(x2, y2, 0), c = P(x2, y2, 46), d = P(x1, y1, 46);
+  return `<polygon class="malla" points="${a} ${b} ${c} ${d}"/>`;
+}).join('');
+// Rótulos sobre el piso.
+const rotulo = (x: number, y: number, t: string) => { const [a, b] = P(x, y); return `<text class="rotulo" transform="matrix(0.906 -0.242 0.423 0.52 ${a.toFixed(1)} ${b.toFixed(1)})">${t}</text>`; };
+const rotulos = rotulo(300, 152, 'U311 · VASOS') + rotulo(240, 300, 'U312 · BOTELLAS') + rotulo(312, 446, 'U313 · POTES') + rotulo(1018, 448, 'U341 · CELDA DE PALETIZADO');
+
+// Marcadores numerados.
+const ANCLA: Record<number, number[]> = {
+  1: [235, 186, 96], 2: [396, 186, 34], 3: [463, 184, 112], 4: [482, 254, 76], 5: [552, 185, 60], 6: [591, 186, 50], 7: [142, 320, 64],
+  8: [250, 466, 74], 9: [453, 349, 44], 10: [453, 493, 44], 11: [700, 186, 34], 12: [940, 286, 34], 13: [1062, 326, 150], 14: [1134, 326, 26],
+};
+const marcas = ELEMENTOS.map((e) => {
+  const [x, y, z] = ANCLA[e.n];
+  const [a, b] = P(x, y, z);
+  return `<g class="marca" data-m="${e.n}" tabindex="0" role="button" aria-label="${e.n}. ${e.t}"><line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${a.toFixed(1)}" y2="${(b - 16).toFixed(1)}"/><circle cx="${a.toFixed(1)}" cy="${(b - 27).toFixed(1)}" r="11"/><text x="${a.toFixed(1)}" y="${(b - 23).toFixed(1)}">${e.n}</text></g>`;
+}).join('');
+
+const svg = `${piso}<g class="rejilla">${rejilla.join('')}</g>${rotulos}${cerca}${bandas}<g data-vasos></g><g data-cajas data-el="11"></g>${maquinas}<g data-el="14" data-estibas></g><g data-el="13" data-robot></g>`;
+const estN = Object.fromEntries(ESTACIONES.map((e) => [e.k, e.t]));
+---
+
+<div class="ge" data-ge>
+  <div class="ge-marco">
+    <div class="ge-barra" aria-hidden="true">
+      <span class="ge-puntos"><i></i><i></i><i></i></span>
+      <span class="mono ge-app">Siemens NX MCD · Linea_Yogures_MCD</span>
+      <span class="mono ge-vivo"><i></i>El PLC mueve la escena</span>
+      <span class="mono ge-desliza">Desliza para recorrer →</span>
+    </div>
+    <div class="ge-lienzo">
+      <svg class="ge-svg" viewBox="0 0 1190 610" role="img" aria-label="Gemelo digital de la línea de yogurts en 3D: llenadoras de vasos, botellas y potes, encajonadora, formadora, cerradoras, etiquetadoras, bandas largas y el robot IRB 660 con tres estibas.">
+        <g set:html={svg} />
+        <g class="marcas" set:html={marcas} />
+      </svg>
+    </div>
+  </div>
+  <div class="ge-pie">
+    <div class="ge-ficha" aria-live="polite">
+      <p class="mono ge-num" data-f-n>14 elementos</p>
+      <h4 data-f-t>La línea completa, de la llenadora a la estiba.</h4>
+      <p data-f-d>Toca un número en la escena o en la lista para ver qué hace cada máquina y qué señales cruza con el PLC.</p>
+      <a class="ghost-link" href="#estaciones" data-f-a hidden>Ver sus señales <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <ol class="ge-lista">
+      {ELEMENTOS.map((e) => (
+        <li><button type="button" data-l={e.n} data-est={e.est} data-est-t={estN[e.est]} data-d={e.d}><span class="mono">{String(e.n).padStart(2, '0')}</span>{e.t}</button></li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-ge]');
+  if (raiz) {
+    const svg = raiz.querySelector<SVGSVGElement>('.ge-svg')!;
+    const lz = raiz.querySelector<HTMLElement>('.ge-lienzo')!;
+    lz.scrollLeft = (lz.scrollWidth - lz.clientWidth) * 0.35;
+    const OX = -125, OY = 350;
+    const P = (x: number, y: number, z = 0) => [OX + 0.906 * x + 0.423 * y, OY - 0.242 * x + 0.52 * y - 0.819 * z];
+    const S = (x: number, y: number, z = 0) => P(x, y, z).map((v) => v.toFixed(1)).join(',');
+    const poly = (a: number[][], c: string) => `<polygon class="${c}" points="${a.map(([x, y, z]) => S(x, y, z)).join(' ')}"/>`;
+
+    // Caja girada un ángulo a sobre su centro (x, y), apoyada en z.
+    function cajaR(cx: number, cy: number, z: number, w: number, d: number, h: number, a: number, c = 'carton') {
+      const co = Math.cos(a), si = Math.sin(a);
+      const pie = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([u, v]) => [cx + u * co - v * si, cy + u * si + v * co]);
+      let s = '';
+      for (let i = 0; i < 4; i++) {
+        const p = pie[i], q = pie[(i + 1) % 4];
+        const mx = (p[0] + q[0]) / 2 - cx, my = (p[1] + q[1]) / 2 - cy;
+        if (-0.346 * mx + 0.742 * my <= 0) continue;
+        s += poly([[p[0], p[1], z], [q[0], q[1], z], [q[0], q[1], z + h], [p[0], p[1], z + h]], Math.abs(my) > Math.abs(mx) ? 'f-fr' : 'f-sd');
+      }
+      return `<g class="${c}">${s}${poly(pie.map(([x, y]) => [x, y, z + h]), 'f-tp')}</g>`;
+    }
+
+    // ---------- flujo de cajas por las bandas largas ----------
+    const ZB = 20, ZT = 24, CW = 16, CD = 12, CH = 10, V = 58;
+    type Linea = { k: string; ruta: number[][]; L: number; cajas: number[]; cada: number; t: number; pale: string; n: number };
+    const largo = (r: number[][]) => r.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - r[i][0], p[1] - r[i][1]), 0);
+    const mk = (k: string, ruta: number[][], cada: number, pale: string): Linea => ({ k, ruta, L: largo(ruta), cajas: [], cada, t: cada * Math.random(), pale, n: 0 });
+    const lineas = [
+      mk('vasos', [[606, 186], [820, 186], [820, 286], [986, 286]], 2.6, 'n'),
+      mk('botellas', [[560, 322], [994, 322]], 3.6, 'e'),
+      mk('potes', [[560, 466], [820, 466], [820, 366], [986, 366]], 4.4, 's'),
+    ];
+    const enRuta = (r: number[][], s: number) => {
+      for (let i = 1; i < r.length; i++) {
+        const a = r[i - 1], b = r[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (s <= l || i === r.length - 1) { const u = Math.min(1, s / l); return { x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) }; }
+        s -= l;
+      }
+      return { x: 0, y: 0, ang: 0 };
+    };
+
+    // ---------- estibas ----------
+    const PALE: Record<string, { cx: number; cy: number; giro: number }> = { n: { cx: 1062, cy: 262, giro: 0 }, e: { cx: 1134, cy: 326, giro: Math.PI / 2 }, s: { cx: 1062, cy: 402, giro: 0 } };
+    const posPale = (p: string, i: number) => {
+      const { cx, cy, giro } = PALE[p];
+      const capa = Math.floor(i / 6), j = i % 6, u = (j % 2 - 0.5) * 17, v = (Math.floor(j / 2) - 1) * 14;
+      const co = Math.cos(giro), si = Math.sin(giro);
+      return { x: cx + u * co - v * si, y: cy + u * si + v * co, z: 7 + capa * CH, giro };
+    };
+    const MAXP = 12;
+
+    // ---------- robot IRB 660 ----------
+    const RX = 1062, RY = 326, L1 = 64, L2 = 74, HS = 46;
+    const rob = { a: Math.PI, r: 70, z: 100 };
+    type Fase = { a: number; r: number; z: number; dur: number; ev?: () => void };
+    let plan: Fase[] = [], fase = 0, ft = 0, ini = { ...rob }, carga: null | { pale: string } = null, turno = 0;
+    const cil = (x: number, y: number) => ({ a: Math.atan2(y - RY, x - RX), r: Math.hypot(x - RX, y - RY) });
+    function planear() {
+      for (let k = 0; k < 3; k++) {
+        const ln = lineas[(turno + k) % 3];
+        if (!ln.cajas.length || ln.cajas[0] < ln.L - 0.5) continue;
+        turno = (turno + k + 1) % 3;
+        const fin = ln.ruta[ln.ruta.length - 1], t = cil(fin[0], fin[1]);
+        if (ln.n >= MAXP) ln.n = 0;
+        const dst = posPale(ln.pale, ln.n), d = cil(dst.x, dst.y), zp = dst.z + CH + 14;
+        plan = [
+          { a: t.a, r: t.r, z: 96, dur: 0.85 },
+          { a: t.a, r: t.r, z: ZT + CH + 14, dur: 0.35 },
+          { a: t.a, r: t.r, z: ZT + CH + 14, dur: 0.12, ev: () => { ln.cajas.shift(); carga = { pale: ln.pale }; } },
+          { a: t.a, r: t.r, z: 96, dur: 0.35 },
+          { a: d.a, r: d.r, z: 96, dur: 0.95 },
+          { a: d.a, r: d.r, z: zp, dur: 0.4 },
+          { a: d.a, r: d.r, z: zp, dur: 0.12, ev: () => { ln.n++; carga = null; } },
+          { a: d.a, r: d.r, z: 96, dur: 0.35 },
+        ];
+        fase = 0; ft = 0; ini = { ...rob };
+        return;
+      }
+    }
+    const suave = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+    function moverRobot(dt: number) {
+      if (!plan.length) { planear(); return; }
+      const f = plan[fase];
+      ft += dt;
+      const u = suave(Math.min(1, ft / f.dur));
+      let da = f.a - ini.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+      rob.a = ini.a + da * u; rob.r = ini.r + (f.r - ini.r) * u; rob.z = ini.z + (f.z - ini.z) * u;
+      if (ft >= f.dur) { f.ev?.(); fase++; ft = 0; ini = { ...rob }; if (fase >= plan.length) { plan = []; planear(); } }
+    }
+    const seg = (a: number[], b: number[], c: string) => `<line class="${c}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`;
+    function pintarRobot() {
+      const { a, r, z } = rob, co = Math.cos(a), si = Math.sin(a);
+      const W = (rr: number, zz: number) => P(RX + rr * co, RY + rr * si, zz);
+      // codo por cinemática inversa de dos eslabones
+      const dx = r - 8, dz = (z + 10) - HS, D = Math.min(L1 + L2 - 1, Math.hypot(dx, dz));
+      const al = Math.atan2(dz, dx) + Math.acos((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D));
+      const er = 8 + L1 * Math.cos(al), ez = HS + L1 * Math.sin(al);
+      const hom = W(8, HS), codo = W(er, ez), mun = W(r, z + 10), herr = W(r, z);
+      const para1 = W(-6, HS + 6), para2 = W(er - 14, ez + 6);
+      let s = cajaR(RX, RY, 0, 34, 34, 10, Math.PI / 4, 'rob-base') + cajaR(RX + 2 * co, RY + 2 * si, 10, 30, 24, 34, a, 'rob-torre');
+      s += seg(para1, para2, 'rob-b2') + seg(para1, para2, 'rob-b2i');
+      s += seg(hom, codo, 'rob-b') + seg(hom, codo, 'rob-bi') + seg(codo, mun, 'rob-b') + seg(codo, mun, 'rob-bi');
+      s += seg(mun, herr, 'rob-m');
+      s += `<circle class="rob-j" cx="${hom[0].toFixed(1)}" cy="${hom[1].toFixed(1)}" r="5"/><circle class="rob-j" cx="${codo[0].toFixed(1)}" cy="${codo[1].toFixed(1)}" r="4"/>`;
+      if (carga) s += cajaR(RX + r * co, RY + r * si, z - CH - 4, CW, CD, CH, a);
+      s += cajaR(RX + r * co, RY + r * si, z - 4, 18, 14, 4, a, 'rob-pinza');
+      capaRobot.innerHTML = s;
+    }
+
+    const capaCajas = svg.querySelector<SVGGElement>('[data-cajas]')!;
+    const capaEst = svg.querySelector<SVGGElement>('[data-estibas]')!;
+    const capaRobot = svg.querySelector<SVGGElement>('[data-robot]')!;
+    const capaVasos = svg.querySelector<SVGGElement>('[data-vasos]')!;
+    const capaDisco = svg.querySelector<SVGGElement>('[data-disco]')!;
+    const cabezal = svg.querySelector<SVGGElement>('[data-cabezal]')!;
+    let reloj = 0;
+
+    function pintar() {
+      let s = '';
+      for (const ln of lineas) for (const c of [...ln.cajas].reverse()) { const p = enRuta(ln.ruta, c); s += cajaR(p.x, p.y, ZT, CW, CD, CH, p.ang); }
+      capaCajas.innerHTML = s;
+      let e = '';
+      for (const ln of lineas) for (let i = 0; i < ln.n; i++) { const p = posPale(ln.pale, i); e += cajaR(p.x, p.y, p.z, CW, CD + 1, CH, p.giro); }
+      capaEst.innerHTML = e;
+      // vasos en la banda B311 y en el disco
+      let v = '';
+      const paso = 9, off = (reloj * 34) % paso;
+      for (let x = 366 + off; x < 428; x += paso) { const [a, b] = P(x, 186, ZB + 6); v += `<ellipse cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" rx="3.2" ry="2.2"/>`; }
+      capaVasos.innerHTML = v;
+      let d = '';
+      for (let i = 0; i < 10; i++) { const an = reloj * 0.9 + (i / 10) * Math.PI * 2; const [a, b] = P(235 + 22 * Math.cos(an), 186 + 22 * Math.sin(an), 34); d += `<ellipse cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" rx="3" ry="2"/>`; }
+      capaDisco.innerHTML = d;
+      // cabezal de la encajonadora: baja, toma, avanza y vuelve
+      const c = (reloj % 4) / 4, X = c < 0.5 ? 0 : c < 0.75 ? (c - 0.5) * 4 * 24 : (1 - c) * 4 * 24, Z = c < 0.25 ? Math.sin(c * 4 * Math.PI) * -18 : 0;
+      cabezal.setAttribute('transform', `translate(${(0.906 * X).toFixed(1)} ${(-0.242 * X - 0.819 * Z).toFixed(1)})`);
+      pintarRobot();
+    }
+    function paso(dt: number) {
+      reloj += dt;
+      for (const ln of lineas) {
+        ln.t -= dt;
+        if (ln.t <= 0 && ln.cajas.length < 7 && (!ln.cajas.length || ln.cajas[ln.cajas.length - 1] > CW + 4)) { ln.cajas.push(0); ln.t = ln.cada * (0.8 + Math.random() * 0.4); }
+        for (let i = 0; i < ln.cajas.length; i++) { const tope = i === 0 ? ln.L : ln.cajas[i - 1] - CW - 3; ln.cajas[i] = Math.min(tope, ln.cajas[i] + V * dt); }
+      }
+      moverRobot(dt);
+    }
+    // Arranque con la línea ya llena, para que la primera vista no se vea vacía.
+    for (let i = 0; i < 900; i++) paso(1 / 30);
+    lineas.forEach((ln) => (ln.n = Math.min(ln.n, 7)));
+    pintar();
+
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let visible = false, prev = 0, raf = 0;
+    const bucle = (t: number) => {
+      const dt = Math.min(0.05, (t - prev) / 1000 || 0); prev = t;
+      paso(dt); pintar();
+      if (visible) raf = requestAnimationFrame(bucle);
+    };
+    if (!quieto) new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      cancelAnimationFrame(raf);
+      if (visible) { prev = performance.now(); raf = requestAnimationFrame(bucle); }
+    }).observe(svg);
+
+    // ---------- selección de elementos ----------
+    const botones = [...raiz.querySelectorAll<HTMLButtonElement>('[data-l]')];
+    const marcas = [...svg.querySelectorAll<SVGGElement>('[data-m]')];
+    const fN = raiz.querySelector('[data-f-n]')!, fT = raiz.querySelector('[data-f-t]')!, fD = raiz.querySelector('[data-f-d]')!;
+    const fA = raiz.querySelector<HTMLAnchorElement>('[data-f-a]')!;
+    let sel = 0;
+    const elegir = (n: number) => {
+      sel = sel === n ? 0 : n;
+      svg.classList.toggle('foco', sel > 0);
+      svg.querySelectorAll('[data-el]').forEach((g) => g.classList.toggle('on', g.getAttribute('data-el') === String(sel)));
+      marcas.forEach((m) => m.classList.toggle('on', m.dataset.m === String(sel)));
+      botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.l === String(sel))));
+      const b = botones.find((x) => x.dataset.l === String(sel));
+      if (!b) { fN.textContent = '14 elementos'; fT.textContent = 'La línea completa, de la llenadora a la estiba.'; fD.textContent = 'Toca un número en la escena o en la lista para ver qué hace cada máquina y qué señales cruza con el PLC.'; fA.hidden = true; return; }
+      fN.textContent = String(sel).padStart(2, '0') + ' · ' + b.dataset.estT;
+      fT.textContent = b.textContent!.replace(/^\d+/, '');
+      fD.textContent = b.dataset.d!;
+      fA.hidden = false; fA.dataset.est = b.dataset.est;
+    };
+    botones.forEach((b) => b.addEventListener('click', () => elegir(Number(b.dataset.l))));
+    marcas.forEach((m) => {
+      m.addEventListener('click', () => elegir(Number(m.dataset.m)));
+      m.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(Number(m.dataset.m)); } });
+    });
+    fA.addEventListener('click', () => document.dispatchEvent(new CustomEvent('gemelo:estacion', { detail: fA.dataset.est })));
+  }
+</script>
+
+<style>
+  .ge-marco { border: 1px solid var(--stroke); border-radius: var(--radius-frame); overflow: hidden; background: radial-gradient(120% 90% at 70% 10%, color-mix(in srgb, var(--gold) 7%, transparent), transparent 60%), var(--carbon); }
+  .ge-barra { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-bottom: 1px solid var(--stroke); font-size: 11px; color: var(--granite); }
+  .ge-puntos { display: inline-flex; gap: 6px; }
+  .ge-puntos i { width: 9px; height: 9px; border-radius: 50%; background: var(--cream-12); }
+  .ge-vivo { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; color: var(--cream-70); }
+  .ge-vivo i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 60%, transparent); animation: ge-latido 2.4s infinite; }
+  @keyframes ge-latido { 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .ge-lienzo { overflow-x: auto; scrollbar-width: thin; }
+  .ge-svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  @media (max-width: 640px) { .ge-svg { min-width: 660px; } .ge-lienzo { scroll-snap-type: x proximity; } }
+
+  /* Paleta: estructura clara sobre fondo oscuro (como el robot de Automatización). */
+  .ge-svg { --tp: #ece8e0; --fr: #d6d0c4; --sd: #c4bdb1; --ar: #8a8275; --vid: rgb(214 226 230 / 0.07); --vid-l: rgb(236 232 224 / 0.38); --oro-tp: #8d7752; --oro-fr: #6c5b3f; --oro-sd: #5d4f37; --car-tp: #c79a62; --car-fr: #a87f4d; --car-sd: #94703f; --osc: #4a4640; --piso: rgb(255 247 221 / 0.022); --rej: rgb(255 247 221 / 0.05); }
+  :global(:root[data-theme='light']) .ge-svg { --tp: #ffffff; --fr: #ebe6dc; --sd: #ddd6c9; --ar: #b9b0a1; --vid: rgb(120 150 160 / 0.08); --vid-l: rgb(90 84 76 / 0.35); --oro-tp: #eadcb8; --oro-fr: #d6c495; --oro-sd: #c9b585; --osc: #5c574f; --piso: rgb(20 19 18 / 0.025); --rej: rgb(20 19 18 / 0.06); }
+  :global(:root[data-theme='light']) .ge-marco { background: radial-gradient(120% 90% at 70% 10%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 60%), #f7f4ee; }
+
+  .ge-svg :global(polygon) { stroke: var(--ar); stroke-width: 0.5; stroke-linejoin: round; }
+  .ge-svg :global(.f-tp) { fill: var(--tp); }
+  .ge-svg :global(.f-fr) { fill: var(--fr); }
+  .ge-svg :global(.f-sd) { fill: var(--sd); }
+  .ge-svg :global(.piso) { fill: var(--piso); stroke: none; }
+  .ge-svg :global(.rejilla line) { stroke: var(--rej); stroke-width: 1; }
+  .ge-svg :global(.rotulo) { font-family: var(--mono); font-size: 11px; letter-spacing: 1.6px; fill: var(--cream-40); }
+  .ge-svg :global(.malla) { fill: rgb(236 232 224 / 0.03); stroke: var(--cream-12); stroke-dasharray: 2 3; }
+  .ge-svg :global(.vidrio) { fill: var(--vid); stroke: var(--vid-l); stroke-width: 0.6; }
+  .ge-svg :global(.vidrio.frente) { fill: rgb(214 226 230 / 0.05); }
+  .ge-svg :global(.arista-v), .ge-svg :global(.aro) { stroke: var(--vid-l); stroke-width: 1.2; fill: none; }
+  .ge-svg :global(.marco .f-tp), .ge-svg :global(.marco .f-fr), .ge-svg :global(.marco .f-sd) { fill: var(--sd); }
+  .ge-svg :global(.marco polygon), .ge-svg :global(.pata polygon) { stroke-width: 0.3; }
+  .ge-svg :global(.pata polygon) { fill: var(--ar); }
+  .ge-svg :global(.oscuro polygon), .ge-svg :global(.pantalla polygon) { fill: var(--osc); stroke: var(--osc); }
+  .ge-svg :global(.rojo .f-tp) { fill: #b4483a; } .ge-svg :global(.rojo .f-fr) { fill: #9a3a2e; } .ge-svg :global(.rojo .f-sd) { fill: #873328; }
+  .ge-svg :global(.rojo polygon) { stroke: #6e2a21; }
+  .ge-svg :global(.cinta .f-tp) { fill: var(--osc); } .ge-svg :global(.cinta .f-fr), .ge-svg :global(.cinta .f-sd) { fill: var(--ar); }
+  .ge-svg :global(.cinta.azul .f-tp) { fill: #61758c; }
+  .ge-svg :global(.cinta.verde .f-tp) { fill: #5d7a55; }
+  .ge-svg :global(.cinta.oro .f-tp) { fill: var(--oro-tp); } .ge-svg :global(.cinta.oro .f-fr) { fill: var(--oro-fr); } .ge-svg :global(.cinta.oro .f-sd) { fill: var(--oro-sd); }
+  .ge-svg :global(.cinta polygon) { stroke-width: 0.3; }
+  .ge-svg :global(.riel) { stroke: var(--osc); stroke-width: 1.6; }
+  .ge-svg :global(.carton .f-tp) { fill: var(--car-tp); } .ge-svg :global(.carton .f-fr) { fill: var(--car-fr); } .ge-svg :global(.carton .f-sd) { fill: var(--car-sd); }
+  .ge-svg :global(.carton polygon) { stroke: #7a5b33; stroke-width: 0.4; }
+  .ge-svg :global(.pale .f-tp) { fill: #9a7a50; } .ge-svg :global(.pale .f-fr) { fill: #7f6340; } .ge-svg :global(.pale .f-sd) { fill: #6d5537; }
+  .ge-svg :global(.lz-v polygon) { fill: #6fae63; stroke: none; } .ge-svg :global(.lz-a polygon) { fill: #d9a441; stroke: none; } .ge-svg :global(.lz-r polygon) { fill: #c4513e; stroke: none; }
+  .ge-svg :global([data-vasos] ellipse), .ge-svg :global([data-disco] ellipse) { fill: #fffaf0; stroke: var(--ar); stroke-width: 0.5; }
+  .ge-svg :global(.rob-b) { stroke: var(--ar); stroke-width: 12; stroke-linecap: round; }
+  .ge-svg :global(.rob-bi) { stroke: var(--tp); stroke-width: 9.5; stroke-linecap: round; }
+  .ge-svg :global(.rob-b2) { stroke: var(--ar); stroke-width: 6; stroke-linecap: round; }
+  .ge-svg :global(.rob-b2i) { stroke: var(--sd); stroke-width: 4; stroke-linecap: round; }
+  .ge-svg :global(.rob-m) { stroke: var(--osc); stroke-width: 3; }
+  .ge-svg :global(.rob-j) { fill: var(--osc); }
+  .ge-svg :global(.rob-pinza polygon) { fill: var(--osc); stroke: var(--osc); }
+
+  /* Foco: el elemento elegido queda nítido y el resto se apaga. */
+  .ge-svg :global([data-el]) { transition: opacity 260ms var(--ease-switch); }
+  .ge-svg.foco :global([data-el]:not(.on)) { opacity: 0.22; }
+  .marcas :global(.marca) { cursor: pointer; outline: none; }
+  .marcas :global(.marca line) { stroke: var(--gold); stroke-width: 1; }
+  .marcas :global(.marca circle) { fill: var(--carbon); stroke: var(--gold); stroke-width: 1.2; transition: fill 200ms var(--ease-switch); }
+  .marcas :global(.marca text) { font-family: var(--mono); font-size: 11px; text-anchor: middle; fill: var(--cream); pointer-events: none; }
+  .marcas :global(.marca:hover circle), .marcas :global(.marca:focus-visible circle), .marcas :global(.marca.on circle) { fill: var(--gold); }
+  .marcas :global(.marca:hover text), .marcas :global(.marca:focus-visible text), .marcas :global(.marca.on text) { fill: var(--carbon); }
+  :global(:root[data-theme='light']) .marcas :global(.marca circle) { fill: #fff; }
+  :global(:root[data-theme='light']) .marcas :global(.marca.on circle), :global(:root[data-theme='light']) .marcas :global(.marca:hover circle) { fill: var(--gold); }
+  :global(:root[data-theme='light']) .marcas :global(.marca.on text), :global(:root[data-theme='light']) .marcas :global(.marca:hover text) { fill: #fff; }
+
+  .ge-pie { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 32px; margin-top: 22px; align-items: start; }
+  .ge-ficha { display: grid; gap: 10px; padding: 20px 22px; border: 1px solid var(--stroke); border-radius: var(--radius-frame); min-height: 196px; align-content: start; }
+  .ge-num { margin: 0; font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; }
+  .ge-ficha h4 { margin: 0; font-size: 19px; font-weight: 500; line-height: 1.3; color: var(--cream); }
+  .ge-ficha p:not(.ge-num) { margin: 0; color: var(--cream-70); font-size: 14px; line-height: 1.55; }
+  .ge-ficha .ghost-link[hidden] { display: none; }
+  .ge-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  .ge-lista button { display: flex; align-items: baseline; gap: 12px; width: 100%; padding: 9px 2px; border: 0; border-top: 1px solid var(--stroke); background: none; color: var(--cream-70); font: inherit; font-size: 14px; text-align: left; cursor: pointer; transition: color 200ms var(--ease-switch); }
+  .ge-lista button .mono { font-size: 10.5px; color: var(--cream-40); transition: color 200ms var(--ease-switch); }
+  .ge-lista button:hover, .ge-lista button[aria-pressed='true'] { color: var(--cream); }
+  .ge-lista button[aria-pressed='true'] .mono, .ge-lista button:hover .mono { color: var(--gold); }
+  .ge-lista button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (max-width: 900px) { .ge-pie { grid-template-columns: 1fr; } .ge-ficha { min-height: 0; } }
+  .ge-desliza { display: none; margin-left: auto; color: var(--cream-70); }
+  @media (max-width: 560px) { .ge-lista { grid-template-columns: 1fr; } .ge-vivo { display: none; } .ge-desliza { display: inline; } .ge-app { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .ge-vivo i { animation: none; } }
+</style>

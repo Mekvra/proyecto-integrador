@@ -4,12 +4,9 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Siguiente from '../components/Siguiente.astro';
 import sitio from '../data/sitio.json';
+import { url } from '../lib/paginas';
 import LineaU311 from '../components/LineaU311.astro';
-import GemeloPasos from '../components/GemeloPasos.astro';
-import RobotSync from '../components/RobotSync.astro';
 import Grafcet from '../components/Grafcet.astro';
-import CeldaPlano from '../components/CeldaPlano.astro';
-import SimulinkPlanos from '../components/SimulinkPlanos.astro';
 import IndiceAuto from '../components/IndiceAuto.astro';
 import GrafcetLadder from '../components/GrafcetLadder.astro';
 
@@ -42,38 +39,11 @@ import GrafcetLadder from '../components/GrafcetLadder.astro';
         </div>
         <GrafcetLadder />
       </div>
-      <div class="gemelo-cifras">
-        <div class="section-head" id="gemelo">
-          <span class="mono">Gemelo digital</span>
-          <h3>La línea de yogurts en NX, conectada al PLC, al robot y al SCADA.</h3>
-          <p>La escena de NX (llenadora R-LINE, banda B311, índice, encajonadora, dos cerradoras, etiquetadoras, tres líneas de salida y el robot IRB 660 con tres estibas) intercambia sus señales con el PLC virtual por OPC DA. Un gateway en Node-RED lee el PLC por EtherNet/IP y publica todo por MQTT para el SCADA, RobotStudio y el portal.</p>
-        </div>
-        <GemeloPasos />
-        <div class="section-head" id="robot">
-          <span class="mono">Robot sincronizado</span>
-          <h3>Dos simuladores, una sola celda.</h3>
-          <p>Cuando una caja llega a la celda, NX avisa por MQTT. RobotStudio calcula la trayectoria y publica los ángulos J1 a J4; Node-RED se los entrega a las juntas del robot de NX, que repite el movimiento.</p>
-        </div>
-        <RobotSync />
-        <dl class="facts">
-          <div class="fact"><dt class="fact-value">36</dt><dd>señales de sensores que NX envía al PLC</dd></div>
-          <div class="fact"><dt class="fact-value">58</dt><dd>señales de mando del PLC a NX, entre ellas 16 bandas y los ejes de las máquinas</dd></div>
-          <div class="fact"><dt class="fact-value">123</dt><dd>tags del PLC publicados por MQTT, leídos por 6 conexiones EtherNet/IP</dd></div>
-          <div class="fact"><dt class="fact-value">4</dt><dd>ejes del robot que llegan de RobotStudio y mueven el robot de NX</dd></div>
-        </dl>
-        <div class="section-head cp-head" id="simulink">
-          <span class="mono">Modelos de Simulink</span>
-          <h3>El tronco común y la fermentación, simulados en Simulink.</h3>
-          <p>El pasteurizador U122 se modeló con su lazo PID TIC-1212, el tubo de retención y la válvula de desvío; cada yogurt, con su fermentador, desde el llenado hasta el corte de pH y el enfriamiento. Los modelos publican sus variables por MQTT, y el portal las muestra en el gemelo.</p>
-        </div>
-        <SimulinkPlanos />
-        <div class="section-head cp-head" id="celda">
-          <span class="mono">Celda de paletizado U341</span>
-          <h3>Un robot, tres estibas y un cercado de 8,36 × 8,36 m.</h3>
-          <p>Las cajas de vasos, botellas y potes entran por tres transportadores; el IRB 660 las estiba en su palé y cada palé completo sale por una puerta rápida enrollable. El operador trabaja fuera del cercado, junto al controlador IRC5, y entra solo por la puerta de personal.</p>
-        </div>
-        <CeldaPlano />
-      </div>
+      <a class="al-gemelo" href={url('gemelo')}>
+        <span class="mono">Sigue en Gemelo digital</span>
+        <span class="al-t">La línea completa en 3D, sus comunicaciones, el robot ABB, el SCADA y los modelos de Simulink.</span>
+        <span class="al-flecha" aria-hidden="true">→</span>
+      </a>
     </section>
     <Siguiente actual="automatizacion" />
   </main>
@@ -84,4 +54,11 @@ import GrafcetLadder from '../components/GrafcetLadder.astro';
 <style>
   .gf-bloque { margin-top: clamp(56px, 8vw, 88px); }
   .cp-head { margin-top: 36px; }
+  .al-gemelo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-items: center; margin-top: clamp(56px, 8vw, 88px); padding: 26px 28px; border: 1px solid var(--stroke); border-radius: var(--radius-frame); text-decoration: none; background: radial-gradient(80% 140% at 100% 50%, color-mix(in srgb, var(--gold) 9%, transparent), transparent 70%); transition: border-color 240ms var(--ease-switch); }
+  .al-gemelo:hover { border-color: var(--gold-60); }
+  .al-gemelo:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .al-gemelo .mono { font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; }
+  .al-t { grid-column: 1; font-size: clamp(18px, 2.2vw, 22px); line-height: 1.35; color: var(--cream); }
+  .al-flecha { grid-column: 2; grid-row: 1 / span 2; font-size: 28px; color: var(--gold); transition: transform 240ms var(--ease-switch); }
+  .al-gemelo:hover .al-flecha { transform: translateX(6px); }
 </style>

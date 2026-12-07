@@ -3,7 +3,7 @@ numero: "06"
 titulo: Celda de manufactura robotizada
 estado: en-desarrollo
 responsables: David Steven Pinzón
-pagina: automatizacion/
+pagina: gemelo/
 entregables:
   - "Celda IRB 660 con tres estibas en RobotStudio"
   - "Programa en RAPID por línea, capa y caja"

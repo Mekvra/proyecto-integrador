@@ -1,0 +1,177 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Siguiente from '../components/Siguiente.astro';
+import sitio from '../data/sitio.json';
+import IndiceAuto from '../components/IndiceAuto.astro';
+import GemeloEscena from '../components/GemeloEscena.astro';
+import GemeloRed from '../components/GemeloRed.astro';
+import GemeloEstaciones from '../components/GemeloEstaciones.astro';
+import GemeloSenales from '../components/GemeloSenales.astro';
+import GemeloPasos from '../components/GemeloPasos.astro';
+import RobotSync from '../components/RobotSync.astro';
+import GemeloRapid from '../components/GemeloRapid.astro';
+import CeldaPlano from '../components/CeldaPlano.astro';
+import GemeloScada from '../components/GemeloScada.astro';
+import SimulinkPlanos from '../components/SimulinkPlanos.astro';
+import { url } from '../lib/paginas';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const indice = [
+  ['escena', 'La línea en 3D'],
+  ['red', 'Comunicaciones'],
+  ['estaciones', 'Estaciones'],
+  ['senales', 'Señales'],
+  ['nx', 'Construcción'],
+  ['robot', 'Robot ABB'],
+  ['scada', 'SCADA'],
+  ['simulink', 'Simulink'],
+  ['portal', 'Portal'],
+];
+const equipo = [
+  ['Portátil 1', 'NX MCD y PLC en Logix Emulate', 'Pablo de Jesús Arcila Mora'],
+  ['Portátil 2', 'Robot IRB 660 en RobotStudio', 'David Steven Pinzón Hernández'],
+  ['Portátil 3', 'SCADA en Node-RED', 'Daniel Felipe Castro'],
+  ['Modelos', 'Simulink: tronco común y fermentación', 'Luis Alberto Mendoza'],
+  ['Portal web', 'MES y ERP: lectura del gemelo', 'Janan Libardo Carreño Riaño'],
+];
+---
+
+<Base title={`Gemelo digital · ${sitio.nombre}`}>
+  <Nav actual="gemelo" />
+
+  <main class="pagina">
+    <section id="gemelo-digital" class="section wrap">
+      <div class="section-head">
+        <span class="mono">Gemelo digital · Siemens NX MCD</span>
+        <h2>La línea entera, en un modelo que obedece al PLC.</h2>
+        <p>La línea de yogurts vive en una escena de Siemens NX con física real: tres llenadoras, la encajonadora, las cerradoras, las bandas y el robot IRB 660. Nada se mueve solo: cada banda, cada eje y cada sensor pasa por el PLC virtual, y lo que ocurre en la escena llega por MQTT al robot de RobotStudio, al SCADA y al portal MES.</p>
+      </div>
+      <IndiceAuto items={indice} etiqueta="Secciones del gemelo digital" />
+
+      <div id="escena">
+        <GemeloEscena />
+        <dl class="facts gm-facts">
+          <div class="fact"><dt class="fact-value">86</dt><dd>sensores de colisión que detectan vasos, botellas, potes y cajas</dd></div>
+          <div class="fact"><dt class="fact-value">23</dt><dd>ejes con control de posición, del disco de la llenadora a los ejes del robot</dd></div>
+          <div class="fact"><dt class="fact-value">8</dt><dd>bandas con marcha y velocidad mandadas por el PLC</dd></div>
+          <div class="fact"><dt class="fact-value">94</dt><dd>señales por OPC con el PLC, de las 104 que tiene la escena</dd></div>
+        </dl>
+        <p class="gm-reales">
+          <a class="ghost-link" href={`${base}evidencias/gemelo/nx-linea.webp`} target="_blank" rel="noopener">La escena real en NX <span class="arrow" aria-hidden="true">↗</span></a>
+          <a class="ghost-link" href={`${base}evidencias/gemelo/nx-planta.webp`} target="_blank" rel="noopener">Vista superior en NX <span class="arrow" aria-hidden="true">↗</span></a>
+        </p>
+      </div>
+
+      <div class="section-head gm-head" id="red">
+        <span class="mono">Comunicaciones</span>
+        <h3>Tres portátiles, un broker y el recorrido de cada caja.</h3>
+        <p>El gemelo y el PLC comparten el portátil 1 y se hablan por OPC DA. Un gateway en Node-RED lee el PLC por EtherNet/IP y publica en el broker MQTT, donde se encuentran el robot de RobotStudio, el SCADA, los modelos de Simulink y el portal.</p>
+      </div>
+      <GemeloRed />
+      <dl class="gm-enlaces">
+        <div><dt>Gemelo ⇄ PLC</dt><dd><span class="mono">OPC DA por RSLinx</span>94 señales con los tags del programa Control_Planta: 58 del PLC al gemelo (30 DINT de destino y velocidad, 4 REAL de ángulos del robot y 24 BOOL) y 36 del gemelo al PLC (25 BOOL de sensores y retiro, 11 REAL de posiciones).</dd></div>
+        <div><dt>Dentro del PLC</dt><dd><span class="mono">rutina Robot_ABB</span>Copia Robot_J1_ABB, J2, J3 y J6 en Robot_J1_NX, J2, J3 y J6, que lee el gemelo.</dd></div>
+        <div><dt>PLC ⇄ Node-RED</dt><dd><span class="mono">EtherNet/IP · 127.0.0.1 · ranura 2</span>Lee Sensor_Robot de las tres líneas y escribe los ángulos y Robot_Gripper.</dd></div>
+        <div><dt>Node-RED ⇄ RobotStudio</dt><dd><span class="mono">MQTT por WebSocket · mqtt-dashboard.com:8000</span>Publica APM_ROBOT/DI_VASOS, DI_BOTEL y DI_POTES; recibe APM_ROBOT/J1 a J4 y APM_ROBOT/Gripper.</dd></div>
+      </dl>
+
+      <div class="section-head gm-head" id="estaciones">
+        <span class="mono">Estaciones</span>
+        <h3>Máquina por máquina, con las señales que cruza con el PLC.</h3>
+        <p>Cada estación de la escena tiene sus adaptadores de señales: el PLC le manda marchas, destinos y velocidades, y el gemelo le devuelve sensores y posiciones reales. Los nombres son los mismos tags del programa en Logix Emulate.</p>
+      </div>
+      <GemeloEstaciones />
+
+      <div class="section-head gm-head" id="senales">
+        <span class="mono">Señales y física</span>
+        <h3>104 señales y una escena que obedece a la física.</h3>
+        <p>Los vasos, las botellas, los potes y las cajas son cuerpos con masa que chocan, se apoyan y viajan sobre superficies de transporte. Las fuentes los crean, los sumideros los retiran y los sensores de colisión avisan al PLC cuando algo entra en su volumen.</p>
+      </div>
+      <GemeloSenales />
+
+      <div class="section-head gm-head" id="nx">
+        <span class="mono">Construcción</span>
+        <h3>Cómo se armó el gemelo, paso a paso.</h3>
+        <p>La geometría viene de repositorios gratuitos y de videos públicos de los equipos reales; la física, las juntas y las señales se configuraron en NX MCD para que la escena responda al mismo programa que controlaría la planta.</p>
+      </div>
+      <GemeloPasos />
+
+      <div class="section-head gm-head" id="robot">
+        <span class="mono">Robot ABB · portátil 2</span>
+        <h3>Dos simuladores, una sola celda.</h3>
+        <p>Cuando una caja llega a la celda, NX avisa por MQTT. RobotStudio ejecuta el programa en RAPID y publica los ángulos J1 a J4; el PLC se los entrega a las juntas del robot de NX, que repite el movimiento.</p>
+      </div>
+      <RobotSync />
+      <div class="gm-sub"><GemeloRapid /></div>
+      <div class="section-head gm-head gm-head-sub">
+        <span class="mono">Celda de paletizado U341</span>
+        <h3>Un robot, tres estibas y un cercado de 8,36 × 8,36 m.</h3>
+        <p>Las cajas de vasos, botellas y potes entran por tres transportadores; el IRB 660 las estiba en su palé y cada palé completo sale por una puerta rápida enrollable. El operador trabaja fuera del cercado, junto al controlador IRC5, y entra solo por la puerta de personal.</p>
+      </div>
+      <CeldaPlano />
+
+      <div class="section-head gm-head" id="scada">
+        <span class="mono">SCADA · portátil 3</span>
+        <h3>La planta en una pantalla, en Node-RED Dashboard.</h3>
+        <p>El SCADA se suscribe al broker y muestra la línea en tres niveles: la vista general, el detalle de cada máquina y el mando. Desde ahí se arranca y se para la línea, se elige la receta y se atienden las alarmas.</p>
+      </div>
+      <GemeloScada />
+
+      <div class="section-head gm-head" id="simulink">
+        <span class="mono">Modelos de Simulink</span>
+        <h3>El tronco común y la fermentación, simulados en Simulink.</h3>
+        <p>El pasteurizador U122 se modeló con su lazo PID TIC-1212, el tubo de retención y la válvula de desvío; cada yogurt, con su fermentador, desde el llenado hasta el corte de pH y el enfriamiento. Los modelos publican sus variables por MQTT y el portal las muestra en el gemelo.</p>
+      </div>
+      <SimulinkPlanos />
+
+      <div class="section-head gm-head" id="portal">
+        <span class="mono">Portal MES</span>
+        <h3>El gemelo, leído por el MES.</h3>
+        <p>El portal se suscribe al mismo broker que los tres portátiles. Cada caja producida queda asociada al lote registrado en el MES, la sesión de operación se registra y sus paradas pasan al historial. El MES solo consulta: no envía órdenes a la planta.</p>
+      </div>
+      <div class="gm-portal">
+        <a class="gm-portal-img" href={`${base}evidencias/gemelo/mes-gemelo.webp`} target="_blank" rel="noopener" aria-label="Abrir la captura de la ventana Gemelo del portal">
+          <img src={`${base}evidencias/gemelo/mes-gemelo.webp`} alt="Ventana Gemelo del portal MES: la línea de yogurts en vivo con máquinas activas, bandas en marcha, sensores y cajas contadas por línea" width="1047" height="494" loading="lazy" />
+        </a>
+        <div>
+          <ul class="gm-equipo">
+            {equipo.map(([a, b, c]) => <li><span class="mono">{a}</span><strong>{b}</strong><span>{c}</span></li>)}
+          </ul>
+          <a class="ghost-link" href={url('mes')}>Abrir el portal MES <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+    <Siguiente actual="gemelo" />
+  </main>
+
+  <Footer />
+</Base>
+
+<style>
+  .gm-head { margin-top: clamp(72px, 10vw, 112px); }
+  .gm-head-sub { margin-top: 56px; }
+  .gm-sub { margin-top: 44px; }
+  .gm-facts { margin-top: 36px; }
+  .gm-reales { display: flex; flex-wrap: wrap; gap: 24px; margin: 18px 0 0; }
+  .gm-enlaces { margin: 28px 0 0; display: grid; }
+  .gm-enlaces div { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; padding: 14px 0; border-top: 1px solid var(--stroke); }
+  .gm-enlaces div:last-child { border-bottom: 1px solid var(--stroke); }
+  .gm-enlaces dt { font-weight: 500; color: var(--cream); }
+  .gm-enlaces dd { margin: 0; display: grid; gap: 4px; color: var(--cream-70); font-size: 14px; line-height: 1.55; }
+  .gm-enlaces dd .mono { font-size: 11px; color: var(--gold); }
+  .gm-portal { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 36px; align-items: start; }
+  .gm-portal-img { display: block; border: 1px solid var(--stroke); border-radius: var(--radius-frame); overflow: hidden; background: #fff; }
+  .gm-portal-img img { display: block; width: 100%; height: auto; transition: transform 600ms var(--ease-switch); }
+  .gm-portal-img:hover img { transform: scale(1.015); }
+  .gm-portal-img:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .gm-equipo { list-style: none; margin: 0 0 20px; padding: 0; }
+  .gm-equipo li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 2px 14px; padding: 10px 0; border-top: 1px solid var(--stroke); font-size: 13.5px; }
+  .gm-equipo li:last-child { border-bottom: 1px solid var(--stroke); }
+  .gm-equipo .mono { grid-row: span 2; font-size: 10.5px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; padding-top: 3px; }
+  .gm-equipo strong { font-weight: 500; color: var(--cream); }
+  .gm-equipo li > span:last-child { color: var(--granite); }
+  @media (max-width: 900px) { .gm-portal { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .gm-enlaces div { grid-template-columns: 1fr; gap: 6px; } }
+</style>

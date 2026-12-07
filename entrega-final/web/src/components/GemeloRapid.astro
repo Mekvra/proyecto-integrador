@@ -1,0 +1,108 @@
+---
+// La celda de paletizado en RobotStudio (diapositivas 41 y 42): el ciclo del programa en RAPID,
+// sus casos particulares y lo que cubre la celda simulada frente a la ISO 10218-1.
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const ciclo = [
+  { t: 'Toma', d: 'con vacío; confirma en 1,5 s' },
+  { t: 'Depósito', d: 'matriz de 7 capas × 6 cajas' },
+  { t: 'Estiba llena', d: '42 cajas; sigue con otra línea' },
+  { t: 'Retiro', d: 'acceso solo sin robot en la zona' },
+  { t: 'Reposición', d: 'sensor de palé o 30 s' },
+];
+const casos = [
+  { t: 'Marcha normal', d: 'Atiende las tres líneas en ciclo continuo.', l: 'v' },
+  { t: 'Banda sin caja', d: 'Pasa a otra línea; no es alarma porque no hay peligro.', l: 'v' },
+  { t: 'Estiba llena', d: 'Sigue con las otras líneas hasta que saquen la estiba.', l: 'a' },
+  { t: 'Falla de vacío', d: 'Se detiene, suena la alarma y espera el rearme del operador.', l: 'r' },
+  { t: 'Puerta de personal', d: 'Paro rápido; la puerta abre con el robot quieto y sigue después del rearme.', l: 'a' },
+];
+const iso = [
+  { r: 'Reinicio tras un corte de energía', q: 'El estado de las estibas no se conserva; después de un paro pide el rearme antes de moverse.', e: 'Parcial', c: 'p' },
+  { r: 'Indicadores de estado', q: 'Torre verde, amarilla y roja; alarma sonora solo por falla de vacío.', e: 'Cubierto (simulado)', c: 's' },
+  { r: 'Control de seguridad PL d, cat. 3', q: 'No existe en el simulador: el paro externo es una entrada del programa, no una cadena redundante.', e: 'No cubierto', c: 'n' },
+  { r: 'Paros de emergencia y de protección', q: 'Paro de emergencia de la consola virtual y paro rápido al pedir la puerta de personal.', e: 'Parcial', c: 'p' },
+  { r: 'Modos y velocidad reducida', q: 'El programa trabaja a velocidad máxima en automático; no tiene modo manual a 250 mm/s.', e: 'Fuera de alcance', c: 'f' },
+  { r: 'Validación y paro en la consola', q: 'Los trae la consola virtual, sin la función real de tres posiciones.', e: 'Solo simulado', c: 's' },
+  { r: 'Operación colaborativa', q: 'El robot trabaja a plena velocidad detrás del cercado.', e: 'No aplica', c: 'f' },
+  { r: 'Límites de espacio', q: 'Zonas por estiba en el programa, sin la opción SafeMove.', e: 'Parcial', c: 'p' },
+  { r: 'Movimiento sin potencia', q: 'No se modela.', e: 'Fuera de alcance', c: 'f' },
+];
+---
+
+<div class="rp">
+  <div class="rp-arriba">
+    <figure class="rp-foto">
+      <a href={`${base}evidencias/gemelo/robotstudio-celda.webp`} target="_blank" rel="noopener" aria-label="Abrir la estación de la celda en RobotStudio">
+        <img src={`${base}evidencias/gemelo/robotstudio-celda.webp`} alt="Estación de la celda de paletizado en ABB RobotStudio con el IRB 660 y las tres estibas" width="730" height="478" loading="lazy" />
+      </a>
+      <figcaption class="mono">ABB RobotStudio · estación de la celda</figcaption>
+    </figure>
+    <div>
+      <p class="mono rp-rot">Programa en RAPID · un ciclo por caja</p>
+      <ol class="rp-ciclo">
+        {ciclo.map((c, i) => <li><span class="mono">{i + 1}</span><strong>{c.t}</strong><span>{c.d}</span></li>)}
+      </ol>
+      <p class="mono rp-rot rp-rot2">Casos particulares y torre de luces · IEC 60204-1</p>
+      <ul class="rp-casos">
+        {casos.map((c) => <li><span class={`rp-luz ${c.l}`} aria-hidden="true" /><strong>{c.t}</strong><span>{c.d}</span></li>)}
+      </ul>
+    </div>
+  </div>
+  <div class="rp-iso">
+    <p class="mono rp-rot">Seguridad frente a la ISO 10218-1</p>
+    <table>
+      <thead><tr><th scope="col">Requisito de la norma</th><th scope="col">Qué hace la celda simulada</th><th scope="col">Estado</th></tr></thead>
+      <tbody>
+        {iso.map((f) => <tr><th scope="row">{f.r}</th><td>{f.q}</td><td><span class={`rp-est ${f.c}`}>{f.e}</span></td></tr>)}
+      </tbody>
+    </table>
+    <p class="rp-nota">La celda es simulada: la tabla separa lo que cubre el programa de lo que queda para la instalación real.</p>
+  </div>
+</div>
+
+<style>
+  .rp-arriba { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 36px; align-items: start; }
+  .rp-foto { margin: 0; }
+  .rp-foto a { display: block; border: 1px solid var(--stroke); border-radius: var(--radius-frame); overflow: hidden; }
+  .rp-foto img { display: block; width: 100%; height: auto; transition: transform 600ms var(--ease-switch); }
+  .rp-foto a:hover img { transform: scale(1.02); }
+  .rp-foto a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .rp-foto figcaption { margin-top: 10px; font-size: 10.5px; color: var(--granite); }
+  .rp-rot { margin: 0 0 12px; font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; }
+  .rp-rot2 { margin-top: 26px; }
+  .rp-ciclo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; counter-reset: c; }
+  .rp-ciclo li { position: relative; display: grid; gap: 4px; align-content: start; padding: 12px 12px 14px; border: 1px solid var(--stroke); border-radius: var(--radius); font-size: 12.5px; line-height: 1.4; }
+  .rp-ciclo li:not(:last-child)::after { content: ''; position: absolute; top: 50%; right: -7px; width: 6px; height: 1px; background: var(--gold-60); }
+  .rp-ciclo .mono { font-size: 10.5px; color: var(--gold); }
+  .rp-ciclo strong { font-weight: 500; color: var(--cream); font-size: 13.5px; }
+  .rp-ciclo li > span:last-child { color: var(--granite); }
+  .rp-casos { list-style: none; margin: 0; padding: 0; }
+  .rp-casos li { display: grid; grid-template-columns: 12px 150px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--stroke); font-size: 13.5px; }
+  .rp-casos strong { font-weight: 500; color: var(--cream); }
+  .rp-casos li > span:last-child { color: var(--cream-70); }
+  .rp-luz { width: 9px; height: 9px; border-radius: 50%; }
+  .rp-luz.v { background: #6fae63; } .rp-luz.a { background: #d9a441; } .rp-luz.r { background: #c4513e; }
+  .rp-iso { margin-top: 44px; }
+  .rp-iso table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .rp-iso thead th { padding: 0 12px 9px 0; font-family: var(--mono); font-size: 10.5px; font-weight: 400; color: var(--granite); text-align: left; text-transform: uppercase; letter-spacing: 0.4px; }
+  .rp-iso tbody th, .rp-iso td { padding: 11px 12px 11px 0; border-top: 1px solid var(--stroke); text-align: left; vertical-align: top; }
+  .rp-iso tbody th { width: 28%; font-weight: 400; color: var(--cream); }
+  .rp-iso td:nth-child(2) { color: var(--cream-70); line-height: 1.5; }
+  .rp-iso td:last-child { width: 150px; }
+  .rp-est { display: inline-block; padding: 3px 9px; border-radius: 99px; font-family: var(--mono); font-size: 10.5px; white-space: nowrap; border: 1px solid; }
+  .rp-est.s { color: var(--green); border-color: color-mix(in srgb, var(--green) 50%, transparent); }
+  .rp-est.p { color: var(--gold); border-color: var(--gold-60); }
+  .rp-est.n { color: var(--orange); border-color: color-mix(in srgb, var(--orange) 50%, transparent); }
+  .rp-est.f { color: var(--granite); border-color: var(--stroke); }
+  .rp-nota { margin: 14px 0 0; font-size: 13px; color: var(--granite); }
+  @media (max-width: 980px) { .rp-arriba { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    .rp-ciclo { grid-template-columns: 1fr 1fr; }
+    .rp-ciclo li::after { display: none; }
+    .rp-casos li { grid-template-columns: 12px minmax(0, 1fr); }
+    .rp-casos li > span:last-child { grid-column: 2; }
+    .rp-iso thead { display: none; }
+    .rp-iso tr { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--stroke); }
+    .rp-iso tbody th, .rp-iso td { width: auto !important; border: 0; padding: 0; }
+  }
+</style>

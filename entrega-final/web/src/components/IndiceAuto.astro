@@ -1,17 +1,17 @@
 ---
-// Índice fijo de Automatización: salta a cada bloque de la página y marca en cuál está el lector.
-const items = [
-  ['linea', 'Línea U311'],
-  ['grafcet', 'Grafcet'],
-  ['ladder', 'Ladder'],
-  ['gemelo', 'Gemelo en NX'],
-  ['robot', 'Robot sincronizado'],
-  ['simulink', 'Simulink'],
-  ['celda', 'Celda U341'],
-];
+// Índice fijo de una página: salta a cada bloque y marca en cuál está el lector.
+interface Props { items?: string[][]; etiqueta?: string }
+const {
+  items = [
+    ['linea', 'Línea U311'],
+    ['grafcet', 'Grafcet'],
+    ['ladder', 'Ladder'],
+  ],
+  etiqueta = 'Secciones de Automatización',
+} = Astro.props;
 ---
 
-<nav class="ix" aria-label="Secciones de Automatización" data-ix>
+<nav class="ix" aria-label={etiqueta} data-ix>
   <div class="ix-pista" data-ix-pista>
     <span class="ix-ind" data-ix-ind aria-hidden="true"></span>
     {items.map(([id, t], i) => (
@@ -29,6 +29,7 @@ const items = [
     const prog = nav.querySelector<HTMLElement>('[data-ix-prog]')!;
     const links = [...nav.querySelectorAll<HTMLAnchorElement>('[data-ix-a]')];
     const secs = links.map((a) => document.getElementById(a.dataset.ixA!)).filter(Boolean) as HTMLElement[];
+    secs.forEach((s) => s.setAttribute('data-ix-sec', ''));
     let activo = -1, tocado = false;
     const marcar = (i: number) => {
       if (i === activo) return;
@@ -85,7 +86,7 @@ const items = [
   .ix a:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
   .ix-prog { position: absolute; left: 22px; right: 22px; bottom: 0; height: 1.5px; background: var(--cream-08); }
   .ix-prog span { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(0); }
-  :global(#linea), :global(#grafcet), :global(#ladder), :global(#gemelo), :global(#robot), :global(#simulink), :global(#celda) { scroll-margin-top: calc(var(--nav-offset, 0px) + 96px); }
+  :global([data-ix-sec]) { scroll-margin-top: calc(var(--nav-offset, 0px) + 96px); }
   @media (max-width: 720px) {
     .ix { border-radius: 16px; }
     .ix a { padding: 8px 12px; font-size: 13px; }

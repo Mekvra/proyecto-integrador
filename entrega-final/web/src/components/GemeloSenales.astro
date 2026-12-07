@@ -1,0 +1,132 @@
+---
+// Las 104 señales del gemelo (diapositiva 28) y los objetos de física de la escena (diapositiva 27).
+import { FISICA } from '../data/gemelo';
+
+const grupos = [
+  { k: 'a', dir: 'Del PLC al gemelo', t: 'Marcha de bandas', ty: 'BOOL', n: 8 },
+  { k: 'a', dir: 'Del PLC al gemelo', t: 'Velocidad de bandas', ty: 'DINT', n: 8 },
+  { k: 'a', dir: 'Del PLC al gemelo', t: 'Destino de ejes', ty: 'DINT', n: 11 },
+  { k: 'a', dir: 'Del PLC al gemelo', t: 'Velocidad de ejes', ty: 'DINT', n: 11 },
+  { k: 'a', dir: 'Del PLC al gemelo', t: 'Ángulos de los ejes del robot', ty: 'REAL', n: 4 },
+  { k: 'a', dir: 'Del PLC al gemelo', t: 'Órdenes a fuentes, sumideros, ventosas y pinza', ty: 'BOOL', n: 16 },
+  { k: 'b', dir: 'Del gemelo al PLC', t: 'Sensores de presencia', ty: 'BOOL', n: 23 },
+  { k: 'b', dir: 'Del gemelo al PLC', t: 'Confirmación de retiro en las cerradoras', ty: 'BOOL', n: 2 },
+  { k: 'b', dir: 'Del gemelo al PLC', t: 'Posición de ejes y ángulo del disco', ty: 'REAL', n: 11 },
+  { k: 'c', dir: 'Internas de la escena', t: 'Almacén lleno y bandas largas listas', ty: 'BOOL', n: 4 },
+  { k: 'c', dir: 'Internas de la escena', t: 'Marcha, habilitación, ciclo y grupo listo', ty: 'BOOL', n: 6 },
+];
+const celdas = grupos.flatMap((g, i) => Array.from({ length: g.n }, () => ({ k: g.k, i })));
+const tipos = [{ t: 'BOOL', n: 49 }, { t: 'DINT', n: 30 }, { t: 'REAL', n: 15 }];
+const dirs = [
+  { k: 'a', t: 'Del PLC al gemelo', n: 58, d: 'actuadores: bandas, ejes, robot y órdenes' },
+  { k: 'b', t: 'Del gemelo al PLC', n: 36, d: 'sensores, retiros y posiciones reales' },
+  { k: 'c', t: 'Solo dentro de la escena', n: 10, d: 'internas de NX, sin pasar por el PLC' },
+];
+---
+
+<div class="gs" data-gs>
+  <div class="gs-tablero">
+    <div class="gs-cab">
+      <p class="gs-total"><span>104</span><span class="mono">señales en la escena · 94 por OPC con el PLC</span></p>
+      <p class="gs-ayuda mono" data-gs-info aria-live="polite">Pasa sobre una señal para ver su grupo</p>
+    </div>
+    <div class="gs-celdas" role="img" aria-label="104 señales: 58 del PLC al gemelo, 36 del gemelo al PLC y 10 internas de la escena.">
+      {celdas.map((c) => <i class={c.k} data-g={c.i} />)}
+    </div>
+    <div class="gs-dirs">
+      {dirs.map((d) => (
+        <div class={`gs-dir ${d.k}`}><span class="gs-dn">{d.n}</span><p><strong>{d.t}</strong><span>{d.d}</span></p></div>
+      ))}
+    </div>
+    <ul class="gs-grupos">
+      {grupos.map((g, i) => (
+        <li class={g.k} data-gi={i} data-info={`${g.n} · ${g.t} · ${g.ty}`}><span class="gs-pt" /><span class="gs-gt">{g.t}</span><span class="mono">{g.ty}</span><span class="gs-gn">{g.n}</span></li>
+      ))}
+    </ul>
+    <div class="gs-tipos">
+      <p class="mono">Tipo de dato en el PLC · 94 por OPC</p>
+      <div class="gs-tbar">{tipos.map((t) => <span style={`flex:${t.n}`}><b>{t.n}</b> {t.t}</span>)}</div>
+    </div>
+  </div>
+
+  <div class="gs-fisica">
+    <p class="mono gs-ft">Objetos de física de la escena</p>
+    <dl>
+      {FISICA.map((f) => (
+        <div><dt>{f.n}</dt><dd><strong>{f.t}</strong><span>{f.d}</span></dd></div>
+      ))}
+    </dl>
+    <p class="gs-nota">11 adaptadores de señales con 87 señales, más 17 señales globales: 104 en total.</p>
+  </div>
+</div>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-gs]');
+  if (raiz) {
+    const info = raiz.querySelector('[data-gs-info]')!;
+    const celdas = [...raiz.querySelectorAll<HTMLElement>('[data-g]')];
+    const filas = [...raiz.querySelectorAll<HTMLElement>('[data-gi]')];
+    const base = info.textContent;
+    const marcar = (g: string | null) => {
+      celdas.forEach((c) => c.classList.toggle('on', c.dataset.g === g));
+      filas.forEach((f) => f.classList.toggle('on', f.dataset.gi === g));
+      raiz.classList.toggle('foco', g !== null);
+      info.textContent = g === null ? base : filas[Number(g)].dataset.info!;
+    };
+    [...celdas, ...filas].forEach((el) => {
+      const g = el.dataset.g ?? el.dataset.gi!;
+      el.addEventListener('pointerenter', () => marcar(g));
+      el.addEventListener('pointerleave', () => marcar(null));
+    });
+  }
+</script>
+
+<style>
+  .gs { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .gs-cab { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+  .gs-total { margin: 0; display: flex; align-items: baseline; gap: 12px; }
+  .gs-total > span:first-child { font-size: 56px; font-weight: 500; line-height: 1; letter-spacing: -1.5px; color: var(--cream); }
+  .gs-total .mono, .gs-ayuda { font-size: 11px; color: var(--granite); }
+  .gs-ayuda { margin: 0; min-height: 1.4em; color: var(--cream-70); }
+  .gs-celdas { display: grid; grid-template-columns: repeat(26, 1fr); gap: 3px; }
+  .gs-celdas i { aspect-ratio: 1 / 1.25; border-radius: 2px; transition: opacity 200ms var(--ease-switch), transform 200ms var(--ease-switch); }
+  .a { --c: var(--gold); }
+  .b { --c: color-mix(in srgb, var(--cream) 62%, transparent); }
+  .c { --c: color-mix(in srgb, var(--cream) 18%, transparent); }
+  .gs-celdas i { background: var(--c); }
+  .foco .gs-celdas i:not(.on) { opacity: 0.25; }
+  .gs-celdas i.on { transform: translateY(-2px); }
+  .gs-dirs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0 18px; }
+  .gs-dir { display: flex; gap: 12px; align-items: baseline; padding-top: 12px; border-top: 2px solid var(--c); }
+  .gs-dn { font-size: 28px; font-weight: 500; color: var(--cream); }
+  .gs-dir p { margin: 0; display: grid; gap: 2px; font-size: 13px; }
+  .gs-dir strong { font-weight: 500; color: var(--cream); }
+  .gs-dir p span { color: var(--granite); line-height: 1.4; }
+  .gs-grupos { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 24px; }
+  .gs-grupos li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 26px; align-items: baseline; gap: 10px; padding: 7px 0; border-top: 1px solid var(--stroke); font-size: 13px; break-inside: avoid; color: var(--cream-70); transition: color 200ms var(--ease-switch); }
+  .gs-grupos li.on { color: var(--cream); }
+  .gs-pt { width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+  .gs-grupos .mono { font-size: 10px; color: var(--cream-40); }
+  .gs-gn { text-align: right; color: var(--cream); font-variant-numeric: tabular-nums; }
+  .gs-tipos { margin-top: 20px; }
+  .gs-tipos .mono { margin: 0 0 8px; font-size: 10.5px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.4px; }
+  .gs-tbar { display: flex; gap: 3px; }
+  .gs-tbar span { padding: 7px 10px; border-radius: 3px; background: var(--cream-08); font-family: var(--mono); font-size: 11px; color: var(--cream-70); white-space: nowrap; }
+  .gs-tbar b { font-weight: 500; color: var(--cream); }
+  .gs-fisica { padding: 22px 24px; border: 1px solid var(--stroke); border-radius: var(--radius-frame); }
+  .gs-ft { margin: 0 0 12px; font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; }
+  .gs-fisica dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
+  .gs-fisica dl div { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px; padding: 11px 0; border-top: 1px solid var(--stroke); }
+  .gs-fisica dt { font-size: 24px; font-weight: 500; line-height: 1.1; color: var(--cream); font-variant-numeric: tabular-nums; }
+  .gs-fisica dd { margin: 0; display: grid; gap: 2px; font-size: 12.5px; line-height: 1.4; }
+  .gs-fisica dd strong { font-weight: 500; color: var(--cream); }
+  .gs-fisica dd span { color: var(--granite); }
+  .gs-nota { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--stroke); font-size: 12.5px; color: var(--cream-70); }
+  @media (max-width: 1020px) { .gs { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) {
+    .gs-celdas { grid-template-columns: repeat(13, 1fr); }
+    .gs-dirs { grid-template-columns: 1fr; gap: 10px; }
+    .gs-grupos { columns: 1; }
+    .gs-fisica dl { grid-template-columns: 1fr; }
+  }
+</style>

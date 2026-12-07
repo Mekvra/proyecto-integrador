@@ -1,0 +1,251 @@
+---
+// Las comunicaciones del gemelo (diapositivas 24, 31 y 49): tres portátiles, los modelos de Simulink y el portal,
+// unidos por el broker MQTT. Plataformas en 3D, datos que viajan y el recorrido de una caja paso a paso.
+const OX = 40, OY = 222;
+const P = (x: number, y: number, z = 0) => [OX + 0.906 * x + 0.423 * y, OY - 0.242 * x + 0.52 * y - 0.819 * z];
+const f = (n: number) => n.toFixed(1);
+const pt = (a: number[][]) => a.map(([x, y, z]) => P(x, y, z).map(f).join(',')).join(' ');
+const poly = (a: number[][], c: string) => `<polygon class="${c}" points="${pt(a)}"/>`;
+function caja(x: number, y: number, z: number, w: number, d: number, h: number, c = '') {
+  return `<g class="${c}">${poly([[x, y, z], [x, y + d, z], [x, y + d, z + h], [x, y, z + h]], 'f-sd')}${poly([[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]], 'f-fr')}${poly([[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]], 'f-tp')}</g>`;
+}
+
+const Z0 = 8, TW = 70, TD = 44, TH = 14;
+const plataformas = [
+  { k: 'p1', x: 0, y: 0, w: 430, d: 250, t: 'PORTÁTIL 1 · PABLO · NX Y PLC' },
+  { k: 'p2', x: 600, y: 0, w: 140, d: 340, t: 'PORTÁTIL 2 · DAVID' },
+  { k: 'p3', x: 370, y: 380, w: 260, d: 110, t: 'PORTÁTIL 3 · DANIEL · SCADA' },
+  { k: 'p4', x: 110, y: 380, w: 170, d: 110, t: 'MODELOS · LUIS' },
+  { k: 'p5', x: 715, y: 400, w: 170, d: 110, t: 'PORTAL WEB · JANAN' },
+];
+type Nodo = { k: string; x: number; y: number; t: string; r: string; z?: number; c?: string; lado?: boolean };
+const nodos: Nodo[] = [
+  { k: 'nx', x: 22, y: 30, t: 'Siemens NX MCD', r: 'gemelo digital 3D', c: 'nx' },
+  { k: 'opc', x: 180, y: 30, t: 'RSLinx', r: 'servidor OPC' },
+  { k: 'gw', x: 338, y: 30, t: 'Node-RED', r: 'gateway PLC – MQTT' },
+  { k: 'plc', x: 180, y: 170, t: 'Logix Emulate 5570', r: 'PLC virtual · ranura 2', c: 'plc' },
+  { k: 'st', x: 22, y: 170, t: 'Studio 5000 v32', r: 'programa Ladder' },
+  { k: 'nr2', lado: true, x: 635, y: 30, t: 'Node-RED', r: 'OPC UA – MQTT' },
+  { k: 'iot', lado: true, x: 635, y: 150, t: 'ABB IoT Gateway', r: 'datos del robot' },
+  { k: 'rs', lado: true, x: 635, y: 270, t: 'RobotStudio', r: 'IRB 660 virtual', c: 'abb' },
+  { k: 'nr3', x: 395, y: 412, t: 'Node-RED', r: 'suscripción' },
+  { k: 'sc', x: 530, y: 412, t: 'SCADA', r: 'Node-RED Dashboard' },
+  { k: 'sim', x: 160, y: 412, t: 'Simulink', r: 'tronco común y yogurt' },
+  { k: 'mes', x: 760, y: 432, t: 'Portal MES', r: 'solo lectura' },
+  { k: 'mq', x: 480, y: 130, t: 'Broker MQTT', r: 'HiveMQ · mqtt-dashboard.com', z: 70, c: 'broker' },
+];
+const N = Object.fromEntries(nodos.map((n) => [n.k, n]));
+const centro = (k: string) => { const n = N[k]; return [n.x + TW / 2, n.y + TD / 2, (n.z ?? Z0) + TH]; };
+
+type Enlace = { k: string; a: string; b: string; p: string; d: string; o?: number[] };
+const enlaces: Enlace[] = [
+  { k: 'e1', a: 'nx', b: 'opc', p: 'OPC DA', d: '94 señales con los tags del programa Control_Planta: 58 del PLC al gemelo y 36 del gemelo al PLC.' },
+  { k: 'e2', o: [-58, 2], a: 'opc', b: 'plc', p: 'CIP', d: 'RSLinx sirve los tags del PLC virtual por OPC.' },
+  { k: 'e3', o: [0, 14], a: 'st', b: 'plc', p: 'Descarga', d: 'Studio 5000 descarga el Ladder y lo monitorea en línea.' },
+  { k: 'e4', a: 'plc', b: 'gw', p: 'EtherNet/IP', d: 'Node-RED lee y escribe el PLC por EtherNet/IP (CIP) en 127.0.0.1, ranura 2, puerto 44818.' },
+  { k: 'e5', a: 'gw', b: 'mq', p: 'MQTT · ws :8000', d: 'Publica MEVKRA/NX/<tag> retenido y Estado_PLC cada 5 s; también APM_ROBOT/DI_VASOS, DI_BOTEL y DI_POTES.' },
+  { k: 'e6', o: [4, 22], a: 'mq', b: 'nr2', p: 'APM_ROBOT/#', d: 'Llegan los avisos de caja en la toma; salen J1 a J4 y Gripper.' },
+  { k: 'e7', o: [48, 0], a: 'nr2', b: 'iot', p: 'OPC UA', d: 'Node-RED se conecta al ABB IoT Gateway por OPC UA.' },
+  { k: 'e8', o: [44, 0], a: 'iot', b: 'rs', p: 'PC Interface', d: 'El gateway intercambia las señales con el controlador virtual de RobotStudio.' },
+  { k: 'e9', a: 'mq', b: 'nr3', p: 'MEVKRA/NX/# · APM_ROBOT/#', d: 'El SCADA se suscribe a la línea y al robot, y manda sus órdenes con QoS 1.' },
+  { k: 'e10', a: 'nr3', b: 'sc', p: 'Dashboard', d: 'Supervisión y mando: estados, recetas, alarmas y tendencias.' },
+  { k: 'e11', a: 'sim', b: 'mq', p: 'MEVKRA/TRONCO · YOGUR', d: 'Los modelos de Simulink publican sus variables en JSON.' },
+  { k: 'e12', a: 'mq', b: 'mes', p: 'wss :8884', d: 'El portal se suscribe al mismo broker y nunca publica: el MES consulta, no manda.' },
+];
+
+const plats = plataformas.map((p) => {
+  const [a, b] = P(p.x + 8, p.y + p.d - 10, Z0);
+  return `<g class="plat" data-pl="${p.k}">${caja(p.x, p.y, 0, p.w, p.d, Z0, 'losa')}<text class="plat-t" transform="matrix(0.906 -0.242 0.423 0.52 ${f(a)} ${f(b)})">${p.t}</text></g>`;
+}).join('');
+
+// Pilar de luz bajo el broker, que flota sobre el piso.
+const mq = N.mq;
+const pilar = (() => { const a = P(mq.x + TW / 2, mq.y + TD / 2, 0), b = P(mq.x + TW / 2, mq.y + TD / 2, mq.z!); return `<line class="pilar" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/><ellipse class="sombra" cx="${f(a[0])}" cy="${f(a[1])}" rx="46" ry="16"/>`; })();
+
+const lineas = enlaces.map((e) => {
+  const a = P(...(centro(e.a) as [number, number, number])), b = P(...(centro(e.b) as [number, number, number]));
+  const d = `M${f(a[0])} ${f(a[1])} L${f(b[0])} ${f(b[1])}`;
+  return `<g class="enl" data-e="${e.k}"><path class="enl-b" d="${d}"/><path class="enl-f" d="${d}"/></g>`;
+}).join('');
+const chips = enlaces.map((e) => {
+  const a = P(...(centro(e.a) as [number, number, number])), b = P(...(centro(e.b) as [number, number, number]));
+  const [ox, oy] = e.o ?? [0, 0];
+  const w = e.p.length * 6.3 + 14;
+  return `<g class="chip" data-e="${e.k}" transform="translate(${f((a[0] + b[0]) / 2 + ox)} ${f((a[1] + b[1]) / 2 + oy)})"><rect x="${f(-w / 2)}" y="-9" width="${f(w)}" height="18" rx="9"/><text y="3.5">${e.p}</text></g>`;
+}).join('');
+
+// Nodos ordenados por profundidad, con su rótulo encima.
+const prof = (n: Nodo) => -0.346 * n.x + 0.742 * n.y + 0.574 * (n.z ?? 0);
+const cajas = [...nodos].sort((a, b) => prof(a) - prof(b)).map((n) => `<g class="nodo ${n.c ?? ''}" data-n="${n.k}">${caja(n.x, n.y, n.z ?? Z0, TW, TD, TH)}</g>`).join('');
+const rotulos = nodos.map((n) => {
+  const z = n.z ?? Z0;
+  if (n.lado) {
+    const [a, b] = P(n.x + TW, n.y + TD, z + TH / 2);
+    return `<g class="nodo-r" data-n="${n.k}"><text class="n-t izq" x="${f(a + 14)}" y="${f(b - 4)}">${n.t}</text><text class="n-r izq" x="${f(a + 14)}" y="${f(b + 10)}">${n.r}</text></g>`;
+  }
+  const [a, b] = P(n.x + TW / 2, n.y + TD / 2, z + TH);
+  return `<g class="nodo-r" data-n="${n.k}"><text class="n-t" x="${f(a)}" y="${f(b - 30)}">${n.t}</text><text class="n-r" x="${f(a)}" y="${f(b - 16)}">${n.r}</text></g>`;
+}).join('');
+
+const svg = `${plats}${pilar}<g class="capa-enl">${lineas}</g><g data-puntos></g>${cajas}<g class="capa-rot">${rotulos}</g><g class="capa-chip">${chips}</g>`;
+
+// Recorrido de una caja por todo el sistema.
+const pasos = [
+  { e: ['e1'], n: ['nx', 'opc'], t: 'La caja llega a la toma', d: 'En NX, la caja de vasos entra al volumen del sensor de la toma del robot. Sensor_Robot_U311 sube al PLC por OPC DA.' },
+  { e: ['e4'], n: ['plc', 'gw'], t: 'Node-RED lee el PLC', d: 'El gateway lee Sensor_Robot de las tres líneas por EtherNet/IP, directo de Logix Emulate.' },
+  { e: ['e5', 'e6'], n: ['gw', 'mq', 'nr2'], t: 'El aviso cruza el broker', d: 'Publica APM_ROBOT/DI_VASOS cada segundo. Node-RED del portátil 2 lo recibe por el broker HiveMQ.' },
+  { e: ['e7', 'e8'], n: ['nr2', 'iot', 'rs'], t: 'RobotStudio decide', d: 'La señal entra al controlador por OPC UA y PC Interface. El programa en RAPID toma la caja y calcula dónde estibarla.' },
+  { e: ['e8', 'e7', 'e6'], n: ['rs', 'iot', 'nr2', 'mq'], t: 'Vuelven los ángulos', d: 'Mientras se mueve, el robot publica APM_ROBOT/J1 a J4 y Gripper en el broker.' },
+  { e: ['e5', 'e4'], n: ['mq', 'gw', 'plc'], t: 'El PLC los recibe', d: 'Node-RED escribe los ángulos en el PLC; la rutina Robot_ABB copia Robot_J1_ABB… en Robot_J1_NX, J2, J3 y J6.' },
+  { e: ['e1'], n: ['plc', 'opc', 'nx'], t: 'El robot de NX repite el movimiento', d: 'NX lee los cuatro ángulos por OPC DA y sus juntas siguen al robot de RobotStudio: dos simuladores, una sola celda.' },
+  { e: ['e9', 'e10', 'e12'], n: ['mq', 'nr3', 'sc', 'mes'], t: 'Todos miran lo mismo', d: 'El SCADA y el portal MES leen del mismo broker cada caja, cada estado y cada alarma, sin tocar el control.' },
+];
+---
+
+<div class="gr" data-gr>
+  <div class="gr-marco">
+    <div class="gr-lienzo">
+      <svg class="gr-svg" viewBox="0 0 1060 500" role="img" aria-label="Arquitectura de comunicaciones del gemelo: NX MCD, RSLinx, Logix Emulate, Studio 5000 y Node-RED en el portátil 1; Node-RED, ABB IoT Gateway y RobotStudio en el portátil 2; SCADA en el portátil 3; Simulink y el portal MES, unidos por el broker MQTT.">
+        <g set:html={svg} />
+      </svg>
+    </div>
+    <div class="gr-pasos">
+      <div class="gr-ctrl">
+        <button type="button" class="gr-play" data-play aria-label="Pausar el recorrido"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pausa" d="M8 5v14M16 5v14" /><path class="i-play" d="M7 5l12 7l-12 7z" /></svg></button>
+        <span class="mono gr-cont" data-cont>01 / {String(pasos.length).padStart(2, '0')}</span>
+      </div>
+      <div class="gr-texto" aria-live="polite">
+        <p class="mono gr-rot">Recorrido de una caja</p>
+        <h4 data-pt>{pasos[0].t}</h4>
+        <p data-pd>{pasos[0].d}</p>
+      </div>
+      <ol class="gr-barra" aria-label="Pasos del recorrido">
+        {pasos.map((p, i) => <li><button type="button" data-grp={i} aria-label={`Paso ${i + 1}: ${p.t}`} aria-pressed={i === 0 ? 'true' : 'false'}><i /></button></li>)}
+      </ol>
+    </div>
+  </div>
+  <script type="application/json" data-datos set:html={JSON.stringify({ pasos, enlaces: enlaces.map((e) => e.k) })} />
+</div>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-gr]');
+  if (raiz) {
+    const svg = raiz.querySelector<SVGSVGElement>('.gr-svg')!;
+    const lz = raiz.querySelector<HTMLElement>('.gr-lienzo')!;
+    lz.scrollLeft = (lz.scrollWidth - lz.clientWidth) * 0.4;
+    const datos = JSON.parse(raiz.querySelector('[data-datos]')!.textContent!);
+    const pasos: { e: string[]; n: string[]; t: string; d: string }[] = datos.pasos;
+    const rutas = new Map<string, SVGPathElement>();
+    svg.querySelectorAll<SVGGElement>('.enl[data-e]').forEach((g) => rutas.set(g.dataset.e!, g.querySelector<SVGPathElement>('.enl-f')!));
+    const capa = svg.querySelector<SVGGElement>('[data-puntos]')!;
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Puntos que viajan por todos los enlaces (ida y vuelta).
+    const puntos = [...rutas.entries()].flatMap(([k, p], i) => [0, 1].map((s) => ({ k, p, L: p.getTotalLength(), u: (i * 0.137 + s * 0.5) % 1, dir: s ? -1 : 1 })));
+    const ns = 'http://www.w3.org/2000/svg';
+    const circ = puntos.map(() => { const c = document.createElementNS(ns, 'circle'); c.setAttribute('r', '2.6'); capa.appendChild(c); return c; });
+    let act = 0, enMarcha = !quieto, t0 = performance.now(), visible = false, prev = 0, raf = 0;
+    const DUR = 5200;
+    const cont = raiz.querySelector('[data-cont]')!, pt = raiz.querySelector('[data-pt]')!, pd = raiz.querySelector('[data-pd]')!;
+    const marcas = [...raiz.querySelectorAll<HTMLButtonElement>('[data-grp]')];
+    const play = raiz.querySelector<HTMLButtonElement>('[data-play]')!;
+
+    function ir(i: number) {
+      act = (i + pasos.length) % pasos.length; t0 = performance.now();
+      const p = pasos[act];
+      svg.classList.add('foco');
+      svg.querySelectorAll<SVGGElement>('[data-e]').forEach((g) => g.classList.toggle('on', p.e.includes(g.dataset.e!)));
+      svg.querySelectorAll<SVGGElement>('[data-n]').forEach((g) => g.classList.toggle('on', p.n.includes(g.dataset.n!)));
+      pt.textContent = p.t; pd.textContent = p.d;
+      cont.textContent = `${String(act + 1).padStart(2, '0')} / ${String(pasos.length).padStart(2, '0')}`;
+      marcas.forEach((m, k) => { m.setAttribute('aria-pressed', String(k === act)); m.style.setProperty('--p', k < act ? '1' : '0'); });
+    }
+    function cuadro(t: number) {
+      const dt = Math.min(0.05, (t - prev) / 1000 || 0); prev = t;
+      const activos = pasos[act].e;
+      puntos.forEach((q, i) => {
+        const on = activos.includes(q.k);
+        q.u = (q.u + dt * (on ? 0.5 : 0.16)) % 1;
+        const s = q.dir > 0 ? q.u : 1 - q.u;
+        const pnt = q.p.getPointAtLength(s * q.L);
+        circ[i].setAttribute('cx', pnt.x.toFixed(1)); circ[i].setAttribute('cy', pnt.y.toFixed(1));
+        circ[i].setAttribute('class', on ? 'on' : '');
+      });
+      if (enMarcha) {
+        const u = (t - t0) / DUR;
+        marcas[act].style.setProperty('--p', String(Math.min(1, u)));
+        if (u >= 1) ir(act + 1);
+      }
+      if (visible) raf = requestAnimationFrame(cuadro);
+    }
+    ir(0);
+    if (quieto) cuadro(performance.now());
+    else new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting; cancelAnimationFrame(raf);
+      if (visible) { prev = performance.now(); t0 = performance.now() - 0; raf = requestAnimationFrame(cuadro); }
+    }).observe(svg);
+    const ponerPlay = (v: boolean) => { enMarcha = v; play.classList.toggle('pausa', !v); play.setAttribute('aria-label', v ? 'Pausar el recorrido' : 'Reanudar el recorrido'); t0 = performance.now(); };
+    ponerPlay(!quieto);
+    play.addEventListener('click', () => ponerPlay(!enMarcha));
+    marcas.forEach((m, k) => m.addEventListener('click', () => { ponerPlay(false); ir(k); }));
+  }
+</script>
+
+<style>
+  .gr-marco { border: 1px solid var(--stroke); border-radius: var(--radius-frame); overflow: hidden; background: radial-gradient(90% 80% at 45% 30%, color-mix(in srgb, var(--gold) 8%, transparent), transparent 65%), var(--carbon); }
+  :global(:root[data-theme='light']) .gr-marco { background: radial-gradient(90% 80% at 45% 30%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 65%), #f7f4ee; }
+  .gr-lienzo { overflow-x: auto; scrollbar-width: thin; }
+  .gr-svg { display: block; width: 100%; min-width: 760px; height: auto; }
+  @media (max-width: 640px) { .gr-svg { min-width: 660px; } .gr-lienzo { scroll-snap-type: x proximity; } }
+  .gr-svg { --tp: #ece8e0; --fr: #d6d0c4; --sd: #c4bdb1; --ar: #8a8275; --losa-tp: rgb(255 247 221 / 0.035); --losa-fr: rgb(255 247 221 / 0.07); --losa-sd: rgb(255 247 221 / 0.05); --linea: rgb(255 247 221 / 0.16); }
+  :global(:root[data-theme='light']) .gr-svg { --tp: #ffffff; --fr: #ebe6dc; --sd: #ddd6c9; --ar: #b9b0a1; --losa-tp: rgb(20 19 18 / 0.025); --losa-fr: rgb(20 19 18 / 0.07); --losa-sd: rgb(20 19 18 / 0.05); --linea: rgb(20 19 18 / 0.16); }
+  .gr-svg :global(polygon) { stroke: var(--ar); stroke-width: 0.5; stroke-linejoin: round; }
+  .gr-svg :global(.f-tp) { fill: var(--tp); } .gr-svg :global(.f-fr) { fill: var(--fr); } .gr-svg :global(.f-sd) { fill: var(--sd); }
+  .gr-svg :global(.losa .f-tp) { fill: var(--losa-tp); } .gr-svg :global(.losa .f-fr) { fill: var(--losa-fr); } .gr-svg :global(.losa .f-sd) { fill: var(--losa-sd); }
+  .gr-svg :global(.losa polygon) { stroke: var(--cream-12); }
+  .gr-svg :global(.plat-t) { font-family: var(--mono); font-size: 10.5px; letter-spacing: 1.4px; fill: var(--cream-40); }
+  .gr-svg :global(.nx .f-tp), .gr-svg :global(.abb .f-tp), .gr-svg :global(.plc .f-tp) { fill: color-mix(in srgb, var(--gold) 40%, var(--tp)); }
+  .gr-svg :global(.broker .f-tp) { fill: var(--gold); } .gr-svg :global(.broker .f-fr) { fill: color-mix(in srgb, var(--gold) 75%, #000); } .gr-svg :global(.broker .f-sd) { fill: color-mix(in srgb, var(--gold) 62%, #000); }
+  :global(:root[data-theme='light']) .gr-svg :global(.broker .f-fr) { fill: color-mix(in srgb, var(--gold) 80%, #fff); }
+  :global(:root[data-theme='light']) .gr-svg :global(.broker .f-sd) { fill: color-mix(in srgb, var(--gold) 66%, #fff); }
+  .gr-svg :global(.pilar) { stroke: var(--gold); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.6; }
+  .gr-svg :global(.sombra) { fill: color-mix(in srgb, var(--gold) 14%, transparent); }
+  .gr-svg :global(.n-t) { font-size: 12.5px; font-weight: 500; text-anchor: middle; fill: var(--cream); paint-order: stroke; stroke: var(--carbon); stroke-width: 3px; stroke-linejoin: round; }
+  .gr-svg :global(.n-r) { font-family: var(--mono); font-size: 9.5px; text-anchor: middle; fill: var(--granite); paint-order: stroke; stroke: var(--carbon); stroke-width: 3px; stroke-linejoin: round; }
+  :global(:root[data-theme='light']) .gr-svg :global(.n-t), :global(:root[data-theme='light']) .gr-svg :global(.n-r) { stroke: #f7f4ee; }
+  .gr-svg :global(.izq) { text-anchor: start; }
+  .gr-svg :global(.enl-b) { stroke: var(--linea); stroke-width: 1.2; fill: none; }
+  .gr-svg :global(.enl-f) { stroke: var(--gold); stroke-width: 2; fill: none; opacity: 0; transition: opacity 300ms var(--ease-switch); }
+  .gr-svg :global(.chip rect) { fill: var(--carbon); stroke: var(--linea); }
+  :global(:root[data-theme='light']) .gr-svg :global(.chip rect) { fill: #fbf9f4; }
+  .gr-svg :global(.chip text) { font-family: var(--mono); font-size: 9.5px; text-anchor: middle; fill: var(--cream-70); }
+  .gr-svg :global([data-puntos] circle) { fill: var(--cream-40); }
+  .gr-svg :global([data-puntos] circle.on) { fill: var(--gold); r: 3.4; }
+  .gr-svg :global(.nodo), .gr-svg :global(.nodo-r), .gr-svg :global(.enl) { transition: opacity 300ms var(--ease-switch); }
+  .gr-svg.foco :global(.nodo:not(.on)), .gr-svg.foco :global(.nodo-r:not(.on)) { opacity: 0.42; }
+  .gr-svg.foco :global(.enl.on .enl-f) { opacity: 1; }
+  .gr-svg.foco :global(.chip.on rect) { stroke: var(--gold); }
+  .gr-svg.foco :global(.chip.on text) { fill: var(--cream); }
+  .gr-svg :global(.chip) { opacity: 0; transition: opacity 300ms var(--ease-switch); }
+  .gr-svg.foco :global(.chip.on) { opacity: 1; }
+
+  .gr-pasos { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 22px; align-items: start; padding: 18px 22px 20px; border-top: 1px solid var(--stroke); }
+  .gr-ctrl { display: grid; justify-items: center; gap: 8px; padding-top: 2px; }
+  .gr-play { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--gold-60); border-radius: 50%; background: none; color: var(--cream); cursor: pointer; transition: background-color 200ms var(--ease-switch); }
+  .gr-play:hover { background: var(--cream-08); }
+  .gr-play:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .gr-play svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .gr-play .i-play { display: none; fill: currentColor; stroke: none; }
+  .gr-play.pausa .i-play { display: block; } .gr-play.pausa .i-pausa { display: none; }
+  .gr-cont { font-size: 10.5px; color: var(--cream-40); }
+  .gr-texto { min-height: 92px; }
+  .gr-rot { margin: 0 0 6px; font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; }
+  .gr-texto h4 { margin: 0 0 6px; font-size: 18px; font-weight: 500; color: var(--cream); }
+  .gr-texto p:not(.gr-rot) { margin: 0; max-width: 72ch; color: var(--cream-70); font-size: 14px; line-height: 1.55; }
+  .gr-barra { grid-column: 2; list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .gr-barra button { display: block; width: 100%; padding: 8px 0; border: 0; background: none; cursor: pointer; }
+  .gr-barra button i { display: block; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--gold) calc(var(--p, 0) * 100%), var(--cream-12) 0); }
+  .gr-barra button[aria-pressed='true'] i { box-shadow: 0 0 0 1px var(--gold-60); }
+  .gr-barra button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (max-width: 640px) { .gr-pasos { grid-template-columns: 1fr; } .gr-ctrl { grid-auto-flow: column; justify-content: start; align-items: center; } .gr-barra { grid-column: 1; } }
+</style>

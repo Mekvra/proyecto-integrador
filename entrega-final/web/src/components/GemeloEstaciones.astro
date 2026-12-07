@@ -1,0 +1,121 @@
+---
+// Las estaciones del gemelo en NX (diapositivas 32 a 36): el render de cada máquina y las señales que cruza con el PLC.
+import { ESTACIONES } from '../data/gemelo';
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+
+<div class="es" data-es>
+  <div class="es-tabs" role="tablist" aria-label="Estaciones del gemelo">
+    {ESTACIONES.map((e, i) => (
+      <button type="button" role="tab" id={`es-t-${e.k}`} aria-controls={`es-p-${e.k}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-es-t={e.k}>
+        <span class="mono">{String(i + 1).padStart(2, '0')}</span>{e.t}
+      </button>
+    ))}
+  </div>
+  {ESTACIONES.map((e, i) => (
+    <section class="es-panel" id={`es-p-${e.k}`} role="tabpanel" aria-labelledby={`es-t-${e.k}`} data-es-p={e.k} hidden={i !== 0}>
+      <div class="es-izq">
+        <a class="es-foto" href={`${base}evidencias/gemelo/${e.img}`} target="_blank" rel="noopener" aria-label={`Abrir el render de NX: ${e.t}`}>
+          <img src={`${base}evidencias/gemelo/${e.img}`} alt={`${e.t} en la escena de Siemens NX MCD`} width={e.w} height={e.h} loading="lazy" />
+          <span class="es-chip mono">Siemens NX MCD · ampliar ↗</span>
+        </a>
+        <p class="es-d">{e.d}</p>
+      </div>
+      <div class="es-der">
+        <div class="es-cifra">
+          <p><span class="es-n">{e.plc + e.gem}</span><span class="mono">señales</span></p>
+          <div class="es-barra" aria-hidden="true"><i style={`flex:${e.plc}`} /><b style={`flex:${e.gem}`} /></div>
+          <p class="es-ley mono"><span class="a">{e.plc} del PLC al gemelo</span><span class="b">{e.gem} del gemelo al PLC</span></p>
+        </div>
+        <table class="es-tabla" aria-label={`Señales de ${e.t}`}>
+          <thead><tr><th scope="col">Elemento</th><th scope="col">PLC → gemelo</th><th scope="col">Gemelo → PLC</th></tr></thead>
+          <tbody>
+            {e.filas.map((f) => (
+              <tr>
+                <th scope="row">{f.e}</th>
+                <td>{f.plc.length ? f.plc.map((t) => { const [n] = t.split(' · '); return <span class="tag a">{n}<small>{t.split(' · ').slice(1).join(' · ')}</small></span>; }) : <span class="nada">—</span>}</td>
+                <td>{f.gem.length ? f.gem.map((t) => { const [n] = t.split(' · '); return <span class="tag b">{n}<small>{t.split(' · ').slice(1).join(' · ')}</small></span>; }) : <span class="nada">—</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+</div>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-es]');
+  if (raiz) {
+    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-es-t]')];
+    const paneles = [...raiz.querySelectorAll<HTMLElement>('[data-es-p]')];
+    const ver = (k: string) => {
+      tabs.forEach((t) => { const si = t.dataset.esT === k; t.setAttribute('aria-selected', String(si)); t.tabIndex = si ? 0 : -1; });
+      paneles.forEach((p) => { p.hidden = p.dataset.esP !== k; });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => ver(t.dataset.esT!));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const o = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        ver(o.dataset.esT!); o.focus();
+      });
+    });
+    // Desde la escena 3D: «Ver sus señales» abre la estación del elemento elegido.
+    document.addEventListener('gemelo:estacion', (e) => ver((e as CustomEvent).detail));
+  }
+</script>
+
+<style>
+  .es-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-bottom: 24px; border: 1px solid var(--stroke); border-radius: 99px; width: fit-content; max-width: 100%; }
+  .es-tabs button { display: inline-flex; align-items: baseline; gap: 8px; padding: 9px 16px; border: 0; border-radius: 99px; background: none; color: var(--granite); font: inherit; font-size: 14px; cursor: pointer; transition: background-color 200ms var(--ease-switch), color 200ms var(--ease-switch); }
+  .es-tabs button .mono { font-size: 10.5px; color: var(--cream-40); }
+  .es-tabs button[aria-selected='true'] { background: var(--cream-08); color: var(--cream); box-shadow: inset 0 0 0 1px var(--gold-60); }
+  .es-tabs button[aria-selected='true'] .mono { color: var(--gold); }
+  .es-tabs button:hover { color: var(--cream); }
+  .es-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .es-panel { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 32px; align-items: start; animation: es-entra 320ms var(--ease-switch); }
+  .es-panel[hidden] { display: none; }
+  @keyframes es-entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .es-foto { position: relative; display: block; border: 1px solid var(--stroke); border-radius: var(--radius-frame); overflow: hidden; background: linear-gradient(#fff, #e9e9e9); }
+  .es-foto img { display: block; width: 100%; height: auto; transition: transform 600ms var(--ease-switch); }
+  .es-foto:hover img { transform: scale(1.02); }
+  .es-foto:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .es-chip { position: absolute; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: 99px; background: rgb(20 19 18 / 0.78); color: #fff7dd; font-size: 10.5px; }
+  .es-d { margin: 16px 0 0; color: var(--cream-70); font-size: 14.5px; line-height: 1.6; }
+  .es-cifra { margin-bottom: 18px; }
+  .es-cifra p { margin: 0; }
+  .es-cifra > p:first-child { display: flex; align-items: baseline; gap: 10px; }
+  .es-n { font-size: 44px; font-weight: 500; line-height: 1; color: var(--cream); letter-spacing: -1px; }
+  .es-cifra .mono { font-size: 11px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.4px; }
+  .es-barra { display: flex; gap: 3px; height: 6px; margin: 14px 0 8px; }
+  .es-barra i, .es-barra b { border-radius: 3px; }
+  .es-barra i { background: var(--gold); }
+  .es-barra b { background: color-mix(in srgb, var(--cream) 55%, transparent); }
+  .es-ley { display: flex; justify-content: space-between; gap: 12px; font-size: 10.5px !important; text-transform: none !important; letter-spacing: 0 !important; }
+  .es-ley .a { color: var(--gold); } .es-ley .b { color: var(--cream-70); }
+  .es-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .es-tabla thead th { padding: 0 8px 8px 0; font-family: var(--mono); font-size: 10.5px; font-weight: 400; color: var(--granite); text-align: left; text-transform: uppercase; letter-spacing: 0.4px; }
+  .es-tabla tbody th, .es-tabla td { padding: 9px 8px 9px 0; border-top: 1px solid var(--stroke); vertical-align: top; text-align: left; }
+  .es-tabla tbody th { width: 30%; font-weight: 400; color: var(--cream); }
+  .es-tabla td { width: 35%; }
+  .tag { display: block; font-family: var(--mono); font-size: 11.5px; line-height: 1.55; word-break: break-word; }
+  .tag small { margin-left: 6px; font-size: 9.5px; color: var(--cream-40); }
+  .tag.a { color: color-mix(in srgb, var(--gold) 82%, var(--cream)); }
+  .tag.b { color: var(--cream-70); }
+  .nada { color: var(--cream-40); }
+  @media (max-width: 960px) { .es-panel { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) {
+    .es-tabs { display: grid; grid-template-columns: 1fr 1fr; border-radius: 18px; width: auto; }
+    .es-tabs button { padding: 9px 10px; border-radius: 14px; font-size: 13px; }
+    .es-tabla thead { display: none; }
+    .es-tabla tr { display: grid; gap: 6px; border-top: 1px solid var(--stroke); padding: 10px 0; }
+    .es-tabla tbody th { width: auto; border: 0; padding: 0; }
+    .es-tabla td { width: auto; border: 0; padding: 0; }
+    .es-tabla td::before { display: block; margin-bottom: 2px; font-family: var(--mono); font-size: 9.5px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.4px; }
+    .es-tabla td:nth-of-type(1)::before { content: 'PLC → gemelo'; }
+    .es-tabla td:nth-of-type(2)::before { content: 'Gemelo → PLC'; }
+    .es-tabla td:has(.nada) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .es-panel, .es-foto img { animation: none; transition: none; } }
+</style>
