@@ -2,7 +2,7 @@
 // señales (data/gemelo.ts), para que al elegir una señal se encienda la pieza que la produce o la recibe.
 import { iso, type Iso } from './iso';
 
-export interface Escena3D { vb: string; svg: string; anclas: number[][] }
+export interface Escena3D { vb: string; svg: string; anclas: number[][]; robot3d?: Record<string, unknown> }
 
 const pz = (i: number, s: string, extra = '') => `<g class="pz${extra ? ' ' + extra : ''}" data-p="${i}">${s}</g>`;
 const torre = (k: Iso, x: number, y: number, z: number) => `<g class="torre">${k.caja(x, y, z, 4, 4, 5, 'lz-v')}${k.caja(x, y, z + 5, 4, 4, 5, 'lz-a')}${k.caja(x, y, z + 10, 4, 4, 5, 'lz-r')}</g>`;
@@ -123,24 +123,19 @@ function robot(): Escena3D {
   const salida = lineas.map((y, i) => pz(i, k.caja(20, y - 24, 0, 18, 48, 44, 'acero') + torre(k, 32, y + 18, 44) + sensor(k, 50, y - 22, Z + 24)));
   const largas = pz(3, lineas.map((y) => banda(k, 0, y - 10, 300, 20, Z, 'cinta oro') + fila(k, 70, 250, 46, (x) => k.caja(x, y - 9, Z + 5, 26, 18, 16, 'carton'), 2.2)).join(''));
   const toma = pz(4, lineas.map((y) => sensor(k, 340, y - 22, Z + 24)).join(''));
-  const alm = pz(5, lineas.map((y) => banda(k, 300, y - 10, 60, 20, Z, 'cinta oro') + k.caja(300, y - 9, Z + 5, 26, 18, 16, 'carton') + k.caja(362, y - 12, 0, 6, 24, Z + 24, 'oscuro')).join(''));
+  const alm = pz(5, lineas.map((y, i) => banda(k, 300, y - 10, 60, 20, Z, 'cinta oro') + `<g data-almc="${i}">${k.caja(300, y - 9, Z + 5, 26, 18, 16, 'carton')}</g>` + k.caja(362, y - 12, 0, 6, 24, Z + 24, 'oscuro')).join(''));
   const sin = pz(8, lineas.map((y) => k.poly([[372, y - 12, 1], [392, y - 12, 1], [392, y + 12, 1], [372, y + 12, 1]], 'borrado')).join(''));
-  // robot IRB 660 en una pose de toma sobre la estiba del este
+  // Robot IRB 660: la base es fija; la torreta, el brazo, la pinza y las estibas los dibuja y anima el navegador
+  // (GemeloEstaciones), con la misma proyección de esta escena.
   const RX = 460, RY = 0;
-  const base = k.cil(RX, RY, 0, 26, 14, 'acero') + k.caja(RX - 18, RY - 16, 14, 36, 32, 46, 'robot');
-  const hom = k.P(RX + 6, RY, 56), codo = k.P(RX - 20, RY, 150), mun = k.P(RX + 96, RY, 140), herr = k.P(RX + 96, RY, 112);
-  const seg = (a: number[], b: number[], c: string) => `<line class="${c}" x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/>`;
-  const brazo = seg(hom, codo, 'rob-b') + seg(hom, codo, 'rob-bi') + seg(codo, mun, 'rob-b') + seg(codo, mun, 'rob-bi') + `<circle class="rob-j" cx="${hom[0].toFixed(1)}" cy="${hom[1].toFixed(1)}" r="6"/><circle class="rob-j" cx="${codo[0].toFixed(1)}" cy="${codo[1].toFixed(1)}" r="5"/>`;
-  const rob = pz(6, `<g class="balanceo">${base}${brazo}</g>`);
-  const pinza = pz(7, `<g class="balanceo">${seg(mun, herr, 'rob-m')}${k.caja(RX + 84, RY - 10, 100, 26, 20, 6, 'oscuro')}${k.caja(RX + 85, RY - 9, 84, 26, 18, 16, 'carton')}</g>`);
-  const pale = (x: number, y: number, n: number) => {
-    let s = k.caja(x - 30, y - 34, 0, 60, 68, 8, 'pale');
-    for (let i = 0; i < n; i++) { const c = i % 6, cap = Math.floor(i / 6); s += k.caja(x - 28 + (c % 2) * 28, y - 32 + Math.floor(c / 2) * 22, 8 + cap * 16, 26, 20, 16, 'carton'); }
-    return s;
-  };
-  const svg = largas + salida.join('') + alm + sin + toma + pale(RX, -110, 9) + rob + pinza + pale(RX + 120, 0, 5) + pale(RX, 112, 7);
+  const base = k.cil(RX, RY, 0, 26, 14, 'acero');
+  const svg = largas + salida.join('') + alm + sin + toma + `<g data-pales="atras"></g>` + pz(6, base + '<g data-rob-torre></g>') + `<g data-pales="frente"></g>` +
+    pz(6, '<g data-rob-brazo></g>') + pz(7, '<g data-rob-mano></g>');
+  // el marco debe incluir lo que se dibuja en el navegador: estibas llenas y el alcance del brazo
+  [[RX - 40, -150, 0], [RX + 40, 150, 0], [RX + 160, 40, 0], [RX + 160, -40, 0], [RX, -110, 130], [RX + 120, 0, 130], [RX, RY, 190], [RX - 60, RY, 190]].forEach(([x, y, z]) => k.P(x, y, z));
+  const robot3d = { ox: 40, oy: 250, s: 1.05, RX, RY, Z, lineas, pales: [[RX, -110, 9], [RX + 120, 0, 5], [RX, 112, 7]] };
   const anclas = [ancla(k, 29, -100, 44), ancla(k, 29, 0, 44), ancla(k, 29, 100, 44), ancla(k, 160, 0, Z + 8), ancla(k, 340, 0, Z + 30), ancla(k, 330, 100, Z + 20), ancla(k, RX, RY, 60), ancla(k, RX + 96, RY, 110), ancla(k, 382, 100, 1)];
-  return { vb: k.marco(), svg, anclas };
+  return { vb: k.marco(), svg, anclas, robot3d };
 }
 
 export const ESCENAS: Record<string, () => Escena3D> = { llenadora, encajonadora, formadora, botellas, robot };

@@ -23,7 +23,7 @@ const est = ESTACIONES.map((e) => ({ ...e, esc: ESCENAS[e.k]() }));
           <a class="mono es-nx" href={`${base}evidencias/gemelo/${e.img}`} target="_blank" rel="noopener" tabindex="-1">Render en NX ↗</a>
         </div>
         <div class="es-lienzo">
-          <svg class="es-svg" viewBox={e.esc.vb} role="img" aria-label={`${e.t} en 3D: ${e.filas.map((f) => f.e).join(', ')}.`} data-anclas={JSON.stringify(e.esc.anclas)}>
+          <svg class="es-svg" viewBox={e.esc.vb} role="img" aria-label={`${e.t} en 3D: ${e.filas.map((f) => f.e).join(', ')}.`} data-anclas={JSON.stringify(e.esc.anclas)} data-robot3d={e.esc.robot3d ? JSON.stringify(e.esc.robot3d) : undefined}>
             <g set:html={e.esc.svg} />
             <g class="es-enlace" aria-hidden="true">
               <path class="es-ruta" data-ruta />
@@ -134,6 +134,99 @@ const est = ESTACIONES.map((e) => ({ ...e, esc: ESCENAS[e.k]() }));
       elegir(actual, (idx + 1) % n);
     }, 2800);
     document.addEventListener('gemelo:estacion', (e) => ver((e as CustomEvent).detail));
+
+    // Robot paletizador de la estación de salida: toma las cajas de las tres líneas y las estiba por capas.
+    const svgR = raiz.querySelector<SVGSVGElement>('[data-robot3d]');
+    if (svgR) {
+      const C = JSON.parse(svgR.dataset.robot3d!);
+      const T = (25 * Math.PI) / 180, F = (35 * Math.PI) / 180, s = C.s;
+      const vx = [Math.cos(T) * s, -Math.sin(T) * Math.sin(F) * s], vy = [Math.sin(T) * s, Math.cos(T) * Math.sin(F) * s], vz = -Math.cos(F) * s;
+      const dv = [-Math.sin(T), Math.cos(T)];
+      const P = (x: number, y: number, z = 0) => [C.ox + vx[0] * x + vy[0] * y, C.oy + vx[1] * x + vy[1] * y + vz * z];
+      const n = (v: number) => v.toFixed(1);
+      const poly = (a: number[][], c: string) => `<polygon class="${c}" points="${a.map(([x, y, z]) => P(x, y, z).map(n).join(',')).join(' ')}"/>`;
+      const prisma = (cx: number, cy: number, z: number, w: number, d: number, h: number, g: number, c: string) => {
+        const co = Math.cos(g), si = Math.sin(g);
+        const v = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([a, b]) => [cx + a * co - b * si, cy + a * si + b * co]);
+        let caras = '';
+        v.forEach((a, i) => {
+          const b = v[(i + 1) % 4], nx = b[1] - a[1], ny = -(b[0] - a[0]);
+          if (nx * dv[0] + ny * dv[1] <= 0) return;
+          caras += poly([[a[0], a[1], z], [b[0], b[1], z], [b[0], b[1], z + h], [a[0], a[1], z + h]], Math.abs(ny) >= Math.abs(nx) ? 'f-fr' : 'f-sd');
+        });
+        return `<g class="${c}">${caras}${poly(v.map(([x, y]) => [x, y, z + h]), 'f-tp')}</g>`;
+      };
+      const seg = (a: number[], b: number[], c: string) => `<line class="${c}" x1="${n(a[0])}" y1="${n(a[1])}" x2="${n(b[0])}" y2="${n(b[1])}"/>`;
+      const { RX, RY, Z } = C;
+      const BW = 26, BD = 18, BH = 16;
+      // estibas: seis cajas por capa (2 × 3), siete capas
+      const pales: { x: number; y: number; n: number }[] = C.pales.map(([x, y, k]: number[]) => ({ x, y, n: k }));
+      const hueco = (p: { x: number; y: number }, i: number) => { const c = i % 6, cap = Math.floor(i / 6); return [p.x - 28 + (c % 2) * 28 + 13, p.y - 32 + Math.floor(c / 2) * 22 + 10, 8 + cap * BH]; };
+      const pintarPale = (p: { x: number; y: number; n: number }) => {
+        let h = prisma(p.x, p.y, 0, 60, 68, 8, 0, 'pale');
+        const cs = Array.from({ length: p.n }, (_, i) => hueco(p, i)).sort((a, b) => a[2] * 1000 - (a[0] * dv[0] + a[1] * dv[1]) - (b[2] * 1000 - (b[0] * dv[0] + b[1] * dv[1])));
+        cs.forEach(([x, y, z]) => { h += prisma(x, y, z, BW, BD, BH, 0, 'carton'); });
+        return h;
+      };
+      const gAtras = svgR.querySelector('[data-pales="atras"]')!, gFrente = svgR.querySelector('[data-pales="frente"]')!;
+      const pintarPales = () => { gAtras.innerHTML = pintarPale(pales[0]) + pintarPale(pales[1]); gFrente.innerHTML = pintarPale(pales[2]); };
+      pintarPales();
+
+      // cinemática del brazo: hombro sobre la torreta, muñeca siempre vertical
+      const SH = 64, SR = 10, L1 = 104, L2 = 124, LW = 26;
+      type Pose = { a: number; r: number; z: number };
+      let pose: Pose = { a: Math.PI, r: 120, z: 120 }, carga = false;
+      const gTorre = svgR.querySelector('[data-rob-torre]')!, gBrazo = svgR.querySelector('[data-rob-brazo]')!, gMano = svgR.querySelector('[data-rob-mano]')!;
+      const dibujar = (p: Pose) => {
+        const wz = p.z + LW, dx = p.r - SR, dz = wz - SH, d = Math.min(Math.hypot(dx, dz), L1 + L2 - 2);
+        const t1 = Math.atan2(dz, dx) + Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
+        const er = SR + L1 * Math.cos(t1), ez = SH + L1 * Math.sin(t1);
+        const ca = Math.cos(p.a), sa = Math.sin(p.a), W = (r: number, z: number) => P(RX + r * ca, RY + r * sa, z);
+        gTorre.innerHTML = prisma(RX, RY, 14, 40, 36, 22, p.a, 'robot') + prisma(RX - 4 * ca, RY - 4 * sa, 36, 26, 24, 34, p.a, 'robot');
+        const hom = W(SR, SH), codo = W(er, ez), mun = W(p.r, wz), her = W(p.r, p.z), atras = W(-18, SH + 6), bal = W(er * 0.45, SH + (ez - SH) * 0.45 + 5);
+        gBrazo.innerHTML = seg(atras, bal, 'rob-m') + seg(hom, codo, 'rob-b') + seg(hom, codo, 'rob-bi') + seg(codo, mun, 'rob-b') + seg(codo, mun, 'rob-bi') +
+          `<circle class="rob-j" cx="${n(hom[0])}" cy="${n(hom[1])}" r="6"/><circle class="rob-j" cx="${n(codo[0])}" cy="${n(codo[1])}" r="5"/>` + seg(mun, her, 'rob-m');
+        const tx = RX + p.r * ca, ty = RY + p.r * sa;
+        gMano.innerHTML = (carga ? prisma(tx, ty, p.z - 4 - BH, BW, BD, BH, 0, 'carton') : '') + prisma(tx, ty, p.z - 4, 26, 20, 5, 0, carga ? 'pinza on' : 'pinza');
+      };
+      dibujar(pose);
+
+      if (!quieto) {
+        const visible = () => !svgR.closest<HTMLElement>('[data-es-p]')!.hidden && (() => { const r = svgR.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; })() && !document.hidden;
+        const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+        const polar = (x: number, y: number) => { let a = Math.atan2(y - RY, x - RX); while (a - pose.a > Math.PI) a -= 2 * Math.PI; while (a - pose.a < -Math.PI) a += 2 * Math.PI; return { a, r: Math.hypot(x - RX, y - RY) }; };
+        const mover = (b: Pose, ms: number) => new Promise<void>((ok) => {
+          const a0 = { ...pose }; let t0 = 0;
+          const paso = (now: number) => {
+            if (!visible()) { t0 = 0; setTimeout(() => requestAnimationFrame(paso), 400); return; }
+            if (!t0) t0 = now - (pose === a0 ? 0 : 0);
+            const t = Math.min(1, (now - t0) / ms), k = ease(t);
+            pose = { a: a0.a + (b.a - a0.a) * k, r: a0.r + (b.r - a0.r) * k, z: a0.z + (b.z - a0.z) * k };
+            dibujar(pose);
+            t < 1 ? requestAnimationFrame(paso) : ok();
+          };
+          requestAnimationFrame(paso);
+        });
+        const PZ = Z + 5 + BH;
+        (async () => {
+          for (let i = 0; ; i = (i + 1) % 3) {
+            const y = C.lineas[i], pk = polar(313, y), caja = svgR.querySelector<SVGGElement>(`[data-almc="${i}"]`)!;
+            await mover({ a: pk.a, r: pk.r, z: PZ + 50 }, 900);
+            await mover({ a: pk.a, r: pk.r, z: PZ + 4 }, 450);
+            carga = true; caja.style.visibility = 'hidden';
+            await mover({ a: pk.a, r: pk.r, z: 100 }, 450);
+            const p = pales[i];
+            if (p.n >= 42) { p.n = 0; pintarPales(); }
+            const [hx, hy, hz] = hueco(p, p.n), dst = polar(hx, hy);
+            await mover({ a: dst.a, r: dst.r, z: Math.max(100, hz + BH + 34) }, 1000);
+            await mover({ a: dst.a, r: dst.r, z: hz + BH + 4 }, 500);
+            carga = false; p.n++; pintarPales(); dibujar(pose);
+            setTimeout(() => { caja.style.visibility = ''; }, 900);
+            await mover({ a: dst.a, r: dst.r, z: Math.max(100, hz + BH + 34) }, 400);
+          }
+        })();
+      }
+    }
   }
 </script>
 
@@ -194,6 +287,8 @@ const est = ESTACIONES.map((e) => ({ ...e, esc: ESCENAS[e.k]() }));
   .es-svg :global(.rob-bi) { stroke: var(--tp); stroke-width: 11; stroke-linecap: round; }
   .es-svg :global(.rob-m) { stroke: var(--osc); stroke-width: 3.5; }
   .es-svg :global(.rob-j) { fill: var(--osc); }
+  .es-svg :global(.pinza polygon) { fill: var(--osc); stroke: none; transition: fill 200ms; }
+  .es-svg :global(.pinza.on polygon) { fill: var(--gold); }
 
   /* Movimiento de las piezas */
   .es-svg :global(.vaiven) { animation: es-vaiven var(--md) var(--ease-switch) infinite alternate; }
