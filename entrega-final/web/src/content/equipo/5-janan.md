@@ -19,7 +19,7 @@ Como líder de instrumentación y software, mi aporte fue convertir el trabajo t
 
 #### Lo que aprendí
 
-Aprendí que las normas ISA son, ante todo, un lenguaje común. ISA-88 ordena la planta en áreas, celdas y unidades y separa la receta del equipo que la ejecuta, de modo que un mismo producto puede fabricarse en distintas máquinas sin reescribir el proceso. ISA-95 define los niveles de una empresa industrial —del sensor y el control al MES y al ERP— y qué información intercambian entre sí. Aplicarlas obliga a decidir dónde se origina cada dato, quién lo utiliza y con qué nombre, y esa decisión es la que permite que la información fluya sin intermediarios del piso de planta a la gestión. La simulación me enseñó a no confiar en los promedios: la restricción de la línea apareció en la llenadora de vasos, ocupada el 84,5 % del día, solo al incluir limpiezas, cambios de formato y fallas. Y comprobé que en un sistema integrado el acuerdo sobre los datos entre las personas pesa tanto como el funcionamiento de cada máquina.
+Aprendí que integrar sistemas de distintos fabricantes es, sobre todo, un problema de acuerdos: el PLC, el robot, el SCADA y el MES solo pudieron hablar entre sí cuando el equipo fijó los nombres de cada señal, sus unidades y quién la publica. Aprendí también a trabajar con control de versiones en un equipo de cinco personas, donde cada cambio debe poder rastrearse y revertirse sin afectar el trabajo de los demás. La simulación me enseñó a no confiar en los promedios: la restricción de la línea apareció en la llenadora de vasos, ocupada el 84,5 % del día, solo al incluir limpiezas, cambios de formato y fallas. Y comprobé que una cifra solo tiene valor si se puede rastrear hasta el cálculo que la respalda.
 
 #### Lo difícil
 
