@@ -2245,7 +2245,7 @@ const vIntegracion: Vista = {
         s('text', { x: 450, y: y - 8, 'text-anchor': 'middle', class: 'int-msg' }, `${k} · ${n24(k)} en 24 h`),
         reducido.matches ? null : s('circle', { r: 4, class: `int-dato ${ida ? 'ida' : 'vuelta'}`, style: `--d:${i * 0.6}s` }, s('animateMotion', { dur: '2.6s', repeatCount: 'indefinite', begin: `${i * 0.6}s`, path: `M${x1},${y} L${x2},${y}` })));
     });
-    svg.append(s('text', { x: 450, y: 240, 'text-anchor': 'middle', class: 'int-s' }, 'Pasarela de planta (nivel 2): PLC + OPC UA → MES, cada 30 s'));
+    svg.append(s('text', { x: 450, y: 240, 'text-anchor': 'middle', class: 'int-s' }, 'Pasarela de planta (nivel 2): PLC y SCADA → MES, cada 30 s'));
     c.querySelector('[data-int-svg]')!.replaceChildren(svg);
     const hoy = D.integracion.filter((x) => Date.parse(x.creado) >= inicioDia()).length;
     c.querySelector('[data-int-tipos]')!.replaceChildren(h('div', { class: 'kpis' }, kpiN('int-h', 'Mensajes hoy', hoy, (n) => miles(n), 'registros que ya nadie digita', 'k-oee'),
@@ -2285,7 +2285,7 @@ const vConsola: Vista = {
         kpi('Usuarios del cliente', `${lat.filter((p) => p.activo !== false).length}`, `${D.empleados.length} empleados en el ERP`)),
       h('div', { class: 'cc-acciones' }, campo('Entrar al portal como', entrar), boton('Abrir portal del cliente', () => verComo(entrar.value), 'm-btn'))));
     cont.querySelector('[data-cs-sim]')!.replaceChildren(h('div', { class: 'pasarela' },
-      h('ol', { class: 'arquitectura mono' }, ['Pasarela (PLC + OPC UA simulados)', 'Supabase · PostgreSQL', 'ERP ↔ MES (ISA-95)', 'Portal en cada equipo'].map((t, i) => h('li', { style: `--i:${i}` }, t))),
+      h('ol', { class: 'arquitectura mono' }, ['Pasarela (PLC y SCADA simulados)', 'Supabase · PostgreSQL', 'ERP ↔ MES (ISA-95)', 'Portal en cada equipo'].map((t, i) => h('li', { style: `--i:${i}` }, t))),
       h('div', { class: 'pas-estado' },
         h('span', {}, h('span', { class: 'pulse', 'data-live': sim?.activa ? '' : null }), sim?.activa ? ' Encendida' : ' Apagada'),
         h('span', { class: 'mono sub' }, sim?.ultimo ? `Último ciclo hace ${dur(Date.now() - Date.parse(sim.ultimo))} · cada 30 s con pg_cron` : 'Sin ciclos todavía'),
