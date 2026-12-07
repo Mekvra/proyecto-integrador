@@ -8,6 +8,7 @@ import Edt from '../components/Edt.astro';
 import Gantt from '../components/Gantt.astro';
 import PlanSemanas from '../components/PlanSemanas.astro';
 import Escenarios from '../components/Escenarios.astro';
+import Desglose from '../components/Desglose.astro';
 import crono from '../data/cronograma.json';
 const corte = new Date(crono.corte + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -73,6 +74,7 @@ const por = (n: number) => `${((n / total) * 100).toLocaleString('es-CO', { mini
             </ul>
           </div>
         </div>
+        <Desglose />
         <dl class="inv-ind">
           {P.indicadores.map((x) => <div><dt>{x.t}</dt><dd>{x.v}{x.u && <span> {x.u}</span>}</dd></div>)}
         </dl>

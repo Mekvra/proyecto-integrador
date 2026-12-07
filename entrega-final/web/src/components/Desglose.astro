@@ -1,0 +1,199 @@
+---
+// Desglose de la inversión: los ocho rubros y los equipos que se importan, con las horas de ingeniería.
+// Cifras del documento 12 (secciones 2 y 3), puestas en planta con IVA, en millones de pesos.
+const rubros = [
+  { t: 'Equipos importados puestos en planta', v: 6676.6, eq: true, d: 'Los nueve equipos de la tabla siguiente, puestos en la planta de Sopó con IVA.' },
+  { t: 'Ingeniería, software SCADA y MES, y montaje', v: 1284.5, d: 'La ingeniería suma 8.100 horas de trabajo del equipo de MEVKRA y de los técnicos de montaje. El SCADA y el MES son desarrollos propios, sin pago de licencias.', horas: 8100 },
+  { t: 'Contingencias', v: 738.9, d: '' },
+  { t: 'Obras civiles', v: 454.3, d: '' },
+  { t: 'Acometidas', v: 297.5, d: '' },
+  { t: 'Materiales de montaje', v: 225.5, d: '' },
+  { t: 'Pólizas', v: 118.0, d: '' },
+  { t: 'Viajes a pruebas en fábrica', v: 71.4, d: '' },
+];
+const equipos = [
+  { t: 'Llenadora-selladora rotativa R-LINE L', n: 1, v: 4868.1, d: '21.600 vasos por hora. Reemplaza a la llenadora lineal de vasos, que hoy es el cuello de botella.', g: 'Llenado' },
+  { t: 'Robot paletizador IRB 660 + controlador IRC5', n: 1, v: 596.2, d: 'Alcance de 3.150 mm y 180 kg en la muñeca; arma las estibas de las tres llenadoras de yogurt.', g: 'Celda' },
+  { t: 'Seguridad de la celda', n: 1, v: 223.6, d: 'Cerramiento, cortinas de luz, escáner láser y SafeMove.', g: 'Celda' },
+  { t: 'Pinza de vacío para una caja', n: 1, v: 124.2, d: 'Toma una caja por ciclo: 25 kg de pinza más 13 kg de la caja más pesada.', g: 'Celda' },
+  { t: 'Almacenes de toma de 3 cajas', n: 3, v: 119.2, d: 'Uno por llenadora: vasos, botellas y potes.', g: 'Celda' },
+  { t: 'Estaciones de estibado 1.200 × 1.000 mm', n: 3, v: 74.5, d: 'Tres estibas de 42 cajas: 6 cajas por capa y 7 capas.', g: 'Celda' },
+  { t: 'PLC, gabinetes, switches y pasarelas', n: 1, v: 347.8, d: '', g: 'Control' },
+  { t: 'Transportadores de acumulación y convergencia', n: 1, v: 198.7, d: 'Llevan las cajas de las tres llenadoras hasta el robot.', g: 'Celda' },
+  { t: 'Servidores redundantes + UPS para SCADA y MES', n: 1, v: 124.2, d: '', g: 'Control' },
+];
+equipos.sort((a, b) => b.v - a.v);
+const TOTAL = 9866.7, EQ = 6676.6;
+---
+
+<figure class="frame dg" data-dg data-rubros={JSON.stringify(rubros)} data-equipos={JSON.stringify(equipos)} data-total={TOTAL} data-eq={EQ}>
+  <div class="frame-bar">
+    <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="mono frame-title">Desglose de la inversión</span>
+    <span class="dg-vistas" role="tablist" aria-label="Vista">
+      <button type="button" class="mono" role="tab" aria-selected="true" data-dg-v="rubros">Rubros</button>
+      <button type="button" class="mono" role="tab" aria-selected="false" data-dg-v="equipos">Equipos importados</button>
+    </span>
+  </div>
+  <div class="dg-cuerpo">
+    <div class="dg-lista">
+      <div class="dg-cab mono" data-dg-cab></div>
+      <ol data-dg-filas></ol>
+      <div class="dg-total mono" data-dg-total></div>
+    </div>
+    <aside class="dg-ficha" data-dg-ficha aria-live="polite"></aside>
+  </div>
+  <figcaption class="mono dg-pie">Millones de pesos con IVA, puestos en planta (documento 12, secciones 2 y 3). Las horas de ingeniería van dentro del rubro de ingeniería.</figcaption>
+</figure>
+
+<script>
+  type R = { t: string; v: number; d: string; eq?: boolean; horas?: number; n?: number; g?: string };
+  const m1 = (x: number) => x.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+  document.querySelectorAll<HTMLElement>('[data-dg]').forEach((raiz) => {
+    const RU = JSON.parse(raiz.dataset.rubros!) as R[];
+    const EQ = JSON.parse(raiz.dataset.equipos!) as R[];
+    const TOTAL = Number(raiz.dataset.total), TEQ = Number(raiz.dataset.eq);
+    const filas = raiz.querySelector<HTMLOListElement>('[data-dg-filas]')!;
+    const ficha = raiz.querySelector<HTMLElement>('[data-dg-ficha]')!;
+    const cab = raiz.querySelector<HTMLElement>('[data-dg-cab]')!;
+    const tot = raiz.querySelector<HTMLElement>('[data-dg-total]')!;
+    const vistas = [...raiz.querySelectorAll<HTMLButtonElement>('[data-dg-v]')];
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let vista: 'rubros' | 'equipos' = 'rubros', sel = -1, fijo = -1, visto = false;
+
+    const lista = () => (vista === 'rubros' ? RU : EQ);
+    const base = () => (vista === 'rubros' ? TOTAL : TEQ);
+
+    function pintar() {
+      const L = lista(), B = base(), mx = Math.max(...L.map((x) => x.v));
+      cab.innerHTML = vista === 'rubros' ? '<span>Rubro</span><span>M COP</span><span>Parte</span>' : '<span>Equipo</span><span>M COP</span><span>Parte</span>';
+      filas.replaceChildren(...L.map((x, i) => {
+        const li = document.createElement('li');
+        li.className = `dg-f${x.eq ? ' dg-eq' : ''}`;
+        li.dataset.i = String(i);
+        li.tabIndex = 0;
+        li.setAttribute('role', 'button');
+        li.setAttribute('aria-label', `${x.t}: ${m1(x.v)} millones, ${m1((x.v / B) * 100)} %`);
+        li.innerHTML = `<span class="dg-n">${x.t}${x.n && x.n > 1 ? ` <em class="mono">× ${x.n}</em>` : ''}${x.eq ? ' <em class="mono dg-ir">ver equipos →</em>' : ''}</span>
+          <span class="dg-pista"><i style="--w:${(x.v / mx) * 100}%"></i></span>
+          <span class="mono dg-v">${m1(x.v)}</span><span class="mono dg-p">${m1((x.v / B) * 100)} %</span>`;
+        return li;
+      }));
+      tot.innerHTML = vista === 'rubros' ? `<span>Total con IVA</span><b>${m1(TOTAL)}</b><span>100 %</span>` : `<span>Total equipos importados</span><b>${m1(TEQ)}</b><span>100 %</span>`;
+      marcar();
+      if (visto) crecer();
+    }
+    function crecer() {
+      const bs = [...filas.querySelectorAll<HTMLElement>('.dg-pista i')];
+      if (quieto) { bs.forEach((b) => b.classList.add('ya')); return; }
+      bs.forEach((b, i) => { b.classList.remove('ya'); b.style.transitionDelay = `${i * 45}ms`; });
+      requestAnimationFrame(() => requestAnimationFrame(() => bs.forEach((b) => b.classList.add('ya'))));
+    }
+    function marcar() {
+      const i = fijo >= 0 ? fijo : sel;
+      filas.classList.toggle('con-sel', i >= 0);
+      filas.querySelectorAll<HTMLElement>('.dg-f').forEach((f) => f.classList.toggle('sel', Number(f.dataset.i) === i));
+      pintarFicha(i);
+    }
+    function pintarFicha(i: number) {
+      if (i < 0) {
+        ficha.innerHTML = vista === 'rubros'
+          ? `<span class="mono dg-fk">Inversión total</span><h4>${m1(TOTAL)} M COP</h4><p>Con IVA, llave en mano; 8.364,6 M antes de IVA. Dos de cada tres pesos son equipos importados.</p>
+            <dl><div><dt>Equipos importados</dt><dd class="mono">67,7 %</dd></div><div><dt>Ingeniería y montaje</dt><dd class="mono">13,0 %</dd></div><div><dt>Horas de ingeniería</dt><dd class="mono">8.100 h</dd></div></dl>
+            <p class="mono dg-ayuda">Señale un rubro para ver qué cubre.</p>`
+          : `<span class="mono dg-fk">Equipos importados</span><h4>${m1(TEQ)} M COP</h4><p>Nueve partidas puestas en planta con IVA: el 67,7 % de la inversión. La llenadora R-LINE sola es el 72,9 % de los equipos.</p>
+            <p class="mono dg-ayuda">Señale un equipo para ver su detalle.</p>`;
+        return;
+      }
+      const x = lista()[i];
+      ficha.innerHTML = `<span class="mono dg-fk">${vista === 'rubros' ? 'Rubro' : x.g}${fijo >= 0 ? ' · fijo' : ''}</span><h4>${x.t}</h4>${x.d ? `<p>${x.d}</p>` : ''}
+        <dl><div><dt>Valor con IVA</dt><dd class="mono">${m1(x.v)} M COP</dd></div>
+        <div><dt>${vista === 'rubros' ? 'Parte de la inversión' : 'Parte de los equipos'}</dt><dd class="mono">${m1((x.v / base()) * 100)} %</dd></div>
+        ${vista === 'equipos' ? `<div><dt>Parte de la inversión</dt><dd class="mono">${m1((x.v / TOTAL) * 100)} %</dd></div>` : ''}
+        ${x.n && x.n > 1 ? `<div><dt>Cantidad</dt><dd class="mono">${x.n} · ${m1(x.v / x.n)} M c/u</dd></div>` : ''}
+        ${x.horas ? `<div><dt>Horas de ingeniería</dt><dd class="mono">${x.horas.toLocaleString('es-CO')} h</dd></div>` : ''}</dl>
+        ${x.eq ? '<button type="button" class="mono dg-btn" data-dg-ir>Ver los nueve equipos →</button>' : ''}`;
+    }
+    function cambiar(v: typeof vista) {
+      vista = v; sel = fijo = -1;
+      vistas.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.dgV === v)));
+      pintar();
+    }
+
+    vistas.forEach((b) => b.addEventListener('click', () => cambiar(b.dataset.dgV as typeof vista)));
+    const idx = (ev: Event) => Number((ev.target as Element).closest<HTMLElement>('.dg-f')?.dataset.i ?? -1);
+    filas.addEventListener('pointerover', (ev) => { const i = idx(ev); if (i !== sel) { sel = i; marcar(); } });
+    filas.addEventListener('pointerleave', () => { sel = -1; marcar(); });
+    filas.addEventListener('focusin', (ev) => { sel = idx(ev); marcar(); });
+    const pulsar = (ev: Event) => {
+      const i = idx(ev); if (i < 0) return;
+      if (vista === 'rubros' && RU[i].eq && fijo === i) { cambiar('equipos'); return; }
+      fijo = i === fijo ? -1 : i; marcar();
+    };
+    filas.addEventListener('click', pulsar);
+    filas.addEventListener('keydown', (ev) => { if ((ev as KeyboardEvent).key === 'Enter' || (ev as KeyboardEvent).key === ' ') { ev.preventDefault(); pulsar(ev); } });
+    ficha.addEventListener('click', (ev) => { if ((ev.target as Element).closest('[data-dg-ir]')) cambiar('equipos'); });
+
+    pintar();
+    new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); visto = true; crecer(); } }, { threshold: 0.25 }).observe(filas);
+  });
+</script>
+
+<style>
+  .dg { margin: 28px 0 0; }
+  .dg-vistas { display: inline-flex; gap: 4px; margin-left: auto; }
+  .dg-vistas button { padding: 5px 10px; font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--granite); background: transparent; border: 1px solid var(--stroke); border-radius: var(--radius); cursor: pointer; transition: color 160ms, border-color 160ms, background 160ms; }
+  .dg-vistas button:hover { color: var(--cream); }
+  .dg-vistas button[aria-selected='true'] { color: var(--gold); border-color: var(--gold-60); background: var(--gold-08); }
+  .dg-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+  .dg-lista { min-width: 0; padding: 14px 20px 16px; }
+  .dg-cab, .dg-lista :global(.dg-f), .dg-total { display: grid; grid-template-columns: minmax(0, 1fr) minmax(80px, 26%) 74px 64px; align-items: center; gap: 14px; }
+  .dg-cab { padding: 0 10px 8px; font-size: 10.5px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--granite); border-bottom: 1px solid var(--stroke); }
+  .dg-cab :global(span:nth-child(2)) { grid-column: 3; text-align: right; }
+  .dg-cab :global(span:nth-child(3)) { text-align: right; }
+  .dg-lista ol { margin: 0; padding: 0; list-style: none; }
+  .dg-lista :global(.dg-f) { padding: 11px 10px; border-bottom: 1px solid var(--stroke); border-radius: 6px; cursor: pointer; outline: none; transition: opacity 200ms, background 160ms; }
+  .dg-lista :global(.dg-f.sel), .dg-lista :global(.dg-f:focus-visible) { background: var(--cream-08); }
+  .dg-lista :global(ol.con-sel .dg-f:not(.sel)) { opacity: 0.45; }
+  .dg-lista :global(.dg-n) { color: var(--cream-70); font-size: 14px; line-height: 1.35; }
+  .dg-lista :global(.dg-f.sel .dg-n) { color: var(--cream); }
+  .dg-lista :global(.dg-n em) { margin-left: 4px; font-style: normal; font-size: 11px; color: var(--granite); }
+  .dg-lista :global(.dg-n .dg-ir) { color: var(--gold); opacity: 0; transition: opacity 160ms; }
+  .dg-lista :global(.dg-f.sel .dg-ir), .dg-lista :global(.dg-f:hover .dg-ir) { opacity: 1; }
+  .dg-lista :global(.dg-pista) { height: 8px; border-radius: 2px; background: var(--cream-08); overflow: hidden; }
+  .dg-lista :global(.dg-pista i) { display: block; height: 100%; width: var(--w); border-radius: 2px; background: var(--cream-40); transform: scaleX(0); transform-origin: left; transition: transform 800ms cubic-bezier(0.25, 1, 0.5, 1); }
+  .dg-lista :global(.dg-pista i.ya) { transform: scaleX(1); }
+  .dg-lista :global(.dg-f:first-child .dg-pista i) { background: var(--gold); }
+  .dg-lista :global(.dg-v), .dg-lista :global(.dg-p) { text-align: right; font-size: 12.5px; color: var(--cream); font-variant-numeric: tabular-nums; }
+  .dg-lista :global(.dg-p) { color: var(--granite); }
+  .dg-total { padding: 14px 10px 0; font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--granite); }
+  .dg-total :global(span:first-child) { grid-column: 1 / 3; }
+  .dg-total :global(b) { text-align: right; font-size: 14px; font-weight: 500; color: var(--gold); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .dg-total :global(span:last-child) { text-align: right; text-transform: none; letter-spacing: 0; }
+  .dg-ficha { display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; border-left: 1px solid var(--stroke); }
+  .dg-ficha :global(.dg-fk) { color: var(--gold); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+  .dg-ficha :global(h4) { margin: 0; font-size: 21px; font-weight: 400; letter-spacing: -0.5px; color: var(--cream); line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .dg-ficha :global(p) { margin: 0; font-size: 13px; line-height: 1.55; color: var(--granite); }
+  .dg-ficha :global(dl) { margin: 6px 0 0; display: grid; }
+  .dg-ficha :global(dl div) { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--stroke); font-size: 13px; }
+  .dg-ficha :global(dt) { color: var(--granite); }
+  .dg-ficha :global(dd) { margin: 0; color: var(--cream); font-size: 12px; text-align: right; }
+  .dg-ficha :global(.dg-ayuda) { margin-top: auto; font-size: 11px; }
+  .dg-ficha :global(.dg-btn) { align-self: flex-start; margin-top: 4px; padding: 7px 12px; font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--gold); background: var(--gold-08); border: 1px solid var(--gold-60); border-radius: var(--radius); cursor: pointer; }
+  .dg-pie { padding: 12px 20px; border-top: 1px solid var(--stroke); font-size: 11px; color: var(--granite); line-height: 1.5; }
+  @media (max-width: 900px) {
+    .dg-cuerpo { grid-template-columns: 1fr; }
+    .dg-ficha { border-left: 0; border-top: 1px solid var(--stroke); }
+  }
+  @media (max-width: 640px) {
+    .dg .frame-title { display: none; }
+    .dg-lista { padding: 10px 12px 14px; }
+    .dg-cab, .dg-lista :global(.dg-f), .dg-total { grid-template-columns: minmax(0, 1fr) 64px 52px; gap: 4px 10px; }
+    .dg-lista :global(.dg-pista) { grid-column: 1 / -1; grid-row: 2; }
+    .dg-cab :global(span:nth-child(2)) { grid-column: 2; }
+    .dg-total :global(span:first-child) { grid-column: 1; }
+    .dg-lista :global(.dg-n) { font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .dg-lista :global(.dg-pista i) { transition: none; } }
+</style>
