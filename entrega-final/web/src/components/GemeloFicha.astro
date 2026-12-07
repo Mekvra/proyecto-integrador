@@ -1,0 +1,200 @@
+---
+// Ficha técnica de las comunicaciones: todo el documento de Pablo en pestañas, para consultarlo en una pregunta.
+import { CIFRAS, BROKER, MANDO, MANDO_NOTA, LECTURA, LECTURA_NOTA, ROBOT, ETHIP, ETHIP_POR_QUE, FUNCIONES, CAMINOS, CALIBRACION, SCADA_ORDENES, VELOCIDADES, ALARMAS, SECUENCIAS, ARRANQUE, PROBLEMAS } from '../data/gemeloFicha';
+const tabs = [
+  ['broker', 'Broker'],
+  ['mando', 'Mando'],
+  ['lectura', 'Lectura'],
+  ['robot', 'Robot'],
+  ['ethip', 'EtherNet/IP'],
+  ['funciones', 'Node-RED'],
+  ['caminos', 'Caminos'],
+  ['scada', 'SCADA'],
+  ['secuencias', 'Secuencias'],
+  ['arranque', 'Arranque'],
+];
+const totalLectura = LECTURA.reduce((a, l) => a + l[1], 0);
+---
+
+<div class="fi" data-fi>
+  <dl class="fi-cifras">
+    {CIFRAS.map(([n, t]) => <div><dt>{n}</dt><dd>{t}</dd></div>)}
+  </dl>
+
+  <div class="fi-caja">
+    <div class="fi-tabs" role="tablist" aria-label="Ficha técnica de las comunicaciones">
+      {tabs.map(([k, t], i) => (
+        <button type="button" role="tab" id={`fi-t-${k}`} aria-controls={`fi-p-${k}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-fi-t={k}>{t}</button>
+      ))}
+    </div>
+
+    <section class="fi-p" id="fi-p-broker" role="tabpanel" aria-labelledby="fi-t-broker" data-fi-p="broker">
+      <p class="fi-lead">Un solo broker público reúne a los tres portátiles, los modelos de Simulink y el portal.</p>
+      <dl class="fi-kv">{BROKER.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </section>
+
+    <section class="fi-p" id="fi-p-mando" role="tabpanel" aria-labelledby="fi-t-mando" data-fi-p="mando" hidden>
+      <p class="fi-lead">Del SCADA al PLC. El portátil 1 escucha estos tópicos y los escribe en Logix Emulate.</p>
+      <div class="fi-tabla"><table>
+        <thead><tr><th>Tópico</th><th>Tag del PLC</th><th>Tipo</th><th>Conversión</th><th>Conexión</th></tr></thead>
+        <tbody>{MANDO.map(([t, g, ty, c, x]) => <tr><td class="m">{t}</td><td class="m">{g}</td><td class="m dim">{ty}</td><td>{c}</td><td class="dim">{x}</td></tr>)}</tbody>
+      </table></div>
+      <p class="fi-nota">{MANDO_NOTA}</p>
+    </section>
+
+    <section class="fi-p" id="fi-p-lectura" role="tabpanel" aria-labelledby="fi-t-lectura" data-fi-p="lectura" hidden>
+      <p class="fi-lead">Del PLC al broker: {totalLectura} tags en MEVKRA/NX/&lt;tag&gt;.</p>
+      <div class="fi-tabla"><table>
+        <thead><tr><th>Grupo</th><th class="n">Tags</th><th>Tipo</th><th>Cómo sale</th></tr></thead>
+        <tbody>{LECTURA.map(([g, n, ty, c]) => <tr><td>{g}</td><td class="n m">{n}</td><td class="m dim">{ty}</td><td>{c}</td></tr>)}</tbody>
+        <tfoot><tr><td>Total</td><td class="n m">{totalLectura}</td><td /><td /></tr></tfoot>
+      </table></div>
+      <p class="fi-nota">{LECTURA_NOTA}</p>
+    </section>
+
+    <section class="fi-p" id="fi-p-robot" role="tabpanel" aria-labelledby="fi-t-robot" data-fi-p="robot" hidden>
+      <p class="fi-lead">Lo que cruzan el gateway del PLC, RobotStudio y el SCADA.</p>
+      <div class="fi-tabla"><table>
+        <thead><tr><th>Tópico</th><th>Publica</th><th>Escucha</th><th>Contenido</th><th>Frecuencia</th></tr></thead>
+        <tbody>{ROBOT.map(([t, p, e, c, f]) => <tr><td class="m">{t}</td><td>{p}</td><td>{e}</td><td>{c}</td><td class="dim">{f}</td></tr>)}</tbody>
+      </table></div>
+      <p class="fi-sub mono">Calibración de los ejes · función «ángulos ABB → PLC»</p>
+      <div class="fi-tabla"><table>
+        <thead><tr><th>Eje en NX</th><th>Desde APM_ROBOT</th><th>Rango aceptado (°)</th></tr></thead>
+        <tbody>{CALIBRACION.map(([a, b, c]) => <tr><td class="m">{a}</td><td class="m">{b}</td><td class="m">{c}</td></tr>)}</tbody>
+      </table></div>
+      <p class="fi-nota">El IRB 660 es de cuatro ejes: J4 y J5 de ABB se ignoran. Si un eje sale al revés o corrido, se cambia el signo o el desfase en la tabla CAL, sin tocar NX.</p>
+    </section>
+
+    <section class="fi-p" id="fi-p-ethip" role="tabpanel" aria-labelledby="fi-t-ethip" data-fi-p="ethip" hidden>
+      <p class="fi-lead">Seis conexiones al PLC, todas a 127.0.0.1:44818, ranura 2, programa Control_Planta.</p>
+      <div class="fi-tabla"><table>
+        <thead><tr><th>Conexión</th><th class="n">Ciclo</th><th class="n">Lee</th><th class="n">Escribe</th></tr></thead>
+        <tbody>{ETHIP.map(([c, t, l, e]) => <tr><td>{c}</td><td class="n m">{t}</td><td class="n m">{l}</td><td class="n m">{e}</td></tr>)}</tbody>
+      </table></div>
+      <p class="fi-sub mono">Por qué seis y no una</p>
+      <ol class="fi-ol">{ETHIP_POR_QUE.map((t) => <li>{t}</li>)}</ol>
+    </section>
+
+    <section class="fi-p" id="fi-p-funciones" role="tabpanel" aria-labelledby="fi-t-funciones" data-fi-p="funciones" hidden>
+      <p class="fi-lead">Las funciones del gateway del portátil 1.</p>
+      <div class="fi-tabla"><table>
+        <thead><tr><th>Función</th><th class="n">Nodos</th><th>Qué hace</th></tr></thead>
+        <tbody>{FUNCIONES.map(([f, n, d]) => <tr><td class="m">{f}</td><td class="n m">{n}</td><td>{d}</td></tr>)}</tbody>
+      </table></div>
+    </section>
+
+    <section class="fi-p" id="fi-p-caminos" role="tabpanel" aria-labelledby="fi-t-caminos" data-fi-p="caminos" hidden>
+      <p class="fi-lead">El camino completo de cada tipo de mensaje.</p>
+      <div class="fi-tabla"><table>
+        <thead><tr><th>Mensaje</th><th>Camino</th><th>Reglas</th></tr></thead>
+        <tbody>{CAMINOS.map(([m, c, r]) => <tr><td>{m}</td><td class="m camino">{c}</td><td class="dim">{r}</td></tr>)}</tbody>
+      </table></div>
+    </section>
+
+    <section class="fi-p" id="fi-p-scada" role="tabpanel" aria-labelledby="fi-t-scada" data-fi-p="scada" hidden>
+      <p class="fi-lead">Dashboard 2.0 en el portátil 3: se suscribe a MEVKRA/NX/# y MEVKRA/ABB/#, publica con QoS 1 y trabaja en modo «Solo ver» o «Mando»; cada orden pide confirmación.</p>
+      <div class="fi-tabla"><table>
+        <thead><tr><th>Orden</th><th>Tópico</th><th>Validación antes de mandar</th></tr></thead>
+        <tbody>{SCADA_ORDENES.map(([o, t, v]) => <tr><td>{o}</td><td class="m">{t}</td><td>{v}</td></tr>)}</tbody>
+      </table></div>
+      <p class="fi-sub mono">Velocidad normal de cada banda · mm/s</p>
+      <ul class="fi-vel">{VELOCIDADES.map(([b, v]) => <li><span>{b}</span><b class="m">{v}</b></li>)}</ul>
+      <p class="fi-sub mono">Alarmas de comunicación</p>
+      <div class="fi-tabla"><table>
+        <thead><tr><th>Alarma</th><th>Condición</th><th class="n">Prioridad</th></tr></thead>
+        <tbody>{ALARMAS.map(([a, c, p]) => <tr><td class="m">{a}</td><td>{c}</td><td class="n m">{p}</td></tr>)}</tbody>
+      </table></div>
+      <p class="fi-nota">Además calcula los interlocks I-01 a I-16 con los tags leídos (I-01 a I-09 son permisivos del PLC, I-10 e I-11 del SCADA, I-12 a I-16 de seguridad del operador) y guarda alarmas ISA-18.2 de P1 a P4, bitácora e histórico CSV cada 5 s.</p>
+    </section>
+
+    <section class="fi-p" id="fi-p-secuencias" role="tabpanel" aria-labelledby="fi-t-secuencias" data-fi-p="secuencias" hidden>
+      <p class="fi-lead">Los mensajes en orden, en los cinco casos que más se preguntan.</p>
+      <div class="fi-sec">
+        {SECUENCIAS.map(([t, pasos]) => (
+          <div><h5>{t}</h5><ol>{pasos.map((p) => <li>{p}</li>)}</ol></div>
+        ))}
+      </div>
+    </section>
+
+    <section class="fi-p" id="fi-p-arranque" role="tabpanel" aria-labelledby="fi-t-arranque" data-fi-p="arranque" hidden>
+      <p class="fi-lead">Orden de arranque del portátil 1.</p>
+      <ol class="fi-arr">{ARRANQUE.map((p, i) => <li><span class="mono">{String(i + 1).padStart(2, '0')}</span>{p}</li>)}</ol>
+      <p class="fi-sub mono">Problemas conocidos</p>
+      <dl class="fi-kv">{PROBLEMAS.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </section>
+  </div>
+  <p class="fi-fuente mono">Fuente: «Comunicación MQTT por Node-RED: gemelo digital MEVKRA», Pablo Arcila, corte del 1 de diciembre de 2026.</p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fi]').forEach((raiz) => {
+    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-fi-t]')];
+    const paneles = [...raiz.querySelectorAll<HTMLElement>('[data-fi-p]')];
+    const ver = (k: string) => {
+      tabs.forEach((t) => { const si = t.dataset.fiT === k; t.setAttribute('aria-selected', String(si)); t.tabIndex = si ? 0 : -1; });
+      paneles.forEach((p) => { p.hidden = p.dataset.fiP !== k; });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => ver(t.dataset.fiT!));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const o = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        ver(o.dataset.fiT!); o.focus(); o.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      });
+    });
+  });
+</script>
+
+<style>
+  .fi-cifras { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; margin: 0 0 22px; border: 1px solid var(--stroke); border-radius: var(--radius-frame); overflow: hidden; background: var(--stroke); }
+  .fi-cifras div { padding: 18px 18px 16px; background: var(--carbon); }
+  :global(:root[data-theme='light']) .fi-cifras div { background: #fbf9f4; }
+  .fi-cifras dt { font-size: 34px; line-height: 1; font-weight: 400; letter-spacing: -0.02em; color: var(--cream); }
+  .fi-cifras dd { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--cream-70); }
+  .fi-caja { border: 1px solid var(--stroke); border-radius: var(--radius-frame); overflow: hidden; }
+  .fi-tabs { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--stroke); }
+  .fi-tabs::-webkit-scrollbar { display: none; }
+  .fi-tabs button { flex: none; padding: 14px 18px 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--cream-70); font: inherit; font-size: 14px; cursor: pointer; transition: color 200ms var(--ease-switch), border-color 200ms var(--ease-switch); }
+  .fi-tabs button:hover { color: var(--cream); }
+  .fi-tabs button[aria-selected='true'] { color: var(--cream); border-bottom-color: var(--gold); }
+  .fi-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .fi-p { padding: 22px 24px 24px; }
+  .fi-lead { margin: 0 0 16px; max-width: 80ch; font-size: 15px; line-height: 1.55; color: var(--cream); }
+  .fi-sub { margin: 24px 0 10px; font-size: 11px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--gold); }
+  .fi-nota { margin: 14px 0 0; max-width: 90ch; font-size: 13.5px; line-height: 1.6; color: var(--cream-70); }
+  .fi-tabla { overflow-x: auto; scrollbar-width: thin; }
+  .fi table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.45; }
+  .fi th { padding: 0 14px 10px 0; text-align: left; font-family: var(--mono); font-size: 10.5px; font-weight: 400; letter-spacing: 0.4px; text-transform: uppercase; color: var(--cream-40); border-bottom: 1px solid var(--stroke); white-space: nowrap; }
+  .fi td { padding: 10px 14px 10px 0; vertical-align: top; color: var(--cream-70); border-bottom: 1px solid var(--cream-08); }
+  .fi tbody tr:last-child td { border-bottom: 0; }
+  .fi tfoot td { padding-top: 12px; border-top: 1px solid var(--stroke); border-bottom: 0; color: var(--cream); }
+  .fi td:first-child { color: var(--cream); }
+  .fi .m { font-family: var(--mono); font-size: 12px; }
+  .fi td.m:first-child { color: var(--gold); }
+  .fi .dim { color: var(--cream-40); }
+  .fi .n { text-align: right; white-space: nowrap; }
+  .fi td.camino { min-width: 340px; color: var(--cream-70); }
+  .fi-kv { display: grid; gap: 0; margin: 0; }
+  .fi-kv div { display: grid; grid-template-columns: minmax(150px, 230px) minmax(0, 1fr); gap: 18px; padding: 11px 0; border-bottom: 1px solid var(--cream-08); }
+  .fi-kv div:last-child { border-bottom: 0; }
+  .fi-kv dt { font-size: 13.5px; color: var(--cream-40); }
+  .fi-kv dd { margin: 0; font-size: 14px; line-height: 1.55; color: var(--cream); }
+  .fi-ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 90ch; font-size: 14px; line-height: 1.55; color: var(--cream-70); }
+  .fi-vel { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--stroke); border-radius: 10px; overflow: hidden; background: var(--stroke); }
+  .fi-vel li { display: grid; gap: 4px; padding: 12px 12px 10px; background: var(--carbon); font-size: 12.5px; color: var(--cream-70); }
+  :global(:root[data-theme='light']) .fi-vel li { background: #fbf9f4; }
+  .fi-vel b { font-size: 20px; font-weight: 400; color: var(--cream); }
+  .fi-sec { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .fi-sec > div { padding: 16px 18px; border: 1px solid var(--stroke); border-radius: 12px; }
+  .fi-sec h5 { margin: 0 0 10px; font-size: 15px; font-weight: 500; color: var(--cream); }
+  .fi-sec ol { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 7px; }
+  .fi-sec li { counter-increment: s; display: grid; grid-template-columns: 22px 1fr; font-size: 13px; line-height: 1.5; color: var(--cream-70); }
+  .fi-sec li::before { content: counter(s); font-family: var(--mono); font-size: 11px; color: var(--gold); padding-top: 1px; }
+  .fi-arr { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .fi-arr li { display: inline-flex; align-items: center; gap: 10px; padding: 9px 14px; border: 1px solid var(--stroke); border-radius: 999px; font-size: 13.5px; color: var(--cream); }
+  .fi-arr li span { font-size: 10.5px; color: var(--gold); }
+  .fi-fuente { margin: 12px 0 0; font-size: 10.5px; color: var(--cream-40); }
+  @media (max-width: 900px) { .fi-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fi-cifras div:last-child { grid-column: 1 / -1; } .fi-vel { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .fi-p { padding: 18px 16px 20px; } .fi-kv div { grid-template-columns: 1fr; gap: 4px; } .fi-cifras dt { font-size: 28px; } .fi table { min-width: 560px; } .fi-vel { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

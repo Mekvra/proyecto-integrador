@@ -1,0 +1,88 @@
+---
+// Lo que se explicó en la entrega del reto de comunicaciones (video del equipo) y en el documento de Pablo, en forma de
+// preguntas, para responder a los profesores con la página abierta.
+const grupos = [
+  {
+    t: 'Arquitectura', q: 'Daniel Castro', p: [
+      ['¿Cómo se comunican los tres portátiles?', 'Por un solo broker MQTT (HiveMQ, mqtt-dashboard.com). El portátil 1 corre NX, el PLC en Logix Emulate y un Node-RED que publica la línea; el portátil 2 corre RobotStudio y publica el robot; el portátil 3 se suscribe a los dos y arma el SCADA. Ningún portátil habla directo con otro: todo pasa por el broker, y solo el portátil 1 toca el PLC.'],
+      ['¿Por qué hace falta el ABB IoT Gateway?', 'RobotStudio no se puede comunicar directo con Node-RED ni con MQTT. El IoT Gateway es el intermediario: expone las señales del controlador por OPC UA, Node-RED las lee con un cliente OPC UA y las pasa a MQTT.'],
+      ['¿Por qué un broker y no conexiones directas?', 'Porque cada programa corre en un computador distinto y la información tiene que centralizarse en un punto. El broker la recibe de todos y cada quien se suscribe solo a lo que necesita.'],
+      ['¿Por qué WebSocket por el puerto 8000?', 'La red de la universidad bloquea el puerto 1883 del MQTT normal. Se usa MQTT 3.1.1 sobre WebSocket: ws://mqtt-dashboard.com:8000/mqtt.'],
+    ],
+  },
+  {
+    t: 'Gemelo y PLC', q: 'Pablo Arcila', p: [
+      ['¿Qué tiene la escena de NX?', 'Las tres llenadoras de la línea de yogurt: vasos de fresa (U311), botellas (U312) y potes (U313). La de vasos es la de la propuesta de automatización: llenadora rotativa replicada a partir de videos públicos de la máquina real, ventosas que toman el lote cuando un sensor lo confirma, formadora de cajas, encajonadora y dos cerradoras, porque la línea es rápida. Las otras dos llegan a mesas donde los operarios encajonan a mano. Al final, el robot IRB 660 paletiza.'],
+      ['¿Cómo está organizado el programa del PLC?', 'En Studio 5000, la rutina principal de Control_Planta llama a las subrutinas con bloques JSR. Usa MOV para copiar valores entre tags y enclavamientos (latch) para los estados. El arranque y el paro llegan desde el SCADA.'],
+      ['¿Para qué sirve el botón de reposo?', 'Garantiza condiciones iniciales: pone en cero los pasos y los valores que se van a usar antes de arrancar. Por eso el SCADA exige reposo antes de aceptar un arranque.'],
+      ['¿Por qué solo pueden trabajar dos líneas a la vez?', 'Lo aprendimos en la visita a Alpina: ellos manejan como máximo dos presentaciones al mismo tiempo. El PLC aplica la misma condición; las líneas elegidas llegan por Linea_U31x_Elegida.'],
+      ['¿Qué es la receta?', 'Cuántas cajas por hora debe sacar la línea de vasos hacia el paletizado. Hay seis valores fijos: 756, 900, 1.044, 1.188, 1.333 y 1.477 cajas/h. Al cambiarla, el PLC ajusta las velocidades de la llenadora y confirma con Receta_Activa.'],
+      ['¿Por qué se publican tantos tags?', 'El SCADA tiene mímicos que reproducen lo que pasa en NX, y para eso necesita sensores, actuadores, posiciones, destinos y velocidades. Se publica todo y cada quien se suscribe a lo que necesita. Una memoria republica los valores cada 60 s para que el SCADA siga mostrando el estado si se pierde la conexión.'],
+      ['¿Qué pasa con la caja cuando el robot la toma?', 'Por ahora es una simplificación: cuando la pinza toca la caja, la caja desaparece. Que el robot de NX la deposite en la estiba es la intención, pero NX ya va muy cargado en el portátil.'],
+      ['¿Qué quedó pendiente en NX?', 'Algunos problemas de física: productos que se caen. Se sabe cómo corregirlos, pero no se tocaron para no dañar lo que ya funciona.'],
+    ],
+  },
+  {
+    t: 'Robot ABB', q: 'David Pinzón', p: [
+      ['¿Cómo está diseñada la celda?', 'Un IRB 660 de 180 kg de carga, tres estibas (vasos, botellas y potes) y las tres bandas que traen las cajas. La cerca se trazó según el área de las trayectorias del robot, con aberturas para que un montacargas retire la estiba completa. Tiene cuatro columnas de señalización (roja en emergencia, amarilla en mantenimiento, verde en operación normal; por ahora solo modeladas), el controlador por fuera y un lugar bajo llave para la unidad de programación, que solo usa quien esté autorizado.'],
+      ['¿Cómo decide el robot dónde dejar cada caja?', 'Las posiciones son paramétricas, no se enseñaron punto a punto: el programa en RAPID declara el número máximo de cajas, su ubicación en cada estiba y las medidas necesarias. La rutina principal reinicia los contadores y espera una de las tres entradas digitales (vasos, botellas o potes). Según cuál se active, el robot se ubica sobre esa banda, baja, toma la caja y la lleva a su lugar según la capa en la que va.'],
+      ['¿Por qué a J1 se le suman 180°?', 'El objeto de trabajo de la celda está girado 180° respecto al que trae RobotStudio por defecto. La función de Node-RED que recibe los ángulos aplica ese desfase para que el robot de NX quede igual.'],
+      ['¿Qué publica y qué recibe el portátil 2?', 'Publica los cuatro ejes en APM_ROBOT/J1 a J4, leídos con un cliente OPC UA, y además la alarma de emergencia, la pinza activa y las estibas llenas para el SCADA. Recibe de NX las entradas de caja en la toma: DI_VASOS, DI_BOTEL y DI_POTES, que entran a OPC UA con el mismo nombre.'],
+    ],
+  },
+  {
+    t: 'SCADA', q: 'Daniel Castro', p: [
+      ['¿Cómo funciona el núcleo del SCADA?', 'Un Node-RED se suscribe a los tópicos de la línea (MEVKRA/NX/#) y del robot, un pulso de un segundo refresca la información y un guardado local en CSV conserva los históricos entre sesiones. Sus salidas mandan las órdenes a los portátiles, alimentan el histórico de las últimas 24 horas y la interfaz HMI.'],
+      ['¿Qué muestran las pantallas?', 'Vista general con indicadores de producción, disponibilidad y cumplimiento de la receta; del robot: disponibilidad, paletizado y cajas sin paletizar. Luego la línea y el detalle por máquina con mímicos, el mando, alarmas, tendencias, históricos y un reporte pensado para pasar la información al MES y al ERP.'],
+      ['¿Cómo se manda una orden?', 'Hay dos modos: «Solo ver» para supervisar y «Mando» para operar; cada orden pide confirmación. Al arrancar, la línea de NX empieza unos dos segundos después, mientras se restablecen los parámetros. Desde el mando también se cambia la receta, se detiene el robot ABB y se vigilan las puertas y el paro de emergencia.'],
+      ['¿Qué valida antes de mandar?', 'El arranque exige reposo previo, PLC en línea y Seguridad_OK; la receta solo acepta los seis valores; las velocidades, enteros de 50 a 1.000 mm/s; las puertas y el paro de emergencia, 0 o 1. El gateway del PLC no valida: escribe lo que llegue.'],
+      ['¿Qué alarmas tiene?', 'Cuatro prioridades según ISA-18.2, con histórico y reconocimiento del supervisor, y una bitácora de eventos con hora, tipo y tópico de origen. De comunicación: COM si el PLC no reporta en 15 s, COM_ABB si el robot no publica en 15 s y datos viejos si, produciendo, pasan 30 s sin mensajes de la línea.'],
+    ],
+  },
+  {
+    t: 'Si preguntan por fallas', q: 'Documento de Pablo', p: [
+      ['¿Qué pasa si se cae RobotStudio?', 'A los 3 s sin ángulos, Robot_Enlace_ABB pasa a 0, el PLC deja de copiar los ángulos y el robot de NX se queda quieto. A los 15 s el SCADA levanta COM_ABB.'],
+      ['¿Qué tan seguro es el broker?', 'Es público y sin clave: por eso todo va bajo la raíz MEVKRA/ y el SCADA valida cada orden. El 30 de noviembre la U311 se trabó porque alguien publicó velocidades bajas en los tópicos de consigna. Las mejoras posibles, aún no hechas, son un broker propio o con clave y que el gateway también valide rangos.'],
+      ['¿Por qué seis conexiones EtherNet/IP y no una?', 'Un tag inexistente tumba toda una conexión; la misma conexión no ve lo que ella misma escribió; y el robot necesita ciclos más rápidos: 101 ms para los sensores de toma y 50 ms para escribir los ángulos.'],
+    ],
+  },
+];
+---
+
+<div class="pq">
+  {grupos.map((g) => (
+    <section class="pq-g">
+      <header><h4>{g.t}</h4><p class="mono">{g.q}</p></header>
+      <div class="pq-l">
+        {g.p.map(([q, r]) => (
+          <details>
+            <summary><span>{q}</span><i aria-hidden="true" /></summary>
+            <p>{r}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+
+<style>
+  .pq { display: grid; gap: 34px; }
+  .pq-g { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 28px; padding-top: 22px; border-top: 1px solid var(--stroke); }
+  .pq-g header h4 { margin: 0 0 6px; font-size: 18px; font-weight: 500; color: var(--cream); }
+  .pq-g header p { margin: 0; font-size: 11px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--gold); }
+  .pq-l { display: grid; }
+  .pq details { border-bottom: 1px solid var(--cream-08); }
+  .pq details:last-child { border-bottom: 0; }
+  .pq summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 13px 0; list-style: none; cursor: pointer; font-size: 15.5px; line-height: 1.45; color: var(--cream); }
+  .pq summary::-webkit-details-marker { display: none; }
+  .pq summary:hover span { color: var(--gold); }
+  .pq summary span { transition: color 200ms var(--ease-switch); }
+  .pq summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+  .pq summary i { position: relative; flex: none; width: 12px; height: 12px; margin-top: 6px; }
+  .pq summary i::before, .pq summary i::after { content: ''; position: absolute; left: 0; top: 5px; width: 12px; height: 1.5px; background: var(--cream-70); transition: transform 250ms var(--ease-switch); }
+  .pq summary i::after { transform: rotate(90deg); }
+  .pq details[open] summary i::after { transform: rotate(0deg); }
+  .pq details p { margin: 0 0 16px; max-width: 78ch; font-size: 14.5px; line-height: 1.65; color: var(--cream-70); }
+  @media (max-width: 760px) { .pq-g { grid-template-columns: 1fr; gap: 10px; } }
+  @media (prefers-reduced-motion: reduce) { .pq summary i::after { transition: none; } }
+</style>

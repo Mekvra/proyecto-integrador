@@ -1,44 +1,66 @@
 ---
-// Las estaciones del gemelo en NX (diapositivas 32 a 36): el render de cada máquina y las señales que cruza con el PLC.
+// Las estaciones del gemelo (diapositivas 32 a 36), cada una en 3D. Al elegir un elemento se enciende su pieza
+// y un enlace al PLC muestra hacia dónde viajan sus señales: del PLC al gemelo, del gemelo al PLC o ambas.
 import { ESTACIONES } from '../data/gemelo';
+import { ESCENAS } from '../lib/estaciones3d';
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const est = ESTACIONES.map((e) => ({ ...e, esc: ESCENAS[e.k]() }));
 ---
 
 <div class="es" data-es>
   <div class="es-tabs" role="tablist" aria-label="Estaciones del gemelo">
-    {ESTACIONES.map((e, i) => (
+    {est.map((e, i) => (
       <button type="button" role="tab" id={`es-t-${e.k}`} aria-controls={`es-p-${e.k}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-es-t={e.k}>
         <span class="mono">{String(i + 1).padStart(2, '0')}</span>{e.t}
       </button>
     ))}
   </div>
-  {ESTACIONES.map((e, i) => (
+  {est.map((e, i) => (
     <section class="es-panel" id={`es-p-${e.k}`} role="tabpanel" aria-labelledby={`es-t-${e.k}`} data-es-p={e.k} hidden={i !== 0}>
-      <div class="es-izq">
-        <a class="es-foto" href={`${base}evidencias/gemelo/${e.img}`} target="_blank" rel="noopener" aria-label={`Abrir el render de NX: ${e.t}`}>
-          <img src={`${base}evidencias/gemelo/${e.img}`} alt={`${e.t} en la escena de Siemens NX MCD`} width={e.w} height={e.h} loading="lazy" />
-          <span class="es-chip mono">Siemens NX MCD · ampliar ↗</span>
-        </a>
-        <p class="es-d">{e.d}</p>
+      <div class="es-escena">
+        <div class="es-barra" aria-hidden="true">
+          <span class="mono">Siemens NX MCD · {e.t}</span>
+          <a class="mono es-nx" href={`${base}evidencias/gemelo/${e.img}`} target="_blank" rel="noopener" tabindex="-1">Render en NX ↗</a>
+        </div>
+        <div class="es-lienzo">
+          <svg class="es-svg" viewBox={e.esc.vb} role="img" aria-label={`${e.t} en 3D: ${e.filas.map((f) => f.e).join(', ')}.`} data-anclas={JSON.stringify(e.esc.anclas)}>
+            <g set:html={e.esc.svg} />
+            <g class="es-enlace" aria-hidden="true">
+              <path class="es-ruta" data-ruta />
+              <path class="es-flujo a" data-fa />
+              <path class="es-flujo b" data-fb />
+              <circle class="es-pulso" data-pulso r="6" />
+              <g class="es-plc" data-plc>
+                <rect x="-88" y="-17" width="176" height="34" rx="17" />
+                <circle cx="-70" cy="0" r="4" />
+                <text x="-58" y="4">PLC · Logix Emulate</text>
+              </g>
+              <g class="es-rot" data-rot><rect rx="11" height="22" /><text y="15" /></g>
+            </g>
+          </svg>
+        </div>
+        <p class="es-ley mono" aria-hidden="true"><span class="a">PLC → gemelo</span><span class="b">gemelo → PLC</span></p>
       </div>
       <div class="es-der">
         <div class="es-cifra">
           <p><span class="es-n">{e.plc + e.gem}</span><span class="mono">señales</span></p>
-          <div class="es-barra" aria-hidden="true"><i style={`flex:${e.plc}`} /><b style={`flex:${e.gem}`} /></div>
-          <p class="es-ley mono"><span class="a">{e.plc} del PLC al gemelo</span><span class="b">{e.gem} del gemelo al PLC</span></p>
+          <div class="es-bar" aria-hidden="true"><i style={`flex:${e.plc}`} /><b style={`flex:${e.gem}`} /></div>
+          <p class="es-ley2 mono"><span class="a">{e.plc} del PLC al gemelo</span><span class="b">{e.gem} del gemelo al PLC</span></p>
         </div>
-        <table class="es-tabla" aria-label={`Señales de ${e.t}`}>
-          <thead><tr><th scope="col">Elemento</th><th scope="col">PLC → gemelo</th><th scope="col">Gemelo → PLC</th></tr></thead>
-          <tbody>
-            {e.filas.map((f) => (
-              <tr>
-                <th scope="row">{f.e}</th>
-                <td>{f.plc.length ? f.plc.map((t) => { const [n] = t.split(' · '); return <span class="tag a">{n}<small>{t.split(' · ').slice(1).join(' · ')}</small></span>; }) : <span class="nada">—</span>}</td>
-                <td>{f.gem.length ? f.gem.map((t) => { const [n] = t.split(' · '); return <span class="tag b">{n}<small>{t.split(' · ').slice(1).join(' · ')}</small></span>; }) : <span class="nada">—</span>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <p class="es-d">{e.d}</p>
+        <ul class="es-lista">
+          {e.filas.map((f, j) => (
+            <li>
+              <button type="button" data-fila={j} data-dir={`${f.plc.length ? 'a' : ''}${f.gem.length ? 'b' : ''}`} aria-pressed="false">
+                <span class="es-e">{f.e}</span>
+                <span class="es-tags">
+                  {f.plc.map((t) => <span class="tag a"><i aria-hidden="true">↓</i>{t.split(' · ')[0]}<small>{t.split(' · ').slice(1).join(' · ')}</small></span>)}
+                  {f.gem.map((t) => <span class="tag b"><i aria-hidden="true">↑</i>{t.split(' · ')[0]}<small>{t.split(' · ').slice(1).join(' · ')}</small></span>)}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   ))}
@@ -49,10 +71,40 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
   if (raiz) {
     const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-es-t]')];
     const paneles = [...raiz.querySelectorAll<HTMLElement>('[data-es-p]')];
-    const ver = (k: string) => {
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let actual: HTMLElement = paneles[0], idx = 0, tocado = false;
+
+    function elegir(panel: HTMLElement, j: number) {
+      const svg = panel.querySelector<SVGSVGElement>('.es-svg')!;
+      const filas = [...panel.querySelectorAll<HTMLButtonElement>('[data-fila]')];
+      const anclas: number[][] = JSON.parse(svg.dataset.anclas!);
+      idx = j;
+      filas.forEach((f, k) => f.setAttribute('aria-pressed', String(k === j)));
+      svg.classList.add('foco');
+      svg.querySelectorAll('.pz').forEach((g) => g.classList.toggle('on', g.getAttribute('data-p') === String(j)));
+      const vb = svg.viewBox.baseVal;
+      const plc = [vb.x + vb.width - 100, vb.y + 28];
+      const [x, y] = anclas[j];
+      svg.querySelector('[data-plc]')!.setAttribute('transform', `translate(${plc[0]} ${plc[1]})`);
+      const cx = (plc[0] + x) / 2, d = `M${plc[0] - 88} ${plc[1]} C ${cx} ${plc[1]}, ${x} ${Math.min(y, plc[1] + 90) - 40}, ${x} ${y}`;
+      ['[data-ruta]', '[data-fa]', '[data-fb]'].forEach((s) => svg.querySelector(s)!.setAttribute('d', d));
+      const dir = filas[j].dataset.dir!;
+      svg.querySelector('[data-fa]')!.classList.toggle('vis', dir.includes('a'));
+      svg.querySelector('[data-fb]')!.classList.toggle('vis', dir.includes('b'));
+      const p = svg.querySelector('[data-pulso]')!;
+      p.setAttribute('cx', String(x)); p.setAttribute('cy', String(y));
+      const rot = svg.querySelector<SVGGElement>('[data-rot]')!, t = rot.querySelector('text')!, r = rot.querySelector('rect')!;
+      t.textContent = filas[j].querySelector('.es-e')!.textContent;
+      const w = t.textContent!.length * 6.6 + 22, izq = x + w + 14 > vb.x + vb.width;
+      r.setAttribute('width', String(w)); r.setAttribute('x', '0'); t.setAttribute('x', '11');
+      rot.setAttribute('transform', `translate(${izq ? x - w - 12 : x + 12} ${y - 30})`);
+    }
+    function ver(k: string) {
       tabs.forEach((t) => { const si = t.dataset.esT === k; t.setAttribute('aria-selected', String(si)); t.tabIndex = si ? 0 : -1; });
-      paneles.forEach((p) => { p.hidden = p.dataset.esP !== k; });
-    };
+      paneles.forEach((p) => { p.hidden = p.dataset.esP !== k; if (!p.hidden) actual = p; });
+      tocado = false;
+      elegir(actual, 0);
+    }
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => ver(t.dataset.esT!));
       t.addEventListener('keydown', (e) => {
@@ -61,7 +113,26 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
         ver(o.dataset.esT!); o.focus();
       });
     });
-    // Desde la escena 3D: «Ver sus señales» abre la estación del elemento elegido.
+    paneles.forEach((p) => {
+      const filas = [...p.querySelectorAll<HTMLButtonElement>('[data-fila]')];
+      filas.forEach((f, j) => {
+        f.addEventListener('pointerenter', () => { tocado = true; elegir(p, j); });
+        f.addEventListener('focus', () => { tocado = true; elegir(p, j); });
+        f.addEventListener('click', () => { tocado = true; elegir(p, j); });
+      });
+      p.querySelectorAll<SVGGElement>('.pz').forEach((g) => g.addEventListener('pointerenter', () => { tocado = true; elegir(p, Number(g.dataset.p)); }));
+      p.querySelector('.es-lienzo')!.addEventListener('pointerleave', () => { tocado = false; });
+      p.querySelector('.es-lista')!.addEventListener('pointerleave', () => { tocado = false; });
+    });
+    elegir(actual, 0);
+    // Recorrido automático por los elementos mientras nadie interactúa.
+    if (!quieto) setInterval(() => {
+      if (tocado || document.hidden) return;
+      const r = actual.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      const n = actual.querySelectorAll('[data-fila]').length;
+      elegir(actual, (idx + 1) % n);
+    }, 2800);
     document.addEventListener('gemelo:estacion', (e) => ver((e as CustomEvent).detail));
   }
 </script>
@@ -74,48 +145,118 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
   .es-tabs button[aria-selected='true'] .mono { color: var(--gold); }
   .es-tabs button:hover { color: var(--cream); }
   .es-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-  .es-panel { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 32px; align-items: start; animation: es-entra 320ms var(--ease-switch); }
+  .es-panel { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 28px; align-items: start; animation: es-entra 360ms var(--ease-switch); }
   .es-panel[hidden] { display: none; }
   @keyframes es-entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .es-foto { position: relative; display: block; border: 1px solid var(--stroke); border-radius: var(--radius-frame); overflow: hidden; background: linear-gradient(#fff, #e9e9e9); }
-  .es-foto img { display: block; width: 100%; height: auto; transition: transform 600ms var(--ease-switch); }
-  .es-foto:hover img { transform: scale(1.02); }
-  .es-foto:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-  .es-chip { position: absolute; left: 12px; bottom: 12px; padding: 6px 10px; border-radius: 99px; background: rgb(20 19 18 / 0.78); color: #fff7dd; font-size: 10.5px; }
-  .es-d { margin: 16px 0 0; color: var(--cream-70); font-size: 14.5px; line-height: 1.6; }
-  .es-cifra { margin-bottom: 18px; }
+
+  .es-escena { border: 1px solid var(--stroke); border-radius: var(--radius-frame); overflow: hidden; background: radial-gradient(110% 90% at 60% 20%, color-mix(in srgb, var(--gold) 8%, transparent), transparent 62%), var(--carbon); }
+  :global(:root[data-theme='light']) .es-escena { background: radial-gradient(110% 90% at 60% 20%, color-mix(in srgb, var(--gold) 10%, transparent), transparent 62%), #f7f4ee; }
+  .es-barra { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-bottom: 1px solid var(--stroke); font-size: 11px; color: var(--granite); }
+  .es-nx { margin-left: auto; color: var(--cream-70); text-decoration: none; }
+  .es-nx:hover { color: var(--gold); }
+  .es-lienzo { overflow-x: auto; scrollbar-width: thin; }
+  .es-svg { display: block; width: 100%; min-width: 560px; height: auto; }
+  .es-ley { display: flex; gap: 18px; margin: 0; padding: 10px 14px; border-top: 1px solid var(--stroke); font-size: 10.5px; }
+  .es-ley span::before { content: ''; display: inline-block; width: 16px; height: 2px; margin-right: 8px; vertical-align: middle; background: currentColor; }
+  .a { color: var(--gold); }
+  .b { color: color-mix(in srgb, var(--cream) 72%, transparent); }
+
+  /* Paleta 3D (la misma de la escena de la línea) */
+  .es-svg { --tp: #ece8e0; --fr: #d6d0c4; --sd: #c4bdb1; --ar: #8a8275; --vid: rgb(214 226 230 / 0.07); --vid-l: rgb(236 232 224 / 0.38); --osc: #4a4640; }
+  :global(:root[data-theme='light']) .es-svg { --tp: #ffffff; --fr: #ebe6dc; --sd: #ddd6c9; --ar: #b9b0a1; --vid: rgb(120 150 160 / 0.08); --vid-l: rgb(90 84 76 / 0.35); --osc: #5c574f; }
+  .es-svg :global(polygon) { stroke: var(--ar); stroke-width: 0.5; stroke-linejoin: round; }
+  .es-svg :global(.f-tp) { fill: var(--tp); } .es-svg :global(.f-fr) { fill: var(--fr); } .es-svg :global(.f-sd) { fill: var(--sd); }
+  .es-svg :global(.marco polygon) { fill: var(--sd); stroke-width: 0.3; }
+  .es-svg :global(.pata polygon) { fill: var(--ar); stroke-width: 0.3; }
+  .es-svg :global(.oscuro polygon), .es-svg :global(.sensor polygon) { fill: var(--osc); stroke: var(--osc); }
+  .es-svg :global(.sensor .f-tp) { fill: #6c6a64; }
+  .es-svg :global(.vidrio) { fill: var(--vid); stroke: var(--vid-l); stroke-width: 0.6; }
+  .es-svg :global(.cinta .f-tp) { fill: var(--osc); } .es-svg :global(.cinta .f-fr), .es-svg :global(.cinta .f-sd) { fill: var(--ar); }
+  .es-svg :global(.cinta.azul .f-tp) { fill: #61758c; } .es-svg :global(.cinta.verde .f-tp) { fill: #5d7a55; }
+  .es-svg :global(.cinta.oro .f-tp) { fill: #8d7752; } .es-svg :global(.cinta.oro .f-fr) { fill: #6c5b3f; } .es-svg :global(.cinta.oro .f-sd) { fill: #5d4f37; }
+  :global(:root[data-theme='light']) .es-svg :global(.cinta.oro .f-tp) { fill: #eadcb8; }
+  .es-svg :global(.riel) { stroke: var(--osc); stroke-width: 1.6; }
+  .es-svg :global(.carton .f-tp) { fill: #c79a62; } .es-svg :global(.carton .f-fr) { fill: #a87f4d; } .es-svg :global(.carton .f-sd) { fill: #94703f; }
+  .es-svg :global(.carton polygon) { stroke: #7a5b33; stroke-width: 0.4; }
+  .es-svg :global(.plantilla polygon) { fill: #8fa3ad; stroke: #6d7f88; stroke-width: 0.3; }
+  .es-svg :global(.disco .f-tp) { fill: #d9d3c8; } .es-svg :global(.disco .f-fr), .es-svg :global(.disco .f-sd) { fill: #a9a296; }
+  .es-svg :global(.vaso polygon), .es-svg :global(.pote polygon) { fill: #fffaf0; stroke: #b9b0a1; stroke-width: 0.4; }
+  .es-svg :global(.vaso .f-tp), .es-svg :global(.pote .f-tp) { fill: #f0e7d6; }
+  .es-svg :global(.disco-vasos circle) { fill: #fffaf0; stroke: #b9b0a1; stroke-width: 0.6; }
+  .es-svg :global(.disco-vasos .boca) { fill: #f0e7d6; }
+  .es-svg :global(.botella polygon) { fill: #f4efe4; stroke: #b9b0a1; stroke-width: 0.3; }
+  .es-svg :global(.tapa polygon) { fill: #c4513e; stroke: none; }
+  .es-svg :global(.ventosa polygon) { fill: var(--osc); stroke: none; }
+  .es-svg :global(.pale .f-tp) { fill: #9a7a50; } .es-svg :global(.pale .f-fr) { fill: #7f6340; } .es-svg :global(.pale .f-sd) { fill: #6d5537; }
+  .es-svg :global(.borrado) { fill: none; stroke: var(--cream-40); stroke-dasharray: 3 3; }
+  .es-svg :global(.lz-v polygon) { fill: #6fae63; stroke: none; } .es-svg :global(.lz-a polygon) { fill: #d9a441; stroke: none; } .es-svg :global(.lz-r polygon) { fill: #c4513e; stroke: none; }
+  .es-svg :global(.rob-b) { stroke: var(--ar); stroke-width: 14; stroke-linecap: round; }
+  .es-svg :global(.rob-bi) { stroke: var(--tp); stroke-width: 11; stroke-linecap: round; }
+  .es-svg :global(.rob-m) { stroke: var(--osc); stroke-width: 3.5; }
+  .es-svg :global(.rob-j) { fill: var(--osc); }
+
+  /* Movimiento de las piezas */
+  .es-svg :global(.vaiven) { animation: es-vaiven var(--md) var(--ease-switch) infinite alternate; }
+  .es-svg :global(.vaiven.d1) { animation-delay: -0.8s; } .es-svg :global(.vaiven.d2) { animation-delay: -1.6s; }
+  @keyframes es-vaiven { to { transform: translate(var(--mx), var(--my)); } }
+  .es-svg :global(.flujo) { animation: es-flujo var(--fd) linear infinite; }
+  @keyframes es-flujo { to { transform: translate(var(--fx), var(--fy)); } }
+  .es-svg :global(.carro-x) { animation: es-carro 6s var(--ease-switch) infinite; }
+  .es-svg :global(.cab-z) { animation: es-z 6s var(--ease-switch) infinite; }
+  @keyframes es-carro { 0%, 30% { transform: none; } 45%, 75% { transform: translate(var(--mx), var(--my)); } 90%, 100% { transform: none; } }
+  @keyframes es-z { 0%, 4% { transform: none; } 12%, 20% { transform: translate(0, var(--my)); } 28%, 48% { transform: none; } 56%, 64% { transform: translate(0, var(--my)); } 72%, 100% { transform: none; } }
+  .es-svg :global(.vacio polygon) { animation: es-vacio 6s steps(1) infinite; }
+  @keyframes es-vacio { 0%, 14% { fill: var(--osc); } 15%, 60% { fill: var(--gold); } 61%, 100% { fill: var(--osc); } }
+  .es-svg :global(.empuje) { animation: es-vaiven 1.3s var(--ease-switch) infinite alternate; }
+
+  /* Foco y enlace con el PLC */
+  .es-svg :global(.pz) { transition: opacity 280ms var(--ease-switch), filter 280ms var(--ease-switch); }
+  .es-svg.foco :global(.pz:not(.on)) { opacity: 0.38; }
+  .es-svg :global(.pz.on) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--gold) 65%, transparent)); }
+  .es-svg :global(.pz.on .f-tp) { fill: color-mix(in srgb, var(--gold) 55%, var(--tp)); }
+  .es-ruta { fill: none; stroke: var(--cream-12); stroke-width: 1.2; }
+  .es-flujo { fill: none; stroke-width: 2; stroke-dasharray: 2 10; stroke-linecap: round; opacity: 0; transition: opacity 240ms; }
+  .es-flujo.vis { opacity: 1; }
+  .es-flujo.a { stroke: var(--gold); animation: es-baja 0.9s linear infinite; }
+  .es-flujo.b { stroke: color-mix(in srgb, var(--cream) 80%, transparent); animation: es-sube 0.9s linear infinite; stroke-dashoffset: 6; }
+  @keyframes es-baja { to { stroke-dashoffset: -12; } }
+  @keyframes es-sube { to { stroke-dashoffset: 18; } }
+  .es-pulso { fill: none; stroke: var(--gold); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: es-pulso 1.6s ease-out infinite; }
+  @keyframes es-pulso { from { transform: scale(0.5); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+  .es-plc rect { fill: var(--carbon); stroke: var(--gold-60); }
+  :global(:root[data-theme='light']) .es-plc rect, :global(:root[data-theme='light']) .es-rot rect { fill: #fbf9f4; }
+  .es-plc circle { fill: var(--green); }
+  .es-plc text { font-family: var(--mono); font-size: 10.5px; fill: var(--cream); }
+  .es-rot rect { fill: var(--carbon); stroke: var(--gold); }
+  .es-rot text { font-size: 11.5px; fill: var(--cream); }
+
+  .es-der { display: grid; gap: 14px; }
   .es-cifra p { margin: 0; }
   .es-cifra > p:first-child { display: flex; align-items: baseline; gap: 10px; }
   .es-n { font-size: 44px; font-weight: 500; line-height: 1; color: var(--cream); letter-spacing: -1px; }
   .es-cifra .mono { font-size: 11px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.4px; }
-  .es-barra { display: flex; gap: 3px; height: 6px; margin: 14px 0 8px; }
-  .es-barra i, .es-barra b { border-radius: 3px; }
-  .es-barra i { background: var(--gold); }
-  .es-barra b { background: color-mix(in srgb, var(--cream) 55%, transparent); }
-  .es-ley { display: flex; justify-content: space-between; gap: 12px; font-size: 10.5px !important; text-transform: none !important; letter-spacing: 0 !important; }
-  .es-ley .a { color: var(--gold); } .es-ley .b { color: var(--cream-70); }
-  .es-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .es-tabla thead th { padding: 0 8px 8px 0; font-family: var(--mono); font-size: 10.5px; font-weight: 400; color: var(--granite); text-align: left; text-transform: uppercase; letter-spacing: 0.4px; }
-  .es-tabla tbody th, .es-tabla td { padding: 9px 8px 9px 0; border-top: 1px solid var(--stroke); vertical-align: top; text-align: left; }
-  .es-tabla tbody th { width: 30%; font-weight: 400; color: var(--cream); }
-  .es-tabla td { width: 35%; }
-  .tag { display: block; font-family: var(--mono); font-size: 11.5px; line-height: 1.55; word-break: break-word; }
+  .es-bar { display: flex; gap: 3px; height: 5px; margin: 12px 0 8px; }
+  .es-bar i, .es-bar b { border-radius: 3px; }
+  .es-bar i { background: var(--gold); } .es-bar b { background: color-mix(in srgb, var(--cream) 55%, transparent); }
+  .es-ley2 { display: flex; justify-content: space-between; gap: 10px; font-size: 10.5px !important; text-transform: none !important; letter-spacing: 0 !important; }
+  .es-d { margin: 0; color: var(--cream-70); font-size: 14px; line-height: 1.55; }
+  .es-lista { list-style: none; margin: 0; padding: 0; max-height: 470px; overflow-y: auto; scrollbar-width: thin; }
+  .es-lista button { display: grid; gap: 4px; width: 100%; padding: 10px 12px; border: 0; border-top: 1px solid var(--stroke); border-left: 2px solid transparent; background: none; font: inherit; text-align: left; cursor: pointer; transition: background-color 200ms var(--ease-switch), border-color 200ms var(--ease-switch); }
+  .es-lista button[aria-pressed='true'] { background: var(--cream-08); border-left-color: var(--gold); }
+  .es-lista button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .es-e { font-size: 14px; color: var(--cream); }
+  .es-tags { display: grid; gap: 1px; }
+  .tag { font-family: var(--mono); font-size: 11px; line-height: 1.55; overflow-wrap: anywhere; }
+  .tag i { font-style: normal; display: inline-block; width: 14px; }
   .tag small { margin-left: 6px; font-size: 9.5px; color: var(--cream-40); }
   .tag.a { color: color-mix(in srgb, var(--gold) 82%, var(--cream)); }
   .tag.b { color: var(--cream-70); }
-  .nada { color: var(--cream-40); }
-  @media (max-width: 960px) { .es-panel { grid-template-columns: 1fr; } }
+  @media (max-width: 1020px) { .es-panel { grid-template-columns: 1fr; } .es-lista { max-height: none; } }
   @media (max-width: 640px) {
     .es-tabs { display: grid; grid-template-columns: 1fr 1fr; border-radius: 18px; width: auto; }
     .es-tabs button { padding: 9px 10px; border-radius: 14px; font-size: 13px; }
-    .es-tabla thead { display: none; }
-    .es-tabla tr { display: grid; gap: 6px; border-top: 1px solid var(--stroke); padding: 10px 0; }
-    .es-tabla tbody th { width: auto; border: 0; padding: 0; }
-    .es-tabla td { width: auto; border: 0; padding: 0; }
-    .es-tabla td::before { display: block; margin-bottom: 2px; font-family: var(--mono); font-size: 9.5px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.4px; }
-    .es-tabla td:nth-of-type(1)::before { content: 'PLC → gemelo'; }
-    .es-tabla td:nth-of-type(2)::before { content: 'Gemelo → PLC'; }
-    .es-tabla td:has(.nada) { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) { .es-panel, .es-foto img { animation: none; transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .es-panel, .es-svg :global(*), .es-flujo, .es-pulso { animation: none !important; transition: none !important; }
+  }
 </style>
