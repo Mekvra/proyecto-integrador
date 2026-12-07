@@ -1,6 +1,6 @@
 ---
 // Cómo se sincronizan NX y RobotStudio: la caja llega, el sensor avisa por MQTT, RobotStudio calcula la
-// trayectoria y publica J1–J4, y el robot de NX copia esos ángulos. Animación ilustrativa (no son datos en vivo).
+// trayectoria y publica J1–J4, y el robot de NX copia esos ángulos. Animación ilustrativa en 3D (no son datos en vivo).
 ---
 
 <div class="rs" data-rs>
@@ -13,52 +13,17 @@
   </div>
 
   <div class="rs-escena">
-    <svg viewBox="0 0 760 340" role="img" aria-label="Robot de paletizado de cuatro ejes que toma cajas de una banda y las apila en una estiba, sincronizado por MQTT">
-      <defs>
-        <linearGradient id="rs-piso" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stop-color="currentColor" stop-opacity="0.07" />
-          <stop offset="1" stop-color="currentColor" stop-opacity="0" />
-        </linearGradient>
-      </defs>
-      <rect x="0" y="300" width="760" height="40" fill="url(#rs-piso)" class="rs-pisof" />
-      <line x1="20" y1="300.5" x2="740" y2="300.5" class="rs-linea-piso" />
-      <!-- banda -->
-      <g class="rs-banda">
-        <rect x="24" y="250" width="186" height="12" rx="6" />
-        <line x1="44" y1="262" x2="44" y2="300" /><line x1="190" y1="262" x2="190" y2="300" />
-        <path d="M30 256 H204" class="rs-rodillos" data-rodillos />
-      </g>
-      <text x="24" y="322" class="rs-tag mono">BC311 · banda de cajas · sensor Sensor_Robot_U311</text>
-      <!-- sensor -->
-      <g class="rs-sensor">
-        <rect x="178" y="196" width="10" height="10" rx="2" />
-        <line x1="183" y1="206" x2="183" y2="249" class="rs-haz" data-haz />
-        <circle cx="194" cy="201" r="3" class="rs-led" data-led />
-      </g>
-      <!-- estiba -->
-      <g class="rs-estiba">
-        <rect x="520" y="290" width="130" height="8" rx="1.5" />
-        <line x1="528" y1="298" x2="528" y2="300" /><line x1="585" y1="298" x2="585" y2="300" /><line x1="642" y1="298" x2="642" y2="300" />
-      </g>
-      <text x="650" y="322" class="rs-tag mono" text-anchor="end">Estiba U311 · vasos</text>
-      <g data-apiladas></g>
-      <!-- robot -->
-      <ellipse cx="380" cy="300" rx="62" ry="7" class="rs-sombra" />
-      <path d="M352 300 L358 262 H402 L408 300 Z" class="rs-pedestal" />
-      <ellipse cx="380" cy="262" rx="30" ry="6" class="rs-giro" />
-      <g data-brazo>
-        <line data-col class="rs-col" />
-        <line data-l1 class="rs-arm-o" /><line data-l1b class="rs-arm-i" />
-        <line data-l2 class="rs-arm-o" /><line data-l2b class="rs-arm-i" />
-        <circle data-hombro r="9" class="rs-junta" />
-        <circle data-codo r="7" class="rs-junta" />
-        <g data-mano>
-          <line x1="0" y1="0" x2="0" y2="10" class="rs-muneca" />
-          <rect x="-20" y="10" width="40" height="6" rx="2" class="rs-pinza" data-pinza />
-        </g>
-      </g>
-      <g data-caja-mov></g>
-      <g data-banda-cajas></g>
+    <svg class="rs-svg" viewBox="0 -40 760 380" role="img" aria-label="Robot paletizador IRB 660 de cuatro ejes en 3D: toma cada caja al final de la banda y la estiba por capas, sincronizado por MQTT">
+      <ellipse cx="380" cy="250" rx="240" ry="70" class="rs-halo" />
+      <g data-fondo></g>
+      <g data-cajas-banda></g>
+      <g data-base></g>
+      <g data-atras></g>
+      <g data-torre></g>
+      <g data-estiba></g>
+      <g data-robot></g>
+      <text x="40" y="330" class="rs-tag mono">BC311 · banda de cajas · sensor Sensor_Robot_U311</text>
+      <text x="720" y="330" class="rs-tag mono" text-anchor="end" data-cuenta>Estiba U311 · vasos</text>
     </svg>
     <div class="rs-panel">
       <div class="rs-ejes mono" aria-hidden="true">
@@ -71,123 +36,167 @@
 </div>
 
 <script>
-  type P = { j1: number; r: number; y: number };
+  // Robot paletizador en 3D (misma cámara que el resto del gemelo). Cuatro ejes como el IRB 660: J1 gira la base,
+  // J2 y J3 mueven el brazo y el paralelogramo mantiene la muñeca vertical; J4 gira la pinza.
   document.querySelectorAll<HTMLElement>('[data-rs]').forEach((raiz) => {
     const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
     const NS = 'http://www.w3.org/2000/svg';
-    const BX = 380, SY = 228, SR = 16, L1 = 118, L2 = 150, GR = 16, CW = 40, CH = 26;
     const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const el = (n: string, a: Record<string, string | number>) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, String(a[k])); return e; };
-    const caja = () => { const g = el('g', { class: 'rs-caja' }); g.append(el('rect', { x: -CW / 2, y: 0, width: CW, height: CH, rx: 2 }), el('line', { x1: -CW / 2, y1: 8, x2: CW / 2, y2: 8 })); return g; };
-    const set = (e: Element, a: Record<string, number>) => { for (const k in a) e.setAttribute(k, a[k].toFixed(1)); };
+    const T = (25 * Math.PI) / 180, F = (35 * Math.PI) / 180, OX = 420, OY = 205;
+    const vx = [Math.cos(T), -Math.sin(T) * Math.sin(F)], vy = [Math.sin(T), Math.cos(T) * Math.sin(F)], vz = -Math.cos(F);
+    const dv = [-Math.sin(T), Math.cos(T)];
+    const P = (x: number, y: number, z = 0) => [OX + vx[0] * x + vy[0] * y, OY + vx[1] * x + vy[1] * y + vz * z];
+    const n = (v: number) => v.toFixed(1);
+    const poly = (a: number[][], c: string) => `<polygon class="${c}" points="${a.map(([x, y, z]) => P(x, y, z).map(n).join(',')).join(' ')}"/>`;
+    // prisma de base rectangular girado un ángulo: se dibujan solo las caras que miran a la cámara
+    const prisma = (cx: number, cy: number, z: number, w: number, d: number, h: number, g = 0, c = '') => {
+      const co = Math.cos(g), si = Math.sin(g);
+      const v = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([a, b]) => [cx + a * co - b * si, cy + a * si + b * co]);
+      let caras = '';
+      v.forEach((a, i) => {
+        const b = v[(i + 1) % 4], nx = b[1] - a[1], ny = -(b[0] - a[0]);
+        const vis = nx * dv[0] + ny * dv[1];
+        if (vis <= 0) return;
+        caras += poly([[a[0], a[1], z], [b[0], b[1], z], [b[0], b[1], z + h], [a[0], a[1], z + h]], Math.abs(ny) >= Math.abs(nx) ? 'f-fr' : 'f-sd');
+      });
+      return `<g class="${c}">${caras}${poly(v.map(([x, y]) => [x, y, z + h]), 'f-tp')}</g>`;
+    };
+    const cil = (cx: number, cy: number, z: number, r: number, h: number, c = '') => {
+      const k = 28, v = Array.from({ length: k }, (_, i) => { const a = (i / k) * Math.PI * 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+      let caras = '';
+      v.forEach((a, i) => { const b = v[(i + 1) % k], mx = (a[0] + b[0]) / 2 - cx, my = (a[1] + b[1]) / 2 - cy; if (mx * dv[0] + my * dv[1] <= 0) return; caras += poly([[a[0], a[1], z], [b[0], b[1], z], [b[0], b[1], z + h], [a[0], a[1], z + h]], Math.abs(my) > Math.abs(mx) ? 'f-fr' : 'f-sd'); });
+      return `<g class="${c}">${caras}${poly(v.map(([x, y]) => [x, y, z + h]), 'f-tp')}</g>`;
+    };
+    const seg = (a: number[], b: number[], c: string) => `<line class="${c}" x1="${n(a[0])}" y1="${n(a[1])}" x2="${n(b[0])}" y2="${n(b[1])}"/>`;
+    const CW = 34, CD = 26, CH = 18;
+    const caja = (x: number, y: number, z: number, g = 0) => prisma(x, y, z, CW, CD, CH, g, 'caja');
 
-    // cinemática inversa en el plano (r, y) con el codo arriba; x en pantalla = r·cos(J1) (vista lateral de un giro 3D)
-    const ik = (r: number, y: number) => {
-      const dx = r - SR, dy = SY - y, d = Math.min(Math.hypot(dx, dy), L1 + L2 - 1);
-      const a = Math.atan2(dy, dx), b = Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
-      const t1 = a + b;
-      return { t1, er: SR + L1 * Math.cos(t1), ey: SY - L1 * Math.sin(t1) };
+    // Escena fija: banda que llega a la toma, sensor, estiba y base del robot.
+    const ZB = 40, PICK = -175, PAL = [30, 165];
+    let fondo = '';
+    for (const x of [-405, -330, -255, -190]) fondo += prisma(x, 13, 0, 5, 5, ZB, 0, 'pata');
+    fondo += prisma(-290, 0, ZB, 250, 32, 6, 0, 'cinta');
+    fondo += prisma(-160, -26, 0, 6, 6, ZB + 34, 0, 'pata') + `<g data-sensor>${prisma(-160, -26, ZB + 34, 12, 10, 9, 0, 'sensor')}</g>`;
+    const haz = [P(-160, -20, ZB + 36), P(-160, 22, ZB + 36)];
+    fondo += `<line class="rs-haz" data-haz x1="${n(haz[0][0])}" y1="${n(haz[0][1])}" x2="${n(haz[1][0])}" y2="${n(haz[1][1])}"/>`;
+    q('[data-fondo]').innerHTML = fondo;
+    q('[data-base]').innerHTML = cil(0, 0, 0, 40, 14, 'acero') + prisma(PAL[0], PAL[1], 0, 96, 104, 10, 0, 'pale');
+
+    // Huecos de la estiba: seis cajas por capa (2 × 3), siete capas.
+    const huecos: number[][] = [];
+    for (let capa = 0; capa < 7; capa++) for (let f = 0; f < 3; f++) for (let c = 0; c < 2; c++) huecos.push([PAL[0] - 19 + c * 38, PAL[1] - 30 + f * 30, 10 + capa * CH]);
+    const orden = (h: number[]) => h[2] * 1000 - (h[0] * dv[0] + h[1] * dv[1]);
+    let puestas = 12;
+    const estiba = q('[data-estiba]'), cuenta = q('[data-cuenta]');
+    const pintarEstiba = () => {
+      estiba.innerHTML = huecos.slice(0, puestas).sort((a, b) => orden(a) - orden(b)).map(([x, y, z]) => caja(x, y, z)).join('');
+      cuenta.textContent = `Estiba U311 · ${puestas} de 42 cajas · capa ${Math.min(7, Math.floor(puestas / 6) + 1)} de 7`;
     };
-    const col = q('[data-col]'), l1 = q('[data-l1]'), l1b = q('[data-l1b]'), l2 = q('[data-l2]'), l2b = q('[data-l2b]');
-    const hombro = q('[data-hombro]'), codo = q('[data-codo]'), mano = q<SVGGElement>('[data-mano]'), pinza = q('[data-pinza]');
-    const cajaMov = q<SVGGElement>('[data-caja-mov]'), apiladas = q<SVGGElement>('[data-apiladas]'), enBanda = q<SVGGElement>('[data-banda-cajas]');
+    pintarEstiba();
+
+    // Cinemática: hombro sobre la torreta, brazo L1, antebrazo L2 y muñeca vertical de longitud LW.
+    const SH = 92, SR = 24, L1 = 150, L2 = 165, LW = 34;
+    type Pose = { a: number; r: number; z: number; g: number };
     const J = [1, 2, 3, 4].map((i) => q(`[data-j="${i}"]`));
-    let actual: P = { j1: 90, r: 150, y: 150 };
-    const pose = (p: P) => {
-      actual = p;
-      const c = Math.cos((p.j1 * Math.PI) / 180);
-      const { t1, er, ey } = ik(p.r, p.y);
-      const sx = BX + SR * c, ex = BX + er * c, wx = BX + p.r * c;
-      for (const l of [l1, l1b]) set(l, { x1: sx, y1: SY, x2: ex, y2: ey });
-      for (const l of [l2, l2b]) set(l, { x1: ex, y1: ey, x2: wx, y2: p.y });
-      set(col, { x1: BX, y1: 262, x2: sx, y2: SY });
-      set(hombro, { cx: sx, cy: SY }); set(codo, { cx: ex, cy: ey });
-      mano.setAttribute('transform', `translate(${wx.toFixed(1)} ${p.y.toFixed(1)})`);
-      const t2 = Math.atan2(SY - p.y - (SY - ey), p.r - er);
-      const j2 = 90 - (t1 * 180) / Math.PI, j3 = (t2 * 180) / Math.PI;
-      J[0].textContent = `${(p.j1 - 90).toFixed(1)}°`; J[1].textContent = `${j2.toFixed(1)}°`;
-      J[2].textContent = `${j3.toFixed(1)}°`; J[3].textContent = `${(90 - p.j1).toFixed(1)}°`;
-      return { wx, j2, j3 };
-    };
-    pose(actual);
+    let pose: Pose = { a: Math.PI, r: 175, z: 150, g: 0 };
+    let carga: number | null = null;
+    const robot = q('[data-robot]'), atras = q('[data-atras]'), torre = q('[data-torre]');
+    function dibujar(p: Pose) {
+      const wz = p.z + LW, dx = p.r - SR, dz = wz - SH, d = Math.min(Math.hypot(dx, dz), L1 + L2 - 2);
+      const t1 = Math.atan2(dz, dx) + Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
+      const er = SR + L1 * Math.cos(t1), ez = SH + L1 * Math.sin(t1);
+      const ca = Math.cos(p.a), sa = Math.sin(p.a);
+      const W = (r: number, z: number) => P(r * ca, r * sa, z);
+      const hom = W(SR, SH), codo = W(er, ez), mun = W(p.r, wz), her = W(p.r, p.z);
+      const atras = W(-26, SH + 10), bal = W(er * 0.45, SH + (ez - SH) * 0.45 + 8);
+      const lejos = Math.sin(p.a) * dv[1] + Math.cos(p.a) * dv[0] < 0;
+      let s = prisma(0, 0, 14, 62, 56, 30, p.a, 'robot') + prisma(-6 * ca, -6 * sa, 44, 40, 36, 54, p.a, 'robot');
+      const brazo = seg(atras, bal, 'rob-bal') + seg(hom, codo, 'rob-b') + seg(hom, codo, 'rob-bi') + seg(codo, mun, 'rob-b2') + seg(codo, mun, 'rob-b2i') +
+        `<circle class="rob-j" cx="${n(hom[0])}" cy="${n(hom[1])}" r="9"/><circle class="rob-j" cx="${n(codo[0])}" cy="${n(codo[1])}" r="7"/>` + seg(mun, her, 'rob-m');
+      const pinza = prisma(p.r * ca, p.r * sa, p.z - 4, 40, 30, 5, p.a + p.g, `pinza${carga !== null ? ' on' : ''}`);
+      const cj = carga !== null ? caja(p.r * ca, p.r * sa, p.z - 4 - CH, p.a + p.g) : '';
+      torre.innerHTML = s;
+      const mano = brazo + cj + pinza;
+      atras.innerHTML = lejos ? mano : '';
+      robot.innerHTML = lejos ? '' : mano;
+      const j2 = 90 - (t1 * 180) / Math.PI, j3 = (Math.atan2(wz - ez, p.r - er) * 180) / Math.PI;
+      J[0].textContent = `${(((p.a * 180) / Math.PI + 540) % 360 - 180).toFixed(1)}°`;
+      J[1].textContent = `${j2.toFixed(1)}°`; J[2].textContent = `${j3.toFixed(1)}°`; J[3].textContent = `${((p.g * 180) / Math.PI).toFixed(1)}°`;
+    }
+    dibujar(pose);
+
+    // Cajas en la banda: avanzan hasta la toma y esperan al robot.
+    const banda = q('[data-cajas-banda]');
+    type Caja = { x: number };
+    let enBanda: Caja[] = [{ x: PICK }, { x: PICK - 95 }];
+    const pintarBanda = () => { banda.innerHTML = [...enBanda].sort((a, b) => a.x - b.x).map((c) => caja(c.x, 0, ZB + 6)).join(''); };
+    pintarBanda();
     if (quieto) return;
 
-    // registro de mensajes y paquetes entre portátiles
     const log = q('[data-log]');
-    const msg = (t: string, cls = '') => {
-      const li = document.createElement('li'); li.className = cls; li.textContent = t; log.prepend(li);
-      while (log.children.length > 6) log.lastElementChild!.remove();
-    };
+    const msg = (t: string, cls = '') => { const li = document.createElement('li'); li.className = cls; li.textContent = t; log.prepend(li); while (log.children.length > 7) log.lastElementChild!.remove(); };
     const vias = { a: q<HTMLElement>('[data-via="a"]'), b: q<HTMLElement>('[data-via="b"]') };
     const nodos = { nx: q<HTMLElement>('[data-n="nx"]'), mq: q<HTMLElement>('[data-n="mq"]'), rs: q<HTMLElement>('[data-n="rs"]') };
     const paquete = (via: HTMLElement, ida: boolean, tipo: string) => {
       const p = document.createElement('i'); p.className = `rs-paq ${tipo}`; via.append(p);
       p.animate([{ left: ida ? '0%' : '100%', opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.85 }, { left: ida ? '100%' : '0%', opacity: 0 }], { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)' }).onfinish = () => p.remove();
     };
-    const destello = (n: HTMLElement) => n.animate([{ boxShadow: '0 0 0 0 rgb(200 173 134 / 0.6)' }, { boxShadow: '0 0 0 10px rgb(200 173 134 / 0)' }], { duration: 600 });
+    const destello = (el: HTMLElement) => el.animate([{ boxShadow: '0 0 0 0 rgb(200 173 134 / 0.6)' }, { boxShadow: '0 0 0 10px rgb(200 173 134 / 0)' }], { duration: 600 });
     const deNX = () => { destello(nodos.nx); paquete(vias.a, true, 'sen'); setTimeout(() => { destello(nodos.mq); paquete(vias.b, true, 'sen'); }, 650); setTimeout(() => destello(nodos.rs), 1300); };
     const deRS = () => { paquete(vias.b, false, 'eje'); setTimeout(() => paquete(vias.a, false, 'eje'), 650); };
 
-    // ciclo de paletizado: 2 columnas × 3 capas
-    const huecos: [number, number][] = [];
-    for (let capa = 0; capa < 3; capa++) for (const r of [170, 225]) huecos.push([r, 290 - CH * (capa + 1)]);
-    let n = 0, vis = false, corriendo = false;
-    const esperar = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
+    let vis = false, corriendo = false, ultimo = 0;
     const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    let ultimoEje = 0;
-    const mover = (a: P, ms: number, cargada: SVGGElement | null) => new Promise<void>((ok) => {
-      const b = { ...actual }, t0 = performance.now();
+    const angulo = (x: number, y: number) => { let a = Math.atan2(y, x); while (a - pose.a > Math.PI) a -= 2 * Math.PI; while (a - pose.a < -Math.PI) a += 2 * Math.PI; return a; };
+    // la banda corre siempre: cada caja avanza hasta tocar la de adelante o la toma
+    let tb = performance.now();
+    const correrBanda = (now: number) => {
+      const dt = Math.min(0.05, (now - tb) / 1000); tb = now;
+      enBanda.sort((a, b) => b.x - a.x).forEach((c, i, arr) => { const tope = i === 0 ? PICK : arr[i - 1].x - CW - 8; c.x = Math.min(tope, c.x + 120 * dt); });
+      if (enBanda.length < 3 && Math.min(...enBanda.map((c) => c.x)) > -330) enBanda.push({ x: -410 });
+      pintarBanda();
+      const lista = enBanda.some((c) => c.x >= PICK - 0.5);
+      raiz.classList.toggle('detecta', lista);
+    };
+    const mover = (b: Pose, ms: number) => new Promise<void>((ok) => {
+      const a0 = { ...pose }, t0 = performance.now();
       const paso = (now: number) => {
         const t = Math.min(1, (now - t0) / ms), k = ease(t);
-        const p = { j1: b.j1 + (a.j1 - b.j1) * k, r: b.r + (a.r - b.r) * k, y: b.y + (a.y - b.y) * k };
-        const { wx } = pose(p);
-        if (cargada) cargada.setAttribute('transform', `translate(${wx.toFixed(1)} ${(p.y + GR).toFixed(1)})`);
-        if (now - ultimoEje > 420 && t < 1) {
-          ultimoEje = now; deRS();
-          msg(`RS → APM_ROBOT/J1 = ${(p.j1 - 90).toFixed(1)}`, 'eje');
-        }
+        pose = { a: a0.a + (b.a - a0.a) * k, r: a0.r + (b.r - a0.r) * k, z: a0.z + (b.z - a0.z) * k, g: a0.g + (b.g - a0.g) * k };
+        correrBanda(now); dibujar(pose);
+        if (now - ultimo > 480 && t < 1) { ultimo = now; deRS(); msg(`RS → APM_ROBOT/J1 = ${J[0].textContent!.replace('°', '')}`, 'eje'); }
         t < 1 ? requestAnimationFrame(paso) : ok();
       };
       requestAnimationFrame(paso);
     });
-    const ciclo = async () => {
-      corriendo = true;
+    const esperarCaja = () => new Promise<void>((ok) => {
+      const paso = (now: number) => { correrBanda(now); enBanda.some((c) => c.x >= PICK - 0.5) || !vis ? ok() : requestAnimationFrame(paso); };
+      requestAnimationFrame(paso);
+    });
+    const ESPERA: Pose = { a: Math.PI, r: 175, z: ZB + 6 + CH + 70, g: 0 };
+    async function ciclo() {
+      corriendo = true; tb = performance.now();
       while (vis) {
-        // la caja avanza por la banda hasta el sensor
-        const c = caja(); enBanda.append(c);
-        const xs = 40, xf = BX - 200;
-        await new Promise<void>((ok) => {
-          const t0 = performance.now();
-          const paso = (now: number) => { const t = Math.min(1, (now - t0) / 1500); c.setAttribute('transform', `translate(${(xs + (xf - xs) * t).toFixed(1)} ${250 - CH})`); t < 1 ? requestAnimationFrame(paso) : ok(); };
-          requestAnimationFrame(paso);
-        });
-        raiz.classList.add('detecta');
-        msg('NX → MEVKRA/NX/Sensor_Robot_U311 = 1', 'sen'); deNX();
-        await esperar(1300);
-        msg('RobotStudio: trayectoria a la capa ' + (Math.floor((n % huecos.length) / 2) + 1), 'info');
-        raiz.classList.remove('detecta');
-        await mover({ j1: 180, r: 200, y: 160 }, 900, null);
-        await mover({ j1: 180, r: 200, y: 250 - CH - GR }, 500, null);
-        pinza.classList.add('on'); msg('RS → APM_ROBOT/Gripper = 1', 'eje'); deRS();
-        c.remove(); cajaMov.append(c);
-        await esperar(220);
-        await mover({ j1: 180, r: 200, y: 120 }, 500, c);
-        const [hr, hy] = huecos[n % huecos.length];
-        await mover({ j1: 0, r: hr, y: 120 }, 1300, c);
-        await mover({ j1: 0, r: hr, y: hy - GR }, 600, c);
-        pinza.classList.remove('on'); msg('RS → APM_ROBOT/Gripper = 0', 'eje'); deRS();
-        c.remove(); c.setAttribute('transform', `translate(${BX + hr} ${hy})`); apiladas.append(c);
-        n++;
-        await mover({ j1: 0, r: hr, y: 130 }, 450, null);
-        if (n % huecos.length === 0) {
-          msg('Estiba completa: sale en montacargas', 'info');
-          apiladas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: 'forwards' }).onfinish = () => { apiladas.replaceChildren(); apiladas.getAnimations().forEach((a) => a.cancel()); };
-        }
-        await mover({ j1: 90, r: 150, y: 150 }, 700, null);
+        await esperarCaja();
+        if (!vis) break;
+        msg('NX → MEVKRA/NX/Sensor_Robot_U311 = 1', 'sen'); msg('gateway → APM_ROBOT/DI_VASOS = 1', 'sen'); deNX();
+        await mover({ ...ESPERA, a: angulo(PICK, 0), r: -PICK }, 500);
+        await mover({ a: pose.a, r: -PICK, z: ZB + 6 + CH + 4, g: 0 }, 420);
+        enBanda = enBanda.filter((c) => c.x < PICK - 0.5); carga = 1; msg('RS → pinza activa: toma la caja', 'eje');
+        await mover({ a: pose.a, r: -PICK, z: ZB + 6 + CH + 90, g: 0 }, 420);
+        if (puestas >= 42) { puestas = 0; msg('Estiba completa: sale en montacargas', 'info'); pintarEstiba(); }
+        const [hx, hy, hz] = huecos[puestas];
+        const a = angulo(hx, hy), r = Math.hypot(hx, hy), g = -(a - Math.PI);
+        msg(`RobotStudio: caja ${puestas + 1} de 42 · capa ${Math.floor(puestas / 6) + 1}`, 'info');
+        await mover({ a, r, z: Math.max(hz + CH + 70, 150), g: Math.atan2(Math.sin(g), Math.cos(g)) }, 1100);
+        await mover({ ...pose, z: hz + CH + 4 }, 480);
+        carga = null; puestas++; pintarEstiba(); msg('RS → suelta la caja en la estiba', 'eje'); deRS();
+        await mover({ ...pose, z: Math.max(hz + CH + 70, 150) }, 380);
+        await mover({ ...ESPERA, a: angulo(PICK, 0) }, 950);
       }
       corriendo = false;
-    };
-    new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !corriendo) ciclo(); }, { threshold: 0.25 }).observe(raiz);
+    }
+    new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !corriendo) ciclo(); }, { threshold: 0.2 }).observe(raiz);
   });
 </script>
 
@@ -273,138 +282,37 @@
     overflow: visible;
   }
 
-  .rs-linea-piso {
-    stroke: var(--cream-16);
-  }
-
-  /* en oscuro la banda va clara, del tono del brazo, para que no se pierda contra el fondo */
-  .rs-banda rect {
-    fill: #ece8e0;
-    stroke: #8a8275;
-  }
-
-  .rs-banda line {
-    stroke: #c4bdb1;
-    stroke-width: 2.4;
-  }
-
-  .rs-rodillos {
-    stroke: #6f685e;
-    stroke-width: 2;
-    stroke-dasharray: 2 10;
-    animation: rodar 0.6s linear infinite;
-  }
-
-  :global(:root[data-theme='light']) .rs-banda rect { fill: var(--cream-12); stroke: var(--cream-40); }
-  :global(:root[data-theme='light']) .rs-banda line, :global(:root[data-theme='light']) .rs-rodillos { stroke: var(--cream-40); }
-
-  @keyframes rodar {
-    to { stroke-dashoffset: -12; }
-  }
+  .rs-svg { --tp: #ece8e0; --fr: #d6d0c4; --sd: #c4bdb1; --ar: #8a8275; }
+  :global(:root[data-theme='light']) .rs-svg { --tp: #ffffff; --fr: #ebe6dc; --sd: #ddd6c9; --ar: #b9b0a1; }
+  .rs-svg :global(polygon) { stroke: var(--ar); stroke-width: 0.5; stroke-linejoin: round; }
+  .rs-svg :global(.f-tp) { fill: var(--tp); } .rs-svg :global(.f-fr) { fill: var(--fr); } .rs-svg :global(.f-sd) { fill: var(--sd); }
+  .rs-halo { fill: color-mix(in srgb, var(--gold) 7%, transparent); }
+  .rs-svg :global(.cinta .f-tp) { fill: #4a4640; } .rs-svg :global(.cinta .f-fr) { fill: #3a3732; } .rs-svg :global(.cinta .f-sd) { fill: #332f2b; }
+  :global(:root[data-theme='light']) .rs-svg :global(.cinta .f-tp) { fill: #8f877b; }
+  .rs-svg :global(.pata .f-tp), .rs-svg :global(.pata .f-fr), .rs-svg :global(.pata .f-sd) { fill: var(--ar); }
+  .rs-svg :global(.sensor .f-tp), .rs-svg :global(.sensor .f-fr), .rs-svg :global(.sensor .f-sd) { fill: #4a4640; transition: fill 200ms; }
+  .rs.detecta :global(.sensor polygon) { fill: #f5c542; }
+  .rs-haz { stroke: #f5c542; stroke-width: 1.5; stroke-dasharray: 3 3; opacity: 0.2; transition: opacity 200ms; }
+  .rs.detecta .rs-haz { opacity: 1; }
+  .rs-svg :global(.pale .f-tp) { fill: #b08a55; } .rs-svg :global(.pale .f-fr) { fill: #8c6a3e; } .rs-svg :global(.pale .f-sd) { fill: #7a5c35; }
+  .rs-svg :global(.caja .f-tp) { fill: #d9b27a; } .rs-svg :global(.caja .f-fr) { fill: #c0975e; } .rs-svg :global(.caja .f-sd) { fill: #a98250; }
+  .rs-svg :global(.caja polygon) { stroke: #7d5d36; }
+  .rs-svg :global(.acero .f-tp) { fill: var(--sd); } .rs-svg :global(.acero .f-fr), .rs-svg :global(.acero .f-sd) { fill: var(--ar); }
+  .rs-svg :global(.pinza .f-tp), .rs-svg :global(.pinza .f-fr), .rs-svg :global(.pinza .f-sd) { fill: #4a4640; transition: fill 200ms; }
+  .rs-svg :global(.pinza.on polygon) { fill: var(--gold); }
+  .rs-svg :global(.rob-b) { stroke: var(--ar); stroke-width: 15; stroke-linecap: round; }
+  .rs-svg :global(.rob-bi) { stroke: var(--tp); stroke-width: 12; stroke-linecap: round; }
+  .rs-svg :global(.rob-b2) { stroke: var(--ar); stroke-width: 11; stroke-linecap: round; }
+  .rs-svg :global(.rob-b2i) { stroke: var(--fr); stroke-width: 8; stroke-linecap: round; }
+  .rs-svg :global(.rob-bal) { stroke: var(--ar); stroke-width: 4; stroke-linecap: round; }
+  .rs-svg :global(.rob-m) { stroke: #4a4640; stroke-width: 4; stroke-linecap: round; }
+  .rs-svg :global(.rob-j) { fill: #4a4640; stroke: var(--gold); stroke-width: 2; }
 
   .rs-tag {
     font-size: 10px;
     fill: var(--granite);
     letter-spacing: 0;
     text-transform: none;
-  }
-
-  .rs-sensor rect {
-    fill: var(--cream-40);
-  }
-
-  .rs-haz {
-    stroke: #f5c542;
-    stroke-width: 1.5;
-    stroke-dasharray: 3 3;
-    opacity: 0.25;
-    transition: opacity 200ms;
-  }
-
-  .rs-led {
-    fill: var(--cream-16);
-    transition: fill 200ms;
-  }
-
-  .rs.detecta .rs-haz {
-    opacity: 1;
-  }
-
-  .rs.detecta .rs-led {
-    fill: #f5c542;
-  }
-
-  .rs-estiba rect {
-    fill: #3a6ea5;
-    opacity: 0.85;
-  }
-
-  .rs-estiba line {
-    stroke: #3a6ea5;
-    stroke-width: 3;
-  }
-
-  .rs-sombra {
-    fill: var(--cream-08);
-  }
-
-  .rs-pedestal {
-    fill: var(--cream-12);
-    stroke: var(--cream-40);
-  }
-
-  .rs-giro {
-    fill: var(--carbon);
-    stroke: var(--gold-60);
-  }
-
-  .rs-col {
-    stroke: var(--cream-40);
-    stroke-width: 18;
-    stroke-linecap: round;
-  }
-
-  .rs-arm-o {
-    stroke: var(--cream);
-    stroke-width: 16;
-    stroke-linecap: round;
-  }
-
-  .rs-arm-i {
-    stroke: var(--carbon);
-    stroke-width: 8;
-    stroke-linecap: round;
-  }
-
-  .rs-junta {
-    fill: var(--carbon);
-    stroke: var(--gold);
-    stroke-width: 3;
-  }
-
-  .rs-muneca {
-    stroke: var(--cream);
-    stroke-width: 6;
-    stroke-linecap: round;
-  }
-
-  .rs-pinza {
-    fill: var(--cream-40);
-    transition: fill 200ms;
-  }
-
-  .rs-pinza.on {
-    fill: var(--gold);
-  }
-
-  .rs :global(.rs-caja rect) {
-    fill: #c79a5b;
-    stroke: #8a6235;
-  }
-
-  .rs :global(.rs-caja line) {
-    stroke: #8a6235;
-    stroke-dasharray: 3 3;
   }
 
   .rs-panel {
