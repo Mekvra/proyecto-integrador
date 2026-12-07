@@ -7,6 +7,8 @@ import sitio from '../data/sitio.json';
 import LineaU311 from '../components/LineaU311.astro';
 import GemeloPasos from '../components/GemeloPasos.astro';
 import RobotSync from '../components/RobotSync.astro';
+import Grafcet from '../components/Grafcet.astro';
+import CeldaPlano from '../components/CeldaPlano.astro';
 
 ---
 
@@ -22,6 +24,14 @@ import RobotSync from '../components/RobotSync.astro';
         <p>La línea de vasos U311 en el gemelo digital, gobernada por el PLC. Cada máquina avanza por las etapas de su GRAFCET, programado en Ladder en Logix Emulate; cada paso espera un sensor o la posición real de un eje, y cada señal sube por MQTT al SCADA y al MES.</p>
       </div>
       <LineaU311 />
+      <div class="gf-bloque">
+        <div class="section-head">
+          <span class="mono">Control lógico-secuencial</span>
+          <h3>Nueve Grafcet, en tres niveles.</h3>
+          <p>El control de la línea de yogurts se diseñó en Grafcet antes de programarse en Ladder: el nivel funcional describe el proceso, el tecnológico nombra los sensores y actuadores reales, y el operativo usa los mismos tags del PLC.</p>
+        </div>
+        <Grafcet />
+      </div>
       <div class="gemelo-cifras">
         <div class="section-head">
           <span class="mono">Gemelo digital</span>
@@ -41,6 +51,12 @@ import RobotSync from '../components/RobotSync.astro';
           <div class="fact"><dt class="fact-value">123</dt><dd>tags del PLC publicados por MQTT, leídos por 6 conexiones EtherNet/IP</dd></div>
           <div class="fact"><dt class="fact-value">4</dt><dd>ejes del robot que llegan de RobotStudio y mueven el robot de NX</dd></div>
         </dl>
+        <div class="section-head cp-head">
+          <span class="mono">Celda de paletizado U341</span>
+          <h3>Un robot, tres estibas y un cercado de 8,36 × 8,36 m.</h3>
+          <p>Las cajas de vasos, botellas y potes entran por tres transportadores; el IRB 660 las estiba en su palé y cada palé completo sale por una puerta rápida enrollable. El operador trabaja fuera del cercado, junto al controlador IRC5, y entra solo por la puerta de personal.</p>
+        </div>
+        <CeldaPlano />
       </div>
     </section>
     <Siguiente actual="automatizacion" />
@@ -48,3 +64,8 @@ import RobotSync from '../components/RobotSync.astro';
 
   <Footer />
 </Base>
+
+<style>
+  .gf-bloque { margin-top: clamp(56px, 8vw, 88px); }
+  .cp-head { margin-top: 36px; }
+</style>

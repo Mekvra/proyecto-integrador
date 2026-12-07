@@ -886,7 +886,7 @@ main:not(.mes) .sheet { border-radius: 6px; }
 
 
 /* ============ Inicio: el proyecto en una mirada, valor agregado; equipo: reflexiones; tablas técnicas ============ */
-.gemelo-cifras, .setup { margin-top: 56px; display: grid; gap: 18px; }
+.gemelo-cifras, .setup { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .gemelo-cifras .section-head, .setup .section-head { margin: 0; }
 .gemelo-cifras h3, .setup h3 { font-size: 22px; letter-spacing: -0.5px; }
 .gemelo-cifras .facts { margin: 0; }

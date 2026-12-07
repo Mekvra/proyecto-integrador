@@ -12,35 +12,43 @@ const cifras = [
   { hoy: '4,1 h', pro: '2,77 h', t: 'takt por lote', th: '35 lotes por semana', tp: '52 lotes por semana' },
   { hoy: '84,5 %', pro: '79,6 %', t: '', th: 'uso del día de U311, el cuello de botella', tp: 'uso de U312, la más cargada, sin cuello de botella' },
 ];
-const laminas = [
+const pidHoy = `${blob}/entrega-final/01_transformacion-digital/instrumentacion/PID_planta_estado_actual.pdf`;
+const pidPro = `${blob}/entrega-final/01_transformacion-digital/instrumentacion/PID_planta_propuesta_automatizacion.pdf`;
+type Lamina = { g: string; t: string; u: string; nueva?: boolean };
+const comunes: Lamina[] = [
   { g: 'Tronco común', t: 'Recepción y leche cruda', u: 'U111 · U112 · U113 · U114' },
   { g: 'Tronco común', t: 'Clarificación, estandarización y pasteurización', u: 'U121 · U122' },
   { g: 'Tronco común', t: 'Silos de leche pasteurizada y crema', u: 'U123 – U127' },
   { g: 'Yogurts', t: 'Formulación, tratamiento y fermentación', u: 'U201 · U202 · U211 – U218' },
   { g: 'Yogurts', t: 'Enfriamiento, pulmones, griego y envasado', u: 'U214 – U217 · U311 – U313' },
-  { g: 'Quesos', t: 'Coagulación, corte, cocción y desuerado', u: 'U221' },
+];
+const resto: Lamina[] = [
+  { g: 'Quesos', t: 'Atemperado, coagulación, corte, cocción y desuerado', u: 'U221' },
   { g: 'Quesos', t: 'Acidificación, hilado, salmuera y empaque', u: 'U222 – U224 · U321' },
   { g: 'Leche UHT', t: 'Entera, descremada y con chocolate', u: 'U231 – U233 · U331' },
   { g: 'Servicios', t: 'Estación CIP central', u: 'U901' },
   { g: 'Referencia', t: 'Simbología y convenciones', u: 'ISA-5.1' },
-].map((l, i) => ({ ...l, img: `${base}evidencias/pid/pid-${String(i < 4 ? i + 1 : i + 2).padStart(2, '0')}.webp`, doc: '' }));
-laminas.push({ g: 'Con la propuesta', t: 'Envasado, celda robotizada y control', u: 'U311 R-LINE · U341 IRB 660 · PLC · SCADA · MES', img: `${base}evidencias/pid/pid-propuesta.webp`,
-  doc: `${blob}/entrega-final/01_transformacion-digital/instrumentacion/pid_propuesta_envasado_celda.pdf` });
+];
+const conImg = (ls: Lamina[], pre: string) => ls.map((l, i) => ({ ...l, img: `${base}evidencias/pid/${pre}-${String(i + 1).padStart(2, '0')}.webp` }));
+const juegos = [
+  { esc: 'hoy', doc: pidHoy, laminas: conImg([...comunes, ...resto], 'hoy') },
+  { esc: 'pro', doc: pidPro, laminas: conImg([...comunes.slice(0, 4), { ...comunes[4], u: 'U214 – U217 · U311 R-LINE · U312 · U313' },
+    { g: 'Yogurts', t: 'Celda de paletizado y red de control', u: 'U341 IRB 660 · U342 · PLC · SCADA · MES · ERP', nueva: true }, ...resto], 'pro') },
+];
 const vsmDoc = `${blob}/entrega-final/02_gestion-produccion/vsm/vsm_linea_yogurts_hoy.pdf`;
 const vsmPro = `${blob}/entrega-final/02_gestion-produccion/vsm/vsm_linea_yogurts_propuesta.pdf`;
-const pidDoc = `${blob}/entrega-final/01_transformacion-digital/instrumentacion/PID_Planta_Lactea_Grupo6_Empresa_Base.pdf`;
 ---
 
 <div class="planos" data-planos>
   <div class="section-head">
     <span class="mono">Ingeniería del proceso</span>
     <h3>El proceso, en sus planos.</h3>
-    <p>El mapa de flujo de valor resume la línea de yogurts, hoy y con la propuesta; el P&amp;ID detalla cada equipo, instrumento y lazo de control de la planta, y su última lámina muestra la zona que cambia con la propuesta.</p>
+    <p>El mapa de flujo de valor resume la línea de yogurts y el P&amp;ID detalla cada equipo, instrumento y lazo de control de la planta, hoy y con la propuesta de automatización.</p>
   </div>
 
   <div class="pl-tabs" role="tablist" aria-label="Planos">
     <button type="button" role="tab" id="pl-t-vsm" aria-controls="pl-vsm" aria-selected="true" data-pl-tab="vsm">Mapa de flujo de valor</button>
-    <button type="button" role="tab" id="pl-t-pid" aria-controls="pl-pid" aria-selected="false" tabindex="-1" data-pl-tab="pid">P&amp;ID <span class="mono">11 láminas</span></button>
+    <button type="button" role="tab" id="pl-t-pid" aria-controls="pl-pid" aria-selected="false" tabindex="-1" data-pl-tab="pid">P&amp;ID <span class="mono esc-hoy">10 láminas</span><span class="mono esc-pro">11 láminas</span></button>
   </div>
 
   <section class="pl-panel" id="pl-vsm" role="tabpanel" aria-labelledby="pl-t-vsm">
@@ -71,29 +79,31 @@ const pidDoc = `${blob}/entrega-final/01_transformacion-digital/instrumentacion/
   </section>
 
   <section class="pl-panel" id="pl-pid" role="tabpanel" aria-labelledby="pl-t-pid" hidden>
-    <div class="pl-pid">
-      <ol class="pl-lista">
-        {laminas.map((l, i) => (
-          <li>
-            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-pl-lam={i} data-img={l.img} data-doc={l.doc || pidDoc} data-t={`${l.g} · ${l.t}`} data-u={l.u}>
-              <span class="mono pl-n">{String(i + 1).padStart(2, '0')}</span>
-              <span class="pl-lt"><small>{l.g}</small>{l.t}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      <div class="pl-vista">
-        <button type="button" class="pl-hoja" data-visor data-pl-visor data-img={laminas[0].img} data-titulo={`P&ID · ${laminas[0].g} · ${laminas[0].t}`}
-          data-nota={laminas[0].u} data-doc={pidDoc}>
-          <img data-pl-img src={laminas[0].img} alt={`P&ID · ${laminas[0].g} · ${laminas[0].t}`} loading="lazy" width="2600" height="1387" />
-          <span class="pl-ampliar mono" aria-hidden="true">Ampliar ↗</span>
-        </button>
-        <p class="pl-pie">
-          <span><b data-pl-t>{laminas[0].g} · {laminas[0].t}</b> <span class="mono" data-pl-u>{laminas[0].u}</span></span>
-          <a class="ghost-link" data-pl-doc href={pidDoc} target="_blank" rel="noopener">P&amp;ID completo <span class="arrow" aria-hidden="true">→</span></a>
-        </p>
+    {juegos.map((j) => (
+      <div class={`pl-pid esc-${j.esc}`} data-pl-juego>
+        <ol class="pl-lista">
+          {j.laminas.map((l, i) => (
+            <li>
+              <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-pl-lam={i} data-img={l.img} data-t={`${l.g} · ${l.t}`} data-u={l.u}>
+                <span class="mono pl-n">{String(i + 1).padStart(2, '0')}</span>
+                <span class="pl-lt"><small>{l.g}{l.nueva && <em class="pl-nueva"> · nueva</em>}</small>{l.t}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <div class="pl-vista">
+          <button type="button" class="pl-hoja" data-visor data-pl-visor data-img={j.laminas[0].img} data-titulo={`P&ID · ${j.laminas[0].g} · ${j.laminas[0].t}`}
+            data-nota={j.laminas[0].u} data-doc={j.doc}>
+            <img data-pl-img src={j.laminas[0].img} alt={`P&ID · ${j.laminas[0].g} · ${j.laminas[0].t}`} loading="lazy" width="2600" height="1387" />
+            <span class="pl-ampliar mono" aria-hidden="true">Ampliar ↗</span>
+          </button>
+          <p class="pl-pie">
+            <span><b data-pl-t>{j.laminas[0].g} · {j.laminas[0].t}</b> <span class="mono" data-pl-u>{j.laminas[0].u}</span></span>
+            <a class="ghost-link" href={j.doc} target="_blank" rel="noopener">{j.esc === 'hoy' ? 'P&ID de hoy' : 'P&ID con la propuesta'} en PDF <span class="arrow" aria-hidden="true">→</span></a>
+          </p>
+        </div>
       </div>
-    </div>
+    ))}
   </section>
 </div>
 
@@ -117,37 +127,34 @@ const pidDoc = `${blob}/entrega-final/01_transformacion-digital/instrumentacion/
         elegir(o); o.focus();
       });
     });
-    const img = raiz.querySelector<HTMLImageElement>('[data-pl-img]')!;
-    const laminaDocPid = raiz.querySelector<HTMLAnchorElement>('[data-pl-doc]')!.href;
-    const visor = raiz.querySelector<HTMLButtonElement>('[data-pl-visor]')!;
-    const lams = [...raiz.querySelectorAll<HTMLButtonElement>('[data-pl-lam]')];
-    const mostrar = (b: HTMLButtonElement) => {
-      lams.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      img.classList.add('cambia');
-      const nueva = new Image();
-      nueva.src = b.dataset.img!;
-      nueva.decode().catch(() => {}).finally(() => {
-        img.src = b.dataset.img!;
-        img.alt = `P&ID · ${b.dataset.t}`;
-        img.classList.remove('cambia');
-      });
-      visor.dataset.img = b.dataset.img;
-      visor.dataset.titulo = `P&ID · ${b.dataset.t}`;
-      visor.dataset.nota = b.dataset.u;
-      visor.dataset.doc = b.dataset.doc;
-      const enlace = raiz.querySelector<HTMLAnchorElement>('[data-pl-doc]')!;
-      enlace.href = b.dataset.doc!;
-      enlace.firstChild!.textContent = b.dataset.doc === laminaDocPid ? 'P&ID completo ' : 'Lámina en PDF ';
-      raiz.querySelector('[data-pl-t]')!.textContent = b.dataset.t!;
-      raiz.querySelector('[data-pl-u]')!.textContent = b.dataset.u!;
-    };
-    lams.forEach((b, i) => {
-      b.addEventListener('click', () => mostrar(b));
-      b.addEventListener('keydown', (e) => {
-        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-        e.preventDefault();
-        const o = lams[(i + (e.key === 'ArrowDown' ? 1 : lams.length - 1)) % lams.length];
-        mostrar(o); o.focus();
+    raiz.querySelectorAll<HTMLElement>('[data-pl-juego]').forEach((juego) => {
+      const img = juego.querySelector<HTMLImageElement>('[data-pl-img]')!;
+      const visor = juego.querySelector<HTMLButtonElement>('[data-pl-visor]')!;
+      const lams = [...juego.querySelectorAll<HTMLButtonElement>('[data-pl-lam]')];
+      const mostrar = (b: HTMLButtonElement) => {
+        lams.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        img.classList.add('cambia');
+        const nueva = new Image();
+        nueva.src = b.dataset.img!;
+        nueva.decode().catch(() => {}).finally(() => {
+          img.src = b.dataset.img!;
+          img.alt = `P&ID · ${b.dataset.t}`;
+          img.classList.remove('cambia');
+        });
+        visor.dataset.img = b.dataset.img;
+        visor.dataset.titulo = `P&ID · ${b.dataset.t}`;
+        visor.dataset.nota = b.dataset.u;
+        juego.querySelector('[data-pl-t]')!.textContent = b.dataset.t!;
+        juego.querySelector('[data-pl-u]')!.textContent = b.dataset.u!;
+      };
+      lams.forEach((b, i) => {
+        b.addEventListener('click', () => mostrar(b));
+        b.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+          e.preventDefault();
+          const o = lams[(i + (e.key === 'ArrowDown' ? 1 : lams.length - 1)) % lams.length];
+          mostrar(o); o.focus();
+        });
       });
     });
   }
@@ -190,6 +197,7 @@ const pidDoc = `${blob}/entrega-final/01_transformacion-digital/instrumentacion/
   .pl-n { font-size: 11px; padding-top: 2px; color: var(--granite); }
   .pl-lt { display: grid; gap: 1px; line-height: 1.35; }
   .pl-lt small { font-size: 11px; color: var(--granite); letter-spacing: 0.02em; }
+  .pl-nueva { font-style: normal; color: var(--gold); }
 
   @media (max-width: 900px) {
     .pl-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }

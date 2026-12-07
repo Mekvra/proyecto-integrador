@@ -1,0 +1,103 @@
+---
+// Celda de paletizado U341 (documentos de David Pinzón): plano en planta a escala 1:50 y vista de la celda en RobotStudio.
+import sitio from '../data/sitio.json';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const pdf = `${sitio.repositorio}/blob/main/entrega-final/06_celda-robotizada/layout/Layout_celda_plano.pdf`;
+const vistas = [
+  { k: 'plano', t: 'Plano en planta', m: 'Escala 1:50', img: 'celda-plano.webp', w: 2020, h: 2162, alt: 'Plano en planta de la celda de paletizado U341, con cotas en milímetros' },
+  { k: '3d', t: 'Vista en RobotStudio', m: 'IRB 660', img: 'celda-3d.webp', w: 867, h: 522, alt: 'Celda de paletizado U341 modelada en RobotStudio: robot IRB 660, tres estibas, cercado y puertas rápidas' },
+];
+const elementos = [
+  ['Cercado perimetral', '8360 × 8360'],
+  ['Estiba de vasos', '2600 × 3200'],
+  ['Estiba de potes', '2600 × 3200'],
+  ['Estiba de botellas', '3300 × 2600'],
+  ['Puertas rápidas (×3)', '2640 × 465'],
+  ['Puerta de personal', '1060'],
+  ['Entradas de cajas (×3)', '660 × 900'],
+  ['Puesto del operador', '1560 × 1100'],
+  ['Controlador IRC5', '≈ 680 × 640'],
+];
+---
+
+<div class="cp" data-cp>
+  <div class="cp-tabs" role="tablist" aria-label="Vista de la celda">
+    {vistas.map((v, i) => (
+      <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-cp-v={v.k}>
+        {v.t} <span class="mono">{v.m}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="cp-cuerpo">
+    <div class="cp-marco">
+      {vistas.map((v, i) => (
+        <img class={`cp-img cp-${v.k}`} data-cp-img={v.k} src={`${base}evidencias/celda/${v.img}`} alt={v.alt} width={v.w} height={v.h} loading="lazy" hidden={i !== 0} />
+      ))}
+    </div>
+    <aside class="cp-datos">
+      <p class="mono cp-rot">Elementos de la celda · mm</p>
+      <dl>
+        {elementos.map(([a, b]) => (
+          <div><dt>{a}</dt><dd class="mono">{b}</dd></div>
+        ))}
+      </dl>
+      <a class="ghost-link" href={pdf} target="_blank" rel="noopener">Plano en PDF <span class="arrow" aria-hidden="true">→</span></a>
+    </aside>
+  </div>
+</div>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-cp]');
+  if (raiz) {
+    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-cp-v]')];
+    const imgs = [...raiz.querySelectorAll<HTMLImageElement>('[data-cp-img]')];
+    const ver = (k: string) => {
+      tabs.forEach((t) => { const si = t.dataset.cpV === k; t.setAttribute('aria-selected', String(si)); t.tabIndex = si ? 0 : -1; });
+      imgs.forEach((im) => { im.hidden = im.dataset.cpImg !== k; });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => ver(t.dataset.cpV!));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const o = tabs[(i + 1) % tabs.length];
+        ver(o.dataset.cpV!); o.focus();
+      });
+    });
+  }
+</script>
+
+<style>
+  .cp-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-bottom: 22px; border: 1px solid var(--stroke); border-radius: 99px; }
+  .cp-tabs button { display: inline-flex; align-items: baseline; gap: 8px; padding: 9px 18px; border: 0; border-radius: 99px; background: none; color: var(--granite); font: inherit; font-size: 14px; cursor: pointer; transition: background-color 200ms var(--ease-switch), color 200ms var(--ease-switch); }
+  .cp-tabs button .mono { font-size: 11px; color: inherit; opacity: 0.8; }
+  .cp-tabs button[aria-selected='true'] { background: var(--cream-08); color: var(--cream); }
+  .cp-tabs button[aria-selected='true'] .mono { color: var(--gold); opacity: 1; }
+  .cp-tabs button:hover { color: var(--cream); }
+  .cp-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .cp-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; }
+  .cp-marco { display: grid; place-items: center; aspect-ratio: 16 / 11; border: 1px solid var(--stroke); border-radius: var(--radius-frame); background: #fff; overflow: hidden; }
+  .cp-img { display: block; max-width: 100%; max-height: 100%; width: auto; height: 100%; object-fit: contain; animation: cp-entra 320ms var(--ease-switch); }
+  .cp-img[hidden] { display: none; }
+  .cp-plano { padding: 14px; }
+  .cp-3d { width: 100%; object-fit: cover; }
+  @keyframes cp-entra { from { opacity: 0; } to { opacity: 1; } }
+
+  .cp-datos { display: grid; gap: 14px; }
+  .cp-rot { margin: 0; font-size: 11px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.4px; }
+  .cp-datos dl { margin: 0; display: grid; }
+  .cp-datos dl div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--stroke); font-size: 13.5px; }
+  .cp-datos dl div:last-child { border-bottom: 1px solid var(--stroke); }
+  .cp-datos dt { color: var(--cream-70); }
+  .cp-datos dd { margin: 0; color: var(--cream); font-size: 12.5px; white-space: nowrap; text-transform: none; letter-spacing: 0; }
+
+  @media (max-width: 900px) {
+    .cp-cuerpo { grid-template-columns: 1fr; }
+    .cp-marco { aspect-ratio: auto; }
+    .cp-img { height: auto; }
+  }
+  @media (max-width: 520px) { .cp-tabs button .mono { display: none; } .cp-tabs button { padding: 9px 16px; } }
+  @media (prefers-reduced-motion: reduce) { .cp-img { animation: none; } }
+</style>

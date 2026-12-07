@@ -25,6 +25,8 @@ Si una carpeta todavía no existe, se crea al subir el primer archivo de esa ár
 - [`02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta`](02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta): la misma línea con la propuesta (52 lotes por semana, R-LINE y robot IRB 660), para comparar los KPI de los dos escenarios.
 - [`02_gestion-produccion/vsm`](02_gestion-produccion/vsm): el VSM de la línea de yogurts y el de la planta completa hoy, con los resultados de esa simulación.
 - [`02_gestion-produccion/distribucion-planta`](02_gestion-produccion/distribucion-planta): el plano de la planta, el de la línea de yogurts y el diagrama de espagueti con los datos de hoy.
-- [`01_transformacion-digital/instrumentacion`](01_transformacion-digital/instrumentacion): el P&ID de la planta en su estado actual.
+- [`01_transformacion-digital/instrumentacion`](01_transformacion-digital/instrumentacion): el P&ID de la planta en su estado actual (10 láminas) y con la propuesta de automatización (11 láminas).
+- [`04_controladores`](04_controladores): los Grafcet de la línea de yogurts en sus tres niveles.
+- [`06_celda-robotizada`](06_celda-robotizada): el plano en planta de la celda de paletizado U341 y su vista en RobotStudio.
 - [`03_planeacion-proyecto/evaluacion-economica`](03_planeacion-proyecto/evaluacion-economica): estado actual, propuesta y evaluación económica.
 - [`web`](web): la página con las cifras de hoy de esa guía.

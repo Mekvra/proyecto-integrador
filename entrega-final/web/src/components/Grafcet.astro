@@ -1,0 +1,155 @@
+---
+// Grafcet de la línea de yogurts (documentos de Pablo): nueve diagramas en tres niveles, con visor por nivel y por máquina.
+import sitio from '../data/sitio.json';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const carpeta = `${sitio.repositorio}/blob/main/entrega-final/04_controladores/grafcet`;
+const niveles = [
+  { n: 1, t: 'Funcional', d: 'Qué hace cada etapa y qué la hace avanzar, en palabras del proceso.' },
+  { n: 2, t: 'Tecnológico', d: 'Los sensores, encoders y servos reales que gobiernan cada etapa.' },
+  { n: 3, t: 'Operativo', d: 'Los tags del PLC con los que se programó el Ladder en Logix Emulate.' },
+];
+const diagramas = [
+  { g: 'Línea', t: 'Grafcet general de la línea' },
+  { g: 'Línea', t: 'Conducción de la línea' },
+  { g: 'Vasos · U311', t: 'Llenadora de vasos' },
+  { g: 'Vasos · U311', t: 'Encajonadora · cabezal de ventosas' },
+  { g: 'Vasos · U311', t: 'Formadora de cajas y expulsor' },
+  { g: 'Vasos · U311', t: 'Cerradora 1' },
+  { g: 'Vasos · U311', t: 'Cerradora 2' },
+  { g: 'Botellas · U312', t: 'Línea de botellas' },
+  { g: 'Potes · U313', t: 'Línea de potes' },
+];
+const img = (n: number, i: number) => `${base}evidencias/grafcet/n${n}-${String(i + 1).padStart(2, '0')}.webp`;
+---
+
+<div class="gf" data-gf>
+  <div class="gf-tabs" role="tablist" aria-label="Nivel del Grafcet">
+    {niveles.map((v, i) => (
+      <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-gf-nivel={v.n}>
+        <span class="mono">Nivel {v.n}</span> {v.t}
+      </button>
+    ))}
+  </div>
+  <p class="gf-desc" data-gf-desc>{niveles[0].d}</p>
+
+  <div class="gf-cuerpo">
+    <ol class="gf-lista">
+      {diagramas.map((d, i) => (
+        <li>
+          <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-gf-i={i} data-t={d.t}>
+            <span class="mono gf-n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="gf-lt"><small>{d.g}</small>{d.t}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+    <div class="gf-vista">
+      <div class="gf-hoja" tabindex="0" aria-label="Diagrama Grafcet; desplace para verlo completo">
+        <img data-gf-img src={img(1, 0)} alt={`Grafcet nivel 1 · ${diagramas[0].t}`} loading="lazy" />
+      </div>
+      <p class="gf-pie">
+        <span><b data-gf-t>{diagramas[0].t}</b> <span class="mono" data-gf-nv>Nivel 1 · funcional</span></span>
+        <span class="gf-links">
+          <a class="ghost-link" data-gf-abrir href={img(1, 0)} target="_blank" rel="noopener">Ampliar <span class="arrow" aria-hidden="true">↗</span></a>
+          <a class="ghost-link" data-gf-pdf href={`${carpeta}/Grafcet_nivel_1.pdf`} target="_blank" rel="noopener">PDF del nivel <span class="arrow" aria-hidden="true">→</span></a>
+        </span>
+      </p>
+    </div>
+  </div>
+  <script type="application/json" data-gf-datos set:html={JSON.stringify({ niveles, carpeta, base: `${base}evidencias/grafcet/` })}></script>
+</div>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-gf]');
+  if (raiz) {
+    const { niveles, carpeta, base } = JSON.parse(raiz.querySelector('[data-gf-datos]')!.textContent!);
+    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-gf-nivel]')];
+    const items = [...raiz.querySelectorAll<HTMLButtonElement>('[data-gf-i]')];
+    const img = raiz.querySelector<HTMLImageElement>('[data-gf-img]')!;
+    const hoja = raiz.querySelector<HTMLElement>('.gf-hoja')!;
+    let nivel = 1, idx = 0;
+    const ruta = () => `${base}n${nivel}-${String(idx + 1).padStart(2, '0')}.webp`;
+    const pintar = () => {
+      const v = niveles[nivel - 1];
+      tabs.forEach((t) => { const si = Number(t.dataset.gfNivel) === nivel; t.setAttribute('aria-selected', String(si)); t.tabIndex = si ? 0 : -1; });
+      items.forEach((b, i) => b.setAttribute('aria-pressed', String(i === idx)));
+      raiz.querySelector('[data-gf-desc]')!.textContent = v.d;
+      raiz.querySelector('[data-gf-t]')!.textContent = items[idx].dataset.t!;
+      raiz.querySelector('[data-gf-nv]')!.textContent = `Nivel ${nivel} · ${v.t.toLowerCase()}`;
+      raiz.querySelector<HTMLAnchorElement>('[data-gf-abrir]')!.href = ruta();
+      raiz.querySelector<HTMLAnchorElement>('[data-gf-pdf]')!.href = `${carpeta}/Grafcet_nivel_${nivel}.pdf`;
+      img.classList.add('cambia');
+      const nueva = new Image();
+      nueva.src = ruta();
+      nueva.decode().catch(() => {}).finally(() => {
+        img.src = nueva.src;
+        img.alt = `Grafcet nivel ${nivel} · ${items[idx].dataset.t}`;
+        hoja.scrollTop = 0;
+        img.classList.remove('cambia');
+      });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => { nivel = Number(t.dataset.gfNivel); pintar(); });
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const o = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        nivel = Number(o.dataset.gfNivel); pintar(); o.focus();
+      });
+    });
+    items.forEach((b, i) => {
+      b.addEventListener('click', () => { idx = i; pintar(); });
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        idx = (i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+        pintar(); items[idx].focus();
+      });
+    });
+  }
+</script>
+
+<style>
+  .gf { margin-top: 8px; }
+  .gf-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--stroke); border-radius: 99px; }
+  .gf-tabs button { display: inline-flex; align-items: baseline; gap: 8px; padding: 9px 18px; border: 0; border-radius: 99px; background: none; color: var(--granite); font: inherit; font-size: 14px; cursor: pointer; transition: background-color 200ms var(--ease-switch), color 200ms var(--ease-switch); }
+  .gf-tabs button .mono { font-size: 11px; color: inherit; opacity: 0.8; }
+  .gf-tabs button[aria-selected='true'] { background: var(--cream-08); color: var(--cream); }
+  .gf-tabs button[aria-selected='true'] .mono { color: var(--gold); opacity: 1; }
+  .gf-tabs button:hover { color: var(--cream); }
+  .gf-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .gf-desc { margin: 14px 0 22px; font-size: 14px; color: var(--granite); min-height: 1.5em; }
+
+  .gf-cuerpo { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .gf-lista { list-style: none; margin: 0; padding: 0; display: grid; }
+  .gf-lista button { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; width: 100%; padding: 10px 12px 10px 0; border: 0; border-top: 1px solid var(--stroke); background: none; color: var(--granite); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; transition: color 180ms var(--ease-switch); }
+  .gf-lista li:last-child button { border-bottom: 1px solid var(--stroke); }
+  .gf-lista button:hover { color: var(--cream-70); }
+  .gf-lista button[aria-pressed='true'] { color: var(--cream); }
+  .gf-lista button[aria-pressed='true'] .gf-n { color: var(--gold); }
+  .gf-lista button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .gf-n { font-size: 11px; padding-top: 2px; color: var(--granite); }
+  .gf-lt { display: grid; gap: 1px; line-height: 1.35; }
+  .gf-lt small { font-size: 11px; color: var(--granite); letter-spacing: 0.02em; }
+
+  .gf-hoja { max-height: min(640px, 72vh); overflow-y: auto; border: 1px solid var(--stroke); border-radius: var(--radius-frame); background: #fff; overscroll-behavior: contain; }
+  .gf-hoja:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .gf-hoja img { display: block; width: 100%; height: auto; transition: opacity 260ms var(--ease-switch); }
+  .gf-hoja img.cambia { opacity: 0.35; }
+  .gf-pie { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 14px 0 0; font-size: 13px; color: var(--granite); }
+  .gf-pie b { font-weight: 500; color: var(--cream); }
+  .gf-pie .mono { font-size: 11.5px; margin-left: 6px; }
+  .gf-links { display: inline-flex; gap: 18px; }
+
+  @media (max-width: 900px) {
+    .gf-cuerpo { grid-template-columns: 1fr; }
+    .gf-lista { grid-auto-flow: column; grid-auto-columns: minmax(190px, 70%); overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; padding-bottom: 6px; }
+    .gf-lista li { scroll-snap-align: start; }
+    .gf-lista button, .gf-lista li:last-child button { height: 100%; border: 1px solid var(--stroke); border-radius: var(--radius); padding: 10px 12px; }
+    .gf-lista button[aria-pressed='true'] { border-color: var(--gold-60); }
+    .gf-pie { flex-direction: column; gap: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gf-hoja img, .gf-tabs button { transition: none; }
+  }
+</style>

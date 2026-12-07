@@ -100,7 +100,7 @@ Cada imagen abre el documento completo.
       <sub>Recorridos diarios de personas y montacargas, hoy y con la propuesta.</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="entrega-final/01_transformacion-digital/instrumentacion/pid_propuesta_envasado_celda.pdf"><img src=".github/assets/avances/avance-6.jpg" alt="P&amp;ID del envasado y la celda robotizada" width="100%"></a>
+      <a href="entrega-final/01_transformacion-digital/instrumentacion/PID_planta_propuesta_automatizacion.pdf"><img src=".github/assets/avances/avance-6.jpg" alt="P&amp;ID del envasado y la celda robotizada" width="100%"></a>
       <sub>P&amp;ID del envasado, la celda robotizada y el control por niveles ISA-95.</sub>
     </td>
   </tr>
@@ -110,12 +110,15 @@ Cada imagen abre el documento completo.
 
 <table>
   <tr><th align="left">Módulo</th><th align="left">Documento</th><th align="left">Contenido</th></tr>
-  <tr><td rowspan="2" valign="top"><b>Transformación digital</b></td><td><a href="entrega-final/01_transformacion-digital/isa88">Modelo ISA-88</a></td><td>Modelo físico, procedimental y recetas maestras</td></tr>
-  <tr><td><a href="entrega-final/01_transformacion-digital/instrumentacion/pid_propuesta_envasado_celda.pdf">P&amp;ID con la propuesta</a></td><td>Llenadoras en red, transportadores, celda U341 y control ISA-95</td></tr>
+  <tr><td rowspan="3" valign="top"><b>Transformación digital</b></td><td><a href="entrega-final/01_transformacion-digital/isa88">Modelo ISA-88</a></td><td>Modelo físico, procedimental y recetas maestras</td></tr>
+  <tr><td><a href="entrega-final/01_transformacion-digital/instrumentacion/PID_planta_estado_actual.pdf">P&amp;ID de la planta hoy</a></td><td>10 láminas: tronco común, yogurts, quesos, leche UHT, CIP y simbología</td></tr>
+  <tr><td><a href="entrega-final/01_transformacion-digital/instrumentacion/PID_planta_propuesta_automatizacion.pdf">P&amp;ID con la propuesta</a></td><td>11 láminas: la planta con la R-LINE, la celda U341 y la red de control ISA-95</td></tr>
   <tr><td rowspan="4" valign="top"><b>Gestión de la producción</b></td><td><a href="entrega-final/02_gestion-produccion/vsm">VSM</a></td><td>Planta y línea de yogurts, hoy y con la propuesta</td></tr>
   <tr><td><a href="entrega-final/02_gestion-produccion/distribucion-planta">Layout y espagueti</a></td><td>Distribución en planta y recorridos, hoy y con la propuesta</td></tr>
   <tr><td><a href="entrega-final/02_gestion-produccion/simulacion-tecnomatix">Simulación en Tecnomatix</a></td><td>Modelos de doce semanas, hoy y con la propuesta</td></tr>
   <tr><td><a href="entrega-final/02_gestion-produccion/mes-erp">MES y ERP</a></td><td>Portal ERP · MES sobre ISA-95</td></tr>
+  <tr><td valign="top"><b>Controladores</b></td><td><a href="entrega-final/04_controladores">Grafcet</a></td><td>Nueve Grafcet de la línea de yogurts en tres niveles: funcional, tecnológico y operativo</td></tr>
+  <tr><td valign="top"><b>Celda robotizada</b></td><td><a href="entrega-final/06_celda-robotizada/layout/Layout_celda_plano.pdf">Plano de la celda U341</a></td><td>Planta a escala 1:50 con cotas, estibas, puertas y puesto del operador, y su vista en RobotStudio</td></tr>
   <tr><td rowspan="4" valign="top"><b>Planeación del proyecto</b></td><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/11_Estado_actual_resumido_Lacteos_Altos_de_Teusaca.pdf">Estado actual</a></td><td>Producción, ocupación y costos de la planta hoy</td></tr>
   <tr><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/12_Propuesta_resumida_Lacteos_Altos_de_Teusaca.pdf">Propuesta</a></td><td>Propuesta de automatización y su justificación</td></tr>
   <tr><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/10_Evaluacion_economica_Lacteos_Altos_de_Teusaca.xlsx">Evaluación económica</a></td><td>Flujo de caja a 10 años, VPN, TIR y escenarios</td></tr>
