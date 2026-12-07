@@ -2828,6 +2828,50 @@ function gaBandaSolida(d: string) {
   }
   return out;
 }
+// Robot en volumen: cada eslabón es un prisma entre dos puntos 3D; se dibujan solo las caras que miran al observador,
+// sombreadas por una luz fija, y los eslabones de atrás hacia adelante.
+const GA_RC: [number, number] = [1262, 335];
+const GA_VER: [number, number, number] = [-0.42, 0.86, 0.4376];
+const GA_LUZ: [number, number, number] = [-0.35, 0.55, 0.76];
+type V3 = [number, number, number];
+const v3 = { s: (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], m: (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k],
+  a: (...p: V3[]): V3 => p.reduce((x, y) => [x[0] + y[0], x[1] + y[1], x[2] + y[2]], [0, 0, 0] as V3),
+  x: (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  p: (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], n: (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; } };
+function gaPrisma(P: V3, Q: V3, w: number, h: number, rumbo: V3, cls: string) {
+  const u = v3.n(v3.s(Q, P));
+  let n = v3.x(u, [0, 0, 1]);
+  if (Math.hypot(...n) < 1e-6) n = v3.x(rumbo, [0, 0, 1]);
+  n = v3.n(n);
+  const m = v3.n(v3.x(n, u));
+  const c = (o: V3, i: number, j: number) => v3.a(o, v3.m(n, i * w), v3.m(m, j * h));
+  const q = [c(P, -1, -1), c(P, 1, -1), c(P, 1, 1), c(P, -1, 1), c(Q, -1, -1), c(Q, 1, -1), c(Q, 1, 1), c(Q, -1, 1)];
+  const caras: [number[], V3][] = [[[0, 1, 2, 3], v3.m(u, -1)], [[4, 5, 6, 7], u], [[0, 1, 5, 4], v3.m(m, -1)], [[3, 2, 6, 7], m], [[0, 3, 7, 4], v3.m(n, -1)], [[1, 2, 6, 5], n]];
+  const g = s('g', { class: cls });
+  for (const [ix, nor] of caras) {
+    if (v3.p(nor, GA_VER) <= 0.02) continue;
+    const luz = Math.max(0, v3.p(nor, v3.n(GA_LUZ)));
+    g.append(s('polygon', { points: ix.map((i) => gp(q[i][0], q[i][1], q[i][2]).join(',')).join(' '), class: 'ga-rc', style: `--l:${luz.toFixed(2)}` }));
+  }
+  const cen = v3.m(v3.a(P, Q), 0.5);
+  return { g, d: v3.p(cen, GA_VER) };
+}
+function gaRobot3(g: SVGElement, j1: number) {
+  const r = (-j1 * Math.PI) / 180, hd: V3 = [Math.cos(r), Math.sin(r), 0];
+  const [cx, cy] = GA_RC, C = (k: number, z: number): V3 => [cx + hd[0] * k, cy + hd[1] * k, z];
+  const R = C(92, 78), piezas = [
+    gaPrisma(C(0, 12), C(0, 32), 19, 19, hd, 'ga-rp'),
+    gaPrisma(C(-12, 30), C(-22, 38), 12, 12, hd, 'ga-rp'),
+    gaPrisma(C(4, 30), C(-2, 88), 6, 7, hd, 'ga-rp'),
+    gaPrisma(C(-18, 36), C(-12, 92), 2.5, 2.5, hd, 'ga-rp fina'),
+    gaPrisma(C(-16, 90), R, 5, 6, hd, 'ga-rp'),
+    gaPrisma(R, C(92, 66), 3.5, 3.5, hd, 'ga-rp'),
+    gaPrisma(C(92, 66), C(92, 58), 14, 12, hd, 'ga-rp pz'),
+    gaPrisma(C(92, 58), C(92, 44), 12, 10, hd, 'ga-rp caja'),
+  ];
+  piezas.sort((a, b) => a.d - b.d);
+  g.replaceChildren(...piezas.map((p) => p.g));
+}
 function gaLinea() {
   const svg = s('svg', { viewBox: '0 0 1530 455', class: 'ga ga-linea', role: 'img', 'aria-label': 'Línea de yogurts en vivo' });
   svg.append(s('defs', {},
@@ -2896,18 +2940,15 @@ function gaLinea() {
     g.append(gaReg(`capa:${l}`, s('text', { x: px, y: py + 16, class: 'ga-v3', 'text-anchor': 'middle' }, `${l} · capa —`)));
     svg.append(g);
   });
-  // robot: base cilíndrica, columna y brazo que gira en su plano
-  const rc = [1262, 335];
-  const rb = gaEq('robot', 'U341', [rc[0] - 34, rc[1] - 40, 68, 80, 70]);
-  rb.append(gpiso(0, {}, s('circle', { cx: rc[0], cy: rc[1], r: 30, class: 'ga-base', ...NSS })));
-  for (const dx of [-30, 30]) { const [x1, y1] = gp(rc[0] + dx, rc[1]), [, y2] = gp(rc[0] + dx, rc[1], 26); rb.append(s('line', { x1, y1, x2: x1, y2, class: 'ga-arista' })); }
-  rb.append(gpiso(26, {}, s('circle', { cx: rc[0], cy: rc[1], r: 30, class: 'ga-tapa', ...NSS })));
-  { const [x1, y1] = gp(rc[0], rc[1], 26), [, y2] = gp(rc[0], rc[1], 64); rb.append(s('line', { x1, y1, x2: x1, y2, class: 'ga-columna' })); }
-  rb.append(gpiso(64, {}, gaReg('brazo', s('g', { class: 'ga-brazo', style: `transform-origin:${rc[0]}px ${rc[1]}px` },
-    s('line', { x1: rc[0], y1: rc[1], x2: rc[0] + 78, y2: rc[1], class: 'ga-arm3 fuera' }), s('line', { x1: rc[0], y1: rc[1], x2: rc[0] + 78, y2: rc[1], class: 'ga-arm3' }),
-    gaReg('pinza', s('rect', { x: rc[0] + 74, y: rc[1] - 14, width: 26, height: 28, rx: 4, class: 'ga-pinza3', ...NSS })))),
-    s('circle', { cx: rc[0], cy: rc[1], r: 9, class: 'ga-eje3' })));
-  rb.append(gaEtiqueta(rc[0], rc[1], 64, 'IRB 660'));
+  // robot: pedestal fijo y el IRB 660 en volumen (columna, brazo, antebrazo, muñeca y pinza), que se redibuja con J1
+  const rc = GA_RC;
+  const rb = gaEq('robot', 'U341', [rc[0] - 34, rc[1] - 40, 68, 80, 100]);
+  rb.append(gaVol(rc[0] - 28, rc[1] - 28, 56, 56, 12, 'ga-vol ga-rbase3'));
+  const dyn = s('g', { class: 'ga-rob3' });
+  gaReg('brazo', dyn); gaReg('pinza', dyn);
+  gaRobot3(dyn, 0);
+  rb.append(dyn);
+  rb.append(gaEtiqueta(rc[0] - 30, rc[1] - 30, 96, 'IRB 660'));
   svg.append(rb);
   { const [px, py] = gp(1180, 548); svg.append(gaL('U341', gaReg('rob:txt', s('text', { x: px, y: py + 18, class: 'ga-v3', 'text-anchor': 'middle' }, 'J1 — · pinza —')))); }
   return svg;
@@ -3134,7 +3175,7 @@ function gaActualizar() {
   const rsVivo = !!rsJ1 && !rsJ1.r && Date.now() - rsJ1.t < 5000;
   const j1 = rsVivo ? Number(rsJ1!.v) + 180 : gmN('Robot_J1_NX') ?? (rsJ1 ? Number(rsJ1.v) + 180 : null);
   const pinza = GM.v.get('APM_ROBOT/Gripper');
-  if (j1 != null && Number.isFinite(j1)) (GA.brazo as SVGElement).style.transform = `rotate(${-j1}deg)`;
+  if (j1 != null && Number.isFinite(j1) && GA.brazo && (GA.brazo as any).__j1 !== j1) { (GA.brazo as any).__j1 = j1; gaRobot3(GA.brazo as SVGElement, j1); }
   gaOn('pinza', pinza ? gmSi(pinza.v) : false);
   GA['rob:txt'].textContent = `${rsVivo ? 'RobotStudio' : 'NX'} · J1 ${j1 == null ? '—' : `${miles(j1, 1)}°`} · pinza ${pinza ? (gmSi(pinza.v) ? 'cerrada' : 'abierta') : '—'}`;
   GA.estado.textContent = gmB('Paro_Emergencia') ? 'Paro de emergencia activo' : vivoPLC ? `En línea · receta ${gmN('Receta_Activa') ?? '—'} cajas/h` : 'PLC sin señal: últimos valores recibidos';

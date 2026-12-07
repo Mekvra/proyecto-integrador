@@ -2225,6 +2225,16 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .ga-linea .ga-arm3.fuera { stroke: var(--lima); stroke-width: 14; opacity: 0.85; }
   .ga-linea .ga-pinza3 { fill: #0b0f0a; stroke: var(--lima); stroke-width: 1.3; transition: fill 200ms; }
   .ga-linea .ga-pinza3.on { fill: var(--lima); filter: drop-shadow(0 0 6px var(--lima)); }
+  .ga-linea .ga-rp .ga-rc { fill: color-mix(in srgb, #c6f432 calc(10% + var(--l) * 38%), #0a0f08); stroke: rgb(198 244 50 / 0.75); stroke-width: 1; stroke-linejoin: round; }
+  .ga-linea .ga-rp.fina .ga-rc { fill: color-mix(in srgb, #c6f432 40%, #0a0f08); stroke-width: 0.8; }
+  .ga-linea .ga-rp.pz .ga-rc { fill: #0a0f08; stroke: var(--lima); }
+  .ga-linea .ga-rob3.on .ga-rp.pz .ga-rc { fill: color-mix(in srgb, #c6f432 calc(55% + var(--l) * 45%), #0a0f08); }
+  .ga-linea .ga-rp.caja { display: none; }
+  .ga-linea .ga-rob3.on .ga-rp.caja { display: inline; }
+  .ga-linea .ga-rp.caja .ga-rc { fill: color-mix(in srgb, #e9ffb0 calc(35% + var(--l) * 55%), #0a0f08); stroke: #e9ffb0; }
+  .ga-linea .ga-rob3 { filter: drop-shadow(0 0 5px rgb(198 244 50 / 0.3)); }
+  .ga-linea .ga-rob3.on { filter: drop-shadow(0 0 8px rgb(198 244 50 / 0.55)); }
+  .ga-linea .ga-rbase3 .ga-base, .ga-linea .ga-rbase3 .ga-tapa, .ga-linea .ga-rbase3 .ga-arista { stroke: rgb(198 244 50 / 0.55); }
   /* escena interactiva: focos por línea, equipos señalables y ficha en vivo */
   .ga-escena { --lima: #c6f432; }
   .ga-focos { display: flex; gap: 6px; margin: 0 0 12px; overflow-x: auto; scrollbar-width: none; }
