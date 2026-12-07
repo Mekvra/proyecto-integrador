@@ -1,6 +1,6 @@
 # Genera entrega-final/web/src/data/cronograma.json desde 17_Cronograma_proyecto_Lacteos_Altos_de_Teusaca.xlsx.
 # Hoja «Trabajo MEVKRA»: fechas, % de avance y corte; los días hábiles, el avance de cada fase, el avance global y el
-# estado se calculan con las mismas fórmulas del libro. Hoja «Cronograma»: plan del proyecto de 52 semanas.
+# estado se calculan con las mismas fórmulas del libro. Hoja «Cronograma» de 17_..._reorganizado.xlsx: plan del proyecto de 43 semanas.
 # Uso: python a_web.py
 import json, os, datetime as dt, openpyxl
 D = os.path.dirname(os.path.abspath(__file__))
@@ -42,12 +42,14 @@ for f in fases:
     f.update(inicio=iso(a), fin=iso(b), avance=round(av, 3), estado=estado(av, a, b))
     num += sum(t['dias'] * t['avance'] for t in T); den += w
 todas = [dt.date.fromisoformat(t[k]) for f in fases for t in f['tareas'] for k in ('inicio', 'fin')]
-c = wb['Cronograma']
+wr = openpyxl.load_workbook(os.path.join(D, '17_Cronograma_proyecto_Lacteos_Altos_de_Teusaca_reorganizado.xlsx'), data_only=True)
+c = wr['Cronograma']
+frase = lambda s: s[0] + s[1:].lower().replace('scada', 'SCADA').replace('mes ', 'MES ').replace('erp', 'ERP') if s.isupper() else s
 plan = []
 for r in c.iter_rows(min_row=5, values_only=True):
     if r[0] is None or not isinstance(r[3], (int, float)): continue
-    plan.append({'edt': str(r[0]), 'nombre': limpio(r[1]), 'responsable': r[2], 'inicio': int(r[3]), 'fin': int(r[4]), 'hito': str(r[0]).startswith('H')})
-out = {'fuente': '17_Cronograma_proyecto_Lacteos_Altos_de_Teusaca.xlsx', 'inicio': '2026-09-21', 'fin': iso(max(todas)),
+    plan.append({'edt': str(r[0]), 'nombre': limpio(frase(r[1])).replace('basica', 'básica').replace('Scada', 'SCADA'), 'fase': r[6] == 'Fase', 'responsable': r[2], 'inicio': int(r[3]), 'fin': int(r[4]), 'hito': str(r[0]).startswith('H')})
+out = {'fuente': '17_Cronograma_proyecto_Lacteos_Altos_de_Teusaca.xlsx + _reorganizado.xlsx', 'semanas': 43, 'inicio': '2026-09-21', 'fin': iso(max(todas)),
        'corte': iso(corte), 'avance': round(num / den, 3), 'fases': fases, 'hitos': hitos, 'plan52': plan}
 p = os.path.join(D, '..', '..', 'web', 'src', 'data', 'cronograma.json')
 json.dump(out, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
