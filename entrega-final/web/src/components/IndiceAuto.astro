@@ -1,0 +1,93 @@
+---
+// Índice fijo de Automatización: salta a cada bloque de la página y marca en cuál está el lector.
+const items = [
+  ['linea', 'Línea U311'],
+  ['grafcet', 'Grafcet'],
+  ['gemelo', 'Gemelo en NX'],
+  ['robot', 'Robot sincronizado'],
+  ['simulink', 'Simulink'],
+  ['celda', 'Celda U341'],
+];
+---
+
+<nav class="ix" aria-label="Secciones de Automatización" data-ix>
+  <div class="ix-pista" data-ix-pista>
+    <span class="ix-ind" data-ix-ind aria-hidden="true"></span>
+    {items.map(([id, t], i) => (
+      <a href={`#${id}`} data-ix-a={id}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{t}</a>
+    ))}
+  </div>
+  <span class="ix-prog" aria-hidden="true"><span data-ix-prog></span></span>
+</nav>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-ix]');
+  if (nav) {
+    const pista = nav.querySelector<HTMLElement>('[data-ix-pista]')!;
+    const ind = nav.querySelector<HTMLElement>('[data-ix-ind]')!;
+    const prog = nav.querySelector<HTMLElement>('[data-ix-prog]')!;
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>('[data-ix-a]')];
+    const secs = links.map((a) => document.getElementById(a.dataset.ixA!)).filter(Boolean) as HTMLElement[];
+    let activo = -1, tocado = false;
+    const marcar = (i: number) => {
+      if (i === activo) return;
+      activo = i;
+      links.forEach((a, k) => { a.classList.toggle('on', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      const a = links[i];
+      ind.style.transform = `translateX(${a.offsetLeft}px)`;
+      ind.style.width = `${a.offsetWidth}px`;
+      ind.style.opacity = '1';
+      if (!tocado && pista.scrollWidth > pista.clientWidth) pista.scrollTo({ left: a.offsetLeft - (pista.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+    };
+    const medir = () => {
+      const y = window.innerHeight * 0.35;
+      let i = 0;
+      secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= y) i = k; });
+      marcar(i);
+      const fin = secs[secs.length - 1].parentElement!.getBoundingClientRect();
+      const ini = secs[0].getBoundingClientRect().top + window.scrollY;
+      const total = fin.bottom + window.scrollY - window.innerHeight - ini;
+      prog.style.transform = `scaleX(${Math.max(0, Math.min(1, (window.scrollY - ini + window.innerHeight * 0.35) / Math.max(1, total)))})`;
+    };
+    let raf = 0;
+    const pedir = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(medir); };
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', () => { activo = -1; pedir(); });
+    pista.addEventListener('pointerdown', () => { tocado = true; });
+    pista.addEventListener('wheel', () => { tocado = true; }, { passive: true });
+    window.addEventListener('scroll', () => { if (tocado) setTimeout(() => (tocado = false), 1500); }, { passive: true, once: false });
+    medir();
+  }
+</script>
+
+<style>
+  .ix {
+    position: sticky;
+    top: calc(var(--nav-offset, 0px) + 14px);
+    z-index: 6;
+    margin: 0 0 28px;
+    border: 1px solid var(--cream-12);
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--black) 97%, transparent);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 14px 34px -20px rgb(0 0 0 / 0.6);
+    overflow: hidden;
+  }
+  .ix-pista { position: relative; display: flex; gap: 2px; padding: 5px; overflow-x: auto; scrollbar-width: none; }
+  .ix-pista::-webkit-scrollbar { display: none; }
+  .ix-ind { position: absolute; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 99px; background: var(--cream-08); box-shadow: inset 0 0 0 1px var(--gold-60); opacity: 0; transition: transform 420ms var(--ease-switch), width 420ms var(--ease-switch), opacity 200ms; pointer-events: none; }
+  .ix a { position: relative; flex: 1 0 auto; display: inline-flex; align-items: baseline; justify-content: center; gap: 8px; padding: 9px 16px; border-radius: 99px; color: var(--granite); font-size: 14px; white-space: nowrap; text-decoration: none; transition: color 200ms var(--ease-switch); }
+  .ix a .mono { font-size: 10.5px; color: var(--cream-40); transition: color 200ms var(--ease-switch); }
+  .ix a:hover { color: var(--cream); }
+  .ix a.on { color: var(--cream); }
+  .ix a.on .mono { color: var(--gold); }
+  .ix a:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .ix-prog { position: absolute; left: 22px; right: 22px; bottom: 0; height: 1.5px; background: var(--cream-08); }
+  .ix-prog span { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(0); }
+  :global(#linea), :global(#grafcet), :global(#gemelo), :global(#robot), :global(#simulink), :global(#celda) { scroll-margin-top: calc(var(--nav-offset, 0px) + 96px); }
+  @media (max-width: 720px) {
+    .ix { border-radius: 16px; }
+    .ix a { padding: 8px 12px; font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ix-ind { transition: none; } }
+</style>

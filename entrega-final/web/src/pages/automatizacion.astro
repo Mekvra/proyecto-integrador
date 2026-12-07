@@ -10,6 +10,7 @@ import RobotSync from '../components/RobotSync.astro';
 import Grafcet from '../components/Grafcet.astro';
 import CeldaPlano from '../components/CeldaPlano.astro';
 import SimulinkPlanos from '../components/SimulinkPlanos.astro';
+import IndiceAuto from '../components/IndiceAuto.astro';
 
 ---
 
@@ -24,9 +25,10 @@ import SimulinkPlanos from '../components/SimulinkPlanos.astro';
         <h2>Máquinas que trabajan, datos que suben.</h2>
         <p>La línea de vasos U311 en el gemelo digital, gobernada por el PLC. Cada máquina avanza por las etapas de su GRAFCET, programado en Ladder en Logix Emulate; cada paso espera un sensor o la posición real de un eje, y cada señal sube por MQTT al SCADA y al MES.</p>
       </div>
-      <LineaU311 />
+      <IndiceAuto />
+      <div id="linea"><LineaU311 /></div>
       <div class="gf-bloque">
-        <div class="section-head">
+        <div class="section-head" id="grafcet">
           <span class="mono">Control lógico-secuencial</span>
           <h3>Nueve Grafcet, en tres niveles.</h3>
           <p>El control de la línea de yogurts se diseñó en Grafcet antes de programarse en Ladder: el nivel funcional describe el proceso, el tecnológico nombra los sensores y actuadores reales, y el operativo usa los mismos tags del PLC.</p>
@@ -34,13 +36,13 @@ import SimulinkPlanos from '../components/SimulinkPlanos.astro';
         <Grafcet />
       </div>
       <div class="gemelo-cifras">
-        <div class="section-head">
+        <div class="section-head" id="gemelo">
           <span class="mono">Gemelo digital</span>
           <h3>La línea de yogurts en NX, conectada al PLC, al robot y al SCADA.</h3>
           <p>La escena de NX (llenadora R-LINE, banda B311, índice, encajonadora, dos cerradoras, etiquetadoras, tres líneas de salida y el robot IRB 660 con tres estibas) intercambia sus señales con el PLC virtual por OPC DA. Un gateway en Node-RED lee el PLC por EtherNet/IP y publica todo por MQTT para el SCADA, RobotStudio y el portal.</p>
         </div>
         <GemeloPasos />
-        <div class="section-head">
+        <div class="section-head" id="robot">
           <span class="mono">Robot sincronizado</span>
           <h3>Dos simuladores, una sola celda.</h3>
           <p>Cuando una caja llega a la celda, NX avisa por MQTT. RobotStudio calcula la trayectoria y publica los ángulos J1 a J4; Node-RED se los entrega a las juntas del robot de NX, que repite el movimiento.</p>
@@ -52,13 +54,13 @@ import SimulinkPlanos from '../components/SimulinkPlanos.astro';
           <div class="fact"><dt class="fact-value">123</dt><dd>tags del PLC publicados por MQTT, leídos por 6 conexiones EtherNet/IP</dd></div>
           <div class="fact"><dt class="fact-value">4</dt><dd>ejes del robot que llegan de RobotStudio y mueven el robot de NX</dd></div>
         </dl>
-        <div class="section-head cp-head">
+        <div class="section-head cp-head" id="simulink">
           <span class="mono">Modelos de Simulink</span>
           <h3>El tronco común y la fermentación, simulados en Simulink.</h3>
           <p>El pasteurizador U122 se modeló con su lazo PID TIC-1212, el tubo de retención y la válvula de desvío; cada yogurt, con su fermentador, desde el llenado hasta el corte de pH y el enfriamiento. Los modelos publican sus variables por MQTT, y el portal las muestra en el gemelo.</p>
         </div>
         <SimulinkPlanos />
-        <div class="section-head cp-head">
+        <div class="section-head cp-head" id="celda">
           <span class="mono">Celda de paletizado U341</span>
           <h3>Un robot, tres estibas y un cercado de 8,36 × 8,36 m.</h3>
           <p>Las cajas de vasos, botellas y potes entran por tres transportadores; el IRB 660 las estiba en su palé y cada palé completo sale por una puerta rápida enrollable. El operador trabaja fuera del cercado, junto al controlador IRC5, y entra solo por la puerta de personal.</p>
