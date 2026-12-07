@@ -19,11 +19,7 @@ Como líder de instrumentación y software, mi aporte fue convertir el trabajo t
 
 #### Lo que aprendí
 
-Aprendí a diseñar la comunicación entre el piso de planta y la gestión. En el gemelo digital, cada máquina publica su estado por MQTT y el MES debe distinguir entre un estado y un evento: un mensaje retenido del broker describe cómo estaba la línea, no algo que acaba de ocurrir, y tratarlo como evento habría registrado paros que nunca sucedieron. Por la misma razón, el MES vigila el silencio del PLC: si en quince segundos no llega ninguna señal, la línea se reporta sin comunicación en lugar de mostrarse como detenida.
-
-En el portal aprendí que la seguridad de los datos se define en la base de datos y no en la pantalla: cada operario, supervisor o cliente solo puede leer y escribir las filas que le corresponden, aunque intente acceder a ellas por otro camino.
-
-Y con Tecnomatix aprendí que la capacidad de una línea no se calcula con tiempos de ciclo promedio. La llenadora de vasos parecía holgada en el papel, pero al modelar las limpiezas CIP, los cambios de formato y las fallas resultó ocupada el 84,5 % del día: ahí estaba la restricción que la propuesta debía resolver.
+Fue un proyecto muy formativo, porque me permitió ver la automatización de una planta como un todo y no como piezas aisladas. Entendí que el valor de la ingeniería no está solo en que cada máquina funcione, sino en que la información que produce llegue a quien debe tomar decisiones: el operario, el supervisor de producción o la gerencia. Integrar el trabajo de mis compañeros me acercó a lo que ocurre en el ejercicio profesional, donde los sistemas de distintos fabricantes y las personas de distintas áreas deben ponerse de acuerdo para que la planta opere como una sola. También aprendí que la simulación es una herramienta para decidir con fundamento y no un ejercicio académico: modelar la línea permitió identificar su verdadera restricción antes de proponer una inversión. Considero que este tipo de integración tiene un enorme potencial en la industria del país, especialmente en las pequeñas y medianas empresas, que todavía toman muchas decisiones sin datos de su propia operación.
 
 #### Lo difícil
 
