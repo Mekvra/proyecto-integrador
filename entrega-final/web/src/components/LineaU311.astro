@@ -491,7 +491,7 @@ const estaciones = [
   .lu-lienzo { min-width: 0; padding: 18px 24px 20px; display: grid; gap: 14px; align-content: start; }
   .lu-svg { display: block; width: 100%; height: auto; }
   .lu-svg :global(text) { font-family: var(--mono); }
-  .lu-svg { --tp: color-mix(in srgb, var(--cream) 24%, var(--carbon)); --sd: color-mix(in srgb, var(--cream) 15%, var(--carbon)); --fr: color-mix(in srgb, var(--cream) 10%, var(--carbon)); --arista: var(--cream-16); --carton: #b48a55; --madera: #8d6c43; }
+  .lu-svg { --tp: #ece8e0; --sd: #c4bdb1; --fr: #d6d0c4; --arista: #8a8275; --carton: #b48a55; --madera: #8d6c43; }
   :global(:root[data-theme='light']) .lu-svg { --tp: #ffffff; --sd: #ebe6dc; --fr: #ddd6c9; --arista: #b9b0a1; --carton: #c79a62; --madera: #a98457; }
   .lu-svg :global(.lu-grid) { stroke: var(--cream-08); stroke-width: 1; vector-effect: non-scaling-stroke; }
   .lu-svg :global(.lu-marca) { fill: color-mix(in srgb, var(--gold) 9%, transparent); stroke: var(--gold-60); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
@@ -501,12 +501,13 @@ const estaciones = [
   .lu-svg :global(.f-fr) { fill: var(--fr); }
   .lu-svg :global(.lu-b.on .f-tp) { fill: color-mix(in srgb, var(--gold) 55%, var(--tp)); }
   .lu-svg :global(.lu-b.on .f-fr), .lu-svg :global(.lu-b.on .f-sd) { fill: color-mix(in srgb, var(--gold) 30%, var(--fr)); }
-  .lu-svg :global(.lu-cinta .f-tp) { fill: color-mix(in srgb, var(--cream) 22%, var(--carbon)); }
+  .lu-svg :global(.lu-cinta .f-tp) { fill: #4a4640; }
   :global(:root[data-theme='light']) .lu-svg :global(.lu-cinta .f-tp) { fill: #4a4640; }
-  .lu-svg :global(.lu-cinta.tenue .f-tp) { fill: color-mix(in srgb, var(--cream) 12%, var(--carbon)); }
+  .lu-svg :global(.lu-cinta.tenue .f-tp) { fill: #6a655d; }
   :global(:root[data-theme='light']) .lu-svg :global(.lu-cinta.tenue .f-tp) { fill: #6a655d; }
   .lu-svg :global(.lu-lona) { stroke: var(--carbon); stroke-width: 7; stroke-dasharray: 1.4 5; opacity: 0.55; }
-  .lu-svg :global(.lu-poste .f-tp), .lu-svg :global(.lu-poste .f-sd), .lu-svg :global(.lu-poste .f-fr) { fill: color-mix(in srgb, var(--cream) 30%, var(--carbon)); }
+  .lu-svg :global(.lu-poste .f-tp), .lu-svg :global(.lu-poste .f-sd), .lu-svg :global(.lu-poste .f-fr) { fill: #b9b2a6; }
+  :global(:root[data-theme='light']) .lu-svg :global(.lu-poste .f-tp), :global(:root[data-theme='light']) .lu-svg :global(.lu-poste .f-sd), :global(:root[data-theme='light']) .lu-svg :global(.lu-poste .f-fr) { fill: color-mix(in srgb, var(--cream) 30%, var(--carbon)); }
   .lu-svg :global(.lu-tope .f-tp), .lu-svg :global(.lu-tope .f-fr), .lu-svg :global(.lu-tope .f-sd) { fill: var(--gold-60); }
   .lu-svg :global(.lu-plato) { fill: var(--sd); stroke: var(--arista); stroke-width: 1; }
   .lu-svg :global(.on .lu-plato) { stroke: var(--gold); }
@@ -515,7 +516,8 @@ const estaciones = [
   .lu-svg :global(.lu-malla) { fill: color-mix(in srgb, var(--gold) 5%, transparent); stroke: var(--gold-60); stroke-width: 0.9; }
   .lu-svg :global(.lu-poste-c) { stroke: var(--gold); stroke-width: 1.3; opacity: 0.6; }
   .lu-svg :global(.lu-cortina) { fill: color-mix(in srgb, var(--gold) 16%, transparent); stroke: var(--gold-60); stroke-width: 0.8; }
-  .lu-svg :global(.lu-guia polygon) { fill: color-mix(in srgb, var(--cream) 34%, var(--carbon)); }
+  .lu-svg :global(.lu-guia polygon) { fill: #c4bdb1; }
+  :global(:root[data-theme='light']) .lu-svg :global(.lu-guia polygon) { fill: color-mix(in srgb, var(--cream) 34%, var(--carbon)); }
   .lu-svg :global(.lu-pale polygon) { fill: var(--madera); }
   .lu-svg :global(.lu-pale .f-tp) { fill: color-mix(in srgb, var(--madera) 80%, #fff); }
   .lu-svg :global(.lu-plant .f-tp) { fill: color-mix(in srgb, #fff 92%, var(--gold)); }
