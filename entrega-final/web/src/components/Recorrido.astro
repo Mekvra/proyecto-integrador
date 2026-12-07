@@ -22,6 +22,157 @@ const pasos: { k: string; t: string; tPro?: string; hoy: Texto; pro?: Texto }[] 
     hoy: { d: 'No hay MES. La orden sale impresa de un Excel, el operador digita la receta en cada máquina y anota el lote a mano. El mismo dato se escribe tres veces: en el registro del lote, en el Excel del turno y en el ERP.', dato: '3 veces el mismo dato' },
     pro: { d: 'El MES baja la orden y la receta al PLC por el SCADA; los conteos y las alarmas suben solos, y los consumos llegan al ERP propio de la empresa. Nadie copia el dato y el OEE se mide en línea.', dato: '0 veces a mano' } },
 ];
+
+// Escenas en 3D con proyección oblicua (la misma de la línea U311): x a la derecha, d hacia el fondo, z hacia arriba.
+const K = 0.5, H = 0.34, B = 222;
+const f = (n: number) => n.toFixed(1);
+type Pt = [number, number];
+const P = (x: number, d: number, z = 0): Pt => [x + d * K, B - d * H - z];
+const pts = (a: Pt[]) => a.map((q) => `${f(q[0])},${f(q[1])}`).join(' ');
+const caja = (x: number, d: number, z: number, w: number, p: number, h: number, cls = '', extra = '') =>
+  `<g class="b ${cls}" ${extra}><polygon class="fr" points="${pts([P(x, d, z), P(x + w, d, z), P(x + w, d, z + h), P(x, d, z + h)])}"/>` +
+  `<polygon class="sd" points="${pts([P(x + w, d, z), P(x + w, d + p, z), P(x + w, d + p, z + h), P(x + w, d, z + h)])}"/>` +
+  `<polygon class="tp" points="${pts([P(x, d, z + h), P(x + w, d, z + h), P(x + w, d + p, z + h), P(x, d + p, z + h)])}"/></g>`;
+const cuerpo = (X: number, Y: number, r: number, h: number) => `M${f(X - r)},${f(Y - h)} V${f(Y)} A${f(r)},${f(r * 0.42)} 0 0 0 ${f(X + r)},${f(Y)} V${f(Y - h)} Z`;
+const cil = (cx: number, cd: number, z: number, r: number, h: number, cls = '') => {
+  const [X, Y] = P(cx, cd, z);
+  return `<g class="cil ${cls}"><path class="cb" d="${cuerpo(X, Y, r, h)}"/><ellipse class="ct" cx="${f(X)}" cy="${f(Y - h)}" rx="${f(r)}" ry="${f(r * 0.42)}"/></g>`;
+};
+const linea = (ps: [number, number, number][]) => 'M' + ps.map((q) => pts([P(...q)])).join(' L');
+const tubo = (ps: [number, number, number][], cls = '') => { const d = linea(ps); return `<path class="tubo ${cls}" d="${d}"/><path class="flujo ${cls}" d="${d}"/>`; };
+const piso = (x0: number, x1: number, d0: number, d1: number) => {
+  let g = `<polygon class="piso" points="${pts([P(x0, d0), P(x1, d0), P(x1, d1), P(x0, d1)])}"/>`;
+  for (let x = x0 + 40; x < x1; x += 40) g += `<path class="rej" d="M${pts([P(x, d0)])} L${pts([P(x, d1)])}"/>`;
+  for (let d = d0 + 30; d < d1; d += 30) g += `<path class="rej" d="M${pts([P(x0, d)])} L${pts([P(x1, d)])}"/>`;
+  return g;
+};
+const txt = (x: number, y: number, t: string, cls = '', a = 'start') => `<text x="${f(x)}" y="${f(y)}" text-anchor="${a}" class="${cls}">${t}</text>`;
+// tanque de vidrio con la leche adentro; el nivel sube si anim
+const silo = (id: string, cx: number, cd: number, r: number, h: number, lvl: number, anim: boolean) => {
+  const [X, Y] = P(cx, cd, 0), ry = r * 0.42, hl = h * lvl;
+  return `<clipPath id="${id}"><path d="${cuerpo(X, Y, r - 2, h - 2)}"/></clipPath>` +
+    `<g class="silo"><path class="vb" d="${cuerpo(X, Y, r, h)}"/>` +
+    `<g clip-path="url(#${id})"><g class="${anim ? 'nivel' : ''}" style="--hl:${f(hl)}px"><rect class="lc" x="${f(X - r)}" y="${f(Y - hl)}" width="${f(2 * r)}" height="${f(hl + ry + 2)}"/><ellipse class="ls" cx="${f(X)}" cy="${f(Y - hl)}" rx="${f(r - 2)}" ry="${f(ry - 1)}"/></g></g>` +
+    `<path class="vbrillo" d="M${f(X - r * 0.55)},${f(Y - h + 10)} V${f(Y - 8)}"/>` +
+    `<ellipse class="vt" cx="${f(X)}" cy="${f(Y - h)}" rx="${f(r)}" ry="${f(ry)}"/>` +
+    `<path class="vbase" d="M${f(X - r)},${f(Y)} A${f(r)},${f(ry)} 0 0 0 ${f(X + r)},${f(Y)}"/></g>`;
+};
+
+// 1 · recepción: cisterna, tubería y dos tanques
+const e0 = (() => {
+  let g = piso(10, 320, 0, 130);
+  g += silo('rc-s2', 292, 96, 26, 140, 0.5, false);
+  // cisterna: cabina, chasis, tanque horizontal y ruedas
+  g += caja(20, 70, 8, 152, 26, 8, 'oscuro');
+  g += caja(22, 72, 16, 32, 22, 38, 'cabina');
+  { const [x0, yc] = P(60, 83, 40), [x1] = P(150, 83, 40); const r = 22;
+    g += `<ellipse class="tq-tapa" cx="${f(x0)}" cy="${f(yc)}" rx="9" ry="${r}"/><rect class="tq" x="${f(x0)}" y="${f(yc - r)}" width="${f(x1 - x0)}" height="${2 * r}"/><ellipse class="tq-tapa luz" cx="${f(x1)}" cy="${f(yc)}" rx="9" ry="${r}"/>`;
+    for (const xr of [34, 74, 104, 150]) { const [wx, wy] = P(xr, 70, 6); g += `<circle class="rueda" cx="${f(wx)}" cy="${f(wy)}" r="7"/><circle class="rin" cx="${f(wx)}" cy="${f(wy)}" r="2.6"/>`; } }
+  g += tubo([[150, 84, 22], [178, 84, 22], [178, 36, 22], [206, 36, 22]]);
+  g += silo('rc-s1', 234, 36, 30, 150, 0.62, true);
+  g += txt(96, 240, 'Cisterna · 20.000 L', '', 'middle') + txt(292, 240, 'Tanques · 2 × 60.000 L', '', 'middle');
+  return g;
+})();
+
+// 2 · pasteurización: intercambiador de placas, tubo de retención, válvula de desvío y tablero
+const e1 = (() => {
+  let g = piso(10, 330, 0, 120);
+  g += tubo([[140, 80, 40], [196, 80, 40], [196, 80, 130]], 'caliente');
+  g += caja(40, 42, 0, 104, 46, 8, 'oscuro');
+  g += caja(40, 42, 8, 7, 46, 86, 'oscuro');
+  for (let i = 0; i < 11; i++) g += caja(50 + i * 7.4, 45, 12, 4.4, 40, 76, i % 2 ? 'placa b2' : 'placa');
+  g += caja(132, 42, 8, 9, 46, 86, 'oscuro') + caja(40, 60, 94, 104, 6, 6, 'oscuro');
+  g += tubo([[0, 62, 30], [40, 62, 30]]);
+  g += tubo([[141, 62, 62], [168, 62, 62], [168, 20, 62], [258, 20, 62], [258, 20, 48], [168, 20, 48], [168, 20, 34], [258, 20, 34], [258, 20, 20], [282, 20, 20]]);
+  g += caja(300, 40, 0, 8, 8, 64, 'oscuro');
+  g += caja(272, 44, 64, 92, 6, 92, 'tablero');
+  g += tubo([[296, 20, 20], [330, 20, 20]]);
+  g += caja(282, 13, 13, 14, 14, 15, 'valvula') + caja(287, 18, 28, 4, 4, 10, 'valvula');
+  const [tx, ty] = P(272, 44, 156);
+  g += txt(tx + 10, ty + 18, 'TT-1212', 'sub');
+  g += `<text x="${f(tx + 10)}" y="${f(ty + 46)}" class="lectura">75,0 °C</text>`;
+  g += `<rect class="barra-f" x="${f(tx + 10)}" y="${f(ty + 58)}" width="72" height="5" rx="2.5"/><rect class="barra sube" x="${f(tx + 10)}" y="${f(ty + 58)}" width="72" height="5" rx="2.5"/>`;
+  g += `<line class="c-limite" x1="${f(tx + 10 + 72 * 0.72)}" y1="${f(ty + 54)}" x2="${f(tx + 10 + 72 * 0.72)}" y2="${f(ty + 67)}"/>`;
+  g += txt(tx + 10, ty + 80, 'PCC-2 · 72 °C', 'sub');
+  g += txt(236, 56, 'Agua caliente', 'sub', 'middle');
+  g += txt(200, 248, 'Pasteurizador U122 · desvío FDV-1212', '', 'middle');
+  return g;
+})();
+
+// 3 · fermentación: fermentador con visor y tablero con la curva de pH
+const e2 = (() => {
+  let g = piso(10, 330, 0, 120);
+  for (const [lx, ld] of [[40, 82], [92, 82], [40, 40], [92, 40]]) g += caja(lx, ld, 0, 6, 6, 44, 'oscuro');
+  const [X, Y] = P(70, 60, 44), r = 40;
+  g += `<path class="cono" d="M${f(X - r)},${f(Y)} A${f(r)},${f(r * 0.42)} 0 0 0 ${f(X + r)},${f(Y)} L${f(X + 6)},${f(Y + 32)} H${f(X - 6)} Z"/>`;
+  g += cil(70, 60, 44, r, 110, 'acero');
+  g += cil(70, 60, 154, 10, 18, 'motor');
+  g += `<rect class="mirilla" x="${f(X - 6)}" y="${f(Y - 92)}" width="12" height="76" rx="6"/><rect class="yog" x="${f(X - 4)}" y="${f(Y - 66)}" width="8" height="48" rx="4"/>`;
+  for (let i = 0; i < 4; i++) g += `<circle class="burbuja" cx="${f(X + (i % 2 ? 1.5 : -1.5))}" cy="${f(Y - 22)}" r="1.6" style="--k:${i}"/>`;
+  g += txt(100, 248, 'Fermentador · 10.000 L · 43 °C', '', 'middle');
+  g += caja(160, 30, 10, 212, 8, 176, 'tablero');
+  g += txt(204, 50, 'pH durante la incubación', 'sub');
+  g += `<line x1="204" y1="180" x2="362" y2="180" class="c-eje"/><line x1="204" y1="62" x2="204" y2="180" class="c-eje"/>`;
+  g += txt(198, 72, '6,6', 'sub', 'end') + txt(198, 168, '4,5', 'sub', 'end');
+  g += `<line x1="204" y1="164" x2="362" y2="164" class="c-limite"/>`;
+  g += `<path d="M204 68 C258 70 282 116 310 146 C332 162 344 164 356 164" class="c-curva" pathLength="1"/>`;
+  g += `<circle cx="356" cy="164" r="5" class="c-corte"/>` + txt(352, 154, 'corte', 'sub', 'end');
+  return g;
+})();
+
+// 4 · llenado: tres líneas, cada una con su llenadora y su banda
+const e3 = (() => {
+  let g = '';
+  const filas = [{ z: 140, n: 'vasos' }, { z: 70, n: 'botellas' }, { z: 0, n: 'potes' }];
+  filas.forEach(({ z }, i) => {
+    g += `<polygon class="sombra" points="${pts([P(14, -6, z), P(352, -6, z), P(352, 26, z), P(14, 26, z)])}"/>`;
+    for (const lx of [90, 200, 310]) g += caja(lx, 2, z, 5, 5, 14, 'oscuro');
+    g += caja(60, 0, z + 14, 292, 18, 6, 'banda');
+    g += caja(16, -4, z, 42, 26, 48, 'maquina') + caja(26, 4, z + 48, 20, 10, 6, 'luz-oro');
+    let env = '';
+    for (let k = 0; k < 6; k++) {
+      let e = '';
+      if (i === 0) e = cil(66, 9, z + 20, 5, 11, 'env e0');
+      else if (i === 1) e = cil(66, 9, z + 20, 4, 17, 'env e1') + cil(66, 9, z + 37, 2, 5, 'env e1');
+      else e = caja(60, 4, z + 20, 13, 10, 9, 'env e2');
+      env += `<g class="c-envase" style="--k:${k}">${e}</g>`;
+    }
+    g += `<g class="fila-env f${i}">${env}</g>`;
+    const [lx, ly] = P(66, 0, z + 54);
+    g += i === 0 ? txt(lx + 6, ly, 'Vasos · lineal', 'esc-hoy') + txt(lx + 6, ly, 'Vasos · R-LINE', 'esc-pro') : txt(lx + 6, ly, i === 1 ? 'Botellas' : 'Potes');
+  });
+  return g;
+})();
+
+// 5 · paletizado: estiba de 2 × 2 × 3 cajas; con la propuesta, el robot IRB 660
+const e4 = (() => {
+  let g = piso(40, 340, 0, 130);
+  g += caja(116, 20, 0, 108, 84, 10, 'madera');
+  let k = 0;
+  for (let L = 0; L < 3; L++) for (const j of [1, 0]) for (const i of [0, 1])
+    g += `<g class="c-caja" style="--k:${k++}">${caja(118 + i * 53, 22 + j * 41, 10 + L * 30, 51, 39, 30, 'carton')}</g>`;
+  const [bx, by] = P(300, 70, 0);
+  let r = cil(300, 70, 0, 22, 12, 'acero') + cil(300, 70, 12, 15, 26, 'acero');
+  const s = [bx, by - 46], c = [bx - 22, by - 128], w = [bx - 96, by - 136], gq = [w[0], w[1] + 18];
+  r += `<path class="brazo-s" d="M${s[0]},${s[1]} L${c[0]},${c[1]} L${w[0]},${w[1]} L${gq[0]},${gq[1]}"/><path class="brazo" d="M${s[0]},${s[1]} L${c[0]},${c[1]} L${w[0]},${w[1]} L${gq[0]},${gq[1]}"/>`;
+  r += [s, c, w].map(([x, y]) => `<circle class="art" cx="${f(x)}" cy="${f(y)}" r="5"/>`).join('');
+  r += `<rect class="pinza" x="${f(gq[0] - 14)}" y="${f(gq[1])}" width="28" height="5" rx="1.5"/>`;
+  g += `<g class="esc-pro robot">${r}</g>`;
+  g += txt(200, 248, 'Estiba armada capa por capa, a mano', 'esc-hoy', 'middle') + txt(200, 248, 'Estiba armada capa por capa por el robot IRB 660', 'esc-pro', 'middle');
+  return g;
+})();
+
+// 6 · gestión: registros del lote como placas que suben
+const e5 = (() => {
+  let g = '';
+  ['Orden de producción', 'Receta y lote', 'Consumos de materiales', 'Calidad y PCC', 'Cajas producidas'].forEach((t, i) => {
+    const z = 176 - i * 42, [x, y] = P(40, 0, z);
+    g += `<g class="c-fila" style="--k:${i}">${caja(40, 0, z, 300, 18, 28, 'reg')}` +
+      `<circle class="c-ok" cx="${f(x + 16)}" cy="${f(y - 14)}" r="4.5"/>${txt(x + 30, y - 10, t)}` +
+      `${txt(x + 288, y - 10, 'a mano', 'sub esc-hoy', 'end')}${txt(x + 288, y - 10, 'MES → ERP', 'sub esc-pro', 'end')}</g>`;
+  });
+  return g;
+})();
 ---
 
 <div class="rc" data-rc>
@@ -29,63 +180,17 @@ const pasos: { k: string; t: string; tPro?: string; hoy: Texto; pro?: Texto }[] 
     <div class="rc-visor" data-visor data-paso="0">
       <div class="rc-cab mono"><span data-rc-k>01 · Recepción</span><span data-rc-dato>{pasos[0].hoy.dato}</span></div>
       <svg viewBox="0 0 400 260" aria-hidden="true">
-        <!-- 1 recepción: silo que se llena -->
-        <g class="v v0">
-          <rect x="150" y="40" width="100" height="170" rx="22" class="c-borde" />
-          <clipPath id="rc-silo"><rect x="154" y="44" width="92" height="162" rx="18" /></clipPath>
-          <g clip-path="url(#rc-silo)"><rect x="150" y="44" width="100" height="166" class="c-leche llenar" /><path d="M140 120 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 v100 h-150z" class="c-leche ola" /></g>
-          <path d="M40 150 H150" class="c-tubo" /><path d="M40 150 H150" class="c-flujo" />
-          <circle cx="40" cy="150" r="14" class="c-borde" />
-          <text x="40" y="186" text-anchor="middle">Cisterna</text><text x="200" y="232" text-anchor="middle">Tanque de leche cruda</text>
-        </g>
-        <!-- 2 pasteurización: termómetro -->
-        <g class="v v1">
-          <rect x="182" y="30" width="36" height="170" rx="18" class="c-borde" />
-          <circle cx="200" cy="206" r="28" class="c-calor" />
-          <rect x="192" y="60" width="16" height="146" rx="8" class="c-calor sube" />
-          <line x1="230" y1="78" x2="300" y2="78" class="c-limite" /><text x="306" y="82">75 °C</text>
-          <text x="306" y="98" class="sub">PCC-2</text>
-          <path d="M60 120 h90" class="c-tubo" /><path d="M60 120 h90" class="c-flujo" />
-          <path d="M250 150 h90" class="c-tubo" /><path d="M250 150 h90" class="c-flujo" />
-          <text x="200" y="252" text-anchor="middle">Pasteurizador U122 · desvío FDV-1212</text>
-        </g>
-        <!-- 3 fermentación: curva de pH -->
-        <g class="v v2">
-          <line x1="60" y1="200" x2="360" y2="200" class="c-eje" /><line x1="60" y1="40" x2="60" y2="200" class="c-eje" />
-          <text x="54" y="58" text-anchor="end">6,6</text><text x="54" y="184" text-anchor="end">4,5</text>
-          <line x1="60" y1="180" x2="360" y2="180" class="c-limite" />
-          <path d="M60 54 C150 56 200 120 250 160 C290 178 315 180 340 180" class="c-curva" pathLength="1" />
-          <circle cx="340" cy="180" r="6" class="c-corte" />
-          <text x="340" y="168" text-anchor="end" class="sub">corte</text>
-          <text x="210" y="228" text-anchor="middle">pH del lote durante la incubación a 43 °C</text>
-        </g>
-        <!-- 4 llenado: tres líneas con envases -->
-        <g class="v v3">
-          {[70, 130, 190].map((y, i) => (
-            <g>
-              {i === 0 ? <><text x="20" y={y - 14} class="esc-hoy">Vasos · lineal</text><text x="20" y={y - 14} class="esc-pro">Vasos · R-LINE</text></> : <text x="20" y={y - 14}>{['', 'Botellas', 'Potes'][i]}</text>}
-              <rect x="20" y={y} width="360" height="8" rx="4" class="c-banda" />
-              {[0, 1, 2, 3, 4, 5].map((k) => <rect x="0" y={y - 18} width="14" height="18" rx="3" class={`c-envase e${i}`} style={`--k:${k}`} />)}
-            </g>
-          ))}
-        </g>
-        <!-- 5 paletizado: cajas que se apilan -->
-        <g class="v v4">
-          <rect x="110" y="214" width="180" height="10" rx="2" class="c-estiba" />
-          {Array.from({ length: 12 }, (_, i) => <rect x={114 + (i % 4) * 44} y={176 - Math.floor(i / 4) * 38} width="40" height="34" rx="3" class="c-caja" style={`--k:${i}`} />)}
-          <text x="200" y="250" text-anchor="middle">Estiba armada capa por capa</text>
-        </g>
-        <!-- 6 gestión: registros que suben -->
-        <g class="v v5">
-          {['Orden de producción', 'Receta y lote', 'Consumos de materiales', 'Calidad y PCC', 'Cajas producidas'].map((t, i) => (
-            <g class="c-fila" style={`--k:${i}`}>
-              <rect x="50" y={28 + i * 40} width="300" height="32" rx="8" class="c-borde" />
-              <circle cx="72" cy={44 + i * 40} r="5" class="c-ok" />
-              <text x="88" y={48 + i * 40}>{t}</text>
-              <text x="336" y={48 + i * 40} text-anchor="end" class="sub esc-hoy">a mano</text><text x="336" y={48 + i * 40} text-anchor="end" class="sub esc-pro">MES → ERP</text>
-            </g>
-          ))}
-        </g>
+        <defs>
+          <linearGradient id="rc-gcil" x1="0" x2="1" y1="0" y2="0"><stop offset="0" style="stop-color: var(--rc-sd)" /><stop offset="0.38" style="stop-color: var(--rc-tp)" /><stop offset="1" style="stop-color: var(--rc-fr)" /></linearGradient>
+          <linearGradient id="rc-gtq" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color: var(--rc-tp)" /><stop offset="0.35" style="stop-color: var(--rc-tp)" /><stop offset="1" style="stop-color: var(--rc-fr)" /></linearGradient>
+          <linearGradient id="rc-gvid" x1="0" x2="1" y1="0" y2="0"><stop offset="0" style="stop-color: var(--rc-vid); stop-opacity: 0.5" /><stop offset="0.4" style="stop-color: var(--rc-vid); stop-opacity: 0.12" /><stop offset="1" style="stop-color: var(--rc-vid); stop-opacity: 0.6" /></linearGradient>
+        </defs>
+        <g class="v v0" set:html={e0} />
+        <g class="v v1" set:html={e1} />
+        <g class="v v2" set:html={e2} />
+        <g class="v v3" set:html={e3} />
+        <g class="v v4" set:html={e4} />
+        <g class="v v5" set:html={e5} />
       </svg>
       <ol class="rc-puntos" aria-hidden="true">{pasos.map((_, i) => <li class:list={{ on: i === 0 }} />)}</ol>
     </div>
@@ -170,13 +275,13 @@ const pasos: { k: string; t: string; tPro?: string; hoy: Texto; pro?: Texto }[] 
     height: auto;
   }
 
-  .rc svg text {
+  .rc svg :global(text) {
     font-family: var(--sans);
     font-size: 12px;
     fill: var(--cream-70);
   }
 
-  .rc svg text.sub {
+  .rc svg :global(text.sub) {
     font-family: var(--mono);
     font-size: 10px;
     fill: var(--granite);
@@ -191,48 +296,121 @@ const pasos: { k: string; t: string; tPro?: string; hoy: Texto; pro?: Texto }[] 
     opacity: 1;
   }
 
-  .c-borde { fill: var(--black); stroke: var(--cream-16); }
-  .c-leche { fill: var(--cream); opacity: 0.85; }
-  .c-tubo { fill: none; stroke: var(--cream-12); stroke-width: 10; stroke-linecap: round; }
-  .c-flujo { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.1 12; animation: rc-fluir 0.9s linear infinite; }
-  .c-eje { stroke: var(--cream-16); }
-  .c-limite { stroke: var(--orange); stroke-dasharray: 4 4; }
-  .c-calor { fill: var(--orange); }
-  .c-curva { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-  .c-corte { fill: var(--orange); opacity: 0; }
-  .c-banda { fill: var(--cream-12); }
-  .c-envase.e0 { fill: #e8a3b5; } .c-envase.e1 { fill: var(--cream); } .c-envase.e2 { fill: #9fc3e6; }
-  .c-estiba { fill: #3a6ea5; }
-  .c-caja { fill: #c79a5b; stroke: #8a6235; opacity: 0; }
-  .c-ok { fill: var(--green); }
-  .c-fila { opacity: 0; }
+  .rc svg {
+    --rc-tp: color-mix(in srgb, var(--cream) 26%, var(--carbon));
+    --rc-sd: color-mix(in srgb, var(--cream) 15%, var(--carbon));
+    --rc-fr: color-mix(in srgb, var(--cream) 10%, var(--carbon));
+    --rc-vid: color-mix(in srgb, var(--cream) 60%, var(--carbon));
+    --rc-arista: var(--cream-16);
+    --leche: #f4efe3;
+    --carton: #b48a55;
+    --madera: #8d6c43;
+  }
+  :global(:root[data-theme='light']) .rc svg {
+    --rc-tp: #f1ede5;
+    --rc-sd: #cfc8bb;
+    --rc-fr: #ddd7cc;
+    --rc-vid: #8f8676;
+    --leche: #ffffff;
+  }
 
-  @keyframes rc-fluir { to { stroke-dashoffset: -12.1; } }
+  .rc :global(.b polygon) { stroke: var(--rc-arista); stroke-width: 0.6; stroke-linejoin: round; }
+  .rc :global(.tp) { fill: var(--rc-tp); }
+  .rc :global(.sd) { fill: var(--rc-sd); }
+  .rc :global(.fr) { fill: var(--rc-fr); }
+  .rc :global(.oscuro .tp) { fill: color-mix(in srgb, var(--rc-sd) 70%, #000); }
+  .rc :global(.oscuro .sd), .rc :global(.oscuro .fr) { fill: color-mix(in srgb, var(--rc-fr) 55%, #000); }
+  .rc :global(.piso) { fill: color-mix(in srgb, var(--gold) 6%, transparent); stroke: var(--cream-12); stroke-width: 0.8; }
+  .rc :global(.rej) { stroke: var(--cream-12); stroke-width: 0.5; opacity: 0.6; }
+  .rc :global(.sombra) { fill: color-mix(in srgb, var(--cream) 6%, transparent); }
+  .rc :global(.cil .cb) { fill: url(#rc-gcil); stroke: var(--rc-arista); stroke-width: 0.6; }
+  .rc :global(.cil .ct) { fill: var(--rc-tp); stroke: var(--rc-arista); stroke-width: 0.6; }
+  .rc :global(.motor .ct) { fill: var(--gold-60); }
+  .rc :global(.cono) { fill: var(--rc-fr); stroke: var(--rc-arista); stroke-width: 0.6; }
+  .rc :global(.cabina .fr) { fill: color-mix(in srgb, var(--gold) 34%, var(--rc-fr)); }
+  .rc :global(.cabina .sd) { fill: color-mix(in srgb, var(--gold) 22%, var(--rc-sd)); }
+  .rc :global(.cabina .tp) { fill: color-mix(in srgb, var(--gold) 40%, var(--rc-tp)); }
+  .rc :global(.tq) { fill: url(#rc-gtq); }
+  .rc :global(.tq-tapa) { fill: var(--rc-sd); stroke: var(--rc-arista); stroke-width: 0.6; }
+  .rc :global(.tq-tapa.luz) { fill: var(--rc-tp); }
+  .rc :global(.rueda) { fill: #1a1816; stroke: var(--rc-arista); stroke-width: 0.6; }
+  .rc :global(.rin) { fill: var(--rc-sd); }
+  .rc :global(.silo .vb) { fill: url(#rc-gvid); stroke: var(--rc-vid); stroke-width: 0.9; }
+  .rc :global(.silo .vt) { fill: var(--rc-tp); stroke: var(--rc-vid); stroke-width: 0.9; }
+  .rc :global(.silo .vbase) { fill: none; stroke: var(--rc-vid); stroke-width: 0.9; }
+  .rc :global(.silo .vbrillo) { stroke: #fff; stroke-opacity: 0.35; stroke-width: 3; stroke-linecap: round; }
+  .rc :global(.lc) { fill: var(--leche); opacity: 0.92; }
+  .rc :global(.ls) { fill: color-mix(in srgb, var(--leche) 90%, var(--gold)); stroke: color-mix(in srgb, var(--gold) 40%, transparent); stroke-width: 0.6; }
+  .rc :global(.tubo) { fill: none; stroke: var(--rc-sd); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  .rc :global(.flujo) { fill: none; stroke: var(--gold); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 0.1 11; animation: rc-fluir 0.9s linear infinite; }
+  .rc :global(.flujo.caliente) { stroke: var(--orange); }
+  .rc :global(.placa .fr) { fill: color-mix(in srgb, var(--cream) 34%, var(--carbon)); }
+  .rc :global(.placa .tp) { fill: color-mix(in srgb, var(--cream) 46%, var(--carbon)); }
+  .rc :global(.placa.b2 .fr) { fill: color-mix(in srgb, var(--orange) 26%, var(--rc-fr)); }
+  :global(:root[data-theme='light']) .rc :global(.placa .fr) { fill: #c3bcae; }
+  :global(:root[data-theme='light']) .rc :global(.placa .tp) { fill: #e4dfd5; }
+  .rc :global(.tablero .fr) { fill: color-mix(in srgb, var(--carbon) 88%, var(--cream)); }
+  :global(:root[data-theme='light']) .rc :global(.tablero .fr) { fill: #fbfaf7; }
+  .rc :global(.valvula .tp), .rc :global(.valvula .fr), .rc :global(.valvula .sd) { fill: var(--gold-60); }
+  .rc :global(.lectura) { font-family: var(--mono) !important; font-size: 20px !important; fill: var(--gold) !important; }
+  .rc :global(.barra-f) { fill: var(--cream-12); }
+  .rc :global(.barra) { fill: var(--orange); }
+  .rc :global(.mirilla) { fill: color-mix(in srgb, var(--carbon) 70%, #000); stroke: var(--rc-arista); }
+  .rc :global(.yog) { fill: var(--leche); opacity: 0.9; }
+  .rc :global(.burbuja) { fill: var(--gold); opacity: 0; }
+  .rc :global(.banda .tp) { fill: color-mix(in srgb, var(--cream) 22%, var(--carbon)); }
+  :global(:root[data-theme='light']) .rc :global(.banda .tp) { fill: #4a4640; }
+  .rc :global(.maquina .fr) { fill: color-mix(in srgb, var(--cream) 18%, var(--carbon)); }
+  .rc :global(.luz-oro .tp), .rc :global(.luz-oro .fr), .rc :global(.luz-oro .sd) { fill: var(--gold-60); }
+  .rc :global(.env .cb), .rc :global(.env polygon) { stroke: rgb(0 0 0 / 0.25); stroke-width: 0.5; }
+  .rc :global(.env.e0 .cb) { fill: #d98ea2; } .rc :global(.env.e0 .ct) { fill: #f2c1ce; }
+  .rc :global(.env.e1 .cb) { fill: #e9e3d6; } .rc :global(.env.e1 .ct) { fill: #fffdf6; }
+  .rc :global(.env.e2 .fr) { fill: #7fa9d4; } .rc :global(.env.e2 .sd) { fill: #6a95c0; } .rc :global(.env.e2 .tp) { fill: #c4dcf2; }
+  .rc :global(.madera .tp) { fill: color-mix(in srgb, var(--madera) 80%, #fff); }
+  .rc :global(.madera .fr) { fill: var(--madera); } .rc :global(.madera .sd) { fill: color-mix(in srgb, var(--madera) 80%, #000); }
+  .rc :global(.carton .tp) { fill: color-mix(in srgb, var(--carton) 100%, #fff 14%); }
+  .rc :global(.carton .sd) { fill: color-mix(in srgb, var(--carton) 84%, #000); }
+  .rc :global(.carton .fr) { fill: color-mix(in srgb, var(--carton) 72%, #000); }
+  .rc :global(.carton polygon) { stroke: color-mix(in srgb, var(--carton) 55%, #000); }
+  .rc :global(.brazo-s) { fill: none; stroke: color-mix(in srgb, var(--cream) 30%, var(--carbon)); stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
+  .rc :global(.brazo) { fill: none; stroke: color-mix(in srgb, var(--gold) 70%, var(--carbon)); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+  .rc :global(.art) { fill: var(--rc-tp); stroke: var(--rc-arista); }
+  .rc :global(.pinza) { fill: var(--gold); }
+  .rc :global(.reg .fr) { fill: color-mix(in srgb, var(--carbon) 86%, var(--cream)); }
+  :global(:root[data-theme='light']) .rc :global(.reg .fr) { fill: #fbfaf7; }
+  .rc :global(.c-eje) { stroke: var(--cream-16); }
+  .rc :global(.c-limite) { stroke: var(--orange); stroke-dasharray: 4 4; }
+  .rc :global(.c-curva) { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .rc :global(.c-corte) { fill: var(--orange); opacity: 0; }
+  .rc :global(.c-caja) { opacity: 0; }
+  .rc :global(.c-ok) { fill: var(--green); }
+  .rc :global(.c-fila) { opacity: 0; }
 
-  .v0 .llenar { transform-box: fill-box; transform-origin: bottom; animation: rc-llenar 3.5s var(--ease-out-expo) forwards; }
-  .v0 .ola { animation: rc-ola 2.4s ease-in-out infinite alternate, rc-subir 3.5s var(--ease-out-expo) forwards; }
-  @keyframes rc-llenar { from { transform: scaleY(0); } to { transform: scaleY(0.55); } }
-  @keyframes rc-ola { to { translate: -30px 0; } }
-  @keyframes rc-subir { from { transform: translateY(90px); } to { transform: translateY(0); } }
+  @keyframes rc-fluir { to { stroke-dashoffset: -11.1; } }
 
-  .v1 .sube { transform-box: fill-box; transform-origin: bottom; animation: rc-term 2.2s var(--ease-out-expo) forwards; }
-  @keyframes rc-term { from { transform: scaleY(0.1); } to { transform: scaleY(0.88); } }
+  .v0 :global(.nivel) { animation: rc-subir 3.5s var(--ease-out-expo) forwards; }
+  @keyframes rc-subir { from { transform: translateY(var(--hl)); } to { transform: translateY(0); } }
 
-  .v2 .c-curva { animation: rc-trazo 3s var(--ease-switch) forwards; }
-  .v2 .c-corte { animation: rc-aparece 400ms 2.8s forwards; }
+  .v1 :global(.sube) { transform-box: fill-box; transform-origin: left; animation: rc-term 2.2s var(--ease-out-expo) forwards; }
+  @keyframes rc-term { from { transform: scaleX(0.1); } to { transform: scaleX(0.82); } }
+
+  .v2 :global(.c-curva) { animation: rc-trazo 3s var(--ease-switch) forwards; }
+  .v2 :global(.c-corte) { animation: rc-aparece 400ms 2.8s forwards; }
+  .v2 :global(.burbuja) { animation: rc-burbuja 2.4s ease-in infinite; animation-delay: calc(var(--k) * 0.6s); }
   @keyframes rc-trazo { to { stroke-dashoffset: 0; } }
   @keyframes rc-aparece { to { opacity: 1; } }
+  @keyframes rc-burbuja { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-40px); } }
 
-  .v3 .c-envase { animation: rc-envase 4s linear infinite; animation-delay: calc(var(--k) * -0.66s); }
-  .v3 g:nth-of-type(2) .c-envase { animation-duration: 5.2s; }
-  .v3 g:nth-of-type(3) .c-envase { animation-duration: 6.4s; }
-  @keyframes rc-envase { from { transform: translateX(10px); } to { transform: translateX(370px); } }
+  .v3 :global(.c-envase) { animation: rc-envase 4s linear infinite; animation-delay: calc(var(--k) * -0.66s); }
+  .v3 :global(.f1 .c-envase) { animation-duration: 5.2s; animation-delay: calc(var(--k) * -0.866s); }
+  .v3 :global(.f2 .c-envase) { animation-duration: 6.4s; animation-delay: calc(var(--k) * -1.066s); }
+  @keyframes rc-envase { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translateX(272px); opacity: 0; } }
 
-  .v4 .c-caja { animation: rc-caja 500ms var(--ease-out-expo) forwards; animation-delay: calc(var(--k) * 0.35s); }
-  @keyframes rc-caja { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: none; } }
+  .v4 :global(.c-caja) { animation: rc-caja 600ms var(--ease-out-expo) forwards; animation-delay: calc(var(--k) * 0.32s); }
+  @keyframes rc-caja { from { opacity: 0; transform: translateY(-34px); } to { opacity: 1; transform: none; } }
 
-  .v5 .c-fila { animation: rc-fila 500ms var(--ease-out-expo) forwards; animation-delay: calc(var(--k) * 0.3s); }
-  @keyframes rc-fila { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+  .v5 :global(.c-fila) { animation: rc-fila 600ms var(--ease-out-expo) forwards; animation-delay: calc(var(--k) * 0.28s); }
+  @keyframes rc-fila { from { opacity: 0; transform: translate(-14px, 10px); } to { opacity: 1; transform: none; } }
 
   .rc-puntos {
     list-style: none;
