@@ -39,7 +39,8 @@ const galeria = [
 ];
 const num = (g: { esc: string }) => galeria.filter((x) => x.esc === g.esc).indexOf(g as (typeof galeria)[number]) + 1;
 const recetas = [
-  { titulo: 'Recetas y procesos de la planta', nota: 'Yogurts, quesos y leche UHT: fórmulas, procedimientos, parámetros y PCC', doc: 'primera-entrega/01_transformacion-digital/isa88/Recetas_y_procesos_planta.pdf' },
+  { titulo: 'Modelos y recetas ISA-88', nota: 'Modelo físico, modelo procedimental y las nueve recetas maestras con la propuesta', url: `${sitio.repositorio}/tree/main/entrega-final/01_transformacion-digital/isa88`, tipo: 'ISA-88' },
+  { titulo: 'Recetas y procesos de la planta', nota: 'Yogurts, quesos y leche UHT: fórmulas, procedimientos, parámetros y PCC', tipo: 'PDF', doc: 'entrega-final/01_transformacion-digital/isa88/Recetas_y_procesos_planta.pdf' },
 ];
 ---
 
@@ -198,8 +199,8 @@ const recetas = [
       <div class="docs">
         {
           recetas.map((r) => (
-            <a class="doc" href={`${blob}/${r.doc}`} target="_blank" rel="noopener">
-              <span class="mono gold">PDF</span>
+            <a class="doc" href={r.url ?? `${blob}/${r.doc}`} target="_blank" rel="noopener">
+              <span class="mono gold">{r.tipo}</span>
               <span class="doc-t">{r.titulo}</span>
               <span class="doc-n">{r.nota}</span>
               <span class="arrow" aria-hidden="true">→</span>

@@ -1,0 +1,142 @@
+---
+// Modelos ISA-88 de la entrega final (Luis Alberto Mendoza): modelo físico, modelo procedimental de la línea de yogurts
+// y las recetas maestras YF, YN y YG con la propuesta. Diagramas y cifras tomados de entrega-final/01_transformacion-digital/isa88.
+import sitio from '../data/sitio.json';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const repo = `${sitio.repositorio}/blob/main/entrega-final/01_transformacion-digital/isa88`;
+const arbol = `${sitio.repositorio}/tree/main/entrega-final/01_transformacion-digital/isa88`;
+const receta = (n: string) => `${repo}/recetas-maestras/${encodeURIComponent(n)}.md`;
+
+type Fila = [string, string];
+type Vista = { k: string; t: string; m: string; img: string; w: number; h: number; alt: string; rot: string; sub: string; filas: Fila[]; pcc?: string[]; doc: [string, string] };
+const vistas: Vista[] = [
+  { k: 'fisico', t: 'Modelo físico', m: 'Planta', img: 'modelo_fisico.svg', w: 1900, h: 888,
+    alt: 'Modelo físico ISA-88 de Lácteos Altos de Teusacá: empresa, sitio, cinco áreas, celdas de proceso y unidades con su código',
+    rot: '¿Con qué se produce?', sub: 'De la empresa al instrumento. Cada unidad lleva el mismo código en las recetas, los P&ID y Tecnomatix.',
+    filas: [['Empresa', 'Lácteos Altos de Teusacá'], ['Sitio', 'Planta de Sopó'], ['Áreas', 'A1 · A2 · A3 · A4 · A9'], ['Celda de proceso', 'PC21 yogurts'], ['Unidad', 'U211 fermentador'], ['Módulo de equipo', 'camisa del fermentador'], ['Módulo de control', 'TIC-2111 · TCV-2111']],
+    doc: [`${repo}/modelo-fisico/modelo-fisico.md`, 'Modelo físico completo'] },
+  { k: 'proc', t: 'Modelo procedimental', m: 'Yogurts', img: 'procedimiento_yogurts.svg', w: 1615, h: 584,
+    alt: 'Modelo procedimental ISA-88 de la línea de yogurts: nueve procedimientos de unidad con sus operaciones y fases, y qué referencia usa cada uno',
+    rot: '¿Qué acciones se ejecutan?', sub: 'Un lote de 10.000 L pasa por nueve procedimientos de unidad; cada referencia usa solo los que necesita.',
+    filas: [['UP-Y1 Formulación', 'U201'], ['UP-Y2 Tratamiento de la base', 'U202'], ['UP-Y3 Fermentación', 'U211 a U213 · U218'], ['UP-Y4 Ruptura y enfriamiento', 'U215'], ['UP-Y5 Separación', 'U216 · solo YG'], ['UP-Y6 Pulmón', 'U214A/B · U217A/B'], ['UP-Y7 Saborizado', 'EM-2141 · solo YF'], ['UP-Y8 Envasado', 'U311 · U312 · U313'], ['UP-Y9 Cámara', 'U411']],
+    doc: [`${repo}/modelo-procedimental/modelo-procedimental.md`, 'Modelo procedimental completo'] },
+  { k: 'yf', t: 'Yogurt con fresa', m: 'YF', img: 'pfc_YF.svg', w: 1156, h: 704,
+    alt: 'Diagrama de funciones del procedimiento de la receta maestra YF, yogurt con fresa',
+    rot: 'Receta maestra YF', sub: 'Yogurt entero con dulce y preparado de fresa en trozos; último de la campaña.',
+    filas: [['Lotes por semana', '18 (13 hoy)'], ['Producto por lote', '13.092 kg'], ['Tratamiento de la base', '92 °C × 5 min'], ['Incubación', '43 °C · ≈ 5,25 h'], ['Corte', 'pH 4,50'], ['Preparado de fresa', '13,0 % ± 0,5'], ['Vida útil', '30 días a 2 a 6 °C']],
+    pcc: ['PCC-1', 'PCC-2', 'PCC-4', 'PCC-5', 'PCC-6'], doc: [receta('Yogurt con fresa - YF'), 'Receta maestra YF'] },
+  { k: 'yn', t: 'Yogurt natural', m: 'YN', img: 'pfc_YN.svg', w: 1156, h: 704,
+    alt: 'Diagrama de funciones del procedimiento de la receta maestra YN, yogurt natural',
+    rot: 'Receta maestra YN', sub: 'Yogurt entero sin dulce y sin sellos frontales; primero de la campaña.',
+    filas: [['Lotes por semana', '20 (13 hoy)'], ['Producto por lote', '10.677 kg'], ['Tratamiento de la base', '92 °C × 5 min'], ['Incubación', '43 °C · ≈ 5,25 h'], ['Corte', 'pH 4,50'], ['Enfriamiento en placas', '20 °C'], ['Vida útil', '30 días a 2 a 6 °C']],
+    pcc: ['PCC-1', 'PCC-2', 'PCC-4', 'PCC-5'], doc: [receta('Yogurt natural - YN'), 'Receta maestra YN'] },
+  { k: 'yg', t: 'Yogurt griego', m: 'YG', img: 'pfc_YG.svg', w: 1156, h: 704,
+    alt: 'Diagrama de funciones del procedimiento de la receta maestra YG, yogurt griego',
+    rot: 'Receta maestra YG', sub: 'Semidescremado y concentrado por separación del suero; segundo de la campaña.',
+    filas: [['Lotes por semana', '14 (9 hoy)'], ['Producto por lote', '3.242 kg'], ['Incubación', '43 °C · ≈ 5,25 h'], ['Corte', 'pH 4,55'], ['Separación del suero', '7.000 L/h · ≈ 1,4 h'], ['Proteína del concentrado', '9,6 ± 0,2 %'], ['Vida útil', '21 días a 2 a 6 °C']],
+    pcc: ['PCC-1', 'PCC-2', 'PCC-3', 'PCC-4', 'PCC-5'], doc: [receta('Yogurt griego - YG'), 'Receta maestra YG'] },
+];
+const pccT: Record<string, string> = {
+  'PCC-1': 'Antibióticos en cada cisterna', 'PCC-2': 'Pasteurización de la leche, 75 °C × 15 s', 'PCC-3': 'Pasteurización de la crema, 85 °C × 15 s',
+  'PCC-4': 'Tratamiento de la base, 92 °C × 5 min', 'PCC-5': 'Detector de metales antes del llenado', 'PCC-6': 'Preparado de fruta certificado, ≤ 8 °C y ≤ 24 h',
+};
+---
+
+<div class="i88" data-i88>
+  <div class="i88-tabs" role="tablist" aria-label="Modelos y recetas ISA-88">
+    {vistas.map((v, i) => (
+      <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-i88-v={v.k}>
+        {v.t} <span class="mono">{v.m}</span>
+      </button>
+    ))}
+  </div>
+
+  {vistas.map((v, i) => (
+    <div class="i88-cuerpo" data-i88-p={v.k} hidden={i !== 0}>
+      <a class="i88-marco" href={`${base}evidencias/isa88/${v.img}`} target="_blank" rel="noopener" aria-label={`Abrir ${v.t} en tamaño completo`}>
+        <img src={`${base}evidencias/isa88/${v.img}`} alt={v.alt} width={v.w} height={v.h} loading="lazy" />
+        <span class="i88-zoom mono" aria-hidden="true">Ver en tamaño completo ↗</span>
+      </a>
+      <aside class="i88-datos">
+        <p class="mono i88-rot">{v.rot}</p>
+        <p class="i88-sub">{v.sub}</p>
+        <dl>
+          {v.filas.map(([a, b]) => (
+            <div><dt>{a}</dt><dd class="mono">{b}</dd></div>
+          ))}
+        </dl>
+        {v.pcc && (
+          <ul class="i88-pcc" aria-label="Puntos críticos de control">
+            {v.pcc.map((p) => <li title={pccT[p]}><span class="mono">{p}</span>{pccT[p]}</li>)}
+          </ul>
+        )}
+        <a class="ghost-link" href={v.doc[0]} target="_blank" rel="noopener">{v.doc[1]} <span class="arrow" aria-hidden="true">→</span></a>
+      </aside>
+    </div>
+  ))}
+  <p class="i88-pie">Las nueve recetas maestras de la planta (yogurts, quesos y leche UHT), con su fórmula, fases y especificación, están en el <a href={arbol} target="_blank" rel="noopener">repositorio</a>.</p>
+</div>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-i88]');
+  if (raiz) {
+    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-i88-v]')];
+    const paneles = [...raiz.querySelectorAll<HTMLElement>('[data-i88-p]')];
+    const ver = (k: string) => {
+      tabs.forEach((t) => { const si = t.dataset.i88V === k; t.setAttribute('aria-selected', String(si)); t.tabIndex = si ? 0 : -1; });
+      paneles.forEach((p) => { p.hidden = p.dataset.i88P !== k; });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => ver(t.dataset.i88V!));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const o = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        ver(o.dataset.i88V!); o.focus();
+      });
+    });
+  }
+</script>
+
+<style>
+  .i88-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; margin-bottom: 22px; border: 1px solid var(--stroke); border-radius: 99px; }
+  .i88-tabs button { display: inline-flex; align-items: baseline; gap: 8px; padding: 9px 18px; border: 0; border-radius: 99px; background: none; color: var(--granite); font: inherit; font-size: 14px; cursor: pointer; transition: background-color 200ms var(--ease-switch), color 200ms var(--ease-switch); }
+  .i88-tabs button .mono { font-size: 11px; color: inherit; opacity: 0.8; }
+  .i88-tabs button[aria-selected='true'] { background: var(--cream-08); color: var(--cream); }
+  .i88-tabs button[aria-selected='true'] .mono { color: var(--gold); opacity: 1; }
+  .i88-tabs button:hover { color: var(--cream); }
+  .i88-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .i88-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; animation: i88-entra 320ms var(--ease-switch); }
+  .i88-cuerpo[hidden] { display: none; }
+  .i88-marco { position: relative; display: grid; place-items: center; min-height: 100%; padding: 16px; border: 1px solid var(--stroke); border-radius: var(--radius-frame); background: #fff; overflow: hidden; }
+  .i88-marco img { display: block; width: 100%; height: auto; transition: transform 500ms var(--ease-switch); }
+  .i88-marco:hover img { transform: scale(1.012); }
+  .i88-zoom { position: absolute; right: 12px; bottom: 12px; padding: 6px 10px; border-radius: 99px; background: rgb(20 19 18 / 0.78); color: #fff7dd; font-size: 11px; opacity: 0; transform: translateY(4px); transition: opacity 200ms var(--ease-switch), transform 200ms var(--ease-switch); }
+  .i88-marco:hover .i88-zoom, .i88-marco:focus-visible .i88-zoom { opacity: 1; transform: none; }
+  .i88-marco:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  @keyframes i88-entra { from { opacity: 0; } to { opacity: 1; } }
+
+  .i88-datos { display: grid; gap: 14px; }
+  .i88-rot { margin: 0; font-size: 11px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.4px; }
+  .i88-sub { margin: 0; color: var(--cream-70); font-size: 14px; line-height: 1.55; }
+  .i88-datos dl { margin: 0; display: grid; }
+  .i88-datos dl div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--stroke); font-size: 13.5px; }
+  .i88-datos dl div:last-child { border-bottom: 1px solid var(--stroke); }
+  .i88-datos dt { color: var(--cream-70); }
+  .i88-datos dd { margin: 0; color: var(--cream); font-size: 12.5px; text-align: right; text-transform: none; letter-spacing: 0; }
+  .i88-pcc { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 12.5px; color: var(--cream-70); }
+  .i88-pcc li { display: flex; gap: 10px; align-items: baseline; }
+  .i88-pcc .mono { flex: none; padding: 2px 7px; border: 1px solid var(--gold-60); border-radius: 99px; color: var(--gold); font-size: 10.5px; }
+  .i88-pie { margin: 22px 0 0; color: var(--granite); font-size: 14px; }
+  .i88-pie a { color: var(--cream); text-decoration: underline; text-decoration-color: var(--gold-60); text-underline-offset: 3px; }
+
+  @media (max-width: 900px) { .i88-cuerpo { grid-template-columns: 1fr; } }
+  @media (max-width: 620px) {
+    .i88-tabs { display: grid; grid-template-columns: 1fr 1fr; border-radius: 18px; }
+    .i88-tabs button { justify-content: center; padding: 9px 10px; border-radius: 14px; }
+    .i88-tabs button .mono { display: none; }
+    .i88-marco { padding: 8px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .i88-cuerpo, .i88-marco img { animation: none; transition: none; } }
+</style>

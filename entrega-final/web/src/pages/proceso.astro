@@ -8,6 +8,7 @@ import ProcessTabs from '../components/ProcessTabs.astro';
 import Escenario from '../components/Escenario.astro';
 import MapaLeche from '../components/MapaLeche.astro';
 import PerfilLote from '../components/PerfilLote.astro';
+import Isa88 from '../components/Isa88.astro';
 
 ---
 
@@ -39,6 +40,15 @@ import PerfilLote from '../components/PerfilLote.astro';
         </div>
         <PerfilLote />
       </div>
+      <div class="section-head proc-lote">
+        <span class="mono">ISA-88 · Producción por lotes</span>
+        <h2>Del equipo a la receta, con un mismo lenguaje.</h2>
+        <p>
+          El modelo físico ordena la planta de la empresa al instrumento; el procedimental describe lo que se hace con cada
+          lote; y la receta maestra de cada yogurt une los dos, con sus cantidades, parámetros y puntos críticos.
+        </p>
+      </div>
+      <Isa88 />
     </section>
     <Siguiente actual="proceso" />
   </main>
