@@ -91,10 +91,10 @@ export const ELEMENTOS: { n: number; t: string; d: string; est: string }[] = [
 ];
 
 export const FISICA = [
-  { n: 86, t: 'Sensores de colisión', d: 'detectan vasos, botellas, potes y cajas' },
+  { n: 88, t: 'Sensores de colisión', d: 'detectan vasos, botellas, potes y cajas' },
   { n: 49, t: 'Cuerpos rígidos', d: 'piezas con masa que se mueven con la física' },
-  { n: 96, t: 'Cuerpos de colisión', d: 'formas que chocan y se apoyan entre sí' },
-  { n: 3, t: 'Superficies de transporte', d: 'arrastran el producto en la llenadora, la acumulación y el índice' },
+  { n: 120, t: 'Cuerpos de colisión', d: 'formas que chocan y se apoyan entre sí' },
+  { n: 27, t: 'Superficies de transporte', d: 'arrastran el producto y las cajas en todas las bandas' },
   { n: 18, t: 'Juntas deslizantes', d: 'ejes lineales: cabezales, elevador, carro y empujadores' },
   { n: 14, t: 'Juntas de bisagra', d: 'giros: disco de la llenadora y ejes del robot' },
   { n: 9, t: 'Juntas fijas', d: 'piezas sujetas a otra que se mueve' },
