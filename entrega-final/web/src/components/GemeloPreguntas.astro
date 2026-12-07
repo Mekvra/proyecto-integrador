@@ -1,6 +1,6 @@
 ---
-// Lo que se explicó en la entrega del reto de comunicaciones (video del equipo) y en el documento de Pablo, en forma de
-// preguntas, para responder a los profesores con la página abierta.
+// Preguntas frecuentes sobre el gemelo, el robot y el SCADA, con lo que se explicó en la entrega del reto de
+// comunicaciones y en el documento de comunicación MQTT.
 const grupos = [
   {
     t: 'Arquitectura', q: 'Daniel Castro', p: [
@@ -40,7 +40,7 @@ const grupos = [
     ],
   },
   {
-    t: 'Si preguntan por fallas', q: 'Documento de Pablo', p: [
+    t: 'Fallas y seguridad', q: 'Pablo Arcila', p: [
       ['¿Qué pasa si se cae RobotStudio?', 'A los 3 s sin ángulos, Robot_Enlace_ABB pasa a 0, el PLC deja de copiar los ángulos y el robot de NX se queda quieto. A los 15 s el SCADA levanta COM_ABB.'],
       ['¿Qué tan seguro es el broker?', 'Es público y sin clave: por eso todo va bajo la raíz MEVKRA/ y el SCADA valida cada orden. El 30 de noviembre la U311 se trabó porque alguien publicó velocidades bajas en los tópicos de consigna. Las mejoras posibles, aún no hechas, son un broker propio o con clave y que el gateway también valide rangos.'],
       ['¿Por qué seis conexiones EtherNet/IP y no una?', 'Un tag inexistente tumba toda una conexión; la misma conexión no ve lo que ella misma escribió; y el robot necesita ciclos más rápidos: 101 ms para los sensores de toma y 50 ms para escribir los ángulos.'],

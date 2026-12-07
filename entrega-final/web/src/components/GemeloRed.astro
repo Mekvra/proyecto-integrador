@@ -263,14 +263,15 @@ const pasosJS = pasos.map((p) => ({ ...p, e: [...new Set(p.r.flatMap((r) => r.sl
   .gr-svg :global(.pk-c) { fill: var(--gold); stroke: var(--carbon); stroke-width: 1.5; }
   .gr-svg :global(.pk) { transition: opacity 200ms; }
   
-  .gr-svg :global(.nodo-r), .gr-svg :global(.enl), .gr-svg :global(.chip) { transition: opacity 300ms var(--ease-switch); }
-  .gr-svg :global(.nodo) { transition: filter 300ms var(--ease-switch); }
-  .gr-svg.foco :global(.nodo:not(.on)) { filter: brightness(0.6); }
-  :global(:root[data-theme='light']) .gr-svg.foco :global(.nodo:not(.on)) { filter: contrast(0.62) brightness(1.06); }
-  .gr-svg.foco :global(.nodo.on) { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--gold) 40%, transparent)); }
-  .gr-svg.foco :global(.nodo-r:not(.on)) { opacity: 0.5; }
-  .gr-svg.foco :global(.chip:not(.on)) { opacity: 0.55; }
-  .gr-svg.foco :global(.enl.on .enl-f) { opacity: 1; }
+  .gr-svg :global(.enl), .gr-svg :global(.chip) { transition: opacity 300ms var(--ease-switch); }
+  .gr-svg :global(.nodo), .gr-svg :global(.nodo-r) { transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 280ms var(--ease-switch); }
+  .gr-svg.foco :global(.nodo.on), .gr-svg.foco :global(.nodo-r.on) { transform: translateY(-6px); }
+  .gr-svg.foco :global(.nodo.on) { filter: drop-shadow(0 8px 9px rgb(0 0 0 / 0.35)) drop-shadow(0 0 10px color-mix(in srgb, var(--gold) 65%, transparent)); }
+  :global(:root[data-theme='light']) .gr-svg.foco :global(.nodo.on) { filter: drop-shadow(0 8px 9px rgb(60 40 10 / 0.16)) drop-shadow(0 0 9px color-mix(in srgb, var(--gold) 55%, transparent)); }
+  .gr-svg.foco :global(.nodo.on .f-tp) { fill: color-mix(in srgb, var(--gold) 50%, var(--tp)); }
+  .gr-svg.foco :global(.broker.on .f-tp) { fill: var(--gold); }
+  @media (prefers-reduced-motion: reduce) { .gr-svg.foco :global(.nodo.on), .gr-svg.foco :global(.nodo-r.on) { transform: none; } }
+    .gr-svg.foco :global(.enl.on .enl-f) { opacity: 1; }
   .gr-svg.foco :global(.chip.on rect) { stroke: var(--gold); }
   .gr-svg.foco :global(.chip.on text) { fill: var(--cream); }
 

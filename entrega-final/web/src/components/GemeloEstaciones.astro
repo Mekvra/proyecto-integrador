@@ -210,9 +210,11 @@ const est = ESTACIONES.map((e) => ({ ...e, esc: ESCENAS[e.k]() }));
   .es-svg :global(.empuje) { animation: es-vaiven 1.3s var(--ease-switch) infinite alternate; }
 
   /* Foco y enlace con el PLC */
-  .es-svg :global(.pz) { transition: opacity 280ms var(--ease-switch), filter 280ms var(--ease-switch); }
-  .es-svg.foco :global(.pz:not(.on)) { opacity: 0.38; }
-  .es-svg :global(.pz.on) { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--gold) 65%, transparent)); }
+  /* Todo se ve completo; la pieza elegida se ilumina y avanza hacia el frente. */
+  .es-svg :global(.pz) { transition: transform 380ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 280ms var(--ease-switch); }
+  .es-svg :global(.pz.on) { transform: translateY(-7px); filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.35)) drop-shadow(0 0 9px color-mix(in srgb, var(--gold) 70%, transparent)); }
+  :global(:root[data-theme='light']) .es-svg :global(.pz.on) { filter: drop-shadow(0 8px 10px rgb(60 40 10 / 0.18)) drop-shadow(0 0 8px color-mix(in srgb, var(--gold) 60%, transparent)); }
+  @media (prefers-reduced-motion: reduce) { .es-svg :global(.pz.on) { transform: none; } }
   .es-svg :global(.pz.on .f-tp) { fill: color-mix(in srgb, var(--gold) 55%, var(--tp)); }
   .es-ruta { fill: none; stroke: var(--cream-12); stroke-width: 1.2; }
   .es-flujo { fill: none; stroke-width: 2; stroke-dasharray: 2 10; stroke-linecap: round; opacity: 0; transition: opacity 240ms; }
