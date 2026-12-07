@@ -35,6 +35,11 @@ const juegos = [
   { esc: 'pro', doc: pidPro, laminas: conImg([...comunes.slice(0, 4), { ...comunes[4], u: 'U214 – U217 · U311 R-LINE · U312 · U313' },
     { g: 'Yogurts', t: 'Celda de paletizado y red de control', u: 'U341 IRB 660 · U342 · PLC · SCADA · MES · ERP', nueva: true }, ...resto], 'pro') },
 ];
+const grupos = (ls: (Lamina & { img: string })[]) => {
+  const gs: { g: string; items: (Lamina & { img: string; i: number })[] }[] = [];
+  ls.forEach((l, i) => { const ult = gs[gs.length - 1]; if (ult && ult.g === l.g) ult.items.push({ ...l, i }); else gs.push({ g: l.g, items: [{ ...l, i }] }); });
+  return gs;
+};
 const vsmDoc = `${blob}/entrega-final/02_gestion-produccion/vsm/vsm_linea_yogurts_hoy.pdf`;
 const vsmPro = `${blob}/entrega-final/02_gestion-produccion/vsm/vsm_linea_yogurts_propuesta.pdf`;
 ---
@@ -81,17 +86,35 @@ const vsmPro = `${blob}/entrega-final/02_gestion-produccion/vsm/vsm_linea_yogurt
   <section class="pl-panel" id="pl-pid" role="tabpanel" aria-labelledby="pl-t-pid" hidden>
     {juegos.map((j) => (
       <div class={`pl-pid esc-${j.esc}`} data-pl-juego>
-        <ol class="pl-lista">
-          {j.laminas.map((l, i) => (
-            <li>
-              <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-pl-lam={i} data-img={l.img} data-t={`${l.g} · ${l.t}`} data-u={l.u}>
-                <span class="mono pl-n">{String(i + 1).padStart(2, '0')}</span>
-                <span class="pl-lt"><small>{l.g}{l.nueva && <em class="pl-nueva"> · nueva</em>}</small>{l.t}</span>
-              </button>
-            </li>
+        <nav class="pl-nav" aria-label="Láminas del P&ID" data-pl-nav>
+          <span class="pl-rail" aria-hidden="true"><i data-pl-ind></i></span>
+          {grupos(j.laminas).map((gr) => (
+            <div class="pl-grupo">
+              <p class="mono pl-gt"><span>{gr.g}</span><span>{gr.items.length === 1 ? '1 lámina' : `${gr.items.length} láminas`}</span></p>
+              <ol class="pl-lista">
+                {gr.items.map((l) => (
+                  <li>
+                    <button type="button" aria-pressed={l.i === 0 ? 'true' : 'false'} data-pl-lam={l.i} data-img={l.img} data-t={`${l.g} · ${l.t}`} data-u={l.u}>
+                      <span class="mono pl-n">{String(l.i + 1).padStart(2, '0')}</span>
+                      <span class="pl-lt"><small class="pl-lg">{l.g}</small>{l.t}</span>
+                      {l.nueva && <em class="pl-nueva mono">Nueva</em>}
+                      <span class="pl-cod"><span class="mono">{l.u}</span></span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </div>
           ))}
-        </ol>
+        </nav>
         <div class="pl-vista">
+          <div class="pl-ctrl">
+            <span class="mono pl-cont"><b data-pl-cont>01</b> / {String(j.laminas.length).padStart(2, '0')}</span>
+            <span class="pl-seg" aria-hidden="true">{j.laminas.map((_, i) => <i data-pl-seg={i} class={i === 0 ? 'on' : ''}></i>)}</span>
+            <span class="pl-flechas">
+              <button type="button" class="pl-fl" data-pl-mover="-1" aria-label="Lámina anterior">←</button>
+              <button type="button" class="pl-fl" data-pl-mover="1" aria-label="Lámina siguiente">→</button>
+            </span>
+          </div>
           <button type="button" class="pl-hoja" data-visor data-pl-visor data-img={j.laminas[0].img} data-titulo={`P&ID · ${j.laminas[0].g} · ${j.laminas[0].t}`}
             data-nota={j.laminas[0].u} data-doc={j.doc}>
             <img data-pl-img src={j.laminas[0].img} alt={`P&ID · ${j.laminas[0].g} · ${j.laminas[0].t}`} loading="lazy" width="2600" height="1387" />
@@ -131,12 +154,29 @@ const vsmPro = `${blob}/entrega-final/02_gestion-produccion/vsm/vsm_linea_yogurt
       const img = juego.querySelector<HTMLImageElement>('[data-pl-img]')!;
       const visor = juego.querySelector<HTMLButtonElement>('[data-pl-visor]')!;
       const lams = [...juego.querySelectorAll<HTMLButtonElement>('[data-pl-lam]')];
-      const mostrar = (b: HTMLButtonElement) => {
+      const nav = juego.querySelector<HTMLElement>('[data-pl-nav]')!;
+      const ind = juego.querySelector<HTMLElement>('[data-pl-ind]')!;
+      const segs = [...juego.querySelectorAll<HTMLElement>('[data-pl-seg]')];
+      const cont = juego.querySelector<HTMLElement>('[data-pl-cont]')!;
+      let actual = 0;
+      const marcar = () => {
+        const b = lams[actual];
+        if (!b.offsetParent) return;
+        const r = b.getBoundingClientRect(), n = nav.getBoundingClientRect();
+        ind.style.transform = `translateY(${(r.top - n.top).toFixed(1)}px)`;
+        ind.style.height = `${r.height.toFixed(1)}px`;
+      };
+      const mostrar = (i: number) => {
+        actual = (i + lams.length) % lams.length;
+        const b = lams[actual];
         lams.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        segs.forEach((x, k) => x.classList.toggle('on', k === actual));
+        cont.textContent = String(actual + 1).padStart(2, '0');
         img.classList.add('cambia');
         const nueva = new Image();
         nueva.src = b.dataset.img!;
         nueva.decode().catch(() => {}).finally(() => {
+          if (lams[actual] !== b) return;
           img.src = b.dataset.img!;
           img.alt = `P&ID · ${b.dataset.t}`;
           img.classList.remove('cambia');
@@ -146,16 +186,21 @@ const vsmPro = `${blob}/entrega-final/02_gestion-produccion/vsm/vsm_linea_yogurt
         visor.dataset.nota = b.dataset.u;
         juego.querySelector('[data-pl-t]')!.textContent = b.dataset.t!;
         juego.querySelector('[data-pl-u]')!.textContent = b.dataset.u!;
+        requestAnimationFrame(marcar);
+        setTimeout(marcar, 300);
+        if (nav.scrollWidth > nav.clientWidth + 4) nav.scrollTo({ left: b.parentElement!.offsetLeft - 2, behavior: 'smooth' });
       };
       lams.forEach((b, i) => {
-        b.addEventListener('click', () => mostrar(b));
+        b.addEventListener('click', () => mostrar(i));
+        b.addEventListener('pointerenter', () => { const im = new Image(); im.src = b.dataset.img!; }, { once: true });
         b.addEventListener('keydown', (e) => {
           if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
           e.preventDefault();
-          const o = lams[(i + (e.key === 'ArrowDown' ? 1 : lams.length - 1)) % lams.length];
-          mostrar(o); o.focus();
+          mostrar(i + (e.key === 'ArrowDown' ? 1 : -1)); lams[actual].focus();
         });
       });
+      juego.querySelectorAll<HTMLButtonElement>('[data-pl-mover]').forEach((f) => f.addEventListener('click', () => mostrar(actual + Number(f.dataset.plMover))));
+      new ResizeObserver(marcar).observe(nav);
     });
   }
 </script>
@@ -186,31 +231,59 @@ const vsmPro = `${blob}/entrega-final/02_gestion-produccion/vsm/vsm_linea_yogurt
   .pl-pie b { font-weight: 500; color: var(--cream); }
   .pl-pie .mono { font-size: 11.5px; margin-left: 6px; }
 
-  .pl-pid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
-  .pl-lista { list-style: none; margin: 0; padding: 0; display: grid; }
-  .pl-lista button { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; width: 100%; padding: 10px 12px 10px 0; border: 0; border-top: 1px solid var(--stroke); background: none; color: var(--granite); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; transition: color 180ms var(--ease-switch); }
-  .pl-lista li:last-child button { border-bottom: 1px solid var(--stroke); }
-  .pl-lista button:hover { color: var(--cream-70); }
-  .pl-lista button[aria-pressed='true'] { color: var(--cream); }
+  .pl-pid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .pl-vista { position: sticky; top: 24px; }
+  .pl-nav { position: relative; display: grid; gap: 14px; padding-left: 14px; }
+  .pl-rail { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: var(--stroke); }
+  .pl-rail i { position: absolute; left: 0; top: 0; width: 2px; height: 0; border-radius: 2px; background: var(--gold); box-shadow: 0 0 10px var(--gold-60); transition: transform 360ms var(--ease-switch), height 360ms var(--ease-switch); }
+  .pl-grupo { display: grid; gap: 2px; }
+  .pl-gt { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 4px; padding: 0 10px; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--granite); }
+  .pl-gt span + span { letter-spacing: 0.02em; text-transform: none; opacity: 0.7; }
+  .pl-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .pl-lista button { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; width: 100%; padding: 9px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--granite); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; transition: color 200ms var(--ease-switch), background-color 200ms var(--ease-switch); }
+  .pl-lista button:hover { color: var(--cream); background: var(--cream-08); }
+  .pl-lista button[aria-pressed='true'] { color: var(--cream); background: var(--gold-08); }
   .pl-lista button[aria-pressed='true'] .pl-n { color: var(--gold); }
   .pl-lista button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
-  .pl-n { font-size: 11px; padding-top: 2px; color: var(--granite); }
-  .pl-lt { display: grid; gap: 1px; line-height: 1.35; }
-  .pl-lt small { font-size: 11px; color: var(--granite); letter-spacing: 0.02em; }
-  .pl-nueva { font-style: normal; color: var(--gold); }
+  .pl-n { font-size: 11px; color: var(--granite); transition: color 200ms; }
+  .pl-lt { display: grid; line-height: 1.35; transition: transform 220ms var(--ease-switch); }
+  .pl-lista button:hover .pl-lt { transform: translateX(2px); }
+  .pl-lg { display: none; font-size: 11px; color: var(--granite); }
+  .pl-nueva { align-self: center; padding: 2px 7px; border: 1px solid var(--gold-60); border-radius: 99px; font-size: 9.5px; font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); }
+  .pl-cod { grid-column: 2 / -1; display: grid; grid-template-rows: 0fr; transition: grid-template-rows 300ms var(--ease-switch); }
+  .pl-cod span { overflow: hidden; font-size: 10.5px; color: var(--gold); opacity: 0; transition: opacity 240ms var(--ease-switch); }
+  .pl-lista button[aria-pressed='true'] .pl-cod { grid-template-rows: 1fr; }
+  .pl-lista button[aria-pressed='true'] .pl-cod span { opacity: 1; padding-top: 4px; }
+
+  .pl-ctrl { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  .pl-cont { font-size: 11.5px; color: var(--granite); font-variant-numeric: tabular-nums; }
+  .pl-cont b { font-weight: 500; color: var(--cream); }
+  .pl-seg { display: flex; flex: 1; gap: 4px; }
+  .pl-seg i { flex: 1; height: 3px; border-radius: 3px; background: var(--stroke); transition: background-color 260ms var(--ease-switch); }
+  .pl-seg i.on { background: var(--gold); }
+  .pl-flechas { display: inline-flex; gap: 6px; }
+  .pl-fl { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--stroke); border-radius: 50%; background: transparent; color: var(--cream-70); font: inherit; font-size: 14px; cursor: pointer; transition: color 180ms, border-color 180ms, background-color 180ms; }
+  .pl-fl:hover { color: var(--cream); border-color: var(--gold-60); background: var(--gold-08); }
+  .pl-fl:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
   @media (max-width: 900px) {
     .pl-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .pl-cifras div:nth-child(3) { padding-left: 0; border-left: 0; }
     .pl-cifras div:nth-child(n + 3) { border-top: 1px solid var(--stroke); }
     .pl-pid { grid-template-columns: 1fr; }
-    .pl-lista { grid-auto-flow: column; grid-auto-columns: minmax(200px, 72%); overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; padding-bottom: 6px; }
-    .pl-lista li { scroll-snap-align: start; }
-    .pl-lista button, .pl-lista li:last-child button { height: 100%; border: 1px solid var(--stroke); border-radius: var(--radius); padding: 10px 12px; }
+    .pl-vista { position: static; }
+    .pl-nav { display: flex; gap: 8px; padding: 0 0 6px; overflow-x: auto; scroll-snap-type: x mandatory; }
+    .pl-rail, .pl-gt, .pl-cod { display: none; }
+    .pl-grupo, .pl-lista { display: contents; }
+    .pl-lista li { flex: 0 0 min(240px, 72%); scroll-snap-align: start; }
+    .pl-lista button { height: 100%; border: 1px solid var(--stroke); border-radius: var(--radius); padding: 10px 12px; }
     .pl-lista button[aria-pressed='true'] { border-color: var(--gold-60); }
+    .pl-lg { display: block; }
+    .pl-seg { display: none; }
+    .pl-ctrl { justify-content: space-between; }
     .pl-pie { flex-direction: column; gap: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .pl-hoja img, .pl-ampliar, .pl-tabs button { transition: none; }
+    .pl-hoja img, .pl-ampliar, .pl-tabs button, .pl-rail i, .pl-cod, .pl-lt { transition: none; }
   }
 </style>
