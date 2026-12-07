@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Siguiente from '../components/Siguiente.astro';
+import Escenario from '../components/Escenario.astro';
 import sitio from '../data/sitio.json';
 import { getEntry, render } from 'astro:content';
 
@@ -34,18 +35,23 @@ const { Content: RetoTexto } = await render(reto);
         </div>
       </div>
 
-      <dl class="facts">
-        {
-          sitio.datos.map((d) => (
-            <div class="fact">
-              <dt class="fact-value">{d.valor}</dt>
-              <dd>
-                <span>{d.texto}</span>
-              </dd>
-            </div>
-          ))
-        }
-      </dl>
+      <div class="facts-esc" data-escenario data-esc="hoy">
+        <Escenario />
+        <dl class="facts">
+          {
+            sitio.datos.map((d) => (
+              <div class={`fact${d.cambio && d.cambio !== 'Sin cambio' ? ' sube' : ''}`}>
+                <dt class="fact-value"><span class="esc-hoy">{d.valor}</span><span class="esc-pro">{d.valor_pro}</span></dt>
+                <dd>
+                  <span class="esc-hoy">{d.texto}</span>
+                  <span class="esc-pro">{d.texto_pro}</span>
+                  <span class="esc-pro mono fact-cambio">{d.cambio === 'Sin cambio' ? 'Sin cambio frente a hoy' : `${d.cambio} frente a hoy`}</span>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
 
       <div class="aporte">
         <div class="aporte-cab">
@@ -68,3 +74,12 @@ const { Content: RetoTexto } = await render(reto);
 
   <Footer />
 </Base>
+
+<style>
+  .facts-esc { margin-top: 64px; }
+  .facts-esc :global(.escenario) { margin-bottom: 20px; }
+  .facts-esc :global(.facts) { margin-top: 0; }
+  .fact-cambio { font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--granite); }
+  .fact.sube .fact-cambio { color: var(--gold); }
+  .fact dd > span:not(.mono) { display: block; }
+</style>

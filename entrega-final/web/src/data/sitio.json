@@ -10,21 +10,33 @@
     {
       "valor": "160.000 L",
       "texto": "de leche recibe la planta al día por un tronco común: 8 cisternas de 20.000 L",
+      "valor_pro": "190.000 L",
+      "texto_pro": "de leche recibe la planta al día con la propuesta, por el mismo tronco común",
+      "cambio": "+30.000 L",
       "fuente": "Guía técnica del 1 de diciembre de 2026"
     },
     {
       "valor": "59.961 L",
       "texto": "de leche al día van a la línea de yogurts: fresa, natural y griego",
+      "valor_pro": "89.187 L",
+      "texto_pro": "de leche al día van a la línea de yogurts: 52 lotes por semana en lugar de 35",
+      "cambio": "+29.226 L",
       "fuente": "Estado actual de la planta · diciembre de 2026"
     },
     {
       "valor": "44.119 L",
       "texto": "al día van a la línea de quesos: mozzarella, quesillo y doble crema",
+      "valor_pro": "44.119 L",
+      "texto_pro": "al día van a la línea de quesos: mozzarella, quesillo y doble crema",
+      "cambio": "Sin cambio",
       "fuente": "Estado actual de la planta · diciembre de 2026"
     },
     {
       "valor": "47.186 L",
       "texto": "al día van a la línea de leche UHT: entera, descremada y chocolate",
+      "valor_pro": "47.186 L",
+      "texto_pro": "al día van a la línea de leche UHT: entera, descremada y chocolate",
+      "cambio": "Sin cambio",
       "fuente": "Estado actual de la planta · diciembre de 2026"
     }
   ],
