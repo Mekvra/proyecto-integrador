@@ -6,11 +6,11 @@ github: david-pi3141
 foto: david.webp
 sigla: Producción
 tareas:
+  - Celda robotizada de estibado con el robot ABB IRB 660 en RobotStudio
+  - Programación paramétrica del robot en RAPID
+  - Enlace del robot con el gemelo digital por MQTT
   - Actas y seguimiento de las reuniones semanales
   - EDT y cronograma del proyecto
-  - Flujos de información MES – ERP (SAP) – SCADA
-  - Trazabilidad de lotes y segmentación OT/IT
-  - HMI/SCADA y simulación del gemelo digital
 ---
 
 #### Reflexión
