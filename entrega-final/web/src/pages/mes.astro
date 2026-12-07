@@ -1678,9 +1678,72 @@ const conectado = Boolean(mes.url && mes.anonKey);
   @keyframes ga-agita { from { transform: scaleX(1); } to { transform: scaleX(-1); } }
   .ga-ferm .ga-v { fill: #1c1915; font-weight: 600; }
   .ga-ferm .ga-s { fill: #3d3a37; }
+  /* tronco común U122: esquema del P&ID con el modelo de Simulink */
+  .tr-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  @media (min-width: 1280px) { .tr-grid { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; } }
+  .ga-tronco { --tr-leche: #efe2c2; --tr-desvio: #f0a23a; --tr-cal: #e2554b; --tr-hel: #3a8ee6; --tr-tubo: color-mix(in srgb, var(--cream) 13%, var(--carbon)); --tr-borde: color-mix(in srgb, var(--cream) 32%, var(--carbon)); }
+  :root[data-theme='light'] .ga-tronco { --tr-leche: #d2b679; --tr-desvio: #e08a12; --tr-cal: #d1453b; --tr-hel: #2a78d6; --tr-tubo: #ece7dd; --tr-borde: #b9b0a1; }
+  .tr-marco { fill: none; stroke: var(--cream-12, var(--cream-08)); stroke-dasharray: 6 5; }
+  .tr-tit { fill: var(--cream); font-size: 14px; font-weight: 600; }
+  .tr-sub, .tr-cap { fill: var(--granite); font-size: 10.5px; }
+  .tr-cap { font-style: italic; }
+  .tr-estado { fill: var(--viz-pos); font-size: 12px; font-weight: 600; }
+  .tr-estado.mal { fill: var(--tr-desvio); }
+  .tr-eq { fill: var(--cream); font-size: 11.5px; font-weight: 600; }
+  .tr-val { fill: var(--cream); font-size: 12px; font-family: var(--mono); font-weight: 600; }
+  .tr-val.mal { fill: var(--viz-perdida); }
+  .tr-tubo { fill: none; stroke: var(--tr-tubo); stroke-width: 11; stroke-linejoin: round; stroke-linecap: round; }
+  .tr-flujo { fill: none; stroke: var(--tr-borde); stroke-width: 3; stroke-dasharray: 10 8; stroke-linejoin: round; opacity: 0.35; }
+  .tr-flujo.on { opacity: 1; stroke-width: 5; animation: ga-mueve3 0.9s linear infinite; }
+  .tr-flujo.leche.on { stroke: var(--tr-leche); }
+  .tr-flujo.desvio.on { stroke: var(--tr-desvio); }
+  .tr-flujo.caliente.on { stroke: var(--tr-cal); }
+  .tr-flujo.helada.on { stroke: var(--tr-hel); }
+  .tr-tanque { fill: none; stroke: var(--tr-borde); stroke-width: 2; }
+  .tr-leche { fill: var(--tr-leche); opacity: 0.9; transition: y 600ms, height 600ms; }
+  .tr-caja, .tr-hx rect { fill: color-mix(in srgb, var(--cream) 5%, var(--carbon)); stroke: var(--tr-borde); stroke-width: 1.6; }
+  .tr-hx line { stroke: var(--tr-borde); stroke-width: 1.2; }
+  .tr-hx .tr-placa { stroke-dasharray: 2 4; opacity: 0.6; }
+  .tr-act { fill: color-mix(in srgb, var(--cream) 10%, var(--carbon)); stroke: var(--tr-borde); }
+  .tr-valv path { fill: color-mix(in srgb, var(--cream) 8%, var(--carbon)); stroke: var(--cream-70); stroke-width: 1.4; stroke-linejoin: round; }
+  .tr-bomba circle { fill: color-mix(in srgb, var(--cream) 8%, var(--carbon)); stroke: var(--tr-borde); stroke-width: 2; transition: fill 250ms, stroke 250ms; }
+  .tr-bomba circle.on { fill: color-mix(in srgb, var(--viz-pos) 28%, var(--carbon)); stroke: var(--viz-pos); }
+  .tr-bomba path { fill: var(--cream-70); pointer-events: none; }
+  .tr-fdv circle { fill: color-mix(in srgb, var(--viz-pos) 25%, var(--carbon)); stroke: var(--viz-pos); stroke-width: 2; transition: fill 200ms, stroke 200ms; }
+  .tr-fdv path { stroke: var(--cream); stroke-width: 2; fill: none; }
+  .tr-fdv.on circle { fill: color-mix(in srgb, var(--tr-desvio) 30%, var(--carbon)); stroke: var(--tr-desvio); }
+  .tr-inst circle { fill: var(--carbon); stroke: var(--cream-70); stroke-width: 1.4; }
+  .tr-inst.ctrl circle { stroke: var(--tr-desvio); stroke-dasharray: 4 3; }
+  .tr-div { stroke: var(--cream-40); stroke-width: 1; }
+  .tr-senal { stroke: var(--cream-40); stroke-width: 1; stroke-dasharray: 4 3; }
+  .tr-l { fill: var(--cream); font-size: 10px; font-weight: 600; font-family: var(--mono); }
+  .tr-n { fill: var(--granite); font-size: 9.5px; font-family: var(--mono); }
+  .tr-ley { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 4px 2px; padding: 0; list-style: none; font-size: 11.5px; color: var(--granite); }
+  .tr-ley li { display: inline-flex; align-items: center; gap: 7px; }
+  .tr-ley i { width: 22px; height: 6px; border-radius: 3px; }
+  .tr-ley i.leche { background: var(--tr-leche, #efe2c2); } .tr-ley i.desvio { background: #f0a23a; } .tr-ley i.caliente { background: #e2554b; } .tr-ley i.helada { background: #3a8ee6; } .tr-ley i.sin { background: var(--cream-16); }
+  .tr-paneles { display: grid; gap: 12px; }
+  .tr-panel { padding: 14px 16px; border: 1px solid var(--cream-08); border-radius: 14px; background: color-mix(in srgb, var(--cream) 2.5%, var(--carbon)); }
+  .tr-panel h4 { margin: 0; font-size: 14px; font-weight: 600; color: var(--cream); }
+  .tr-nota { margin: 2px 0 8px; font-size: 11.5px; color: var(--granite); }
+  .tr-tabla { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .tr-tabla th { padding: 6px 4px; text-align: left; font-size: 10.5px; font-weight: 500; color: var(--granite); border-bottom: 1px solid var(--cream-08); }
+  .tr-tabla th:last-child, .tr-tabla td:last-child { text-align: right; white-space: nowrap; }
+  .tr-tabla td { padding: 6px 4px; border-bottom: 1px solid var(--cream-08); color: var(--cream-70); vertical-align: middle; }
+  .tr-tabla td.tr-m { font-family: var(--mono); font-size: 11px; color: var(--cream); }
+  .tr-tabla td.tr-k { font-family: var(--mono); font-size: 11px; color: var(--cream); white-space: nowrap; }
+  .tr-tabla td:last-child { font-weight: 600; }
+  .tr-tabla tr.mal td:last-child { color: var(--viz-perdida); }
+  .tr-sp { width: 64px; }
+  .tr-sp .gm-spark { width: 60px; height: 18px; }
+  .tr-receta { margin: 8px 0 0; display: grid; }
+  .tr-receta div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--cream-08); font-size: 12.5px; }
+  .tr-receta dt { color: var(--granite); }
+  .tr-receta dd { margin: 0; color: var(--cream); font-family: var(--mono); font-size: 11.5px; font-weight: 600; text-align: right; }
+  .tr-receta div.mal dd { color: var(--tr-desvio, #f0a23a); }
   .ga-ferm text.ga-t, .ga-ferm text:nth-last-of-type(1) { }
   @media (prefers-reduced-motion: reduce) { .ga-rod.on, .ga-cajas.on, .ga-disco.on, .ga-flujo.on, .ga-agit.on { animation: none; } }
-  .ga-tronco { max-width: 820px; max-height: 270px; margin: 0 auto; }
+  .ga-tronco { max-width: 1100px; margin: 0 auto; }
   .ga-ferm { max-width: 760px; max-height: 300px; margin: 0 auto; }
   .ga-ferm .ga-big { font-size: 15px; }
   .ga-banda { stroke: color-mix(in srgb, var(--cream) 32%, var(--carbon)); }

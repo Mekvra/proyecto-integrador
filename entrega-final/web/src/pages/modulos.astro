@@ -10,7 +10,6 @@ import Monogram from '../components/Monogram.astro';
 const modulos = (await getCollection('modulos')).sort((a, b) => a.data.numero.localeCompare(b.data.numero));
 const propuesta = await getEntry('textos', 'propuesta');
 if (!propuesta) throw new Error('Falta un texto');
-const estados = { pendiente: 'Pendiente', 'en-desarrollo': 'En desarrollo', completado: 'Completado' } as const;
 const repoTree = `${sitio.repositorio}/tree/main/entrega-final`;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
@@ -32,9 +31,6 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
             <article class="card">
               <div class="card-top">
                 <span class="mono gold">{m.data.numero}</span>
-                <span class="pill" data-estado={m.data.estado}>
-                  {estados[m.data.estado]}
-                </span>
               </div>
               <h3>{m.data.titulo}</h3>
               <ul class="deliverables">

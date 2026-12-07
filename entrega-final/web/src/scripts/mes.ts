@@ -2097,7 +2097,7 @@ function ficha() {
     h('div', { class: 'traza-cab' }, h('b', {}, e.nombre), h('span', { class: 'mono' }, e.codigo)),
     h('p', { class: 'sub' }, `${e.cargo} · ${e.area}${e.linea ? ` · ${e.linea}` : ''}`),
     h('dl', { class: 'ficha-dl' },
-      h('dt', {}, 'Turno'), h('dd', {}, e.turno), h('dt', {}, 'Puesto'), h('dd', { class: 'mono' }, e.puesto || '—'),
+      h('dt', {}, 'Turno'), h('dd', {}, e.turno), h('dt', {}, 'Puesto'), h('dd', {}, e.puesto || '—'),
       h('dt', {}, 'Ingreso'), h('dd', {}, `${fechaCorta(e.ingreso)} ${new Date(e.ingreso).getFullYear()} · ${miles(anios, 1)} años`),
       h('dt', {}, 'Estado'), h('dd', {}, estado),
       salario ? [h('dt', {}, 'Salario'), h('dd', {}, cop(Number(salario.salario)))] : null),
@@ -2119,7 +2119,7 @@ function ficha() {
 function credenciales(d: Fila) {
   dialogo.replaceChildren(h('form', { method: 'dialog', class: 'dlg' },
     h('header', {}, h('div', {}, h('span', { class: 'mono gold' }, 'Acceso creado'), h('h3', {}, d.nombre)), h('button', { type: 'submit', class: 'cerrar', 'aria-label': 'Cerrar' }, '×')),
-    h('dl', { class: 'ficha-dl cred' }, h('dt', {}, 'Usuario'), h('dd', { class: 'mono' }, d.usuario), h('dt', {}, 'Clave temporal'), h('dd', { class: 'mono' }, d.clave), h('dt', {}, 'Rol'), h('dd', {}, d.rol)),
+    h('dl', { class: 'ficha-dl cred' }, h('dt', {}, 'Usuario'), h('dd', {}, d.usuario), h('dt', {}, 'Clave temporal'), h('dd', {}, d.clave), h('dt', {}, 'Rol'), h('dd', {}, d.rol)),
     h('p', { class: 'dlg-nota' }, 'Entrégala en persona. Por seguridad no se vuelve a mostrar: si se pierde, se desactiva el acceso y se crea uno nuevo.'),
     h('footer', {}, h('button', { type: 'submit', class: 'm-btn' }, 'Listo'))));
   dialogo.showModal();
@@ -2705,6 +2705,11 @@ const GM_TRONCO: [string, string, string, number?][] = [
   ['TT_1211', 'TT-1211 · temperatura', '°C'], ['TT_1212', 'TT-1212 · temperatura', '°C', 72], ['TCV_1211', 'TCV-1211 · válvula de temperatura', '%'], ['FDV_1212', 'FDV-1212 · válvula de desvío', ''],
   ['FT_1214', 'FT-1214 · caudal', 'L/h'], ['Q_silo_Lh', 'Caudal al silo', 'L/h'], ['nivel_tanque_pct', 'Nivel del tanque', '%'], ['nivel_silo_pct', 'Nivel del silo', '%'],
 ];
+// Lazo TIC-1212: si el modelo no publica el punto de consigna se usa el de la receta (75 °C); la salida del PID es la apertura de la TCV-1211.
+const trNum = (d: Record<string, any>, ks: string[]) => { for (const k of ks) { const n = Number(d[k]); if (d[k] != null && d[k] !== '' && Number.isFinite(n)) return n; } return null; };
+const trSp = (d: Record<string, any>) => { const v = trNum(d, ['TIC_1212_sp', 'TIC_1212_SP', 'SP_1212', 'sp_1212']); return v == null ? { v: 75, receta: true } : { v, receta: false }; };
+const trT = (v: any) => { const n = Number(v); return !Number.isFinite(n) ? '—' : n < 3600 ? `${miles(n, 1)} s` : gmHoras(n); };
+const trOut = (d: Record<string, any>) => trNum(d, ['TIC_1212_out', 'TIC_1212_OUT', 'OUT_1212', 'out_1212', 'TCV_1211']);
 const GM_YOGUR: [string, string, string][] = [['T_fermentador', 'Temperatura', '°C'], ['pH', 'pH', ''], ['Qcamisa_kW', 'Calor en la camisa', 'kW']];
 // fases que publica Simulink (Luis, 2-dic): 1 llenado, 2 incubación, 3 corte y enfriamiento, 4 listo para pulmón
 const GM_FASES = ['Llenado', 'Incubación', 'Corte y enfriamiento', 'Listo para pulmón'];
@@ -2968,25 +2973,81 @@ function gaEscena() {
   queueMicrotask(() => { gaEnfocar(GA_SEL.foco); });
   return h('div', { class: 'ga-escena' }, barra, h('div', { class: 'ga-cuerpo' }, h('div', { class: 'ga-lienzo' }, svg), panel));
 }
+// Tronco común U122: esquema del P&ID simplificado (como el modelo de Simulink de Luis). Tuberías con su fluido, instrumentos ISA-5.1
+// en burbujas y el lazo TIC-1212 → TCV-1211; la FDV-1212 manda la leche al silo o la devuelve al tanque de balance.
+const GA_TR_TUBOS: [string, string, string][] = [   // clave, trazo, fluido
+  ['f:ali', 'M130,318 V440 H290 V300 H330', 'leche'],
+  ['f:pre', 'M410,300 H440 M490,300 H520', 'leche'],
+  ['f:cal', 'M600,300 H790 Q806,300 806,315 Q806,330 790,330 H700 Q684,330 684,345 Q684,360 700,360 H846', 'leche'],
+  ['f:ret', 'M874,360 H930 V420 H440 V378 H410 M396,392 V478', 'leche'],
+  ['f:silo', 'M405,505 H960', 'leche'],
+  ['f:desvio', 'M860,346 V68 H150 V96', 'desvio'],
+  ['f:agc', 'M560,96 V230', 'caliente'],
+  ['f:agh', 'M375,602 V532', 'helada'],
+  ['f:ent', 'M24,236 H70', 'leche'],
+];
+function gaBurbuja(k: string, x: number, y: number, letras: string, num: string, conecta: [number, number] | null, ctrl = false) {
+  const g = s('g', { class: ctrl ? 'tr-inst ctrl' : 'tr-inst' });
+  if (conecta) g.append(s('line', { x1: x, y1: y, x2: conecta[0], y2: conecta[1], class: 'tr-senal' }));
+  g.append(s('circle', { cx: x, cy: y, r: 19 }), s('line', { x1: x - 19, y1: y, x2: x + 19, y2: y, class: 'tr-div' }),
+    s('text', { x, y: y - 5, class: 'tr-l', 'text-anchor': 'middle' }, letras), s('text', { x, y: y + 13, class: 'tr-n', 'text-anchor': 'middle' }, num));
+  return gaReg(k, g);
+}
+const gaTxt = (k: string | null, x: number, y: number, txt: string, cls: string, anc = 'start') => { const t = s('text', { x, y, class: cls, 'text-anchor': anc }, txt); if (k) gaReg(k, t); return t; };
+function gaIntercambiador(x: number, y: number, w: number, hh: number) {
+  return s('g', { class: 'tr-hx' }, s('rect', { x, y, width: w, height: hh, rx: 3 }),
+    s('line', { x1: x, y1: y, x2: x + w, y2: y + hh }), s('line', { x1: x + w, y1: y, x2: x, y2: y + hh }),
+    ...[0.25, 0.5, 0.75].map((f) => s('line', { x1: x + w * f, y1: y + 4, x2: x + w * f, y2: y + hh - 4, class: 'tr-placa' })));
+}
+const gaValvula = (x: number, y: number, vertical = true) => s('g', { class: 'tr-valv' }, s('path', {
+  d: vertical ? `M${x - 8},${y - 10} L${x + 8},${y - 10} L${x - 8},${y + 10} L${x + 8},${y + 10} Z` : `M${x - 10},${y - 8} L${x - 10},${y + 8} L${x + 10},${y - 8} L${x + 10},${y + 8} Z`,
+}));
 function gaProceso() {
-  const svg = s('svg', { viewBox: '0 0 820 250', class: 'ga ga-tronco', role: 'img', 'aria-label': 'Tronco común en vivo' });
-  svg.append(s('rect', { x: 40, y: 50, width: 90, height: 160, rx: 12, class: 'ga-tanque' }), gaReg('niv:tanque', s('rect', { x: 44, y: 206, width: 82, height: 0, rx: 8, class: 'ga-leche' })),
-    s('text', { x: 85, y: 232, class: 'ga-s', 'text-anchor': 'middle' }, 'Tanque de balance'), gaReg('niv:tanque:t', s('text', { x: 85, y: 40, class: 'ga-v', 'text-anchor': 'middle' }, '—')),
-    s('rect', { x: 660, y: 40, width: 100, height: 170, rx: 14, class: 'ga-tanque' }), gaReg('niv:silo', s('rect', { x: 664, y: 206, width: 92, height: 0, rx: 10, class: 'ga-leche' })),
-    s('text', { x: 710, y: 232, class: 'ga-s', 'text-anchor': 'middle' }, 'Silo'), gaReg('niv:silo:t', s('text', { x: 710, y: 30, class: 'ga-v', 'text-anchor': 'middle' }, '—')));
-  // tuberías: alimentación, pasteurizador, tubo de retención, a silos o de vuelta (desvío)
-  const tubo = (k: string, d: string) => [s('path', { d, class: 'ga-tubo' }), gaReg(k, s('path', { d, class: 'ga-flujo' }))];
-  svg.append(...tubo('f:ali', 'M130,180 H260'), ...tubo('f:pas', 'M420,140 H470 V110 H500 V170 H530 V110 H560 V140 H585'),
-    ...tubo('f:silo', 'M615,140 H660'), ...tubo('f:desvio', 'M600,125 V20 H85 V50'));
-  svg.append(s('circle', { cx: 200, cy: 180, r: 16, class: 'ga-bomba' }), s('text', { x: 200, y: 214, class: 'ga-s', 'text-anchor': 'middle' }, 'FT-1214'),
-    gaReg('ft', s('text', { x: 200, y: 160, class: 'ga-v', 'text-anchor': 'middle' }, '—')),
-    gaMaquina('maq:u122', 260, 95, 160, 110, 'Pasteurizador U122', 'HTST 75 °C × 15 s'),
-    gaReg('tt1211', s('text', { x: 340, y: 228, class: 'ga-v', 'text-anchor': 'middle' }, 'TT-1211 —')), gaReg('tt1212', s('text', { x: 515, y: 95, class: 'ga-v', 'text-anchor': 'middle' }, 'TT-1212 —')),
-    gaReg('tcv', s('text', { x: 340, y: 84, class: 'ga-s', 'text-anchor': 'middle' }, 'TCV-1211 —')),
-    gaReg('fdv', s('g', { class: 'ga-fdv' }, s('path', { d: 'M600,124 L616,140 L600,156 L584,140 Z' }))), s('text', { x: 600, y: 178, class: 'ga-s', 'text-anchor': 'middle' }, 'FDV-1212'),
-    gaReg('fdv:t', s('text', { x: 340, y: 14, class: 'ga-v', 'text-anchor': 'middle' }, '')));
+  const svg = s('svg', { viewBox: '0 0 1100 620', class: 'ga ga-tronco', role: 'img', 'aria-label': 'Pasteurizador U122: esquema simplificado del P&ID con las variables del modelo de Simulink' });
+  svg.append(s('rect', { x: 8, y: 8, width: 1084, height: 604, rx: 10, class: 'tr-marco' }),
+    gaTxt(null, 26, 34, 'U122 · Pasteurizador HTST de placas', 'tr-tit'), gaTxt(null, 26, 52, 'esquema simplificado del P&ID', 'tr-sub'),
+    gaTxt('fdv:t', 1074, 34, 'Esperando datos del modelo', 'tr-estado', 'end'), gaTxt(null, 1074, 52, 'Desvío si TT-1212 < 72 °C: la leche vuelve al tanque de balance (PCC-2)', 'tr-sub', 'end'));
+  // tuberías: fondo y fluido animado
+  for (const [k, d, fl] of GA_TR_TUBOS) svg.append(s('path', { d, class: 'tr-tubo' }), gaReg(k, s('path', { d, class: `tr-flujo ${fl}` })));
+  // tanque de balance con nivel
+  const tq = 'M70,108 Q130,86 190,108 V250 L140,318 H120 L70,250 Z';
+  svg.append(s('defs', {}, s('clipPath', { id: 'tr-clip-tq' }, s('path', { d: tq }))),
+    gaReg('niv:tanque', s('rect', { x: 60, y: 318, width: 140, height: 0, 'clip-path': 'url(#tr-clip-tq)', class: 'tr-leche' })),
+    s('path', { d: tq, class: 'tr-tanque' }), s('path', { d: 'M70,108 Q130,130 190,108', class: 'tr-tanque' }),
+    gaTxt(null, 200, 104, 'Tanque de balance', 'tr-eq'), gaTxt(null, 20, 254, 'P-1132', 'tr-sub'), gaTxt(null, 20, 268, '4 ± 2 °C', 'tr-sub'));
+  svg.append(gaBurbuja('i:lt', 250, 190, 'LT', '1217', [190, 190]), gaTxt('niv:tanque:t', 276, 186, '—', 'tr-val'), gaTxt(null, 276, 202, 'balance de caudales', 'tr-cap'));
+  // bomba y caudal
+  svg.append(s('g', { class: 'tr-bomba' }, gaReg('bomba', s('circle', { cx: 215, cy: 440, r: 15 })), s('path', { d: 'M209,431 L224,440 L209,449 Z' })),
+    gaTxt(null, 215, 474, 'P-1214', 'tr-eq', 'middle'), gaTxt(null, 215, 489, 'bomba de tiempo, con variador', 'tr-cap', 'middle'),
+    gaBurbuja('i:ft', 262, 535, 'FT', '1214', [262, 440]), gaTxt('ft', 236, 531, '—', 'tr-val', 'end'), gaTxt(null, 236, 547, 'caudal de alimentación', 'tr-cap', 'end'));
+  // regeneración, U121 y calentamiento
+  svg.append(gaIntercambiador(330, 230, 80, 162), gaTxt(null, 350, 410, 'Regeneración', 'tr-eq', 'middle'),
+    gaBurbuja('i:pdt', 370, 150, 'PDT', '1213', [370, 230]), gaTxt(null, 396, 146, '0,3 bar', 'tr-val'), gaTxt(null, 396, 162, 'valor de diseño', 'tr-cap'),
+    s('rect', { x: 440, y: 280, width: 50, height: 40, rx: 4, class: 'tr-caja' }), gaTxt(null, 465, 305, 'U121', 'tr-eq', 'middle'), gaTxt(null, 465, 338, 'separadora', 'tr-cap', 'middle'),
+    gaBurbuja('i:ti', 465, 212, 'TI', '1201', [465, 280]), gaTxt('ti', 441, 208, '—', 'tr-val', 'end'), gaTxt(null, 441, 224, 'precalentada', 'tr-cap', 'end'),
+    gaIntercambiador(520, 230, 80, 140), gaReg('maq:u122', gaTxt(null, 560, 390, 'Calentamiento', 'tr-eq', 'middle')),
+    gaTxt(null, 560, 80, 'Agua caliente', 'tr-eq', 'middle'), gaValvula(560, 170), s('rect', { x: 549, y: 140, width: 22, height: 12, rx: 2, class: 'tr-act' }),
+    gaTxt(null, 540, 160, 'TCV-1211', 'tr-eq', 'end'), gaTxt('tcv', 540, 176, '—', 'tr-val', 'end'), gaTxt(null, 540, 191, 'apertura', 'tr-cap', 'end'),
+    gaBurbuja('i:tic', 640, 146, 'TIC', '1212', null, true), s('line', { x1: 621, y1: 146, x2: 571, y2: 146, class: 'tr-senal' }),
+    gaTxt('tic:sp', 666, 140, '—', 'tr-val'), gaTxt('tic:out', 666, 156, '—', 'tr-cap'), gaTxt(null, 666, 172, 'controlador PID', 'tr-cap'));
+  // TT-1211, tubo de retención, TT-1212, FDV-1212 y TRC-1212
+  svg.append(gaBurbuja('i:tt1211', 640, 240, 'TT', '1211', [640, 300]), gaTxt('tt1211', 666, 236, '—', 'tr-val'), gaTxt(null, 666, 252, 'medida del lazo', 'tr-cap'),
+    s('line', { x1: 640, y1: 221, x2: 640, y2: 165, class: 'tr-senal' }),
+    gaTxt(null, 712, 290, 'Tubo de retención · 15 s', 'tr-eq', 'middle'), gaTxt(null, 745, 386, 'V ≈ 83 L', 'tr-cap', 'middle'),
+    gaBurbuja('i:tt1212', 820, 280, 'TT', '1212', [820, 360]), gaTxt('tt1212', 820, 252, '—', 'tr-val', 'middle'),
+    gaReg('fdv', s('g', { class: 'tr-fdv' }, s('circle', { cx: 860, cy: 360, r: 14 }), s('path', { d: 'M851,360 H869 M860,351 V360' }))),
+    gaTxt(null, 900, 344, 'FDV-1212', 'tr-eq'), gaTxt('fdv:v', 900, 330, '', 'tr-cap'),
+    gaBurbuja('i:trc', 990, 392, 'TRC', '1212', [872, 366]), gaTxt('trc', 1016, 388, '—', 'tr-val'), gaTxt(null, 1016, 404, 'registro PCC-2', 'tr-cap'));
+  // enfriamiento y silos
+  svg.append(gaIntercambiador(345, 478, 60, 54), gaTxt(null, 414, 552, 'Enfriamiento', 'tr-eq'), gaTxt(null, 414, 568, 'agua helada · TCV-1215', 'tr-cap'),
+    gaValvula(375, 572), gaBurbuja('i:tt1215', 600, 560, 'TT', '1215', [600, 505]), gaTxt(null, 626, 556, 'no modelado', 'tr-cap'), gaTxt(null, 626, 572, 'P&ID: 4 ± 2 °C', 'tr-cap'),
+    s('rect', { x: 960, y: 452, width: 120, height: 108, rx: 8, class: 'tr-caja' }), gaReg('niv:silo', s('rect', { x: 964, y: 556, width: 8, height: 0, rx: 3, class: 'tr-leche' })),
+    gaTxt(null, 1022, 474, 'Silos', 'tr-eq', 'middle'), gaTxt(null, 1022, 490, 'U123 · U124 · U125', 'tr-cap', 'middle'),
+    gaTxt('silo:q', 1022, 516, '—', 'tr-val', 'middle'), gaTxt('niv:silo:t', 1022, 534, '', 'tr-cap', 'middle'), gaTxt(null, 1022, 550, 'leche a 4 ± 2 °C', 'tr-cap', 'middle'));
   return svg;
 }
+const GA_TR_LEY: [string, string][] = [['leche', 'Leche (producto)'], ['desvio', 'Leche desviada (< 72 °C)'], ['caliente', 'Agua caliente (servicio)'], ['helada', 'Agua helada (servicio)'], ['sin', 'Sin flujo']];
+const gaTrLeyenda = () => h('ul', { class: 'tr-ley' }, GA_TR_LEY.map(([c, t]) => h('li', {}, h('i', { class: c }), t)));
 function gaFerm() {
   const svg = s('svg', { viewBox: '0 0 600 250', class: 'ga ga-ferm', role: 'img', 'aria-label': 'Fermentadores en vivo' });
   GM_PRODUCTOS.forEach(([p, nombre], i) => {
@@ -3044,19 +3105,25 @@ function gaActualizar() {
   const tr = GM_PROC.get('MEVKRA/TRONCO/variables');
   if (tr && GA['niv:tanque']) {
     const d = tr.d, vivo = Date.now() - tr.t < 5000;
-    const nivel = (k: string, top: number, alto: number, pct: number) => { const hh = (Math.max(0, Math.min(100, pct)) / 100) * alto; GA[k].setAttribute('y', String(top + alto - hh)); GA[k].setAttribute('height', String(hh)); };
-    nivel('niv:tanque', 54, 152, Number(d.nivel_tanque_pct)); nivel('niv:silo', 44, 162, Number(d.nivel_silo_pct));
-    GA['niv:tanque:t'].textContent = `${miles(Number(d.nivel_tanque_pct), 1)} %`; GA['niv:silo:t'].textContent = `${miles(Number(d.nivel_silo_pct), 1)} %`;
-    const desvia = gmSi(d.FDV_1212), fluye = vivo && Number(d.FT_1214) > 0;
-    gaOn('f:ali', fluye); gaOn('f:pas', fluye); gaOn('f:silo', fluye && !desvia); gaOn('f:desvio', fluye && desvia);
-    GA['f:desvio'].classList.add('rojo');
-    gaOn('fdv', desvia); gaOn('maq:u122', fluye);
+    const nT = Number(d.nivel_tanque_pct), nS = Number(d.nivel_silo_pct);
+    if (Number.isFinite(nT)) { const hh = (Math.max(0, Math.min(100, nT)) / 100) * 210; GA['niv:tanque'].setAttribute('y', String(318 - hh)); GA['niv:tanque'].setAttribute('height', String(hh)); GA['niv:tanque:t'].textContent = `${miles(nT, 1)} %`; }
+    if (Number.isFinite(nS)) { const hh = (Math.max(0, Math.min(100, nS)) / 100) * 100; GA['niv:silo'].setAttribute('y', String(556 - hh)); GA['niv:silo'].setAttribute('height', String(hh)); GA['niv:silo:t'].textContent = `nivel ${miles(nS, 1)} %`; }
+    const desvia = gmSi(d.FDV_1212), fluye = vivo && Number(d.FT_1214) > 0, tcv = Number(d.TCV_1211);
+    for (const k of ['f:ent', 'f:ali', 'f:pre', 'f:cal']) gaOn(k, fluye);
+    gaOn('f:ret', fluye && !desvia); gaOn('f:silo', fluye && !desvia); gaOn('f:agh', fluye && !desvia); gaOn('f:desvio', fluye && desvia);
+    gaOn('f:agc', vivo && tcv > 0); gaOn('bomba', fluye); gaOn('fdv', desvia);
+    const tt2 = Number(d.TT_1212), sp = trSp(d), out = trOut(d), ti = trNum(d, ['TI_1201']);
     GA.ft.textContent = `${miles(Number(d.FT_1214))} L/h`;
-    GA.tt1211.textContent = `TT-1211 ${miles(Number(d.TT_1211), 1)} °C`;
-    GA.tt1212.textContent = `TT-1212 ${miles(Number(d.TT_1212), 1)} °C`;
-    GA.tt1212.classList.toggle('mal', Number(d.TT_1212) < 72);
-    GA.tcv.textContent = `TCV-1211 ${miles(Number(d.TCV_1211), 0)} %`;
-    GA['fdv:t'].textContent = desvia ? 'Desvío: la leche vuelve al tanque (TT-1212 bajo 72 °C)' : 'Leche pasteurizada hacia los silos';
+    GA.tt1211.textContent = `${miles(Number(d.TT_1211), 1)} °C`;
+    GA.tt1212.textContent = `${miles(tt2, 1)} °C`; GA.tt1212.classList.toggle('mal', tt2 < 72);
+    GA.trc.textContent = `${miles(tt2, 1)} °C`; GA.trc.classList.toggle('mal', tt2 < 72);
+    GA.tcv.textContent = `${miles(tcv, 1)} %`;
+    GA.ti.textContent = ti == null ? 'sin dato' : `${miles(ti, 1)} °C`;
+    GA['tic:sp'].textContent = `SP ${miles(sp.v, 1)} °C${sp.receta ? ' (receta)' : ''}`;
+    GA['tic:out'].textContent = out == null ? 'salida —' : `salida ${miles(out, 1)} %`;
+    GA['silo:q'].textContent = `${miles(Number(d.Q_silo_Lh))} L/h`;
+    GA['fdv:v'].textContent = `FDV_1212 = ${desvia ? 1 : 0}`;
+    GA['fdv:t'].textContent = !vivo ? 'Sin datos en vivo · últimos valores recibidos' : desvia ? 'Desvío abierto · la leche vuelve al tanque de balance' : 'Desvío cerrado · leche pasteurizada al silo';
     GA['fdv:t'].classList.toggle('mal', desvia);
   }
   // fermentadores (Simulink)
@@ -3249,7 +3316,7 @@ function cajaDelLote(l: Fila, o: Fila | undefined, r: Fila | undefined) {
       h('dl', {},
         h('dt', {}, 'Por caja'), h('dd', {}, `${n} unidades · ${miles(Number(p.l_por_caja), 1)} L`),
         h('dt', {}, 'Cajas del lote'), h('dd', {}, `${miles(cajas)} (${miles(cajas * n)} unidades)`),
-        h('dt', {}, 'Presentación'), h('dd', { class: 'mono' }, p.codigo)),
+        h('dt', {}, 'Presentación'), h('dd', {}, p.codigo)),
       ficha));
 }
 
@@ -3462,7 +3529,7 @@ const vGemelo: Vista = {
       h('div', { class: 'b-12', 'data-gm-estado': '' }),
       h('section', { class: 'm-card b-12 bc-card' }, gmCab('Salida de la línea de vasos', 'Espejo de la escena de NX: cajas de U311 por la banda BC311 hasta la toma del robot IRB 660 · cada caja lleva el lote que registra el MES'), bandaCajas()),
       h('section', { class: 'm-card b-12 ga-card' }, gmCab('Línea de yogurts en vivo', 'NX + PLC (Pablo) · SCADA (Daniel) · robot ABB (Pinzón): las bandas se mueven a su velocidad real y cada máquina se enciende cuando el PLC la activa. Elija una línea o señale un equipo para ver sus señales.'), gaEscena()),
-      h('section', { class: 'm-card b-12' }, gmCab('Tronco común · pasteurización U122', 'Simulink · MEVKRA/TRONCO/variables · un mensaje por segundo', h('span', { 'data-gm-tr-est': '' })), h('div', { class: 'ga-wrap' }, gaProceso()), h('div', { 'data-gm-tronco': '' })),
+      h('section', { class: 'm-card b-12' }, gmCab('Tronco común · pasteurización U122', 'Simulink · MEVKRA/TRONCO/variables · un mensaje por segundo', h('span', { 'data-gm-tr-est': '' })), h('div', { class: 'tr-grid' }, h('div', { class: 'ga-wrap' }, gaProceso(), gaTrLeyenda()), h('div', { class: 'tr-lado', 'data-gm-tronco': '' }))),
       h('section', { class: 'm-card b-12' }, gmCab('Fermentación de yogurt', 'Simulink · MEVKRA/YOGUR/variables · un mensaje cada 10 s por producto', h('span', { 'data-gm-yo-est': '' })), h('div', { class: 'ga-wrap' }, gaFerm()), h('div', { 'data-gm-yogur': '' })),
       h('section', { class: 'm-card b-6' }, gmCab('Bandas', 'Velocidad en mm/s y si está en marcha'), h('div', { 'data-gm-bandas': '' })),
       h('section', { class: 'm-card b-3' }, gmCab('Contadores', 'Cajas que salen de cada línea'), h('div', { 'data-gm-cont': '' })),
@@ -3500,15 +3567,35 @@ const vGemelo: Vista = {
       est('Línea de yogurts', gmV('Produciendo') ? (gmB('Produciendo') ? 'Produciendo' : 'Detenida') : 'Sin dato', `receta ${gmN('Receta_Activa') ?? '—'} cajas/h`, gmV('Produciendo') ? gmB('Produciendo') : null),
       (() => { const dv = estadoEquipo(GM.v, ahora, brokerOk, GM_CAMBIO)[1]; return dv.luz === 'ok' ? est('Robot ABB', 'RobotStudio en vivo', dv.detalle, true) : est('Robot ABB', abb, gmV('Robot_Enlace_ABB') ? (gmB('Robot_Enlace_ABB') ? 'RobotStudio enviando ángulos' : 'sin ángulos hace más de 3 s') : 'MEVKRA/ABB/Estado', gmV('Robot_Enlace_ABB') ? gmB('Robot_Enlace_ABB') : null); })(),
       est('Datos recibidos', miles(GM.v.size), ultimo ? `último cambio hace ${dur(ahora - ultimo)}` : GM.v.size ? 'solo valores retenidos' : 'esperando datos', GM.v.size ? true : null)));
-    const [trEst, trCuerpo] = gmProceso('MEVKRA/TRONCO/variables', 1, 'Todavía no llega nada. El modelo Tronco_comun_U122.slx debe publicar un JSON cada 1 s en MEVKRA/TRONCO/variables.', (d, hi) =>
-      h('div', {}, h('ul', { class: 'gm-proc' }, GM_TRONCO.map(([k, t, u, lim]) => {
-        const bajo = lim != null && Number(d[k]) < lim;
-        if (k === 'FDV_1212') {
-          const desvia = gmSi(d[k]);
-          return h('li', { class: desvia ? 'mal' : 'bien' }, h('span', {}, t), h('b', {}, d[k] == null ? '—' : desvia ? 'Desviando' : 'Hacia los silos'), h('small', { class: 'gm-nota' }, `valor ${d[k] ?? '—'} · 1 = desvío`));
-        }
-        return h('li', { class: bajo ? 'mal' : '' }, h('span', {}, t), h('b', {}, gmFmt(d[k], u)), gmSpark(hi[k], bajo ? 'var(--viz-perdida)' : 'var(--viz-acento)'), bajo ? h('small', {}, `bajo ${lim} °C: la leche se desvía (PCC-2)`) : null);
-      })), h('p', { class: 'gm-t' }, `Tiempo de simulación: ${gmHoras(d.t_s)}`)));
+    const [trEst, trCuerpo] = gmProceso('MEVKRA/TRONCO/variables', 1, 'Todavía no llega nada. El modelo Tronco_comun_U122.slx debe publicar un JSON cada 1 s en MEVKRA/TRONCO/variables.', (d, hi) => {
+      const desvia = gmSi(d.FDV_1212), sp = trSp(d), out = trOut(d), tt2 = Number(d.TT_1212);
+      const filas: [string, string, string, number[] | undefined, boolean?][] = [
+        ['t_s', 'tiempo de simulación', trT(d.t_s), undefined],
+        ['TT_1211', 'temperatura medida del lazo', gmFmt(d.TT_1211, '°C'), hi.TT_1211],
+        ['TIC_1212 · sp', `punto de consigna${sp.receta ? ' (receta)' : ''}`, `${miles(sp.v, 1)} °C`, undefined],
+        ['TIC_1212 · pv', 'medida que usa el PID', gmFmt(d.TT_1211, '°C'), undefined],
+        ['TIC_1212 · out', 'salida del PID', out == null ? '—' : `${miles(out, 1)} %`, undefined],
+        ['TCV_1211', 'apertura de agua caliente', gmFmt(d.TCV_1211, '%'), hi.TCV_1211],
+        ['TT_1212', 'temperatura al final del tubo de retención', gmFmt(d.TT_1212, '°C'), hi.TT_1212, tt2 < 72],
+        ['FDV_1212', 'desvío (1 = activo)', d.FDV_1212 == null ? '—' : desvia ? '1' : '0', undefined, desvia],
+        ['FT_1214', 'caudal de alimentación', gmFmt(d.FT_1214, 'L/h'), hi.FT_1214],
+        ['Q_silo_Lh', 'caudal que pasa al silo', gmFmt(d.Q_silo_Lh, 'L/h'), hi.Q_silo_Lh],
+        ['nivel_tanque_pct', 'nivel del tanque de balance', gmFmt(d.nivel_tanque_pct, '%'), hi.nivel_tanque_pct],
+        ['nivel_silo_pct', 'nivel del silo', gmFmt(d.nivel_silo_pct, '%'), hi.nivel_silo_pct],
+      ];
+      const estado = Number(d.FT_1214) > 0 ? (desvia ? 'en desvío' : 'en proceso') : 'detenido';
+      return h('div', { class: 'tr-paneles' },
+        h('section', { class: 'tr-panel' }, h('h4', {}, 'Variables'), h('p', { class: 'tr-nota' }, 'Un mensaje por segundo de simulación'),
+          h('table', { class: 'tr-tabla' }, h('thead', {}, h('tr', {}, h('th', {}, 'Variable'), h('th', {}, 'Qué es'), h('th', {}, ''), h('th', {}, 'Valor'))),
+            h('tbody', {}, filas.map(([k, t, v, serie, mal]) => h('tr', { class: mal ? 'mal' : '' }, h('td', { class: 'tr-k' }, k), h('td', {}, t), h('td', { class: 'tr-sp' }, gmSpark(serie, mal ? 'var(--viz-perdida)' : 'var(--viz-acento)')), h('td', { class: 'tr-m' }, v)))))),
+        h('section', { class: 'tr-panel' }, h('h4', {}, 'Receta y lote'),
+          h('dl', { class: 'tr-receta' },
+            h('div', {}, h('dt', {}, 'Receta'), h('dd', {}, 'HTST U122 · 75 °C / 15 s')),
+            h('div', {}, h('dt', {}, 'Rango de proceso'), h('dd', {}, '72 a 76 °C')),
+            h('div', { class: desvia ? 'mal' : '' }, h('dt', {}, 'Estado del lote'), h('dd', {}, estado)),
+            h('div', {}, h('dt', {}, 'Tiempo de simulación'), h('dd', {}, trT(d.t_s))),
+            h('div', {}, h('dt', {}, 'Fuente de datos'), h('dd', {}, 'Simulink · Node-RED · MQTT')))));
+    });
     q('[data-gm-tr-est]')!.replaceChildren(trEst);
     q('[data-gm-tronco]')!.replaceChildren(trCuerpo);
     const llegados = GM_PRODUCTOS.filter(([p]) => GM_PROC.has(`MEVKRA/YOGUR/variables#${p}`));
@@ -3592,7 +3679,7 @@ const vGemelo: Vista = {
             h('div', {}, h('dt', {}, 'Modo'), h('dd', {}, tu.modo ? tu.modo.charAt(0).toUpperCase() + tu.modo.slice(1) : '—')),
             tu.supervisando == null ? null : h('div', {}, h('dt', {}, 'Supervisión'), h('dd', {}, tu.supervisando ? 'Supervisando' : 'Sin supervisor')))
             : vacio('Sin datos del turno.'),
-          oe?.extra.length ? h('dl', { class: 'oe-extra' }, oe.extra.slice(0, 6).map(([k, v]) => h('div', {}, h('dt', {}, k.replace(/_/g, ' ')), h('dd', { class: 'mono' }, v)))) : null)));
+          oe?.extra.length ? h('dl', { class: 'oe-extra' }, oe.extra.slice(0, 6).map(([k, v]) => h('div', {}, h('dt', {}, k.replace(/_/g, ' ')), h('dd', {}, v)))) : null)));
     }
     // órdenes del SCADA
     const conf = (k: string, v: string) => { const c2 = ordenConfirma(k, v); return c2 == null ? h('span', { class: 'od-conf nd' }, 'sin confirmación') : c2 ? h('span', { class: 'od-conf ok' }, 'aplicada en el PLC') : h('span', { class: 'od-conf es' }, 'esperando al PLC'); };
