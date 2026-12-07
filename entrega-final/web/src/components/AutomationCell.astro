@@ -8,7 +8,7 @@ const rollers = Array.from({ length: 10 }, (_, i) => 45 + i * 30);
   <div class="cell-stage">
     <svg viewBox="0 125 640 265" role="img" aria-labelledby="cell-title">
       <title id="cell-title">
-        Brazo robot de tres ejes tomando cajas de yogurt de una banda transportadora y apilándolos en una estiba
+        Robot paletizador tomando cajas de yogurt de una banda transportadora y apilándolas en una estiba
       </title>
 
       <!-- piso -->
@@ -39,7 +39,7 @@ const rollers = Array.from({ length: 10 }, (_, i) => 45 + i * 30);
       </g>
       <text x="258" y="362" class="tag">PE-01 · SENSOR</text>
 
-      <!-- bloques de queso (los mueve el script) -->
+      <!-- cajas de yogurt (las mueve el script) -->
       <g data-items></g>
 
       <!-- estiba -->
@@ -49,7 +49,7 @@ const rollers = Array.from({ length: 10 }, (_, i) => 45 + i * 30);
         <line x1="562" y1="328" x2="562" y2="340" />
         <line x1="594" y1="328" x2="594" y2="340" />
       </g>
-      <text x="632" y="362" class="tag" text-anchor="end">ESTIBA · 500 g</text>
+      <text x="632" y="362" class="tag" text-anchor="end">ESTIBA · 42 CAJAS</text>
 
       <!-- robot -->
       <g class="robot">
@@ -71,7 +71,7 @@ const rollers = Array.from({ length: 10 }, (_, i) => 45 + i * 30);
         <circle class="joint" data-j1 cx="440" cy="160" r="7" />
         <circle class="joint small" data-j2 cx="560" cy="160" r="5" />
       </g>
-      <text x="410" y="378" class="tag">R-01 · 3 EJES</text>
+      <text x="410" y="378" class="tag">U341 · IRB 660</text>
     </svg>
 
     <button class="cell-toggle mono" type="button" data-toggle aria-pressed="false">
@@ -102,14 +102,14 @@ const rollers = Array.from({ length: 10 }, (_, i) => 45 + i * 30);
         </svg>
       </div>
       <div class="tile">
-        <span class="mono tile-label">TT-101 · Tina de cuajado</span>
-        <span class="tile-value"><span data-v="temp">34.0</span><span class="unit mono">°C</span></span>
+        <span class="mono tile-label">TT-401 · Cámara fría</span>
+        <span class="tile-value"><span data-v="temp">3.0</span><span class="unit mono">°C</span></span>
         <svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">
           <line x1="0" x2="120" y1="6" y2="6" class="limit" />
           <line x1="0" x2="120" y1="34" y2="34" class="limit" />
           <polyline data-spark="temp" class="spark-line" points="" />
         </svg>
-        <span class="mono tile-note">Límites 32–36 °C</span>
+        <span class="mono tile-note">Límites 2–4 °C</span>
       </div>
       <div class="tile">
         <span class="mono tile-label">Estado de la celda</span>
@@ -564,7 +564,7 @@ const rollers = Array.from({ length: 10 }, (_, i) => 45 + i * 30);
     let piezas = 0;
     let lastPlaced = 0;
     const series: Record<string, number[]> = { piezas: [], ciclo: [], temp: [] };
-    let temp = 34;
+    let temp = 3;
 
     function pushSeries(key: string, value: number, max = 24) {
       const s = series[key];
@@ -579,8 +579,8 @@ const rollers = Array.from({ length: 10 }, (_, i) => 45 + i * 30);
       let min = Math.min(...s);
       let max = Math.max(...s);
       if (key === 'temp') {
-        min = 31.5;
-        max = 36.5;
+        min = 1.5;
+        max = 4.5;
       }
       const span = max - min || 1;
       const pts = s
@@ -610,10 +610,10 @@ const rollers = Array.from({ length: 10 }, (_, i) => 45 + i * 30);
       v('estado').textContent = text;
     }
 
-    // Temperatura simulada de la tina de cuajado (setpoint 34 °C).
+    // Temperatura simulada de la cámara fría a la que van las estibas (2–4 °C).
     let tempTimer = 0;
     function tickTemp() {
-      temp += (34 - temp) * 0.2 + (Math.random() - 0.5) * 0.35;
+      temp += (3 - temp) * 0.2 + (Math.random() - 0.5) * 0.12;
       v('temp').textContent = temp.toFixed(1);
       pushSeries('temp', temp);
     }

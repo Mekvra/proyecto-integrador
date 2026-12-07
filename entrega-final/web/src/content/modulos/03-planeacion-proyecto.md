@@ -5,8 +5,8 @@ estado: en-desarrollo
 responsables: Daniel Felipe Castro
 carpeta: 03_planeacion-proyecto
 entregables:
-  - EDT y cronograma
-  - Presupuesto y cotizaciones
-  - Flujo de caja e indicadores financieros
-  - Propuesta de valor y oferta comercial
+  - "EDT y cronograma de doce meses"
+  - "Estado actual de la planta y propuesta"
+  - "Flujo de caja a 10 años, VPN, TIR y recuperación"
+  - "Propuesta de valor y oferta comercial"
 ---

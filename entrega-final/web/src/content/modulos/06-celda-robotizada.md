@@ -1,11 +1,11 @@
 ---
 numero: "06"
 titulo: Celda de manufactura robotizada
-estado: pendiente
-responsables: Por definir
-carpeta: 06_celda-robotizada
+estado: en-desarrollo
+responsables: David Steven Pinzón
+pagina: automatizacion/
 entregables:
-  - Justificación y diseño de la celda
-  - Simulación en RobotStudio
-  - Análisis de riesgos y mitigación
+  - "Celda IRB 660 con tres estibas en RobotStudio"
+  - "Programa en RAPID por línea, capa y caja"
+  - "Seguridad con cerramiento, cortinas de luz, escáner láser y SafeMove"
 ---

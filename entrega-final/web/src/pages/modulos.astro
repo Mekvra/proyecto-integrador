@@ -11,7 +11,8 @@ const modulos = (await getCollection('modulos')).sort((a, b) => a.data.numero.lo
 const propuesta = await getEntry('textos', 'propuesta');
 if (!propuesta) throw new Error('Falta un texto');
 const estados = { pendiente: 'Pendiente', 'en-desarrollo': 'En desarrollo', completado: 'Completado' } as const;
-const repoTree = `${sitio.repositorio}/tree/main/primera-entrega`;
+const repoTree = `${sitio.repositorio}/tree/main/entrega-final`;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
 <Base title={`Módulos y propuesta · ${sitio.nombre}`}>
@@ -23,7 +24,7 @@ const repoTree = `${sitio.repositorio}/tree/main/primera-entrega`;
       <div class="section-head">
         <span class="mono">09 · Módulos</span>
         <h2>Cada entregable, en su lugar.</h2>
-        <p>Cada módulo del curso tiene su carpeta de evidencias en el repositorio.</p>
+        <p>Lo que entrega cada módulo del curso y dónde verlo: en el repositorio o funcionando en esta página.</p>
       </div>
       <div class="cards">
         {
@@ -42,9 +43,15 @@ const repoTree = `${sitio.repositorio}/tree/main/primera-entrega`;
                 ))}
               </ul>
               <div class="card-foot">
-                <a class="ghost-link" href={`${repoTree}/${m.data.carpeta}`} target="_blank" rel="noopener">
-                  Ver carpeta <span class="arrow" aria-hidden="true">→</span>
-                </a>
+                {m.data.pagina ? (
+                  <a class="ghost-link" href={`${base}${m.data.pagina}`}>
+                    Ver en la página <span class="arrow" aria-hidden="true">→</span>
+                  </a>
+                ) : (
+                  <a class="ghost-link" href={`${repoTree}/${m.data.carpeta}`} target="_blank" rel="noopener">
+                    Ver carpeta <span class="arrow" aria-hidden="true">→</span>
+                  </a>
+                )}
               </div>
             </article>
           ))

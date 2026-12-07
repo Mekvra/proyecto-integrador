@@ -2,7 +2,7 @@
 nombre: Yogurts
 orden: 1
 detallada: true
-resumen: La línea que desarrollamos en detalle. Yogurt con fresa, natural y griego en lotes de 10.000 L; hoy procesa ≈ 59.250 L/día de leche cruda porque la llenadora de vasos está al límite.
+resumen: La línea que desarrollamos en detalle. Yogurt con fresa, natural y griego en lotes de 10.000 L; hoy recibe 59.961 L/día de leche y no puede crecer porque la llenadora de vasos está ocupada el 84,5 % del día.
 productos:
   - codigo: YF
     nombre: Yogurt con fresa
@@ -15,7 +15,7 @@ productos:
     presentaciones:
       - "Vaso 150 g · U311"
       - "Botella 1.000 g · U312"
-      - "Botella 1.750 g · U312"
+      - "Garrafa 1.750 g · U312"
   - codigo: YN
     nombre: Yogurt natural
     descripcion: Yogurt batido sin azúcar ni fruta. Abre la semana de producción para no arrastrar azúcar ni fruta a los demás lotes.
@@ -36,7 +36,7 @@ productos:
       - { k: Producto por lote, v: "≈ 3.240 kg" }
       - { k: Grasa · proteína, v: "2,0 % · 9,2 %" }
     presentaciones:
-      - "Vaso 150 g · U313"
+      - "Vaso 150 g · U311"
       - "Pote 500 g · U313"
 etapas:
   - nombre: Formulación

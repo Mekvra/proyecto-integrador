@@ -9,9 +9,11 @@ import { getCollection, getEntry, render } from 'astro:content';
 const equipo = (await getCollection('equipo')).sort((a, b) => a.data.numero - b.data.numero);
 const reflexiones = await Promise.all(equipo.map(async (e) => ({ R: (await render(e)).Content, vacia: !e.body?.trim() })));
 const grupal = await getEntry('textos', 'aprendizaje');
-const Grupal = grupal ? (await render(grupal)).Content : null;
+// Un texto que solo dice que está pendiente no se publica: la sección aparece cuando tenga contenido.
+const vacio = (b?: string) => !b?.trim() || /^\*?(reflexión pendiente|la reflexión grupal se completará)/i.test(b.trim());
+const Grupal = grupal && !vacio(grupal.body) ? (await render(grupal)).Content : null;
 const ia = await getEntry('textos', 'ia');
-const IA = ia ? (await render(ia)).Content : null;
+const IA = ia && !vacio(ia.body) ? (await render(ia)).Content : null;
 const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 // Nombre + primer apellido (con cuatro palabras, el primer apellido es la penúltima).
 const iniciales = (n: string) => {
@@ -75,7 +77,7 @@ const iniciales = (n: string) => {
                   <span class="gh mono">@{data.github}</span>
                 </span>
               </button>
-              <button class="ver-ref" type="button" data-ref aria-haspopup="dialog" aria-label={`${data.nombre}: leer su reflexión`}>Reflexión</button>
+              {!reflexiones[i].vacia && <button class="ver-ref" type="button" data-ref aria-haspopup="dialog" aria-label={`${data.nombre}: leer su reflexión`}>Reflexión</button>}
               <dialog class="ref-dlg" aria-label={`Reflexión de ${data.nombre}`}>
                 <div class="ref-dlg-cab">
                   {data.foto ? <img src={`${BASE}equipo/${data.foto}`} alt="" width="56" height="56" loading="lazy" /> : null}
@@ -95,23 +97,23 @@ const iniciales = (n: string) => {
       </ul>
       <p class="team-nota mono">Responsabilidades según la matriz RACI del proyecto (responsable o aprobador).</p>
     </section>
-    <section id="reflexiones" class="section wrap">
+    {(Grupal || IA) && <section id="reflexiones" class="section wrap">
       <div class="section-head">
         <span class="mono">Reflexiones</span>
         <h2>Lo que aprendimos construyendo.</h2>
         <p>La reflexión de cada integrante está en su tarjeta, en «Reflexión». Aquí, la del equipo y la del uso de IA generativa en el proyecto.</p>
       </div>
       <div class="reflexion-grupo">
-        <article class="card">
+        {Grupal && <article class="card">
           <span class="mono gold">Reflexión del equipo</span>
-          {Grupal ? <div class="prose"><Grupal /></div> : <p class="ref-pendiente">Reflexión pendiente.</p>}
-        </article>
-        <article class="card">
+          <div class="prose"><Grupal /></div>
+        </article>}
+        {IA && <article class="card">
           <span class="mono gold">Uso de IA generativa</span>
-          {IA ? <div class="prose"><IA /></div> : <p class="ref-pendiente">Reflexión pendiente.</p>}
-        </article>
+          <div class="prose"><IA /></div>
+        </article>}
       </div>
-    </section>
+    </section>}
     <Siguiente actual="equipo" />
   </main>
 
@@ -129,7 +131,7 @@ const iniciales = (n: string) => {
       b.setAttribute('aria-pressed', String(abrir));
     });
     const dlg = li.querySelector<HTMLDialogElement>('.ref-dlg')!;
-    li.querySelector('[data-ref]')!.addEventListener('click', () => dlg.showModal());
+    li.querySelector('[data-ref]')?.addEventListener('click', () => dlg.showModal());
     dlg.querySelector('[data-cerrar]')!.addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
     if (quieto) return;

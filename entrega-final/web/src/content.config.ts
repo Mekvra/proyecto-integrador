@@ -64,7 +64,8 @@ const modulos = defineCollection({
     titulo: z.string(),
     estado: z.enum(['pendiente', 'en-desarrollo', 'completado']),
     responsables: z.string(),
-    carpeta: z.string(),
+    carpeta: z.string().optional(),
+    pagina: z.string().optional(),
     entregables: z.array(z.string()),
   }),
 });
