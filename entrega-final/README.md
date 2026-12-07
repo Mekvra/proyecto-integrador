@@ -25,6 +25,7 @@ Si una carpeta todavía no existe, se crea al subir el primer archivo de esa ár
 - [`02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta`](02_gestion-produccion/simulacion-tecnomatix/linea-yogurts-propuesta): la misma línea con la propuesta (52 lotes por semana, R-LINE y robot IRB 660), para comparar los KPI de los dos escenarios.
 - [`02_gestion-produccion/vsm`](02_gestion-produccion/vsm): el VSM de la línea de yogurts y el de la planta completa hoy, con los resultados de esa simulación.
 - [`02_gestion-produccion/distribucion-planta`](02_gestion-produccion/distribucion-planta): el plano de la planta, el de la línea de yogurts y el diagrama de espagueti con los datos de hoy.
+- [`01_transformacion-digital/isa88`](01_transformacion-digital/isa88): el modelo ISA-88 actualizado a la propuesta: modelo físico, modelo procedimental y las nueve recetas maestras con sus diagramas.
 - [`01_transformacion-digital/instrumentacion`](01_transformacion-digital/instrumentacion): el P&ID de la planta en su estado actual (10 láminas) y con la propuesta de automatización (11 láminas).
 - [`04_controladores`](04_controladores): los Grafcet de la línea de yogurts en sus tres niveles.
 - [`05_gemelo-digital`](05_gemelo-digital): los planos de los modelos de Simulink del tronco común U122 y de la fermentación de los tres yogurts.
