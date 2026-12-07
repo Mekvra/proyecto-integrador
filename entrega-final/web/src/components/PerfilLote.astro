@@ -1,0 +1,259 @@
+---
+// Un lote de yogurt, hora por hora: temperatura y pH desde la formulación hasta la cámara, para cada producto.
+// Duraciones de las recetas maestras y del VSM (formulación 1,9 h, tratamiento 1,2 h, ruptura y enfriamiento 1,1 h,
+// envasado 3,5 h hoy y 1,7 h con la propuesta); temperaturas, incubación y pH de corte de las recetas. La forma de la
+// curva de pH entre el inicio y el corte es ilustrativa. Escucha el evento «escenario» del contenedor [data-escenario].
+---
+
+<figure class="frame pl" data-pl>
+  <div class="frame-bar">
+    <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="mono frame-title">Un lote de yogurt, hora por hora</span>
+    <span class="pl-prods" role="group" aria-label="Producto">
+      <button type="button" class="pl-prod mono" data-prod="YF" aria-pressed="true">Fresa</button>
+      <button type="button" class="pl-prod mono" data-prod="YN" aria-pressed="false">Natural</button>
+      <button type="button" class="pl-prod mono" data-prod="YG" aria-pressed="false">Griego</button>
+    </span>
+  </div>
+  <div class="pl-cuerpo">
+    <div class="pl-graf">
+      <svg class="pl-svg" viewBox="0 0 860 400" role="img" aria-label="Temperatura y pH del lote a lo largo del tiempo" data-pl-svg></svg>
+      <div class="pl-ctrl">
+        <button type="button" class="pl-play mono" data-pl-play><span aria-hidden="true" data-pl-ico>▶</span> <span data-pl-play-t>Recorrer el lote</span></button>
+        <span class="mono pl-dur" data-pl-dur></span>
+      </div>
+    </div>
+    <aside class="pl-ficha" aria-live="polite" data-pl-ficha></aside>
+  </div>
+  <figcaption class="mono pl-pie">
+    Temperaturas, tiempos de incubación y pH de corte de las recetas maestras; duraciones del VSM. La forma de la curva de pH
+    entre el inicio y el corte es ilustrativa. Después del envasado el lote reposa al menos 12 h en cámara a 2–4 °C.
+  </figcaption>
+</figure>
+
+<script>
+  type Fase = { n: string; d: number; txt: string; pcc?: string };
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t: string, a: Record<string, string | number> = {}, txt?: string) => {
+    const e = document.createElementNS(NS, t);
+    for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v));
+    if (txt != null) e.textContent = txt;
+    return e;
+  };
+  const f1 = (n: number, d = 1) => n.toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const hm = (h: number) => `${Math.floor(h)} h ${String(Math.round((h % 1) * 60)).padStart(2, '0')} min`;
+
+  const PROD: Record<string, { n: string; inc: number; corte: number; extra: string }> = {
+    YF: { n: 'Yogurt con fresa', inc: 5.25, corte: 4.5, extra: 'El preparado de fresa entra en línea al 13 % antes de la llenadora.' },
+    YN: { n: 'Yogurt natural', inc: 5.0, corte: 4.5, extra: 'Sin azúcar ni fruta: abre la semana para no arrastrar azúcar a los demás lotes.' },
+    YG: { n: 'Yogurt griego', inc: 5.5, corte: 4.55, extra: 'El separador U216 saca el suero ácido a 40–42 °C para concentrar la proteína.' },
+  };
+  function fases(p: string, esc: string): Fase[] {
+    const P = PROD[p];
+    return [
+      { n: 'Formular', d: 1.9, txt: 'U201 mezcla la leche del silo con leche en polvo (y azúcar en la fresa) a 50 °C.' },
+      { n: 'Tratar', d: 1.2, txt: 'U202 homogeniza y sostiene la base a 92 °C por 5 min; luego la enfría a 43 °C.', pcc: 'PCC-4 · mínimo 90 °C por 300 s' },
+      { n: 'Llenar e inocular', d: 1.0, txt: 'El fermentador de 12.000 L se llena y recibe el cultivo a 43 °C.' },
+      { n: 'Incubar', d: P.inc, txt: `Incuba a 43 ± 0,5 °C hasta que el pH baja a ${f1(P.corte, 2)}: unas ${f1(P.inc, 2)} h.`, pcc: `Corte a pH ${f1(P.corte, 2)} · alarma a las 6,5 h` },
+      { n: p === 'YG' ? 'Separar y enfriar' : 'Romper y enfriar', d: 1.1, txt: p === 'YG' ? PROD.YG.extra + ' Después se enfría a 20 °C.' : 'Se rompe el gel y se enfría a 20 °C antes de pasar al pulmón.' },
+      { n: 'Envasar', d: esc === 'pro' ? 1.7 : 3.5, txt: (esc === 'pro' ? 'La R-LINE llena 21.600 vasos/h: el envasado baja de 3,5 a 1,7 h.' : 'La llenadora lineal de vasos, de 12.000 vasos/h, tarda unas 3,5 h.') + (p === 'YF' ? ' ' + PROD.YF.extra : '') },
+      { n: 'A cámara', d: 1.0, txt: 'Las estibas entran a la cámara y el yogurt baja a 2–4 °C, donde reposa al menos 12 h.' },
+    ];
+  }
+  // temperatura y pH en la hora t
+  function estado(F: Fase[], p: string, t: number) {
+    let a = 0, i = 0;
+    while (i < F.length - 1 && t > a + F[i].d) { a += F[i].d; i++; }
+    const u = Math.max(0, Math.min(1, (t - a) / F[i].d)), P = PROD[p];
+    const lerp = (x: number, y: number, k: number) => x + (y - x) * k, ease = (k: number) => 1 - Math.pow(1 - k, 3);
+    let T = 43, pH = 6.6;
+    const n = F[i].n;
+    if (n === 'Formular') T = u < 0.32 ? lerp(4, 50, ease(u / 0.32)) : 50;
+    else if (n === 'Tratar') { const h = u * F[i].d; T = h < 0.45 ? lerp(50, 92, ease(h / 0.45)) : h < 0.533 ? 92 : lerp(92, 43, ease((h - 0.533) / (F[i].d - 0.533))); }
+    else if (n === 'Llenar e inocular') T = 43;
+    else if (n === 'Incubar') {
+      T = 43;
+      const L = (x: number) => 1 / (1 + Math.exp(-7 * (x - 0.42)));
+      pH = P.corte + (6.6 - P.corte) * (1 - (L(u) - L(0)) / (L(1) - L(0)));
+    }
+    if (['Romper y enfriar', 'Separar y enfriar', 'Envasar', 'A cámara'].includes(n)) pH = P.corte;
+    if (n === 'Romper y enfriar') T = lerp(43, 20, ease(u));
+    if (n === 'Separar y enfriar') T = u < 0.5 ? lerp(43, 41, ease(u / 0.5)) : lerp(41, 20, ease((u - 0.5) / 0.5));
+    if (n === 'Envasar') T = 20;
+    if (n === 'A cámara') T = lerp(20, 4, ease(u));
+    return { T, pH, i, a };
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-pl]').forEach((raiz) => {
+    const svg = raiz.querySelector<SVGSVGElement>('[data-pl-svg]')!;
+    const ficha = raiz.querySelector<HTMLElement>('[data-pl-ficha]')!;
+    const btns = [...raiz.querySelectorAll<HTMLButtonElement>('[data-prod]')];
+    const play = raiz.querySelector<HTMLButtonElement>('[data-pl-play]')!;
+    const playT = raiz.querySelector<HTMLElement>('[data-pl-play-t]')!, ico = raiz.querySelector<HTMLElement>('[data-pl-ico]')!;
+    const durTxt = raiz.querySelector<HTMLElement>('[data-pl-dur]')!;
+    const cont = raiz.closest<HTMLElement>('[data-escenario]');
+    let prod = 'YF', esc = cont?.dataset.esc === 'pro' ? 'pro' : 'hoy', F = fases(prod, esc), total = 0, cursor = -1, raf = 0;
+    const X0 = 58, X1 = 840, FY = 18, TY = 70, TH = 170, PY = 282, PH = 92;
+    const TMIN = 0, TMAX = 100, PMIN = 4.2, PMAX = 6.8;
+    const xs = (t: number) => X0 + (t / total) * (X1 - X0);
+    const ty = (T: number) => TY + TH - ((T - TMIN) / (TMAX - TMIN)) * TH;
+    const py = (p: number) => PY + PH - ((p - PMIN) / (PMAX - PMIN)) * PH;
+    let gCursor: SVGGElement;
+
+    function dibujar(animar = true) {
+      F = fases(prod, esc); total = F.reduce((s, f) => s + f.d, 0);
+      durTxt.textContent = `${f1(total - 1)} h de la formulación a la última caja`;
+      svg.replaceChildren();
+      // franjas de fase
+      let a = 0;
+      F.forEach((f, i) => {
+        const x = xs(a), w = xs(a + f.d) - x;
+        const g = el('g', { class: 'pl-fase', 'data-f': i });
+        g.append(el('rect', { x: x + 1, y: FY, width: Math.max(0, w - 2), height: 30, rx: 3, class: 'pl-fase-r' }));
+        const CORTO: Record<string, string> = { 'Llenar e inocular': 'Inocular', 'Romper y enfriar': 'Enfriar', 'Separar y enfriar': 'Separar', 'A cámara': 'Cámara' };
+        const cabe = (t: string) => t.length * 6.4 + 14 < w;
+        const rot = cabe(f.n) ? f.n : cabe(CORTO[f.n] ?? f.n) ? (CORTO[f.n] ?? f.n) : cabe(String(i + 1)) ? String(i + 1) : '';
+        if (rot) g.append(el('text', { x: x + w / 2, y: FY + 19, 'text-anchor': 'middle', class: 'pl-fase-t' }, rot));
+        g.append(el('rect', { x, y: TY, width: w, height: PY + PH - TY, class: 'pl-fase-bg' }));
+        svg.append(g);
+        a += f.d;
+      });
+      // rejilla y ejes
+      for (const T of [0, 20, 43, 92]) svg.append(el('line', { x1: X0, x2: X1, y1: ty(T), y2: ty(T), class: 'pl-rej' }), el('text', { x: X0 - 10, y: ty(T) + 4, 'text-anchor': 'end', class: 'pl-eje' }, `${T}°`));
+      for (const p of [4.5, 5.5, 6.6]) svg.append(el('line', { x1: X0, x2: X1, y1: py(p), y2: py(p), class: 'pl-rej' }), el('text', { x: X0 - 10, y: py(p) + 4, 'text-anchor': 'end', class: 'pl-eje' }, f1(p, 1)));
+      svg.append(el('text', { x: X0, y: TY - 8, class: 'pl-tit' }, 'TEMPERATURA · °C'), el('text', { x: X0, y: PY - 8, class: 'pl-tit' }, 'pH'));
+      for (let h = 0; h <= total; h += 2) svg.append(el('text', { x: xs(h), y: PY + PH + 20, 'text-anchor': 'middle', class: 'pl-eje' }, `${h} h`));
+      // límites de la receta
+      let ai = 0; for (const f of F) { if (f.n === 'Tratar') break; ai += f.d; }
+      svg.append(el('line', { x1: xs(ai), x2: xs(ai + F[1].d), y1: ty(90), y2: ty(90), class: 'pl-lim' }), el('text', { x: xs(ai + F[1].d) + 6, y: ty(90) + 4, class: 'pl-lim-t' }, 'PCC-4 · 90 °C'));
+      const corte = PROD[prod].corte;
+      svg.append(el('line', { x1: X0, x2: X1, y1: py(corte), y2: py(corte), class: 'pl-lim' }), el('text', { x: X1, y: py(corte) - 6, 'text-anchor': 'end', class: 'pl-lim-t' }, `corte pH ${f1(corte, 2)}`));
+      // curvas
+      let dT = '', dP = '';
+      for (let t = 0; t <= total + 1e-6; t += total / 400) {
+        const e = estado(F, prod, t);
+        dT += `${dT ? 'L' : 'M'}${xs(t).toFixed(1)},${ty(e.T).toFixed(1)}`;
+        dP += `${dP ? 'L' : 'M'}${xs(t).toFixed(1)},${py(e.pH).toFixed(1)}`;
+      }
+      const cT = el('path', { d: dT, class: 'pl-curva' }), cP = el('path', { d: dP, class: 'pl-curva pl-ph' });
+      svg.append(cT, cP);
+      if (animar && !matchMedia('(prefers-reduced-motion: reduce)').matches) for (const c of [cT, cP]) {
+        const L = (c as SVGPathElement).getTotalLength();
+        c.style.strokeDasharray = `${L}`; c.style.strokeDashoffset = `${L}`;
+        requestAnimationFrame(() => { c.style.transition = 'stroke-dashoffset 900ms cubic-bezier(0.16,1,0.3,1)'; c.style.strokeDashoffset = '0'; });
+      }
+      // cursor
+      gCursor = el('g', { class: 'pl-cursor' }) as SVGGElement;
+      gCursor.append(el('line', { x1: 0, x2: 0, y1: FY, y2: PY + PH, class: 'pl-cur-l' }), el('circle', { r: 4.5, class: 'pl-cur-p', 'data-c': 'T' }), el('circle', { r: 4.5, class: 'pl-cur-p pl-ph', 'data-c': 'P' }));
+      svg.append(gCursor, el('rect', { x: X0, y: FY, width: X1 - X0, height: PY + PH - FY, class: 'pl-hit' }));
+      poner(cursor);
+    }
+
+    function poner(t: number) {
+      cursor = t;
+      gCursor.style.opacity = t < 0 ? '0' : '1';
+      const tt = Math.max(0, t), e = estado(F, prod, tt), x = xs(tt);
+      gCursor.querySelector('line')!.setAttribute('x1', String(x)); gCursor.querySelector('line')!.setAttribute('x2', String(x));
+      gCursor.querySelector('[data-c="T"]')!.setAttribute('cx', String(x)); gCursor.querySelector('[data-c="T"]')!.setAttribute('cy', String(ty(e.T)));
+      gCursor.querySelector('[data-c="P"]')!.setAttribute('cx', String(x)); gCursor.querySelector('[data-c="P"]')!.setAttribute('cy', String(py(e.pH)));
+      svg.querySelectorAll('.pl-fase').forEach((g, k) => g.classList.toggle('on', t >= 0 && k === e.i));
+      const f = F[e.i], P = PROD[prod];
+      ficha.innerHTML = t < 0
+        ? `<span class="mono pl-fk">${P.n}</span><h4>${f1(total - 1)} h de proceso</h4><p>${P.extra}</p>
+           <dl>${F.slice(0, -1).map((x) => `<div><dt>${x.n}</dt><dd class="mono">${f1(x.d, 2)} h</dd></div>`).join('')}</dl>
+           <p class="mono pl-ayuda">Pase el cursor por la gráfica o recorra el lote.</p>`
+        : `<span class="mono pl-fk">${String(e.i + 1).padStart(2, '0')} · ${f.n}</span>
+           <div class="pl-lect"><div><span class="mono">Hora</span><b>${hm(tt)}</b></div><div><span class="mono">Temperatura</span><b>${f1(e.T)} °C</b></div><div><span class="mono">pH</span><b>${f1(e.pH, 2)}</b></div></div>
+           <p>${f.txt}</p>${f.pcc ? `<p class="mono pl-pcc">${f.pcc}</p>` : ''}`;
+    }
+
+    const tiempo = (ev: PointerEvent) => {
+      const r = svg.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * 860;
+      return ((Math.max(X0, Math.min(X1, x)) - X0) / (X1 - X0)) * total;
+    };
+    svg.addEventListener('pointermove', (ev) => { parar(); poner(tiempo(ev)); });
+    svg.addEventListener('pointerdown', (ev) => { parar(); poner(tiempo(ev)); });
+    svg.addEventListener('pointerleave', () => { if (!raf) poner(-1); });
+
+    function parar() { if (raf) { cancelAnimationFrame(raf); raf = 0; ico.textContent = '▶'; playT.textContent = 'Recorrer el lote'; } }
+    play.addEventListener('click', () => {
+      if (raf) return parar();
+      const t0 = performance.now(), desde = cursor > 0 && cursor < total - 0.05 ? cursor : 0, dur = 9000 * (1 - desde / total);
+      ico.textContent = '❚❚'; playT.textContent = 'Pausar';
+      const paso = (now: number) => {
+        const p = Math.min(1, (now - t0) / dur);
+        poner(desde + (total - desde) * p);
+        if (p < 1) raf = requestAnimationFrame(paso); else { raf = 0; ico.textContent = '▶'; playT.textContent = 'Recorrer de nuevo'; }
+      };
+      raf = requestAnimationFrame(paso);
+    });
+    btns.forEach((b) => b.addEventListener('click', () => {
+      parar(); prod = b.dataset.prod!; btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); cursor = -1; dibujar();
+    }));
+    cont?.addEventListener('escenario', () => { parar(); esc = cont.dataset.esc === 'pro' ? 'pro' : 'hoy'; cursor = -1; dibujar(); });
+    // el dibujo inicial espera a que la gráfica entre en pantalla
+    const io = new IntersectionObserver((xs) => { if (xs.some((x) => x.isIntersecting)) { io.disconnect(); dibujar(); } }, { threshold: 0.25 });
+    dibujar(false); io.observe(svg);
+  });
+</script>
+
+<style>
+  .pl { margin: 0; }
+  .pl .frame-bar { flex-wrap: wrap; height: auto; min-height: 36px; padding: 6px 14px; }
+  .pl-prods { display: inline-flex; gap: 4px; }
+  .pl-prod { min-height: 30px; padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--stroke); background: transparent; color: var(--granite);
+    font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; cursor: pointer; transition: color 150ms var(--ease-switch), border-color 150ms var(--ease-switch); }
+  .pl-prod:hover { color: var(--cream); }
+  .pl-prod[aria-pressed='true'] { color: var(--gold); border-color: var(--gold-60); }
+  .pl-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 280px; }
+  .pl-graf { padding: 10px 6px 14px; min-width: 0; }
+  .pl-svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  .pl-svg :global(text) { font-family: var(--mono); }
+  .pl-svg :global(.pl-fase-r) { fill: transparent; stroke: var(--stroke); transition: fill 200ms, stroke 200ms; }
+  .pl-svg :global(.pl-fase-t) { fill: var(--granite); font-size: 10.5px; letter-spacing: 0.3px; }
+  .pl-svg :global(.pl-fase-bg) { fill: transparent; transition: fill 200ms; }
+  .pl-svg :global(.pl-fase.on .pl-fase-r) { fill: var(--gold-08); stroke: var(--gold-60); }
+  .pl-svg :global(.pl-fase.on .pl-fase-t) { fill: var(--gold); }
+  .pl-svg :global(.pl-fase.on .pl-fase-bg) { fill: var(--cream-08); opacity: 0.5; }
+  .pl-svg :global(.pl-rej) { stroke: var(--stroke); stroke-width: 1; }
+  .pl-svg :global(.pl-eje) { fill: var(--granite); font-size: 10.5px; }
+  .pl-svg :global(.pl-tit) { fill: var(--granite); font-size: 10.5px; letter-spacing: 1px; }
+  .pl-svg :global(.pl-lim) { stroke: var(--orange); stroke-width: 1; stroke-dasharray: 4 4; }
+  .pl-svg :global(.pl-lim-t) { fill: var(--orange); font-size: 10.5px; }
+  .pl-svg :global(.pl-curva) { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linejoin: round; }
+  .pl-svg :global(.pl-curva.pl-ph) { stroke: var(--cream-70); stroke-width: 1.6; }
+  .pl-svg :global(.pl-cur-l) { stroke: var(--cream-40); stroke-width: 1; }
+  .pl-svg :global(.pl-cur-p) { fill: var(--carbon); stroke: var(--gold); stroke-width: 2; }
+  .pl-svg :global(.pl-cur-p.pl-ph) { stroke: var(--cream-70); }
+  .pl-svg :global(.pl-cursor) { pointer-events: none; transition: opacity 150ms; }
+  .pl-svg :global(.pl-hit) { fill: transparent; cursor: crosshair; }
+  .pl-ctrl { display: flex; align-items: center; gap: 16px; padding: 4px 0 0 52px; flex-wrap: wrap; }
+  .pl-play { min-height: 36px; padding: 0 16px; border-radius: var(--radius); border: 1px solid var(--gold-60); background: transparent; color: var(--gold);
+    font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; cursor: pointer; transition: background 150ms var(--ease-switch); }
+  .pl-play:hover { background: var(--gold-08); }
+  .pl-dur { font-size: 11px; color: var(--granite); }
+  .pl-ficha { display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; border-left: 1px solid var(--stroke); }
+  .pl-ficha :global(.pl-fk) { color: var(--gold); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+  .pl-ficha :global(h4) { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.6px; color: var(--cream); }
+  .pl-ficha :global(p) { margin: 0; font-size: 13px; line-height: 1.55; color: var(--granite); }
+  .pl-ficha :global(dl) { margin: 4px 0 0; display: grid; }
+  .pl-ficha :global(dl div) { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--stroke); font-size: 13px; }
+  .pl-ficha :global(dt) { color: var(--granite); }
+  .pl-ficha :global(dd) { margin: 0; color: var(--cream); font-size: 12px; }
+  .pl-ficha :global(.pl-lect) { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid var(--stroke); border-bottom: 1px solid var(--stroke); }
+  .pl-ficha :global(.pl-lect span) { display: block; font-size: 10.5px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.8px; }
+  .pl-ficha :global(.pl-lect b) { display: block; margin-top: 4px; font-weight: 400; font-size: 18px; letter-spacing: -0.4px; color: var(--cream); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pl-ficha :global(.pl-pcc) { font-size: 11px; color: var(--orange); }
+  .pl-ficha :global(.pl-ayuda) { margin-top: auto; font-size: 11px; }
+  .pl-pie { padding: 12px 20px; border-top: 1px solid var(--stroke); font-size: 11px; color: var(--granite); line-height: 1.5; }
+  @media (max-width: 900px) {
+    .pl-cuerpo { grid-template-columns: 1fr; }
+    .pl-ficha { border-left: 0; border-top: 1px solid var(--stroke); }
+    .pl-ctrl { padding-left: 8px; }
+  }
+  .pl-graf { min-width: 0; }
+  @media (max-width: 640px) {
+    .pl-graf { overflow-x: auto; }
+    .pl-svg { width: 640px; max-width: none; touch-action: auto; }
+  }
+</style>

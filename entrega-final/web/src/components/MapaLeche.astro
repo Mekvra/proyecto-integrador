@@ -1,0 +1,195 @@
+---
+// Balance de la leche en un día: de la recepción al tronco común y de ahí a cada línea, con su producto terminado.
+// Cifras del estado actual de la planta (documento 11) y de la propuesta (documento 12). El ancho de cada banda es
+// proporcional a los litros; lo que no pasa a las líneas es la diferencia aritmética (crema del descremado y mermas).
+// Escucha el evento «escenario» del contenedor [data-escenario] (componente Escenario).
+const datos = {
+  hoy: { total: 160000, lineas: [59961, 44119, 47186], lotes: [35, 30, 29], prod: ['56.362 kg de yogurt · 9.132 cajas', '5.733 kg de queso', '47.087 L de leche UHT'] },
+  pro: { total: 190000, lineas: [89187, 44119, 47186], lotes: [52, 30, 29], prod: ['82.431 kg de yogurt · 13.313 cajas', '5.733 kg de queso', '47.087 L de leche UHT'] },
+};
+---
+
+<figure class="frame ml" data-ml data-datos={JSON.stringify(datos)}>
+  <div class="frame-bar">
+    <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="mono frame-title">Balance de la leche · un día</span>
+    <span class="mono ml-total" data-ml-total>160.000 L/día</span>
+  </div>
+  <div class="ml-cuerpo">
+    <div class="ml-lienzo"><svg class="ml-svg" viewBox="0 0 990 420" role="img" aria-label="Recorrido de la leche de la recepción a cada línea" data-ml-svg></svg></div>
+    <aside class="ml-ficha" data-ml-ficha aria-live="polite"></aside>
+  </div>
+  <figcaption class="mono ml-pie">
+    Ancho de cada banda proporcional a los litros del día. Cifras del estado actual de la planta y de la propuesta; la franja
+    punteada es la diferencia entre lo recibido y lo que entra a las líneas.
+  </figcaption>
+</figure>
+
+<script>
+  type Esc = { total: number; lineas: number[]; lotes: number[]; prod: string[] };
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t: string, a: Record<string, string | number> = {}, txt?: string) => {
+    const e = document.createElementNS(NS, t);
+    for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v));
+    if (txt != null) e.textContent = txt;
+    return e;
+  };
+  const miles = (n: number) => Math.round(n).toLocaleString('es-CO');
+  const LINEAS = [
+    { k: 'yog', n: 'Yogurts', d: 'Fresa, natural y griego en vasos, botellas, garrafas y potes. La línea que se automatiza.' },
+    { k: 'que', n: 'Quesos', d: 'Mozzarella, quesillo y doble crema, de pasta hilada; el suero se vende a granel.' },
+    { k: 'uht', n: 'Leche UHT', d: 'Entera, descremada y con chocolate en caja aséptica de 1 L.' },
+  ];
+
+  document.querySelectorAll<HTMLElement>('[data-ml]').forEach((raiz) => {
+    const D = JSON.parse(raiz.dataset.datos!) as Record<'hoy' | 'pro', Esc>;
+    const svg = raiz.querySelector<SVGSVGElement>('[data-ml-svg]')!;
+    const ficha = raiz.querySelector<HTMLElement>('[data-ml-ficha]')!;
+    const totalTxt = raiz.querySelector<HTMLElement>('[data-ml-total]')!;
+    const cont = raiz.closest<HTMLElement>('[data-escenario]');
+    let esc: 'hoy' | 'pro' = cont?.dataset.esc === 'pro' ? 'pro' : 'hoy';
+    let actual: Esc = structuredClone(D[esc]);
+    let sel = -1, fijo = -1;
+
+    const K = 330 / 190000; // px por litro: la misma escala en los dos escenarios
+    const X0 = 124, X1 = 290, X2 = 450, X3 = 660, NW = 14, Y0 = 50;
+
+    function banda(xa: number, ya: number, xb: number, yb: number, h: number) {
+      const m = (xa + xb) / 2;
+      return `M${xa},${ya} C${m},${ya} ${m},${yb} ${xb},${yb} L${xb},${yb + h} C${m},${yb + h} ${m},${ya + h} ${xa},${ya + h} Z`;
+    }
+
+    function pintar() {
+      const e = actual, H = e.total * K, sumL = e.lineas.reduce((a, b) => a + b, 0), resto = e.total - sumL;
+      svg.replaceChildren();
+      svg.classList.toggle('con-sel', sel >= 0);
+      // recepción → tronco común
+      svg.append(el('path', { d: banda(X0 + NW, Y0, X1, Y0, H), class: 'ml-b ml-b0' }));
+      svg.append(el('rect', { x: X0, y: Y0, width: NW, height: H, class: 'ml-nodo' }), el('rect', { x: X1, y: Y0, width: NW, height: H, class: 'ml-nodo' }));
+      svg.append(el('text', { x: X0 - 12, y: Y0 + 4, class: 'ml-k', 'text-anchor': 'end' }, 'RECEPCIÓN'),
+        el('text', { x: X0 - 12, y: Y0 + 26, class: 'ml-v', 'text-anchor': 'end' }, miles(e.total)),
+        el('text', { x: X0 - 12, y: Y0 + 44, class: 'ml-u', 'text-anchor': 'end' }, 'L/día'));
+      svg.append(el('text', { x: X1 + NW / 2, y: Y0 - 26, class: 'ml-k', 'text-anchor': 'middle' }, 'TRONCO COMÚN'),
+        el('text', { x: X1 + NW / 2, y: Y0 - 10, class: 'ml-u', 'text-anchor': 'middle' }, 'descremado · 75 °C × 15 s'));
+      // tronco común → líneas (con separación entre nodos de destino)
+      let yo = Y0, yd = Y0;
+      const GAP = 26;
+      e.lineas.forEach((l, i) => {
+        const h = l * K;
+        const g = el('g', { class: `ml-linea ml-${LINEAS[i].k}${sel === i ? ' sel' : ''}`, 'data-i': i, tabindex: 0, role: 'button', 'aria-label': `${LINEAS[i].n}: ${miles(l)} L al día` });
+        g.append(el('path', { d: banda(X1 + NW, yo, X2, yd, h), class: 'ml-b' }), el('rect', { x: X2, y: yd, width: NW, height: h, class: 'ml-nodo ml-nodo-l' }),
+          el('path', { d: banda(X2 + NW, yd, X3, yd, h), class: 'ml-b ml-b2' }));
+        const cy = yd + h / 2;
+        g.append(el('text', { x: X3 + 16, y: cy - 8, class: 'ml-n' }, LINEAS[i].n),
+          el('text', { x: X3 + 16, y: cy + 12, class: 'ml-l' }, `${miles(l)} L · ${e.lotes[i]} lotes/sem`),
+          el('text', { x: X3 + 16, y: cy + 30, class: 'ml-p' }, e.prod[i]));
+        g.append(el('rect', { x: X1 + NW, y: Math.min(yo, yd) - 4, width: X3 + 300 - X1, height: h + Math.abs(yo - yd) + 8, class: 'ml-hit' }));
+        svg.append(g);
+        yo += h; yd += h + GAP;
+      });
+      // lo que no pasa a las líneas
+      if (resto > 0) {
+        const h = resto * K;
+        svg.append(el('path', { d: banda(X1 + NW, yo, X2, yd, h), class: 'ml-b ml-resto' }));
+        svg.append(el('text', { x: X2 + 16, y: yd + h / 2 + 4, class: 'ml-u' }, `${miles(resto)} L no pasan a las líneas: crema del descremado y mermas`));
+      }
+    }
+
+    function pintarFicha() {
+      const i = fijo >= 0 ? fijo : sel;
+      const e = actual;
+      if (i < 0) {
+        const sumL = e.lineas.reduce((a, b) => a + b, 0);
+        ficha.innerHTML = `<span class="mono ml-fk">${esc === 'pro' ? 'Con la propuesta' : 'Hoy'}</span>
+          <h4>${miles(e.total)} L de leche al día</h4>
+          <p>Toda la leche entra por la recepción y el tronco común: se descrema, se pasteuriza y se reparte entre tres líneas por lotes.</p>
+          <dl>${LINEAS.map((l, k) => `<div><dt>${l.n}</dt><dd class="mono">${(Math.round((e.lineas[k] / e.total) * 1000) / 10).toLocaleString('es-CO')} %</dd></div>`).join('')}
+          <div><dt>A las líneas</dt><dd class="mono">${miles(sumL)} L</dd></div></dl>
+          <p class="mono ml-ayuda">Señale una línea para ver su detalle.</p>`;
+        return;
+      }
+      const L = LINEAS[i], hoy = D.hoy, pro = D.pro;
+      const cambio = pro.lineas[i] - hoy.lineas[i];
+      ficha.innerHTML = `<span class="mono ml-fk">${L.n}${fijo >= 0 ? ' · fija' : ''}</span>
+        <h4>${miles(e.lineas[i])} L al día</h4>
+        <p>${L.d}</p>
+        <dl><div><dt>Parte de la leche</dt><dd class="mono">${(Math.round((e.lineas[i] / e.total) * 1000) / 10).toLocaleString('es-CO')} %</dd></div>
+        <div><dt>Lotes por semana</dt><dd class="mono">${e.lotes[i]}</dd></div>
+        <div><dt>Producto del día</dt><dd class="mono">${e.prod[i]}</dd></div>
+        <div><dt>Con la propuesta</dt><dd class="mono">${cambio ? `+${miles(cambio)} L` : 'sin cambio'}</dd></div></dl>`;
+    }
+
+    // transición suave entre escenarios: se interpolan los litros y se vuelve a dibujar
+    let raf = 0;
+    function ir(destino: 'hoy' | 'pro') {
+      esc = destino;
+      const de = structuredClone(actual), a = D[destino], t0 = performance.now();
+      totalTxt.textContent = `${miles(a.total)} L/día`;
+      cancelAnimationFrame(raf);
+      const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const paso = (t: number) => {
+        const p = quieto ? 1 : Math.min(1, (t - t0) / 700), q = 1 - Math.pow(1 - p, 4);
+        actual = { ...a, total: de.total + (a.total - de.total) * q, lineas: a.lineas.map((v, k) => de.lineas[k] + (v - de.lineas[k]) * q) };
+        pintar();
+        if (p < 1) raf = requestAnimationFrame(paso); else { actual = structuredClone(a); pintar(); pintarFicha(); }
+      };
+      raf = requestAnimationFrame(paso);
+    }
+
+    const idx = (ev: Event) => Number((ev.target as Element).closest<SVGElement>('[data-i]')?.dataset.i ?? -1);
+    svg.addEventListener('pointerover', (ev) => { const i = idx(ev); if (i !== sel) { sel = i; pintar(); pintarFicha(); } });
+    svg.addEventListener('pointerleave', () => { sel = -1; pintar(); pintarFicha(); });
+    svg.addEventListener('click', (ev) => { const i = idx(ev); fijo = i === fijo ? -1 : i; pintarFicha(); });
+    svg.addEventListener('focusin', (ev) => { sel = idx(ev); pintar(); pintarFicha(); (svg.querySelector(`[data-i="${sel}"]`) as SVGElement | null)?.focus(); });
+    svg.addEventListener('keydown', (ev) => { if ((ev as KeyboardEvent).key === 'Enter') { const i = idx(ev); fijo = i === fijo ? -1 : i; pintarFicha(); } });
+    cont?.addEventListener('escenario', () => ir(cont.dataset.esc === 'pro' ? 'pro' : 'hoy'));
+    pintar(); pintarFicha();
+  });
+</script>
+
+<style>
+  .ml { margin: 0 0 40px; }
+  .ml-total { color: var(--gold); }
+  .ml-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 280px; }
+  .ml-svg { display: block; width: 100%; height: auto; padding: 8px 4px 0; overflow: visible; }
+  .ml-svg :global(.ml-nodo) { fill: var(--cream-70); }
+  .ml-svg :global(.ml-nodo-l) { fill: var(--cream-40); }
+  .ml-svg :global(.ml-b) { fill: var(--cream-12); transition: fill 200ms var(--ease-switch), opacity 200ms; }
+  .ml-svg :global(.ml-b0) { fill: var(--cream-16); }
+  .ml-svg :global(.ml-yog .ml-b) { fill: var(--gold-60); }
+  .ml-svg :global(.ml-yog .ml-nodo-l) { fill: var(--gold); }
+  .ml-svg :global(.ml-resto) { fill: none; stroke: var(--cream-40); stroke-dasharray: 3 4; stroke-width: 1; }
+  .ml-svg :global(.ml-linea) { cursor: pointer; outline: none; }
+  .ml-svg :global(.ml-hit) { fill: transparent; }
+  .ml-svg.con-sel :global(.ml-linea:not(.sel)) { opacity: 0.32; }
+  .ml-svg :global(.ml-linea.sel .ml-b) { fill: var(--cream-40); }
+  .ml-svg :global(.ml-yog.sel .ml-b) { fill: var(--gold); opacity: 0.85; }
+  .ml-svg :global(.ml-linea:focus-visible .ml-nodo-l) { stroke: var(--gold); stroke-width: 2; }
+  .ml-svg :global(text) { font-family: var(--mono); }
+  .ml-svg :global(.ml-k) { fill: var(--granite); font-size: 11px; letter-spacing: 1px; }
+  .ml-svg :global(.ml-v) { fill: var(--cream); font: 400 24px var(--sans); letter-spacing: -0.8px; font-variant-numeric: tabular-nums; }
+  .ml-svg :global(.ml-u) { fill: var(--granite); font-size: 11px; }
+  .ml-svg :global(.ml-n) { fill: var(--cream); font: 500 17px var(--sans); letter-spacing: -0.3px; }
+  .ml-svg :global(.ml-yog .ml-n) { fill: var(--gold); }
+  .ml-svg :global(.ml-l) { fill: var(--cream-70); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .ml-svg :global(.ml-p) { fill: var(--granite); font-size: 11px; }
+  .ml-ficha { display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; border-left: 1px solid var(--stroke); }
+  .ml-ficha :global(.ml-fk) { color: var(--gold); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+  .ml-ficha :global(h4) { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.6px; color: var(--cream); font-variant-numeric: tabular-nums; }
+  .ml-ficha :global(p) { margin: 0; font-size: 13px; line-height: 1.55; color: var(--granite); }
+  .ml-ficha :global(dl) { margin: 6px 0 0; display: grid; }
+  .ml-ficha :global(dl div) { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--stroke); font-size: 13px; }
+  .ml-ficha :global(dt) { color: var(--granite); }
+  .ml-ficha :global(dd) { margin: 0; color: var(--cream); font-size: 12px; text-align: right; }
+  .ml-ficha :global(.ml-ayuda) { margin-top: auto; font-size: 11px; color: var(--granite); }
+  .ml-pie { padding: 12px 20px; border-top: 1px solid var(--stroke); font-size: 11px; color: var(--granite); line-height: 1.5; }
+  @media (max-width: 900px) {
+    .ml-cuerpo { grid-template-columns: 1fr; }
+    .ml-ficha { border-left: 0; border-top: 1px solid var(--stroke); }
+  }
+  .ml-lienzo { min-width: 0; }
+  @media (max-width: 640px) {
+    .ml-lienzo { overflow-x: auto; }
+    .ml-svg { width: 680px; max-width: none; }
+  }
+</style>

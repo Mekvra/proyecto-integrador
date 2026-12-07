@@ -10,7 +10,7 @@ const lineas = todas.filter((l) => l.data.orden > 0);
   comun && (
     <div class="trunk">
       <div class="trunk-head">
-        <span class="mono gold">00 · {comun.data.nombre}</span>
+        <span class="mono gold">00 · {comun.data.nombre.replace(/ · 160\.000 L\/día$/, '')} · <span class="esc-hoy">160.000</span><span class="esc-pro">190.000</span> L/día</span>
         <p class="muted">{comun.data.resumen}</p>
       </div>
       <ol class="trunk-flow">

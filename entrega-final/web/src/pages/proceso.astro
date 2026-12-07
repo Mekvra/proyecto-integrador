@@ -5,6 +5,9 @@ import Footer from '../components/Footer.astro';
 import Siguiente from '../components/Siguiente.astro';
 import sitio from '../data/sitio.json';
 import ProcessTabs from '../components/ProcessTabs.astro';
+import Escenario from '../components/Escenario.astro';
+import MapaLeche from '../components/MapaLeche.astro';
+import PerfilLote from '../components/PerfilLote.astro';
 
 ---
 
@@ -22,10 +25,28 @@ import ProcessTabs from '../components/ProcessTabs.astro';
           variables críticas de cada línea, desde la recepción de la leche hasta el empaque.
         </p>
       </div>
-      <ProcessTabs />
+      <div class="proc-esc" data-escenario data-esc="hoy">
+        <Escenario />
+        <MapaLeche />
+        <ProcessTabs />
+        <div class="section-head proc-lote">
+          <span class="mono">Un lote de yogurt</span>
+          <h2>Seis etapas, dos variables que mandan.</h2>
+          <p>
+            La temperatura y el pH deciden cuándo un lote avanza. Elija el producto y recorra el lote: cada etapa muestra lo
+            que pasa en la planta y el punto crítico que la vigila.
+          </p>
+        </div>
+        <PerfilLote />
+      </div>
     </section>
     <Siguiente actual="proceso" />
   </main>
 
   <Footer />
 </Base>
+
+<style>
+  .proc-esc :global(.escenario) { margin-bottom: 24px; }
+  .proc-lote { margin-top: var(--section-gap); }
+</style>
