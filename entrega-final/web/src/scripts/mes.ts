@@ -7,6 +7,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { tipoAviso, puedeAtender, estadosPermitidos, type TipoAviso } from './avisos';
 import { estadoEquipo, type Sistema } from './equipo-conexion';
 import { leerOee, leerTurno } from './scada-oee';
+import { nuevaSesion, registrar as grRegistrar, revisar as grRevisar, terminar as grTerminar, resumen as grResumen, parosParaMes, csvSesion, LINEAS as GR_LINEAS, NOMBRE_LINEA as GR_NOMBRE, type Sesion, type TipoEvento } from './grabacion';
 
 type Fila = Record<string, any>;
 // Ningún vacío se pinta como texto: append, prepend y replaceChildren ignoran null, undefined y false
@@ -2667,6 +2668,7 @@ async function conectarGemelo() {
       const v = new TextDecoder().decode(buf), t = Date.now(), r = Boolean(pk?.retain);
       if (!r && GM.v.get(k)?.v !== v) GM_CAMBIO.set(k, t);
       if (!r && esOrdenScada(k)) { GM_ORDENES.unshift({ t, k, v }); if (GM_ORDENES.length > 40) GM_ORDENES.length = 40; }
+      if (GR_ACTUAL && grRegistrar(GR_ACTUAL, k, v, t, r)) grSucio = true;
       GM.v.set(k, { v, t, r });
       if (k === 'MEVKRA/SCADA/OEE') { const o = leerOee(v)?.oee; if (o != null) { GM_OEE.push({ t, oee: o }); if (GM_OEE.length > 90) GM_OEE.shift(); } }
       if (/^MEVKRA\/(TRONCO|YOGUR)\//.test(k)) {
@@ -3282,11 +3284,179 @@ function panelEquipo(compacto = false) {
   return el;
 }
 
+// ---------- Registro de la sesión: graba lo que pasa en la línea mientras el equipo opera (lógica en grabacion.ts)
+// Se guarda en este navegador (últimas 8 sesiones); los paros cerrados pasan al MES (tabla paros, origen «Gemelo digital»).
+const GR_CLAVE = 'mekvra-gemelo-sesiones';
+const GR_MAX = 8;
+let GR_LISTA: Sesion[] = (() => { try { const x = JSON.parse(localStorage.getItem(GR_CLAVE) ?? '[]'); return Array.isArray(x) ? x : []; } catch { return []; } })();
+let GR_ACTUAL: Sesion | null = GR_LISTA.find((x) => x.fin == null) ?? null;
+if (GR_ACTUAL) GR_ACTUAL.eventos.push({ t: Date.now(), tipo: 'orden', texto: 'Se volvió a abrir el portal: la grabación sigue (lo que pasó con el portal cerrado no quedó)' });
+let grSucio = false, grGuardadoT = 0, grVerId = GR_ACTUAL?.id ?? GR_LISTA[0]?.id ?? '', grSel: { k: 't' | 'e'; i: number } | null = null, grFijo = false;
+function grGuardar() {
+  GR_LISTA = GR_LISTA.slice(0, GR_MAX);
+  try { localStorage.setItem(GR_CLAVE, JSON.stringify(GR_LISTA)); } catch { /* almacenamiento lleno: se conserva en memoria */ }
+  grSucio = false; grGuardadoT = Date.now();
+}
+const grHms = (ms: number) => { const x = Math.max(0, Math.floor(ms / 1000)); return `${String(Math.floor(x / 3600)).padStart(2, '0')}:${String(Math.floor((x % 3600) / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+const grSeg = (t: number) => new Date(t).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+const grFalla = (causa: string) => /emergencia|guarda|PLC/i.test(causa);
+const GR_ICONO: Record<TipoEvento, string> = { inicio: 'rec', fin: 'rec', arranque: 'on', paro: 'off', receta: 'dato', emergencia: 'mal', 'emergencia-fin': 'ok', guarda: 'mal', 'guarda-fin': 'ok', 'plc-caido': 'mal', 'plc-vuelve': 'ok', robot: 'ok', 'robot-fin': 'off', orden: 'orden' };
+function grIniciar() {
+  if (GR_ACTUAL) return;
+  if (GM.estado !== 'conectado') { aviso('Todavía no hay conexión con el broker MQTT. Espere a que diga «Conectado» y vuelva a intentar.', true); return; }
+  GR_ACTUAL = nuevaSesion(Date.now(), GM.v);
+  GR_LISTA.unshift(GR_ACTUAL); grVerId = GR_ACTUAL.id; grSel = null; grFijo = false;
+  grGuardar(); aviso('Grabando la sesión. Todo lo que pase en la línea queda registrado.');
+}
+function grDetener() {
+  if (!GR_ACTUAL) return;
+  grTerminar(GR_ACTUAL, Date.now());
+  const r = grResumen(GR_ACTUAL, Date.now());
+  GR_ACTUAL = null; grGuardar();
+  aviso(`Sesión guardada: ${dur(r.dura)}, ${r.paros.length} ${r.paros.length === 1 ? 'paro' : 'paros'} y ${miles(r.totalCajas)} cajas.`);
+}
+async function grPasarAlMes(x: Sesion) {
+  if (!sb) { aviso('El MES no está conectado a la base de datos.', true); return; }
+  const ps = parosParaMes(x);
+  if (!ps.length) { aviso('No hay paros nuevos para pasar al MES: se pasan los paros ya cerrados de 5 s o más.'); return; }
+  if (await guardar(sb.from('paros').insert(ps.map((p) => p.fila)), `${ps.length} ${ps.length === 1 ? 'paro pasó' : 'paros pasaron'} al MES de U311, marcados como «Gemelo digital».`, 'paros')) {
+    ps.forEach((p) => (p.tramo.enviado = true));
+    x.eventos.push({ t: Date.now(), tipo: 'orden', texto: `${ps.length} ${ps.length === 1 ? 'paro registrado' : 'paros registrados'} en el MES` });
+    grGuardar();
+  }
+}
+function grDescargar(x: Sesion) {
+  const a = h('a', { href: URL.createObjectURL(new Blob(['\ufeff' + csvSesion(x)], { type: 'text/csv;charset=utf-8' })), download: `gemelo_sesion_${x.id}.csv` }) as HTMLAnchorElement;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function grBorrar(x: Sesion) {
+  if (x.fin == null) return;
+  if (!confirm('¿Borrar esta sesión de este navegador? Los paros que ya pasaron al MES se quedan allá.')) return;
+  GR_LISTA = GR_LISTA.filter((y) => y.id !== x.id); grVerId = GR_ACTUAL?.id ?? GR_LISTA[0]?.id ?? ''; grSel = null; grGuardar();
+}
+
+// cinta de tiempo: tramos de marcha y paro con los eventos encima
+function grCinta(x: Sesion, ahora: number, alPintar: () => void) {
+  const W = 1000, X0 = 8, X1 = W - 8, YE = 22, Y0 = 40, Y1 = 70, H = 96;
+  const fin = x.fin ?? ahora, t0 = x.inicio, span = Math.max(30000, fin - t0);
+  const px = (t: number) => X0 + ((t - t0) / span) * (X1 - X0);
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'gr-cinta', role: 'img', 'aria-label': `Línea de tiempo de la sesión: ${x.tramos.length} tramos y ${x.eventos.length} eventos` });
+  svg.append(s('rect', { x: X0, y: Y0, width: X1 - X0, height: Y1 - Y0, rx: 4, class: 'gr-sd' }));
+  const elegir = (k: 't' | 'e', i: number) => () => { if (!grFijo) { grSel = { k, i }; alPintar(); } };
+  const fijar = (k: 't' | 'e', i: number) => () => { grFijo = !(grFijo && grSel?.k === k && grSel.i === i); grSel = { k, i }; alPintar(); };
+  x.tramos.forEach((tr, i) => {
+    const a = px(tr.a), b = px(tr.b ?? fin), sel = grSel?.k === 't' && grSel.i === i;
+    const g = s('g', { class: `gr-tr ${tr.marcha ? 'marcha' : grFalla(tr.causa) ? 'falla' : 'parada'}${sel ? ' sel' : ''}`, tabindex: 0, role: 'button',
+      'aria-label': `${tr.marcha ? 'En marcha' : tr.causa}: ${grSeg(tr.a)} a ${tr.b ? grSeg(tr.b) : 'ahora'}`,
+      onmouseenter: elegir('t', i), onfocus: elegir('t', i), onclick: fijar('t', i) });
+    g.append(s('rect', { x: a, y: Y0 - 4, width: Math.max(2, b - a), height: Y1 - Y0 + 8, class: 'gr-hit' }),
+      s('rect', { x: a + 0.5, y: Y0, width: Math.max(1.5, b - a - 1), height: Y1 - Y0, rx: 3, class: 'gr-barra' }));
+    svg.append(g);
+  });
+  // eventos que importan encima de la cinta (las órdenes y los datos van solo en la bitácora)
+  x.eventos.forEach((e, i) => {
+    if (!['arranque', 'paro', 'receta', 'emergencia', 'guarda', 'plc-caido', 'plc-vuelve'].includes(e.tipo)) return;
+    const cx = px(e.t), sel = grSel?.k === 'e' && grSel.i === i;
+    const g = s('g', { class: `gr-ev ${GR_ICONO[e.tipo]}${sel ? ' sel' : ''}`, tabindex: 0, role: 'button', 'aria-label': `${grSeg(e.t)}: ${e.texto}`, onmouseenter: elegir('e', i), onfocus: elegir('e', i), onclick: fijar('e', i) });
+    g.append(s('rect', { x: cx - 7, y: YE - 12, width: 14, height: 28, class: 'gr-hit' }), s('line', { x1: cx, x2: cx, y1: YE + 4, y2: Y0 - 1, class: 'gr-tallo' }),
+      e.tipo === 'receta' ? s('rect', { x: cx - 4, y: YE - 4, width: 8, height: 8, transform: `rotate(45 ${cx} ${YE})`, class: 'gr-marca' }) : s('circle', { cx, cy: YE, r: 4.5, class: 'gr-marca' }));
+    svg.append(g);
+  });
+  if (x.fin == null) svg.append(s('line', { x1: px(fin), x2: px(fin), y1: Y0 - 8, y2: Y1 + 8, class: 'gr-ahora' }));
+  // eje: inicio, mitad y fin
+  [[t0, 'start'], [t0 + span / 2, 'middle'], [fin, 'end']].forEach(([t, an]) => svg.append(s('text', { x: px(Number(t)), y: H - 6, 'text-anchor': an, class: 'gr-eje' }, an === 'end' && x.fin == null ? 'ahora' : grSeg(Number(t)))));
+  return svg;
+}
+
+function panelGrabacion() {
+  const el = h('div', { class: 'gr' });
+  let primera = true, ultimoPintado = 0;
+  const pintar = () => {
+    const ahora = Date.now();
+    ultimoPintado = ahora;
+    if (GR_ACTUAL) { if (grRevisar(GR_ACTUAL, ahora)) grSucio = true; if (grSucio && ahora - grGuardadoT > 3000) grGuardar(); }
+    const x = GR_LISTA.find((y) => y.id === grVerId) ?? GR_ACTUAL ?? null;
+    const grabando = !!GR_ACTUAL && x === GR_ACTUAL;
+    const r = x ? grResumen(x, ahora) : null;
+    const pendientes = x ? parosParaMes(x).length : 0;
+    const brokerOk = GM.estado === 'conectado';
+    const kpi = (t: string, v: string, sub: string, cls = '') => h('div', { class: `gr-k ${cls}` }, h('span', { class: 'mono' }, t), h('b', {}, v), h('small', {}, sub));
+    // ficha del tramo o evento señalado
+    let ficha: Kid = h('span', { class: 'gr-ayuda' }, x ? 'Señale un tramo o un evento de la cinta para ver el detalle; con un clic queda fijo.' : '');
+    if (x && grSel?.k === 't' && x.tramos[grSel.i]) {
+      const tr = x.tramos[grSel.i];
+      ficha = [h('i', { class: `gr-pt ${tr.marcha ? 'marcha' : grFalla(tr.causa) ? 'falla' : 'parada'}` }), h('b', {}, tr.marcha ? 'En marcha' : tr.causa),
+        h('span', { class: 'mono' }, `${grSeg(tr.a)} → ${tr.b ? grSeg(tr.b) : 'ahora'} · ${dur((tr.b ?? x.fin ?? ahora) - tr.a)}`),
+        !tr.marcha && tr.causa !== 'Detenida al iniciar' ? h('span', { class: `gr-mes ${tr.enviado ? 'ok' : ''}` }, tr.enviado ? 'ya está en el MES' : tr.b == null ? 'sigue detenida' : (tr.b - tr.a) < 5000 ? 'menos de 5 s: no pasa al MES' : 'listo para el MES') : null,
+        grFijo ? h('small', { class: 'mono' }, 'fijo') : null];
+    } else if (x && grSel?.k === 'e' && x.eventos[grSel.i]) {
+      const e = x.eventos[grSel.i];
+      ficha = [h('i', { class: `gr-pe ${GR_ICONO[e.tipo]}` }), h('b', {}, e.texto), h('span', { class: 'mono' }, grSeg(e.t)), e.topico ? h('code', {}, e.topico) : null, grFijo ? h('small', { class: 'mono' }, 'fijo') : null];
+    }
+    const scroll = el.querySelector('.gr-bit ol')?.scrollTop ?? 0;
+    el.replaceChildren(
+      h('div', { class: 'gr-cab' },
+        h('div', { class: `gr-estado${grabando ? ' rec' : ''}` },
+          h('i', { class: 'gr-luz' }),
+          h('div', {},
+            h('b', {}, grabando ? 'Grabando' : x ? (x.fin == null ? 'Sesión en curso' : `Sesión del ${new Date(x.inicio).toLocaleDateString('es-CO', { day: 'numeric', month: 'long' })}`) : 'Lista para grabar'),
+            h('span', { class: 'mono' }, grabando || (x && x.fin == null) ? `${grHms(ahora - x!.inicio)} · ${miles(x!.mensajes)} mensajes en vivo` : x ? `${grSeg(x.inicio)} → ${grSeg(x.fin!)} · ${dur(x.fin! - x.inicio)}` : brokerOk ? 'Broker conectado · esperando que el equipo opere' : `Broker MQTT: ${GM.estado}`))),
+        h('div', { class: 'gr-acc' },
+          GR_ACTUAL ? h('button', { type: 'button', class: 'm-btn gr-rec on', onclick: () => { grDetener(); pintar(); } }, h('i', {}), 'Detener')
+            : h('button', { type: 'button', class: 'm-btn gr-rec', disabled: !brokerOk, title: brokerOk ? 'Empieza a grabar lo que llegue del gemelo' : 'Espere la conexión con el broker', onclick: () => { grIniciar(); pintar(); } }, h('i', {}), 'Grabar sesión'),
+          x ? h('button', { type: 'button', class: 'm-btn sec', disabled: !pendientes, title: pendientes ? 'Registra en el MES los paros cerrados de 5 s o más' : 'No hay paros nuevos para pasar', onclick: async () => { await grPasarAlMes(x); pintar(); } }, pendientes ? `Pasar ${pendientes} ${pendientes === 1 ? 'paro' : 'paros'} al MES` : 'Paros al día en el MES') : null,
+          x ? h('button', { type: 'button', class: 'm-btn sec', onclick: () => grDescargar(x) }, 'Descargar CSV') : null)),
+      h('div', { class: 'gr-kpis' },
+        kpi('Tiempo en marcha', r?.disponibilidad == null ? '—' : `${miles(r.disponibilidad, 1)} %`, r ? `${dur(r.marcha)} de ${dur(r.marcha + r.parada)} con dato` : 'disponibilidad observada', 'grande'),
+        kpi('Paros', r ? miles(r.paros.length) : '—', r ? (r.paros.length ? `${dur(r.parada)} detenida` : 'ninguno') : 'con su causa'),
+        kpi('Cajas producidas', r ? miles(r.totalCajas) : '—', r ? GR_LINEAS.map((l) => `${GR_NOMBRE[l]} ${miles(r.cajas[l])}`).join(' · ') : 'U311 · U312 · U313'),
+        kpi('Tomadas por el robot', r ? miles(r.robot) : '—', r ? (r.totalCajas ? `${miles(Math.min(100, (r.robot / r.totalCajas) * 100))} % de lo producido` : 'cajas que salen de la toma') : 'IRB 660'),
+        kpi('OEE del SCADA', r?.oee == null ? '—' : `${miles(r.oee, 1)} %`, r?.oee == null ? 'promedio de la sesión' : `promedio · último ${miles(r.oeeUlt!, 1)} %`),
+        kpi('Receta', x?.recetas.length ? miles(x.recetas.at(-1)!) : '—', x?.recetas.length ? (r!.recetas.length > 1 ? `cajas/h · ${r!.recetas.length} usadas` : 'cajas/h') : 'cajas/h que aplica el PLC')),
+      x ? h('div', { class: 'gr-linea' },
+        grCinta(x, ahora, pintar),
+        h('div', { class: 'gr-ley' }, h('span', {}, h('i', { class: 'gr-pt marcha' }), 'En marcha'), h('span', {}, h('i', { class: 'gr-pt parada' }), 'Detenida'), h('span', {}, h('i', { class: 'gr-pt falla' }), 'Emergencia, guarda o sin PLC'), h('span', {}, h('i', { class: 'gr-pt sd' }), 'Sin dato de la línea')),
+        h('p', { class: 'gr-ficha', 'aria-live': 'polite' }, ficha))
+        : h('ol', { class: 'gr-pasos' },
+          h('li', {}, h('b', {}, '1'), h('span', {}, h('strong', {}, 'El equipo se conecta. '), 'Pablo con NX y el PLC, Daniel con el SCADA y Pinzón con RobotStudio, al mismo broker.')),
+          h('li', {}, h('b', {}, '2'), h('span', {}, h('strong', {}, 'Grabar sesión. '), 'Desde ese momento queda cada arranque, paro y su causa, receta, caja producida, caja que toma el robot y el OEE del SCADA.')),
+          h('li', {}, h('b', {}, '3'), h('span', {}, h('strong', {}, 'Pasar al MES. '), 'Al detener, los paros quedan en el registro de la llenadora U311 y todo se descarga en CSV.'))),
+      x ? h('div', { class: 'gr-pie' },
+        h('div', { class: 'gr-bit' }, h('span', { class: 'mono gr-t' }, `Bitácora · ${miles(x.eventos.length)} eventos`),
+          h('ol', {}, [...x.eventos].map((e, i) => ({ e, i })).reverse().slice(0, 60).map(({ e, i }) => h('li', {
+            class: `${grSel?.k === 'e' && grSel.i === i ? 'sel' : ''}`, onmouseenter: () => { if (!grFijo) { grSel = { k: 'e', i }; pintar(); } },
+          }, h('span', { class: 'mono' }, grSeg(e.t)), h('i', { class: `gr-pe ${GR_ICONO[e.tipo]}` }), h('span', {}, e.texto))))),
+        h('div', { class: 'gr-ses' }, h('span', { class: 'mono gr-t' }, 'Sesiones en este navegador'),
+          GR_LISTA.length ? h('ul', {}, GR_LISTA.map((y) => {
+            const ry = grResumen(y, ahora);
+            return h('li', { class: y.id === x.id ? 'act' : '' },
+              h('button', { type: 'button', onclick: () => { grVerId = y.id; grSel = null; grFijo = false; pintar(); } },
+                h('b', {}, `${new Date(y.inicio).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })} · ${grSeg(y.inicio).slice(0, 5)}`),
+                h('small', {}, y.fin == null ? 'grabando' : `${dur(ry.dura)} · ${ry.paros.length} ${ry.paros.length === 1 ? 'paro' : 'paros'} · ${miles(ry.totalCajas)} cajas`)),
+              y.fin != null ? h('button', { type: 'button', class: 'gr-x', 'aria-label': 'Borrar esta sesión', title: 'Borrar de este navegador', onclick: () => { grBorrar(y); pintar(); } }, '×') : null);
+          })) : vacio('Aún no hay sesiones.'),
+          grabando ? null : GR_ACTUAL ? h('button', { type: 'button', class: 'm-btn mini', onclick: () => { grVerId = GR_ACTUAL!.id; pintar(); } }, 'Volver a la sesión en curso') : null))
+        : null);
+    const ol = el.querySelector('.gr-bit ol'); if (ol) ol.scrollTop = scroll;
+  };
+  // se repinta cada segundo mientras la ventana esté abierta (el reloj y la cinta avanzan solos)
+  const latido = () => {
+    if (!primera && !el.isConnected) return;
+    primera = false;
+    if (GR_ACTUAL || Date.now() - ultimoPintado > 4000) pintar();
+    setTimeout(latido, 1000);
+  };
+  el.addEventListener('mouseleave', () => { if (!grFijo) { grSel = null; pintar(); } });
+  setTimeout(latido, 0);
+  return el;
+}
+
 const vGemelo: Vista = {
   id: 'gemelo', mod: 'mes', titulo: 'Gemelo digital en vivo', grupo: 'Piso de planta', roles: ['Operario', 'Supervisor', 'Jefe de planta', 'Mantenimiento', 'Calidad'],
   montar(c) {
     c.append(h('div', { class: 'bento gemelo' },
       h('section', { class: 'm-card b-12 eq-card' }, gmCab('Conexión del equipo', 'Verde: llegan datos en vivo del computador de cada uno en los últimos 20 s · rojo: no llega nada · solo cuentan mensajes en vivo, no los guardados'), panelEquipo()),
+      h('section', { class: 'm-card b-12 gr-card' }, gmCab('Registro de la sesión', 'Graba lo que pasa en la línea mientras el equipo opera: arranques, paros y su causa, recetas, cajas y OEE. Al terminar, los paros pasan al MES y todo se descarga en CSV.'), panelGrabacion()),
       h('section', { class: 'm-card b-12' }, gmCab('Turno y OEE del SCADA', 'Lo que calcula el SCADA de Daniel · MEVKRA/SCADA/OEE cada 10 s y MEVKRA/SCADA/Turno'), h('div', { 'data-gm-oee': '' })),
       h('section', { class: 'm-card b-12' }, gmCab('Órdenes del SCADA', 'Cada orden que manda Daniel, con su tópico MQTT y si el PLC de Pablo ya la aplicó'), h('div', { 'data-gm-ordenes': '' })),
       h('div', { class: 'b-12', 'data-gm-estado': '' }),
@@ -3497,7 +3667,7 @@ function danosDe(codigo: string) {
   const ev = D.eventos_maquina.filter((e) => e.maquina === codigo && e.estado === 'Falla')
     .map((e) => ({ t: Date.parse(e.inicio), causa: e.causa || 'Falla', dura: (e.fin ? Date.parse(e.fin) : Date.now()) - Date.parse(e.inicio), abierta: !e.fin, quien: nombre(e.autor), origen: 'Estado de máquina' }));
   const pa = D.paros.filter((p) => p.causa === 'Falla' && String(p.equipo).startsWith(codigo))
-    .map((p) => ({ t: Date.parse(p.creado), causa: p.nota ? `Paro corto · ${p.nota}` : 'Paro corto por falla', dura: Number(p.minutos) * 60000, abierta: false, quien: nombre(p.autor), origen: 'Registro manual' }));
+    .map((p) => ({ t: Date.parse(p.creado), causa: p.origen === 'Gemelo digital' ? String(p.nota).split(' · ')[1] ?? 'Paro en el gemelo' : p.nota ? `Paro corto · ${p.nota}` : 'Paro corto por falla', dura: Number(p.minutos) * 60000, abierta: false, quien: nombre(p.autor), origen: p.origen === 'Gemelo digital' ? 'Grabado del gemelo digital' : 'Registro manual' }));
   return [...ev, ...pa].sort((a, b) => b.t - a.t);
 }
 function certificado(e: Fila, codigo: string) {
