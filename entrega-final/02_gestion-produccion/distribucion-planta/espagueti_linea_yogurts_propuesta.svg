@@ -163,9 +163,6 @@
 <rect x="1233.1" y="398.1" width="63.0" height="32.8" rx="1.5" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
 <rect x="1126.0" y="452.3" width="88.2" height="32.8" rx="1.5" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
 <rect x="1233.1" y="452.3" width="63.0" height="32.8" rx="1.5" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
-<rect x="1333.9" y="343.9" width="63.0" height="63.0" rx="1.5" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
-<rect x="1415.8" y="343.9" width="63.0" height="63.0" rx="1.5" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
-<rect x="1333.9" y="438.4" width="144.9" height="44.1" rx="1.5" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
 <rect x="143.2" y="734.5" width="81.9" height="40.3" rx="1.5" fill="#ffffff" stroke="#9a9a9a" stroke-width="1.2" />
 <rect x="237.7" y="734.5" width="81.9" height="40.3" rx="1.5" fill="#ffffff" stroke="#9a9a9a" stroke-width="1.2" />
 <rect x="332.2" y="734.5" width="81.9" height="40.3" rx="1.5" fill="#ffffff" stroke="#9a9a9a" stroke-width="1.2" />
@@ -375,6 +372,12 @@
 <circle cx="1405.7" cy="410.7" r="39.7" fill="none" stroke="#1f4e9a" stroke-width="1" stroke-dasharray="3 3"/>
 <circle cx="1405.7" cy="410.7" r="9" fill="#1f4e9a"/>
 <rect x="1126.0" y="343.9" width="88.2" height="32.8" fill="none" stroke="#1f4e9a" stroke-width="2.6"/>
+<rect x="1398.2" y="385.5" width="15.1" height="12.6" fill="none" stroke="#1f4e9a" stroke-width="1.4"/>
+<rect x="1418.3" y="403.1" width="12.6" height="15.1" fill="none" stroke="#1f4e9a" stroke-width="1.4"/>
+<rect x="1398.2" y="423.3" width="15.1" height="12.6" fill="none" stroke="#1f4e9a" stroke-width="1.4"/>
+<rect x="1385.6" y="400.2" width="7.6" height="5.8" fill="#1f4e9a" fill-opacity="0.35" stroke="#1f4e9a" stroke-width="1"/>
+<rect x="1385.6" y="407.8" width="7.6" height="5.8" fill="#1f4e9a" fill-opacity="0.35" stroke="#1f4e9a" stroke-width="1"/>
+<rect x="1385.6" y="415.3" width="7.6" height="5.8" fill="#1f4e9a" fill-opacity="0.35" stroke="#1f4e9a" stroke-width="1"/>
 <text x="1585.0" y="200.0" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="800" fill="#000000" text-anchor="start" >Recorridos que se repiten cada día</text>
 <text x="1585.0" y="224.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="600" fill="#444444" text-anchor="start" >Ruta</text>
 <text x="1820.0" y="224.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="600" fill="#444444" text-anchor="end" >Viajes</text>
@@ -388,7 +391,7 @@
 <text x="1955.0" y="246.0" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#000000" text-anchor="end" >2.125</text>
 <line x1="1585.0" y1="276.0" x2="1601.0" y2="276.0" stroke="#2d7d69" stroke-width="3" />
 <text x="1607.0" y="280.0" font-family="'IBM Plex Sans', 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14202b" text-anchor="start" >Leche en polvo y azúcar a U201</text>
-<text x="1607.0" y="293.0" font-family="'IBM Plex Sans', 'Segoe UI', Arial, sans-serif" font-size="9" font-weight="400" fill="#444444" text-anchor="start" >≈ 2 estibas por lote · 8,6 lotes/día</text>
+<text x="1607.0" y="293.0" font-family="'IBM Plex Sans', 'Segoe UI', Arial, sans-serif" font-size="9" font-weight="400" fill="#444444" text-anchor="start" >≈ 2 estibas por lote · 8,7 lotes/día</text>
 <text x="1820.0" y="280.0" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#000000" text-anchor="end" >17</text>
 <text x="1885.0" y="280.0" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#000000" text-anchor="end" >76</text>
 <text x="1955.0" y="280.0" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#000000" text-anchor="end" >2.574</text>
@@ -401,9 +404,9 @@
 <line x1="1585.0" y1="344.0" x2="1601.0" y2="344.0" stroke="#7355a5" stroke-width="3" />
 <text x="1607.0" y="348.0" font-family="'IBM Plex Sans', 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14202b" text-anchor="start" >Analista: muestras de pH y llenado</text>
 <text x="1607.0" y="361.0" font-family="'IBM Plex Sans', 'Segoe UI', Arial, sans-serif" font-size="9" font-weight="400" fill="#444444" text-anchor="start" >≈ 6 muestras por lote + revisión horaria</text>
-<text x="1820.0" y="348.0" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#000000" text-anchor="end" >75</text>
+<text x="1820.0" y="348.0" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#000000" text-anchor="end" >76</text>
 <text x="1885.0" y="348.0" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#000000" text-anchor="end" >102</text>
-<text x="1955.0" y="348.0" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#000000" text-anchor="end" >15.300</text>
+<text x="1955.0" y="348.0" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#000000" text-anchor="end" >15.504</text>
 <line x1="1585.0" y1="378.0" x2="1601.0" y2="378.0" stroke="#d9a400" stroke-width="3" />
 <text x="1607.0" y="382.0" font-family="'IBM Plex Sans', 'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="400" fill="#14202b" text-anchor="start" >Montacargas: estibas a la cámara</text>
 <text x="1607.0" y="395.0" font-family="'IBM Plex Sans', 'Segoe UI', Arial, sans-serif" font-size="9" font-weight="400" fill="#444444" text-anchor="start" >317 estibas por día, las arma el robot</text>
@@ -424,7 +427,7 @@
 <text x="1955.0" y="450.0" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#000000" text-anchor="end" >1.543</text>
 <line x1="1585.0" y1="472.0" x2="1955.0" y2="472.0" stroke="#000000" stroke-width="0.8" />
 <text x="1585.0" y="488.0" font-family="'IBM Plex Sans', 'Segoe UI', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#000000" text-anchor="start" >Total por día (ida y vuelta)</text>
-<text x="1955.0" y="488.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="800" fill="#000000" text-anchor="end" >34,7 km</text>
+<text x="1955.0" y="488.0" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="800" fill="#000000" text-anchor="end" >34,9 km</text>
 <text x="1585.0" y="512.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#1f4e9a" text-anchor="start" >0 cajas estibadas a mano (hoy 9.132)</text>
 <text x="1585.0" y="529.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="400" fill="#444" text-anchor="start" >El robot arma las estibas dentro de la celda cerrada.</text>
 <text x="1585.0" y="558.0" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#000" text-anchor="start" >Metros por cada 1.000 L de leche</text>
@@ -432,6 +435,6 @@
 <rect x="1670.0" y="572.0" width="200.0" height="16.0" rx="0" fill="#9a9a9a" stroke="none" stroke-width="0" />
 <text x="1878.0" y="585.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#000" text-anchor="start" >432 m</text>
 <text x="1585.0" y="613.0" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="600" fill="#000" text-anchor="start" >Propuesta</text>
-<rect x="1670.0" y="600.0" width="180.2" height="16.0" rx="0" fill="#1f4e9a" stroke="none" stroke-width="0" />
-<text x="1858.2" y="613.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#000" text-anchor="start" >389 m</text>
+<rect x="1670.0" y="600.0" width="181.2" height="16.0" rx="0" fill="#1f4e9a" stroke="none" stroke-width="0" />
+<text x="1859.2" y="613.0" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" fill="#000" text-anchor="start" >392 m</text>
 <text x="1585.0" y="644.0" font-family="Arial, Helvetica, sans-serif" font-size="10" font-weight="400" fill="#444" text-anchor="start" >Hoy, además, 9.132 cajas a mano en U341 (≈ 6 m por caja).</text></svg>

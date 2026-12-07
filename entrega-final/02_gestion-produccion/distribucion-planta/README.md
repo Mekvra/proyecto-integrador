@@ -14,7 +14,7 @@ Planos de la nave de 110 × 60 m con los datos de hoy, en el mismo formato de la
 | Ruta | Viajes | Base |
 |:--|--:|:--|
 | Envases a las llenadoras | 52 | Proporcional a 59.961 L/día de leche a yogurts |
-| Leche en polvo y azúcar | 12 | ≈ 2 estibas por lote · 5,8 lotes por día |
+| Leche en polvo y azúcar | 12 | ≈ 2 estibas por lote · 5,8 lotes por día (35 lotes en 6 días) |
 | Preparado de fruta | 4 | Canecas de 1.000 kg |
 | Analista de calidad | 59 | ≈ 6 muestras por lote + revisión horaria |
 | Montacargas a la cámara | 217 | 9.132 cajas / 42 cajas por estiba |
@@ -25,16 +25,16 @@ Total: ≈ 25,9 km por día, más 9.132 cajas estibadas a mano en U341.
 
 ## Con la propuesta
 
-`planos_propuesta.py` genera `layout_planta_propuesta`, `layout_linea_yogurts_propuesta` y `espagueti_linea_yogurts_propuesta` (svg, html, png y pdf) con la misma geometría: la R-LINE ocupa el lugar de U311 y la celda robotizada IRB 660, con su cerramiento y su alcance de 3,15 m, el área de paletizado U341. No se mueve ningún muro.
+`planos_propuesta.py` genera `layout_planta_propuesta`, `layout_linea_yogurts_propuesta` y `espagueti_linea_yogurts_propuesta` (svg, html, png y pdf) con la misma geometría: la R-LINE ocupa el lugar de U311 y la celda robotizada IRB 660 (U341), con su cerramiento, su alcance de 3,15 m, tres estaciones de estiba de 1,2 × 1,0 m y tres almacenes de toma, uno por llenadora, el área de paletizado. No se mueve ningún muro.
 
 | Ruta | Viajes | Base |
 |:--|--:|:--|
 | Envases a las llenadoras | 77 | Proporcional a 89.187 L/día de leche a yogurts |
-| Leche en polvo y azúcar | 17 | ≈ 2 estibas por lote · 8,6 lotes por día |
+| Leche en polvo y azúcar | 17 | ≈ 2 estibas por lote · 8,7 lotes por día (52 lotes en 6 días) |
 | Preparado de fruta | 4 | Canecas de 1.000 kg |
-| Analista de calidad | 75 | ≈ 6 muestras por lote + revisión horaria |
+| Analista de calidad | 76 | ≈ 6 muestras por lote + revisión horaria |
 | Montacargas a la cámara | 317 | 13.313 cajas / 42 cajas por estiba |
 | Montacargas a los muelles | 317 | Ídem |
 | Supervisor | 9 | 3 rondas por turno |
 
-Total: ≈ 34,7 km por día y ninguna caja estibada a mano. Por cada 1.000 L de leche se recorren 389 m, frente a 432 m hoy.
+Total: ≈ 34,9 km por día y ninguna caja estibada a mano. Por cada 1.000 L de leche se recorren 392 m, frente a 432 m hoy.

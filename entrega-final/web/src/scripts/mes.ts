@@ -140,8 +140,8 @@ const CUELLOS: Record<string, { linea: string; tasa: number }> = {
   U311: { linea: 'Yogurts', tasa: 25 }, U312: { linea: 'Yogurts', tasa: 15 }, U313: { linea: 'Yogurts', tasa: 10 },
   U223: { linea: 'Quesos', tasa: 44 }, U331: { linea: 'Leche UHT', tasa: 38 },
 };
-// Leche que recibe cada línea al día (documento ISA-95 de la empresa base): capacidad para la planeación.
-const CAPACIDAD: Record<string, number> = { Yogurts: 57000, Quesos: 50000, 'Leche UHT': 43000 };
+// Leche que recibe cada línea al día en el estado actual (documento 11): capacidad para la planeación.
+const CAPACIDAD: Record<string, number> = { Yogurts: 59961, Quesos: 44119, 'Leche UHT': 47186 };
 const lineaDe = (producto: string) => (producto.startsWith('Y') ? 'Yogurts' : producto.startsWith('Q') ? 'Quesos' : 'Leche UHT');
 const PRODUCTOS_TODOS = Object.values(PRODUCTOS).flat();
 // Pirámide ISA-95 del portal

@@ -8,22 +8,23 @@ etapas:
     tipo: Discreto · Batch
     variables:
       - "≈ 8 cisternas de 20.000 L al día"
-      - "Leche ≤ 6 °C al llegar"
+      - "Se analiza y se enfría a 4 °C"
       - "Antibióticos: negativo (PCC-1)"
   - nombre: Leche cruda
     tipo: Batch
     variables:
       - "2 tanques de 60.000 L"
-      - "≤ 4 °C, máximo 24 h"
+      - "La primera que llega es la primera que sale, máximo 24 h"
   - nombre: Clarificación y estandarización
     tipo: Continuo
     variables:
+      - "20.000 L/h a 55 °C"
       - "Grasa a la medida de cada línea"
       - "La crema sobrante va a U126"
   - nombre: Pasteurización HTST
     tipo: Continuo
     variables:
-      - "≥ 72 °C × 15 s (75 °C de diseño)"
+      - "75 °C por 15 s"
       - "20.000 L/h, válvula de desvío (PCC-2)"
   - nombre: Silos por línea
     tipo: Batch

@@ -24,11 +24,11 @@ etapas:
     tipo: Continuo
     variables:
       - "Hiladora U223, 1.000–1.300 kg/h"
-      - "Agua de hilado a 75–85 °C"
+      - "Pasta a 58–62 °C"
   - nombre: Salmuera
     tipo: Batch
     variables:
-      - "NaCl 18–22 % a 8–12 °C"
+      - "Salmuera al 20 % a 8–12 °C"
       - "8 h por lote en U224"
   - nombre: Empaque
     tipo: Discreto

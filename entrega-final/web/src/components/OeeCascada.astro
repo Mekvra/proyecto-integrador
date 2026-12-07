@@ -40,12 +40,13 @@ const datos = {
   const p1 = (x: number) => (Math.round(x * 10) / 10).toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const f3 = (x: number) => x.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
 
+  // Textos de los documentos 11 (cómo se calcula el OEE) y 12 (por qué sube el OEE con la R-LINE).
   const COL = [
-    { k: 'base', n: 'Tiempo de', n2: 'producción', d: 'Las horas en que la llenadora está programada para producir. Es el 100 % de partida.' },
-    { k: 'A', n: 'Fallas', n2: 'y paros', d: 'Disponibilidad: la parte del tiempo programado en que la llenadora de verdad está andando. Se pierde por fallas y paros no planeados.' },
-    { k: 'R', n: 'Velocidad', n2: 'perdida', d: 'Rendimiento: lo que llena frente a su velocidad nominal. Se pierde en microparos y en marcha por debajo de la velocidad de diseño.' },
-    { k: 'Q', n: 'Vasos', n2: 'rechazados', d: 'Calidad: vasos buenos sobre vasos llenados. Se pierde en vasos mal sellados, con peso fuera de tolerancia o rechazados.' },
-    { k: 'oee', n: 'OEE', n2: '', d: 'El tiempo que de verdad produce vasos buenos a la velocidad nominal.' },
+    { k: 'base', n: 'Tiempo de', n2: 'producción', d: 'El tiempo en que la llenadora está programada para producir: el 100 % de partida.', pq: '' },
+    { k: 'A', n: 'Máquina', n2: 'parada', d: 'Disponibilidad: el tiempo que la máquina está parada.', pq: 'Sube porque la R-LINE no cambia de formato durante el turno.' },
+    { k: 'R', n: 'Velocidad', n2: 'perdida', d: 'Rendimiento: la velocidad que pierde cuando trabaja.', pq: 'Sube porque la R-LINE trabaja en continuo y detecta las fallas antes de que se acumulen.' },
+    { k: 'Q', n: 'Envases', n2: 'malos', d: 'Calidad: los envases que salen malos.', pq: 'Sube porque la R-LINE controla el nivel de llenado de cada vaso.' },
+    { k: 'oee', n: 'OEE', n2: '', d: 'Lo que queda después de las tres pérdidas: disponibilidad × rendimiento × calidad.', pq: '' },
   ];
 
   document.querySelectorAll<HTMLElement>('[data-oc]').forEach((raiz) => {
@@ -141,7 +142,7 @@ const datos = {
       }
       ficha.innerHTML = `<span class="mono oc-fk">${c.n} ${c.n2}${fijo >= 0 ? ' · fija' : ''}</span>
         <h4>${i === 0 ? '100 %' : i === 4 ? p1(100 * act.A * act.R * act.Q) + ' %' : '−' + p1(perd(niveles(act))) + ' %'}</h4>
-        <p>${c.d}</p>${filas ? `<dl>${filas}</dl>` : ''}`;
+        <p>${c.d}</p>${c.pq ? `<p class="oc-pq">${c.pq}</p>` : ''}${filas ? `<dl>${filas}</dl>` : ''}`;
     }
 
     let raf = 0;
@@ -210,6 +211,7 @@ const datos = {
   .oc-ficha :global(dl div) { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--stroke); font-size: 13px; }
   .oc-ficha :global(dt) { color: var(--granite); }
   .oc-ficha :global(dd) { margin: 0; color: var(--cream); font-size: 12px; text-align: right; }
+  .oc-ficha :global(.oc-pq) { color: var(--cream-70); }
   .oc-ficha :global(.oc-ayuda) { margin-top: auto; font-size: 11px; }
   .oc-pie { padding: 12px 20px; border-top: 1px solid var(--stroke); font-size: 11px; color: var(--granite); line-height: 1.5; }
   @media (max-width: 900px) {

@@ -15,9 +15,9 @@ RH = json.load(open(os.path.join(SIM, 'linea-yogurts-hoy', 'resultados_hoy.json'
 RP = json.load(open(os.path.join(SIM, 'linea-yogurts-propuesta', 'resultados_propuesta.json'), encoding='utf-8'))
 miles = lambda x: f'{x:,.0f}'.replace(',', '.')
 LECHE, CAJAS = 89_187, 13_313                                         # documento 12
-CAJAS_ESTIBA = RP['cajas_dia_total'] / RP['estibas_dia']
+CAJAS_ESTIBA = 42                                                     # documento 12: 6 cajas × 7 capas
 ESTIBAS = round(CAJAS / CAJAS_ESTIBA)
-LOTES = RP['lotes_dia_total']
+LOTES = 52 / 6                                                       # documento 12: 52 lotes en 6 días
 AZ, RED = '#1f4e9a', '#c00000'
 
 P.D = D
@@ -28,6 +28,7 @@ P.LINEA = {'tronco': '#000000', 'yogurt': '#000000', 'queso': '#9a9a9a', 'uht': 
 P.GRIS = '#9a9a9a'
 P.tinte = lambda c, a=0.13: '#ffffff'
 P.ALMACENES = [a for a in P.ALMACENES if a[0] != 'U411']
+P.EQ = [e for e in P.EQ if e[0] not in ('U341', 'U342', 'estibas')]   # con la propuesta, U341 es la celda robotizada
 
 
 def viajes(leche, lotes, estibas):
@@ -35,7 +36,7 @@ def viajes(leche, lotes, estibas):
             'calidad': round(6 * lotes + 24), 'montacargas': estibas, 'despacho': estibas, 'supervisor': 9}
 
 
-HOY = viajes(59_961, RH['lotes_dia_total'], round(9_132 / CAJAS_ESTIBA))          # hoy, con las cifras del documento 11
+HOY = viajes(59_961, 35 / 6, round(9_132 / CAJAS_ESTIBA))          # hoy, con las cifras del documento 11
 PRO = viajes(LECHE, LOTES, ESTIBAS)
 TOT_HOY = sum(P.largo(pts) * 2 * HOY[k] for k, (_, _, pts) in P.RUTAS.items())
 P.NOTAS = dict(P.NOTAS)
@@ -62,8 +63,15 @@ def celda(h, rotulos=True):
     h.S.append(f'<circle cx="{X(102.2):.1f}" cy="{Y(11.8):.1f}" r="{r:.1f}" fill="none" stroke="{AZ}" stroke-width="1" stroke-dasharray="3 3"/>')
     h.S.append(f'<circle cx="{X(102.2):.1f}" cy="{Y(11.8):.1f}" r="9" fill="{AZ}"/>')
     h.S.append(f'<rect x="{X(80):.1f}" y="{Y(6.5):.1f}" width="{X(87) - X(80):.1f}" height="{Y(9.1) - Y(6.5):.1f}" fill="none" stroke="{AZ}" stroke-width="2.6"/>')
+    # documento 12: tres estaciones de estiba de 1,2 × 1,0 m y tres almacenes de toma, uno por llenadora
+    cx, cy = 102.2, 11.8
+    for x0, y0, w, d in ((cx - 0.6, cy - 2.0, 1.2, 1.0), (cx + 1.0, cy - 0.6, 1.0, 1.2), (cx - 0.6, cy + 1.0, 1.2, 1.0)):
+        h.S.append(f'<rect x="{X(x0):.1f}" y="{Y(y0):.1f}" width="{X(x0 + w) - X(x0):.1f}" height="{Y(y0 + d) - Y(y0):.1f}" fill="none" stroke="{AZ}" stroke-width="1.4"/>')
+    for k in (-1, 0, 1):  # del lado de las llenadoras
+        y0 = cy + k * 0.6 - 0.23
+        h.S.append(f'<rect x="{X(cx - 1.6):.1f}" y="{Y(y0):.1f}" width="{X(cx - 1.0) - X(cx - 1.6):.1f}" height="{Y(y0 + 0.46) - Y(y0):.1f}" fill="{AZ}" fill-opacity="0.35" stroke="{AZ}" stroke-width="1"/>')
     if rotulos:
-        h.t(X(96), Y(5.8) - 8, 'Celda robotizada IRB 660', 11, AZ, 700, A)
+        h.t(X(96), Y(5.8) - 8, 'U341 · Celda robotizada IRB 660', 11, AZ, 700, A)
         h.t(X(80), Y(6.5) - 8, 'R-LINE', 11, AZ, 700, A)
 
 
@@ -74,7 +82,11 @@ def leyenda_cambios(h, x, y):
     h.t(x + 42, y + 22, 'Robot IRB 660 y su alcance (3,15 m)', 11.5, '#000', 400, A)
     h.S.append(f'<rect x="{x}" y="{y + 34}" width="28" height="14" fill="none" stroke="{AZ}" stroke-width="2.6"/>')
     h.t(x + 42, y + 46, 'Llenadora rotativa R-LINE en U311', 11.5, '#000', 400, A)
-    return y + 72
+    h.S.append(f'<rect x="{x + 6}" y="{y + 58}" width="16" height="14" fill="none" stroke="{AZ}" stroke-width="1.4"/>')
+    h.t(x + 42, y + 70, '3 estaciones de estiba de 1,2 × 1,0 m', 11.5, '#000', 400, A)
+    h.S.append(f'<rect x="{x + 9}" y="{y + 84}" width="10" height="12" fill="{AZ}" fill-opacity="0.35" stroke="{AZ}" stroke-width="1"/>')
+    h.t(x + 42, y + 94, '3 almacenes de toma, uno por llenadora', 11.5, '#000', 400, A)
+    return y + 120
 
 
 # espagueti

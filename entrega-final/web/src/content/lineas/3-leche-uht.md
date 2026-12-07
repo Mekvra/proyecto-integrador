@@ -6,6 +6,7 @@ etapas:
   - nombre: Mezcla y estandarización
     tipo: Batch
     variables:
+      - "Mezcla a 60–65 °C"
       - "Tanque U231 con tolva de cacao"
       - "Chocolate: azúcar 6 %, cacao 1,2 %"
   - nombre: Esterilización UHT
@@ -26,5 +27,6 @@ etapas:
     tipo: Batch
     variables:
       - "Bodega a temperatura ambiente"
+      - "Cuarentena de 7 días"
       - "Prueba rápida de esterilidad por lote"
 ---

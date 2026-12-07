@@ -1,7 +1,7 @@
 # Plano de distribución y diagrama de espagueti de la planta con los datos de hoy, en el formato clásico de la primera
 # entrega (Arial, trazo negro, rutas en color). Reutiliza la geometría de
 # primera-entrega/02_gestion-produccion/distribucion-planta/plano.py y cambia solo los datos:
-#   · leche a yogurts y cajas del estado actual (documento 11); estibas a 42 cajas; lotes por día de la simulación;
+#   · leche a yogurts y cajas del estado actual (documento 11); estibas a 42 cajas; 35 lotes en 6 días;
 #   · volúmenes de quesos y leche UHT del estado actual de la planta (diciembre de 2026).
 # Uso: python planos_hoy.py → svg + html; luego node ../vsm/exportar.mjs <archivo>.html 2000 1414
 import json, os, sys
@@ -14,7 +14,7 @@ R = json.load(open(os.path.join(D, '..', 'simulacion-tecnomatix', 'linea-yogurts
 miles = lambda x: f'{x:,.0f}'.replace(',', '.')
 LECHE, CAJAS = 59_961, 9_132                                        # estado actual de la planta (documento 11)
 ESTIBAS = round(CAJAS / (R['cajas_dia_total'] / R['estibas_dia']))   # 42 cajas por estiba, como en la simulación
-LOTES = R['lotes_dia_total']
+LOTES = 35 / 6                                                       # documento 11: 35 lotes en 6 días
 
 P.D = D                                              # los archivos se escriben aquí, no en la primera entrega
 A = 'Arial, Helvetica, sans-serif'
