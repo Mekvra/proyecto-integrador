@@ -1,0 +1,136 @@
+---
+// Plan del proyecto de 52 semanas (hoja «Cronograma» de 17_Cronograma_proyecto): de la firma del contrato a la rampa
+// de producción. La ruta crítica es la llenadora rotativa: fabricación, pruebas FAT, transporte, montaje y cambio.
+// Señalar una actividad abre su ficha; el botón resalta la ruta crítica.
+import crono from '../data/cronograma.json';
+
+const plan = crono.plan52;
+const CRITICA = ['Fabricación de la llenadora rotativa (proveedor)', 'Pruebas FAT de la llenadora en fábrica', 'Transporte, nacionalización y llegada a planta', 'Montaje de la llenadora rotativa', 'Cambio de la llenadora de vasos (parada breve)'];
+const filas = plan.map((p) => ({ ...p, critica: CRITICA.includes(p.nombre), sem: p.fin - p.inicio + 1 }));
+const x = (s: number) => ((s - 1) / 52) * 100;
+const w = (a: number, b: number) => ((b - a + 1) / 52) * 100;
+const meses = Array.from({ length: 12 }, (_, i) => ({ l: `M${i + 1}`, left: (i / 12) * 100 }));
+const semCritica = filas.filter((f) => f.critica).reduce((a, f) => a + f.sem, 0);
+---
+
+<figure class="frame ps" data-ps>
+  <div class="frame-bar">
+    <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="mono frame-title">Plan del proyecto · 52 semanas</span>
+    <button type="button" class="mono ps-btn" aria-pressed="false" data-ps-critica>Ruta crítica</button>
+  </div>
+  <div class="ps-cuerpo">
+    <div class="ps-tabla" role="list">
+      <div class="ps-fila ps-eje" aria-hidden="true">
+        <span></span>
+        <div class="ps-pista">{meses.map((m) => <span class="mono ps-mes" style={`left:${m.left}%`}>{m.l}</span>)}</div>
+      </div>
+      {
+        filas.map((f, i) => (
+          <div class:list={['ps-fila', { 'ps-hito': f.hito, 'ps-crit': f.critica }]} role="listitem" tabindex="0" data-i={i}
+            data-ficha={JSON.stringify({ n: f.nombre, edt: f.edt, r: f.responsable, a: f.inicio, b: f.fin, s: f.sem, h: f.hito, c: f.critica })}>
+            <span class="ps-nom"><span class="mono ps-edt">{f.edt}</span>{f.nombre}</span>
+            <div class="ps-pista">
+              {meses.map((m) => <i class="ps-tick" style={`left:${m.left}%`} />)}
+              {f.hito
+                ? <i class="ps-rombo" style={`left:calc(${x(f.inicio) + w(f.inicio, f.fin) / 2}% - 6px)`} />
+                : <span class="ps-barra" style={`left:${x(f.inicio)}%;width:${w(f.inicio, f.fin)}%;--i:${i}`} />}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+    <aside class="ps-ficha" data-ps-ficha aria-live="polite">
+      <span class="mono ps-fk">52 semanas</span>
+      <h4>Un año, de la firma a la rampa</h4>
+      <p>La semana 1 empieza el diagnóstico y la firma del contrato es la semana 5. La ruta crítica es la llenadora rotativa: {semCritica} semanas entre fabricación, pruebas en fábrica, transporte, montaje y cambio. La celda del robot se monta antes, mientras sigue el estibado a mano.</p>
+      <p class="mono ps-ayuda">Señale una actividad para ver sus semanas.</p>
+    </aside>
+  </div>
+  <figcaption class="mono ps-pie">Hoja «Cronograma» del documento 17. Semana 1 = inicio del diagnóstico. Rombo: hito.</figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ps]').forEach((raiz) => {
+    const ficha = raiz.querySelector<HTMLElement>('[data-ps-ficha]')!;
+    const base = ficha.innerHTML;
+    const btn = raiz.querySelector<HTMLButtonElement>('[data-ps-critica]')!;
+    const filas = [...raiz.querySelectorAll<HTMLElement>('.ps-fila[data-ficha]')];
+    let fija: HTMLElement | null = null;
+    const ver = (f: HTMLElement | null) => {
+      filas.forEach((x) => x.classList.toggle('sel', x === f));
+      raiz.classList.toggle('con-sel', !!f);
+      if (!f) { ficha.innerHTML = base; return; }
+      const d = JSON.parse(f.dataset.ficha!);
+      const mes = (s: number) => Math.ceil((s / 52) * 12);
+      ficha.innerHTML = `<span class="mono ps-fk">EDT ${d.edt}${d.c ? ' · ruta crítica' : ''}${fija === f ? ' · fija' : ''}</span>
+        <h4>${d.n}</h4>
+        <dl><div><dt>${d.h ? 'Semana' : 'Semanas'}</dt><dd class="mono">${d.h ? d.a : `${d.a} a ${d.b}`}</dd></div>
+        ${d.h ? '' : `<div><dt>Duración</dt><dd class="mono">${d.s} semanas</dd></div>`}
+        <div><dt>Mes del proyecto</dt><dd class="mono">M${mes(d.a)}${mes(d.b) !== mes(d.a) ? ` a M${mes(d.b)}` : ''}</dd></div>
+        <div><dt>Responsable</dt><dd>${d.r}</dd></div></dl>`;
+    };
+    filas.forEach((f) => {
+      f.addEventListener('pointerenter', () => { if (!fija) ver(f); });
+      f.addEventListener('focus', () => { if (!fija) ver(f); });
+      f.addEventListener('click', () => { fija = fija === f ? null : f; ver(fija ?? f); });
+      f.addEventListener('keydown', (e) => { if (e.key === 'Enter') f.click(); });
+    });
+    raiz.querySelector('.ps-tabla')!.addEventListener('pointerleave', () => { if (!fija) ver(null); });
+    btn.addEventListener('click', () => {
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(on));
+      raiz.classList.toggle('critica', on);
+    });
+    new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); raiz.classList.add('dibujado'); } }, { threshold: 0.2 }).observe(raiz);
+  });
+</script>
+
+<style>
+  .ps { margin: 0; }
+  .ps-btn { margin-left: auto; padding: 5px 10px; font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--granite); background: transparent; border: 1px solid var(--stroke); border-radius: var(--radius); cursor: pointer; transition: color 160ms, border-color 160ms, background 160ms; }
+  .ps-btn:hover { color: var(--cream); }
+  .ps-btn[aria-pressed='true'] { color: var(--gold); border-color: var(--gold-60); background: var(--gold-08); }
+  .ps-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 290px; }
+  .ps-tabla { padding: 14px 20px 16px; display: grid; gap: 2px; min-width: 0; }
+  .ps-fila { display: grid; grid-template-columns: minmax(200px, 42%) 1fr; align-items: center; gap: 14px; min-height: 26px; border-radius: 3px; outline: none; cursor: pointer; transition: opacity 200ms, background 160ms; }
+  .ps-eje { cursor: default; min-height: 20px; }
+  .ps-nom { font-size: 12.5px; color: var(--cream-70); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ps-edt { display: inline-block; min-width: 60px; font-size: 10.5px; color: var(--granite); }
+  .ps-pista { position: relative; height: 26px; }
+  .ps-eje .ps-pista { height: 20px; }
+  .ps-mes { position: absolute; top: 2px; font-size: 10.5px; color: var(--granite); }
+  .ps-tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--stroke); }
+  .ps-barra { position: absolute; top: 8px; height: 10px; border-radius: 2px; background: var(--cream-40); transform-origin: left; transform: scaleX(0); transition: transform 700ms var(--ease-switch, ease) calc(var(--i) * 30ms), background 200ms; }
+  .ps.dibujado .ps-barra { transform: scaleX(1); }
+  .ps-rombo { position: absolute; top: 7px; width: 12px; height: 12px; background: var(--gold); transform: rotate(45deg); }
+  .ps-fila.sel { background: var(--cream-08); }
+  .ps-fila.sel .ps-nom { color: var(--cream); }
+  .ps-fila.sel .ps-barra { background: var(--cream-70); }
+  .ps-fila:focus-visible { box-shadow: inset 0 0 0 1px var(--gold-60); }
+  .ps.con-sel .ps-fila[data-ficha]:not(.sel) { opacity: 0.45; }
+  .ps.critica .ps-fila[data-ficha]:not(.ps-crit) { opacity: 0.3; }
+  .ps.critica .ps-crit .ps-barra { background: var(--gold); }
+  .ps.critica .ps-crit .ps-nom { color: var(--gold); }
+  .ps-ficha { display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; border-left: 1px solid var(--stroke); }
+  .ps-ficha :global(.ps-fk) { color: var(--gold); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+  .ps-ficha :global(h4) { margin: 0; font-size: 20px; font-weight: 400; letter-spacing: -0.5px; color: var(--cream); line-height: 1.25; }
+  .ps-ficha :global(p) { margin: 0; font-size: 13px; line-height: 1.55; color: var(--granite); }
+  .ps-ficha :global(dl) { margin: 6px 0 0; display: grid; }
+  .ps-ficha :global(dl div) { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--stroke); font-size: 13px; }
+  .ps-ficha :global(dt) { color: var(--granite); }
+  .ps-ficha :global(dd) { margin: 0; color: var(--cream); font-size: 12.5px; text-align: right; }
+  .ps-ficha :global(.ps-ayuda) { margin-top: auto; font-size: 11px; }
+  .ps-pie { padding: 12px 20px; border-top: 1px solid var(--stroke); font-size: 11px; color: var(--granite); line-height: 1.5; }
+  @media (prefers-reduced-motion: reduce) { .ps-barra { transition: none; transform: none; } }
+  @media (max-width: 900px) {
+    .ps-cuerpo { grid-template-columns: 1fr; }
+    .ps-ficha { border-left: 0; border-top: 1px solid var(--stroke); }
+  }
+  @media (max-width: 640px) {
+    .ps-fila { grid-template-columns: 1fr; gap: 2px; padding: 4px 0; }
+    .ps-eje > span:first-child { display: none; }
+    .ps-nom { white-space: normal; }
+    .ps .frame-title { display: none; }
+  }
+</style>

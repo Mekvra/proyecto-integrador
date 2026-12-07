@@ -1,1151 +1,772 @@
 {
+ "fuente": "17_Cronograma_proyecto_Lacteos_Altos_de_Teusaca.xlsx",
  "inicio": "2026-09-21",
- "fin": "2027-09-20",
- "corte": "2026-10-12",
- "avance": 0.044,
+ "fin": "2027-04-09",
+ "corte": "2026-12-16",
+ "avance": 0.117,
  "fases": [
   {
    "codigo": "1",
-   "nombre": "Planeación y gestión del proyecto",
+   "nombre": "Estudio y propuesta, hasta el 11 de diciembre",
    "responsable": "",
-   "inicio": "2026-09-24",
-   "fin": "2027-08-08",
-   "avance": 0.037,
-   "estado": "En curso",
    "tareas": [
     {
      "codigo": "1.1",
-     "nombre": "Repositorio GitHub bien estructurado",
-     "responsable": "D. Pinzón",
+     "nombre": "Gestión inicial y planeación",
+     "responsable": "Equipo",
      "inicio": "2026-09-24",
-     "fin": "2026-09-28",
-     "avance": 1.0,
-     "estado": "Completada",
+     "fin": "2026-10-14",
+     "avance": 0.83,
+     "dias": 14,
+     "estado": "Atrasada",
      "parada": false
     },
     {
      "codigo": "1.2",
-     "nombre": "Reuniones de equipo, actas y seguimiento semanal",
+     "nombre": "Investigación y caracterización",
      "responsable": "Equipo",
-     "inicio": "2026-09-24",
-     "fin": "2027-08-08",
-     "avance": 0.04,
-     "estado": "En curso",
+     "inicio": "2026-09-28",
+     "fin": "2026-10-26",
+     "avance": 0.94,
+     "dias": 20,
+     "estado": "Atrasada",
      "parada": false
     },
     {
      "codigo": "1.3",
-     "nombre": "EDT definitivo",
-     "responsable": "L. Mendoza",
+     "nombre": "Yogurts: ingeniería y modelado",
+     "responsable": "Equipo",
      "inicio": "2026-09-28",
-     "fin": "2026-10-09",
-     "avance": 0.7,
-     "estado": "En curso",
+     "fin": "2026-11-11",
+     "avance": 0.52,
+     "dias": 31,
+     "estado": "Atrasada",
      "parada": false
     },
     {
      "codigo": "1.4",
-     "nombre": "Consulta con docentes sobre alcance, empresa y volumen",
+     "nombre": "Arquitectura ISA-95 e integración OT/IT",
      "responsable": "Equipo",
-     "inicio": "2026-10-06",
-     "fin": "2026-10-07",
-     "avance": 1.0,
-     "estado": "Completada",
+     "inicio": "2026-10-16",
+     "fin": "2026-11-13",
+     "avance": 0.61,
+     "dias": 20,
+     "estado": "Atrasada",
      "parada": false
     },
     {
      "codigo": "1.5",
-     "nombre": "Definición del volumen de producción de una empresa mediana",
-     "responsable": "D. Castro",
+     "nombre": "Rentabilidad y selección de línea",
+     "responsable": "Equipo",
      "inicio": "2026-10-07",
-     "fin": "2026-10-14",
-     "avance": 0.3,
-     "estado": "En curso",
+     "fin": "2026-10-15",
+     "avance": 0.9,
+     "dias": 6,
+     "estado": "Atrasada",
      "parada": false
     },
     {
      "codigo": "1.6",
-     "nombre": "Constitución de la empresa y registro en Cámara de Comercio",
-     "responsable": "D. Castro",
-     "inicio": "2026-10-08",
-     "fin": "2026-10-16",
-     "avance": 0.0,
-     "estado": "En curso",
+     "nombre": "Proceso, simulación e indicadores",
+     "responsable": "Equipo",
+     "inicio": "2026-09-28",
+     "fin": "2026-11-26",
+     "avance": 0.47,
+     "dias": 41,
+     "estado": "Atrasada",
      "parada": false
     },
     {
      "codigo": "1.7",
-     "nombre": "Cronograma a 6 meses y matriz RACI",
-     "responsable": "D. Pinzón",
-     "inicio": "2026-10-07",
-     "fin": "2026-10-13",
-     "avance": 0.3,
-     "estado": "En curso",
+     "nombre": "Análisis económico y propuesta de valor",
+     "responsable": "Equipo",
+     "inicio": "2026-11-13",
+     "fin": "2026-12-03",
+     "avance": 0.6,
+     "dias": 14,
+     "estado": "Atrasada",
      "parada": false
     },
     {
      "codigo": "1.8",
-     "nombre": "Gestión de riesgos y de cambios (plazos de equipos, paradas, alcance)",
+     "nombre": "MES/ERP: requerimientos y diseño",
      "responsable": "Equipo",
-     "inicio": "2026-10-19",
-     "fin": "2027-08-08",
+     "inicio": "2026-10-06",
+     "fin": "2026-11-20",
      "avance": 0.0,
-     "estado": "Pendiente",
+     "dias": 31,
+     "estado": "Atrasada",
      "parada": false
     },
     {
      "codigo": "1.9",
-     "nombre": "Comités mensuales de seguimiento con el cliente",
+     "nombre": "Entregables y sustentación",
      "responsable": "Equipo",
-     "inicio": "2026-11-03",
-     "fin": "2027-08-08",
-     "avance": 0.0,
-     "estado": "Pendiente",
+     "inicio": "2026-10-05",
+     "fin": "2026-12-11",
+     "avance": 0.14,
+     "dias": 46,
+     "estado": "Atrasada",
      "parada": false
     }
-   ]
+   ],
+   "inicio": "2026-09-24",
+   "fin": "2026-12-11",
+   "avance": 0.441,
+   "estado": "Atrasada"
   },
   {
    "codigo": "2",
-   "nombre": "Investigación y caracterización de la planta",
+   "nombre": "Gestión y contratación",
    "responsable": "",
-   "inicio": "2026-09-28",
-   "fin": "2026-10-26",
-   "avance": 0.212,
-   "estado": "En curso",
    "tareas": [
     {
      "codigo": "2.1",
-     "nombre": "Estado del arte que sustente la definición",
+     "nombre": "Reuniones y seguimiento semanal",
      "responsable": "Equipo",
-     "inicio": "2026-09-28",
-     "fin": "2026-10-16",
-     "avance": 0.3,
+     "inicio": "2026-09-24",
+     "fin": "2027-04-09",
+     "avance": 0.04,
+     "dias": 132,
      "estado": "En curso",
      "parada": false
     },
     {
      "codigo": "2.2",
-     "nombre": "Caracterización de la planta: líneas, productos y presentaciones",
-     "responsable": "Equipo",
-     "inicio": "2026-09-28",
-     "fin": "2026-10-14",
-     "avance": 0.5,
+     "nombre": "Gestión de riesgos y cambios",
+     "responsable": "D. Pinzón",
+     "inicio": "2026-10-19",
+     "fin": "2027-04-09",
+     "avance": 0.0,
+     "dias": 116,
      "estado": "En curso",
      "parada": false
     },
     {
      "codigo": "2.3",
-     "nombre": "Contextualización de la empresa base en un municipio de la Sabana",
-     "responsable": "P. Arcila",
-     "inicio": "2026-10-07",
-     "fin": "2026-10-15",
-     "avance": 0.1,
+     "nombre": "Comités mensuales con el cliente",
+     "responsable": "Equipo",
+     "inicio": "2026-11-03",
+     "fin": "2027-04-09",
+     "avance": 0.0,
+     "dias": 106,
      "estado": "En curso",
      "parada": false
     },
     {
      "codigo": "2.4",
-     "nombre": "Distribución de planta (layout)",
-     "responsable": "P. Arcila",
-     "inicio": "2026-10-16",
-     "fin": "2026-10-26",
+     "nombre": "Seguimiento de presupuesto y flujo de caja",
+     "responsable": "D. Castro",
+     "inicio": "2026-12-21",
+     "fin": "2027-04-09",
      "avance": 0.0,
+     "dias": 74,
+     "estado": "Pendiente",
+     "parada": false
+    }
+   ],
+   "inicio": "2026-09-24",
+   "fin": "2027-04-09",
+   "avance": 0.012,
+   "estado": "En curso"
+  },
+  {
+   "codigo": "3",
+   "nombre": "Implementación · base común",
+   "responsable": "",
+   "tareas": [
+    {
+     "codigo": "3.1",
+     "nombre": "Red OT/IT, servidores y ciberseguridad",
+     "responsable": "P. Arcila",
+     "inicio": "2026-12-21",
+     "fin": "2027-01-29",
+     "avance": 0.0,
+     "dias": 27,
      "estado": "Pendiente",
      "parada": false
     },
     {
-     "codigo": "2.5",
-     "nombre": "Nivel tecnológico de la empresa base",
-     "responsable": "P. Arcila",
-     "inicio": "2026-10-07",
-     "fin": "2026-10-15",
-     "avance": 0.0,
-     "estado": "En curso",
-     "parada": false
-    },
-    {
-     "codigo": "2.6",
-     "nombre": "VSM de la planta base",
-     "responsable": "P. Arcila",
-     "inicio": "2026-10-07",
-     "fin": "2026-10-15",
-     "avance": 0.0,
-     "estado": "En curso",
-     "parada": false
-    }
-   ]
-  },
-  {
-   "codigo": "3",
-   "nombre": "Línea de yogurts · ingeniería y modelado: con fruta (fresa), sin sabor, griego",
-   "responsable": "",
-   "inicio": "2026-09-28",
-   "fin": "2026-11-11",
-   "avance": 0.205,
-   "estado": "En curso",
-   "tareas": [
-    {
-     "codigo": "3.1",
-     "nombre": "Receta de yogurt con fruta (fresa)",
-     "responsable": "D. Pinzón",
-     "inicio": "2026-09-28",
-     "fin": "2026-10-05",
-     "avance": 1.0,
-     "estado": "Completada",
-     "parada": false
-    },
-    {
      "codigo": "3.2",
-     "nombre": "Verificación de receta: yogurt sin sabor",
-     "responsable": "D. Pinzón",
-     "inicio": "2026-10-07",
-     "fin": "2026-10-15",
+     "nombre": "Programación de PLC",
+     "responsable": "P. Arcila",
+     "inicio": "2027-01-04",
+     "fin": "2027-01-29",
      "avance": 0.0,
-     "estado": "En curso",
+     "dias": 19,
+     "estado": "Pendiente",
      "parada": false
     },
     {
      "codigo": "3.3",
-     "nombre": "Verificación de receta: yogurt griego",
-     "responsable": "L. Mendoza",
-     "inicio": "2026-10-07",
-     "fin": "2026-10-15",
+     "nombre": "SCADA",
+     "responsable": "D. Castro",
+     "inicio": "2027-02-01",
+     "fin": "2027-02-12",
      "avance": 0.0,
-     "estado": "En curso",
+     "dias": 10,
+     "estado": "Pendiente",
      "parada": false
     },
     {
      "codigo": "3.4",
-     "nombre": "Validación conjunta de las recetas de yogurts con fuentes",
-     "responsable": "Equipo",
-     "inicio": "2026-10-16",
-     "fin": "2026-10-20",
+     "nombre": "Plan de montaje",
+     "responsable": "P. Arcila",
+     "inicio": "2027-02-08",
+     "fin": "2027-02-19",
      "avance": 0.0,
+     "dias": 10,
      "estado": "Pendiente",
      "parada": false
     },
     {
      "codigo": "3.5",
-     "nombre": "Diagrama de proceso de la línea de yogurts",
-     "responsable": "J. Carreño",
-     "inicio": "2026-10-08",
-     "fin": "2026-10-15",
+     "nombre": "Plan de parada y contingencia",
+     "responsable": "D. Pinzón",
+     "inicio": "2027-02-08",
+     "fin": "2027-02-12",
      "avance": 0.0,
-     "estado": "En curso",
+     "dias": 5,
+     "estado": "Pendiente",
      "parada": false
     },
     {
      "codigo": "3.6",
-     "nombre": "Tiempos de residencia y transición entre etapas (yogurts)",
-     "responsable": "D. Castro",
-     "inicio": "2026-09-28",
-     "fin": "2026-10-16",
-     "avance": 0.5,
-     "estado": "En curso",
-     "parada": false
+     "nombre": "Parada programada · base común",
+     "responsable": "D. Pinzón",
+     "inicio": "2027-02-22",
+     "fin": "2027-02-24",
+     "avance": 0.0,
+     "dias": 3,
+     "estado": "Pendiente",
+     "parada": true
     },
     {
      "codigo": "3.7",
-     "nombre": "Capacidades y balance de materia por producto (yogurts)",
-     "responsable": "D. Castro",
-     "inicio": "2026-10-21",
-     "fin": "2026-10-27",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "3.9",
-     "nombre": "Sensores, actuadores, variables y comunicaciones (yogurts)",
-     "responsable": "L. Mendoza",
-     "inicio": "2026-10-22",
-     "fin": "2026-10-29",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "3.10",
-     "nombre": "Diagrama P&ID de la línea de yogurts (adaptar a nueva información)",
+     "nombre": "Pruebas de aceptación y arranque",
      "responsable": "P. Arcila",
-     "inicio": "2026-09-30",
-     "fin": "2026-10-16",
-     "avance": 0.3,
-     "estado": "En curso",
-     "parada": false
-    },
-    {
-     "codigo": "3.11",
-     "nombre": "ISA-88 yogurts: modelo físico (unidades, módulos de equipo y de control)",
-     "responsable": "P. Arcila",
-     "inicio": "2026-10-22",
-     "fin": "2026-10-27",
+     "inicio": "2027-02-25",
+     "fin": "2027-03-05",
      "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "3.12",
-     "nombre": "ISA-88 yogurts: modelo de proceso y modelo procedimental (fases, estados, modos)",
-     "responsable": "L. Mendoza",
-     "inicio": "2026-10-21",
-     "fin": "2026-10-27",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "3.13",
-     "nombre": "ISA-88 yogurts: recetas maestras por referencia de envase",
-     "responsable": "D. Pinzón",
-     "inicio": "2026-10-28",
-     "fin": "2026-11-04",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "3.14",
-     "nombre": "Registro de lote y trazabilidad de la línea de yogurts",
-     "responsable": "L. Mendoza",
-     "inicio": "2026-11-06",
-     "fin": "2026-11-11",
-     "avance": 0.0,
+     "dias": 7,
      "estado": "Pendiente",
      "parada": false
     }
-   ]
+   ],
+   "inicio": "2026-12-21",
+   "fin": "2027-03-05",
+   "avance": 0.0,
+   "estado": "Pendiente"
   },
   {
    "codigo": "4",
-   "nombre": "Arquitectura ISA-95 e integración OT/IT (diseño)",
+   "nombre": "Implementación · yogurts",
    "responsable": "",
-   "inicio": "2026-10-16",
-   "fin": "2026-11-13",
-   "avance": 0.0,
-   "estado": "Pendiente",
    "tareas": [
     {
      "codigo": "4.1",
-     "nombre": "Estructura ISA-95 de la planta",
+     "nombre": "Programación de fases ISA-88 en PLC",
      "responsable": "P. Arcila",
-     "inicio": "2026-10-16",
-     "fin": "2026-10-22",
+     "inicio": "2027-01-04",
+     "fin": "2027-02-05",
      "avance": 0.0,
+     "dias": 24,
      "estado": "Pendiente",
      "parada": false
     },
     {
      "codigo": "4.2",
-     "nombre": "Arquitectura de comunicaciones y red OT/IT",
+     "nombre": "Pruebas en gemelo digital (FAT virtual)",
      "responsable": "P. Arcila",
-     "inicio": "2026-10-23",
-     "fin": "2026-10-29",
+     "inicio": "2027-02-08",
+     "fin": "2027-02-12",
      "avance": 0.0,
+     "dias": 5,
      "estado": "Pendiente",
      "parada": false
     },
     {
      "codigo": "4.3",
-     "nombre": "Flujo de información entre sistemas OT e IT",
-     "responsable": "P. Arcila",
-     "inicio": "2026-10-30",
-     "fin": "2026-11-05",
+     "nombre": "HMI/SCADA de yogurts",
+     "responsable": "D. Castro",
+     "inicio": "2027-02-01",
+     "fin": "2027-02-19",
      "avance": 0.0,
+     "dias": 15,
      "estado": "Pendiente",
      "parada": false
     },
     {
      "codigo": "4.4",
-     "nombre": "Recursos compartidos de la base común con la línea de yogurts",
-     "responsable": "L. Mendoza",
-     "inicio": "2026-11-11",
-     "fin": "2026-11-13",
+     "nombre": "Plan de montaje mecánico y tuberías",
+     "responsable": "P. Arcila",
+     "inicio": "2027-02-22",
+     "fin": "2027-03-05",
      "avance": 0.0,
+     "dias": 10,
+     "estado": "Pendiente",
+     "parada": false
+    },
+    {
+     "codigo": "4.5",
+     "nombre": "Plan de instalación eléctrica y comunicaciones",
+     "responsable": "L. Mendoza",
+     "inicio": "2027-02-22",
+     "fin": "2027-03-05",
+     "avance": 0.0,
+     "dias": 10,
+     "estado": "Pendiente",
+     "parada": false
+    },
+    {
+     "codigo": "4.6",
+     "nombre": "Pruebas en frío y precomisionado",
+     "responsable": "J. Carreño",
+     "inicio": "2027-03-08",
+     "fin": "2027-03-10",
+     "avance": 0.0,
+     "dias": 3,
+     "estado": "Pendiente",
+     "parada": false
+    },
+    {
+     "codigo": "4.7",
+     "nombre": "Capacitación",
+     "responsable": "D. Pinzón",
+     "inicio": "2027-03-08",
+     "fin": "2027-03-12",
+     "avance": 0.0,
+     "dias": 5,
+     "estado": "Pendiente",
+     "parada": false
+    },
+    {
+     "codigo": "4.8",
+     "nombre": "Parada programada · línea de yogurts",
+     "responsable": "D. Pinzón",
+     "inicio": "2027-03-11",
+     "fin": "2027-03-15",
+     "avance": 0.0,
+     "dias": 3,
+     "estado": "Pendiente",
+     "parada": true
+    },
+    {
+     "codigo": "4.9",
+     "nombre": "Validación CIP, BPM e inocuidad",
+     "responsable": "D. Pinzón",
+     "inicio": "2027-03-16",
+     "fin": "2027-03-23",
+     "avance": 0.0,
+     "dias": 5,
+     "estado": "Pendiente",
+     "parada": false
+    },
+    {
+     "codigo": "4.10",
+     "nombre": "Estabilización y puesta a punto",
+     "responsable": "D. Pinzón",
+     "inicio": "2027-03-24",
+     "fin": "2027-03-31",
+     "avance": 0.0,
+     "dias": 4,
      "estado": "Pendiente",
      "parada": false
     }
-   ]
+   ],
+   "inicio": "2027-01-04",
+   "fin": "2027-03-31",
+   "avance": 0.0,
+   "estado": "Pendiente"
   },
   {
    "codigo": "5",
-   "nombre": "Análisis de rentabilidad por línea y selección de la línea a automatizar",
+   "nombre": "MES y ERP · implementación",
    "responsable": "",
-   "inicio": "2026-10-07",
-   "fin": "2026-10-15",
-   "avance": 0.0,
-   "estado": "En curso",
    "tareas": [
     {
      "codigo": "5.1",
-     "nombre": "Datos de quesos (mozzarella, quesillo, doble crema): rendimiento, lote, vida útil y precio de venta",
-     "responsable": "L. Mendoza",
-     "inicio": "2026-10-07",
-     "fin": "2026-10-09",
+     "nombre": "MES piloto en yogurts",
+     "responsable": "J. Carreño",
+     "inicio": "2026-12-21",
+     "fin": "2027-01-15",
      "avance": 0.0,
-     "estado": "En curso",
+     "dias": 17,
+     "estado": "Pendiente",
      "parada": false
     },
     {
      "codigo": "5.2",
-     "nombre": "Datos de leche UHT (entera, descremada, chocolate): envases por lote, vida útil y precio de venta",
-     "responsable": "D. Pinzón",
-     "inicio": "2026-10-07",
-     "fin": "2026-10-09",
+     "nombre": "Integración MES–SCADA/PLC",
+     "responsable": "J. Carreño",
+     "inicio": "2027-03-16",
+     "fin": "2027-03-23",
      "avance": 0.0,
-     "estado": "En curso",
+     "dias": 5,
+     "estado": "Pendiente",
      "parada": false
     },
     {
      "codigo": "5.3",
-     "nombre": "Capacidad, uso de equipos y cuellos de botella actuales de las tres líneas",
+     "nombre": "Integración MES–ERP",
      "responsable": "J. Carreño",
-     "inicio": "2026-10-07",
-     "fin": "2026-10-09",
+     "inicio": "2027-01-18",
+     "fin": "2027-02-12",
      "avance": 0.0,
-     "estado": "En curso",
+     "dias": 20,
+     "estado": "Pendiente",
      "parada": false
     },
     {
      "codigo": "5.4",
-     "nombre": "Inversión estimada de automatización y retorno (payback) por línea",
-     "responsable": "P. Arcila",
-     "inicio": "2026-10-13",
-     "fin": "2026-10-14",
+     "nombre": "Trazabilidad y genealogía de lotes",
+     "responsable": "J. Carreño",
+     "inicio": "2027-03-24",
+     "fin": "2027-03-31",
      "avance": 0.0,
+     "dias": 4,
      "estado": "Pendiente",
      "parada": false
     },
     {
      "codigo": "5.5",
-     "nombre": "Matriz de rentabilidad y selección de la línea a automatizar (yogurts)",
-     "responsable": "Equipo",
-     "inicio": "2026-10-15",
-     "fin": "2026-10-15",
+     "nombre": "Tablero de indicadores",
+     "responsable": "J. Carreño",
+     "inicio": "2027-03-24",
+     "fin": "2027-03-31",
      "avance": 0.0,
+     "dias": 4,
+     "estado": "Pendiente",
+     "parada": false
+    },
+    {
+     "codigo": "5.6",
+     "nombre": "Pruebas integrales y puesta en marcha",
+     "responsable": "J. Carreño",
+     "inicio": "2027-04-01",
+     "fin": "2027-04-06",
+     "avance": 0.0,
+     "dias": 4,
      "estado": "Pendiente",
      "parada": false
     }
-   ]
+   ],
+   "inicio": "2026-12-21",
+   "fin": "2027-04-06",
+   "avance": 0.0,
+   "estado": "Pendiente"
   },
   {
    "codigo": "6",
-   "nombre": "Análisis de proceso, simulación e indicadores",
+   "nombre": "Medición, evaluación y cierre",
    "responsable": "",
-   "inicio": "2026-09-28",
-   "fin": "2027-08-08",
-   "avance": 0.208,
-   "estado": "En curso",
    "tareas": [
     {
      "codigo": "6.1",
-     "nombre": "Tiempos de transporte entre etapas y entre bandas (planta)",
-     "responsable": "D. Castro",
-     "inicio": "2026-09-28",
-     "fin": "2026-10-16",
-     "avance": 0.3,
-     "estado": "En curso",
+     "nombre": "Informe de avance intermedio",
+     "responsable": "D. Pinzón",
+     "inicio": "2027-02-08",
+     "fin": "2027-02-12",
+     "avance": 0.0,
+     "dias": 5,
+     "estado": "Pendiente",
      "parada": false
     },
     {
      "codigo": "6.2",
-     "nombre": "Diagramas de proceso del sitio completo",
+     "nombre": "Medición real de indicadores",
      "responsable": "J. Carreño",
-     "inicio": "2026-09-28",
-     "fin": "2026-10-16",
-     "avance": 0.4,
-     "estado": "En curso",
+     "inicio": "2027-04-01",
+     "fin": "2027-04-06",
+     "avance": 0.0,
+     "dias": 4,
+     "estado": "Pendiente",
      "parada": false
     },
     {
      "codigo": "6.3",
-     "nombre": "VSM actual (antes de la automatización)",
-     "responsable": "D. Castro",
-     "inicio": "2026-09-28",
-     "fin": "2026-10-16",
-     "avance": 0.4,
-     "estado": "En curso",
+     "nombre": "Comparación real vs. simulado",
+     "responsable": "J. Carreño",
+     "inicio": "2027-04-07",
+     "fin": "2027-04-08",
+     "avance": 0.0,
+     "dias": 2,
+     "estado": "Pendiente",
      "parada": false
     },
     {
      "codigo": "6.4",
-     "nombre": "Revisión y ajuste del modelo de simulación en Tecnomatix",
-     "responsable": "J. Carreño",
-     "inicio": "2026-10-05",
-     "fin": "2026-10-16",
-     "avance": 0.3,
-     "estado": "En curso",
+     "nombre": "Resultados y lecciones aprendidas",
+     "responsable": "Equipo",
+     "inicio": "2027-04-07",
+     "fin": "2027-04-08",
+     "avance": 0.0,
+     "dias": 2,
+     "estado": "Pendiente",
      "parada": false
     },
     {
      "codigo": "6.5",
-     "nombre": "Propuesta de automatización (escenario propuesto)",
-     "responsable": "L. Mendoza",
-     "inicio": "2026-11-06",
-     "fin": "2026-11-12",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "6.6",
-     "nombre": "VSM propuesto (después de la automatización)",
+     "nombre": "Cierre y entrega al cliente",
      "responsable": "D. Castro",
-     "inicio": "2026-11-13",
-     "fin": "2026-11-20",
+     "inicio": "2027-04-08",
+     "fin": "2027-04-09",
      "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "6.7",
-     "nombre": "Simulación del escenario propuesto (línea de yogurts)",
-     "responsable": "J. Carreño",
-     "inicio": "2026-11-13",
-     "fin": "2026-11-20",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "6.8",
-     "nombre": "Indicadores simulados antes vs. después: OEE, Takt Time, Throughput, MLT, utilización",
-     "responsable": "J. Carreño",
-     "inicio": "2026-11-23",
-     "fin": "2026-11-26",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "6.9",
-     "nombre": "Medición real de indicadores tras la implementación (yogurts)",
-     "responsable": "J. Carreño",
-     "inicio": "2027-07-14",
-     "fin": "2027-08-01",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "6.11",
-     "nombre": "Comparación real vs. simulado y ajuste del modelo",
-     "responsable": "J. Carreño",
-     "inicio": "2027-08-01",
-     "fin": "2027-08-08",
-     "avance": 0.0,
+     "dias": 2,
      "estado": "Pendiente",
      "parada": false
     }
-   ]
-  },
-  {
-   "codigo": "7",
-   "nombre": "Análisis económico, propuesta de valor y contratación",
-   "responsable": "",
-   "inicio": "2026-11-13",
-   "fin": "2027-08-08",
+   ],
+   "inicio": "2027-02-08",
+   "fin": "2027-04-09",
    "avance": 0.0,
-   "estado": "Pendiente",
-   "tareas": [
-    {
-     "codigo": "7.1",
-     "nombre": "Presupuesto de inversión de la automatización (base común y línea de yogurts)",
-     "responsable": "D. Castro",
-     "inicio": "2026-11-13",
-     "fin": "2026-11-20",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "7.2",
-     "nombre": "Flujo de caja a 12 meses",
-     "responsable": "D. Castro",
-     "inicio": "2026-11-23",
-     "fin": "2026-11-25",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "7.3",
-     "nombre": "Indicadores financieros",
-     "responsable": "D. Castro",
-     "inicio": "2026-11-26",
-     "fin": "2026-11-27",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "7.4",
-     "nombre": "Propuesta de valor y oferta comercial final",
-     "responsable": "D. Castro",
-     "inicio": "2026-11-30",
-     "fin": "2026-12-03",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "7.6",
-     "nombre": "Seguimiento de presupuesto y flujo de caja reales",
-     "responsable": "Equipo",
-     "inicio": "2026-12-21",
-     "fin": "2027-08-08",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    }
-   ]
-  },
-  {
-   "codigo": "8",
-   "nombre": "Implementación · base común: recepción, tratamiento, silos, CIP y red OT/IT",
-   "responsable": "",
-   "inicio": "2026-10-28",
-   "fin": "2027-05-06",
-   "avance": 0.0,
-   "estado": "Pendiente",
-   "tareas": [
-    {
-     "codigo": "8.1",
-     "nombre": "Especificación técnica y solicitud de ofertas de equipos de la base común",
-     "responsable": "P. Arcila",
-     "inicio": "2026-10-28",
-     "fin": "2026-11-13",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "8.2",
-     "nombre": "Evaluación de ofertas y órdenes de compra (base común)",
-     "responsable": "D. Castro",
-     "inicio": "2026-12-21",
-     "fin": "2027-01-05",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "8.3",
-     "nombre": "Fabricación y entrega de equipos de la base común (plazo del proveedor)",
-     "responsable": "Proveedor",
-     "inicio": "2027-01-06",
-     "fin": "2027-03-17",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "8.4",
-     "nombre": "Plan de instalacion de red OT/IT, servidores y ciberseguridad: instalación y configuración",
-     "responsable": "L. Mendoza",
-     "inicio": "2026-12-21",
-     "fin": "2027-01-27",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "8.5",
-     "nombre": "Programación de PLC de la base común (recepción, tratamiento, silos)",
-     "responsable": "L. Mendoza",
-     "inicio": "2027-01-06",
-     "fin": "2027-02-10",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "8.6",
-     "nombre": "SCADA de la base común",
-     "responsable": "J. Carreño",
-     "inicio": "2027-01-28",
-     "fin": "2027-02-24",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "8.7",
-     "nombre": "Plan de montaje mecánico, eléctrico e instrumentación de la base común",
-     "responsable": "P. Arcila",
-     "inicio": "2027-03-18",
-     "fin": "2027-04-19",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "8.8",
-     "nombre": "Plan de parada y contingencia (inventario previo, reprogramación, ventana acordada con el cliente)",
-     "responsable": "D. Pinzón",
-     "inicio": "2027-03-18",
-     "fin": "2027-04-05",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "8.9",
-     "nombre": "PARADA PROGRAMADA DE PLANTA · cut-over de la base común (breve, no cero)",
-     "responsable": "D. Pinzón",
-     "inicio": "2027-04-20",
-     "fin": "2027-04-22",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": true
-    },
-    {
-     "codigo": "8.10",
-     "nombre": "Pruebas de aceptación y arranque de la base común",
-     "responsable": "L. Mendoza",
-     "inicio": "2027-04-23",
-     "fin": "2027-05-06",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    }
-   ]
-  },
-  {
-   "codigo": "9",
-   "nombre": "Implementación · línea de yogurts (foco)",
-   "responsable": "",
-   "inicio": "2026-10-30",
-   "fin": "2027-07-19",
-   "avance": 0.0,
-   "estado": "Pendiente",
-   "tareas": [
-    {
-     "codigo": "9.1",
-     "nombre": "Especificación técnica: fermentadores, preparación de base, saborización y llenadoras",
-     "responsable": "P. Arcila",
-     "inicio": "2026-10-30",
-     "fin": "2026-11-23",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "9.2",
-     "nombre": "Evaluación de ofertas, contratación y órdenes de compra de equipos de yogurts",
-     "responsable": "D. Castro",
-     "inicio": "2026-12-21",
-     "fin": "2027-01-13",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "9.3",
-     "nombre": "Fabricación y entrega de equipos de yogurts (plazo del proveedor)",
-     "responsable": "Proveedor",
-     "inicio": "2027-01-14",
-     "fin": "2027-04-12",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "9.4",
-     "nombre": "Programación de fases ISA-88 en PLC: preparación de base, fermentación y saborización",
-     "responsable": "L. Mendoza",
-     "inicio": "2027-01-14",
-     "fin": "2027-02-24",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "9.5",
-     "nombre": "Pruebas de la lógica en el gemelo digital (FAT virtual)",
-     "responsable": "J. Carreño",
-     "inicio": "2027-02-25",
-     "fin": "2027-03-10",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "9.6",
-     "nombre": "HMI/SCADA de la línea de yogurts (estados, comandos, modos y alarmas)",
-     "responsable": "J. Carreño",
-     "inicio": "2027-02-25",
-     "fin": "2027-03-29",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "9.7",
-     "nombre": "Plan de montaje mecánico y de tuberías sanitarias de la línea",
-     "responsable": "P. Arcila",
-     "inicio": "2027-04-13",
-     "fin": "2027-05-11",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "9.8",
-     "nombre": "Plan de instalación eléctrica, instrumentación y comunicaciones de la línea",
-     "responsable": "L. Mendoza",
-     "inicio": "2027-04-13",
-     "fin": "2027-05-11",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "9.9",
-     "nombre": "Plan de pruebas en frío y precomisionado (sin producto)",
-     "responsable": "J. Carreño",
-     "inicio": "2027-05-12",
-     "fin": "2027-05-21",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "9.10",
-     "nombre": "Capacitación de operadores y mantenimiento",
-     "responsable": "D. Pinzón",
-     "inicio": "2027-05-24",
-     "fin": "2027-06-03",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "9.11",
-     "nombre": "PARADA PROGRAMADA DE LA LÍNEA DE YOGURTS · cut-over (breve)",
-     "responsable": "D. Pinzón",
-     "inicio": "2027-05-24",
-     "fin": "2027-05-26",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": true
-    },
-    {
-     "codigo": "9.12",
-     "nombre": "Validación de limpieza (CIP), BPM e inocuidad",
-     "responsable": "D. Pinzón",
-     "inicio": "2027-05-27",
-     "fin": "2027-06-03",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "9.13",
-     "nombre": "Estabilización y puesta a punto (rampa de producción)",
-     "responsable": "D. Pinzón",
-     "inicio": "2027-06-21",
-     "fin": "2027-07-19",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    }
-   ]
-  },
-  {
-   "codigo": "10",
-   "nombre": "MES y ERP · requerimientos, integración y trazabilidad",
-   "responsable": "",
-   "inicio": "2026-10-06",
-   "fin": "2027-07-02",
-   "avance": 0.0,
-   "estado": "En curso",
-   "tareas": [
-    {
-     "codigo": "10.1",
-     "nombre": "Requerimientos del MES: órdenes, lotes, cantidades, calidad, paradas, trazabilidad e indicadores",
-     "responsable": "D. Pinzón",
-     "inicio": "2026-10-06",
-     "fin": "2026-10-14",
-     "avance": 0.0,
-     "estado": "En curso",
-     "parada": false
-    },
-    {
-     "codigo": "10.2",
-     "nombre": "Selección de la plataforma MES y revisión del ERP del cliente",
-     "responsable": "P. Arcila",
-     "inicio": "2026-10-15",
-     "fin": "2026-10-28",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "10.3",
-     "nombre": "Diseño de la integración MES–ERP según ISA-95",
-     "responsable": "P. Arcila",
-     "inicio": "2026-11-06",
-     "fin": "2026-11-20",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "10.4",
-     "nombre": "Implementación del MES piloto en yogurts: órdenes de producción, lotes y recetas de control",
-     "responsable": "D. Pinzón",
-     "inicio": "2026-12-21",
-     "fin": "2027-02-03",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "10.5",
-     "nombre": "Integración MES–SCADA/PLC (OPC UA): datos de lote, estados y paradas",
-     "responsable": "L. Mendoza",
-     "inicio": "2027-03-30",
-     "fin": "2027-04-19",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "10.6",
-     "nombre": "Integración MES–ERP: órdenes de producción, inventarios y costos",
-     "responsable": "L. Mendoza",
-     "inicio": "2027-02-04",
-     "fin": "2027-03-03",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "10.7",
-     "nombre": "Trazabilidad y genealogía de lotes (leche base a producto terminado)",
-     "responsable": "D. Pinzón",
-     "inicio": "2027-04-20",
-     "fin": "2027-05-03",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "10.8",
-     "nombre": "Tablero de indicadores (OEE, paradas, calidad, cantidades programadas vs. producidas)",
-     "responsable": "J. Carreño",
-     "inicio": "2027-04-20",
-     "fin": "2027-05-03",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "10.9",
-     "nombre": "Pruebas integrales y puesta en marcha del MES–ERP con producción real de yogurts",
-     "responsable": "Equipo",
-     "inicio": "2027-06-21",
-     "fin": "2027-07-02",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    }
-   ]
-  },
-  {
-   "codigo": "11",
-   "nombre": "Entregables y cierre",
-   "responsable": "",
-   "inicio": "2026-10-05",
-   "fin": "2027-08-08",
-   "avance": 0.079,
-   "estado": "En curso",
-   "tareas": [
-    {
-     "codigo": "11.1",
-     "nombre": "Diapositivas de la primera entrega",
-     "responsable": "D. Pinzón",
-     "inicio": "2026-10-05",
-     "fin": "2026-10-09",
-     "avance": 0.6,
-     "estado": "En curso",
-     "parada": false
-    },
-    {
-     "codigo": "11.2",
-     "nombre": "Fotos para la presentación y retoque",
-     "responsable": "P. Arcila",
-     "inicio": "2026-10-07",
-     "fin": "2026-10-09",
-     "avance": 0.1,
-     "estado": "En curso",
-     "parada": false
-    },
-    {
-     "codigo": "11.3",
-     "nombre": "Decisión y producción del video",
-     "responsable": "Equipo",
-     "inicio": "2026-10-09",
-     "fin": "2026-10-16",
-     "avance": 0.0,
-     "estado": "En curso",
-     "parada": false
-    },
-    {
-     "codigo": "11.4",
-     "nombre": "Consolidación del documento previo a la firma del contrato (diseño de la linea de yogurts, ISA-95 y MES/ERP)",
-     "responsable": "D. Pinzón",
-     "inicio": "2026-11-27",
-     "fin": "2026-12-03",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "11.5",
-     "nombre": "Revisión de consistencia entre ISA-88, ISA-95, MES/ERP y simulación",
-     "responsable": "P. Arcila",
-     "inicio": "2026-12-04",
-     "fin": "2026-12-07",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "11.6",
-     "nombre": "Preparación de la sustentación del semestre",
-     "responsable": "Equipo",
-     "inicio": "2026-12-09",
-     "fin": "2026-12-11",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "11.7",
-     "nombre": "Informe de avance intermedio del proyecto (hito de mitad de año)",
-     "responsable": "D. Pinzón",
-     "inicio": "2027-05-07",
-     "fin": "2027-05-14",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "11.8",
-     "nombre": "Evaluación de resultados y lecciones aprendidas",
-     "responsable": "Equipo",
-     "inicio": "2027-07-18",
-     "fin": "2027-07-25",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    },
-    {
-     "codigo": "11.9",
-     "nombre": "Cierre del proyecto y entrega al cliente",
-     "responsable": "D. Castro",
-     "inicio": "2027-07-25",
-     "fin": "2027-08-08",
-     "avance": 0.0,
-     "estado": "Pendiente",
-     "parada": false
-    }
-   ]
+   "estado": "Pendiente"
   }
  ],
  "hitos": [
   {
-   "codigo": "H2",
-   "nombre": "Hito 3: Recetas de los tres yogurts validadas",
-   "responsable": "",
-   "inicio": "2026-10-11",
-   "fin": "2026-10-11",
-   "avance": 0.0,
-   "estado": "En curso"
-  },
-  {
    "codigo": "H1",
-   "nombre": "Hito 2: Alcance, volumen y línea a automatizar definidos",
+   "nombre": "Hito 1: Alcance y línea definidos",
    "responsable": "",
    "inicio": "2026-10-16",
    "fin": "2026-10-16",
    "avance": 0.0,
-   "estado": "Pendiente"
+   "estado": "Atrasada"
+  },
+  {
+   "codigo": "H2",
+   "nombre": "Hito 2: Entrega preliminar de la propuesta",
+   "responsable": "",
+   "inicio": "2026-10-16",
+   "fin": "2026-10-16",
+   "avance": 0.0,
+   "estado": "Atrasada"
   },
   {
    "codigo": "H3",
-   "nombre": "Hito 4: Entrega preliminar de la propuesta",
+   "nombre": "Hito 3: Recetas de yogurts validadas",
    "responsable": "",
-   "inicio": "2026-10-16",
-   "fin": "2026-10-16",
+   "inicio": "2026-11-11",
+   "fin": "2026-11-11",
    "avance": 0.0,
-   "estado": "Pendiente"
+   "estado": "Atrasada"
   },
   {
    "codigo": "H4",
-   "nombre": "Hito 5: Ingeniería de la línea de yogurts, ISA-95 y diseño MES/ERP completos",
+   "nombre": "Hito 4: Ingeniería, ISA-95 y MES/ERP diseñados",
    "responsable": "",
    "inicio": "2026-11-20",
    "fin": "2026-11-20",
    "avance": 0.0,
-   "estado": "Pendiente"
+   "estado": "Atrasada"
   },
   {
    "codigo": "H5",
-   "nombre": "Hito 6: Entrega final previa a firma",
+   "nombre": "Hito 5: Entrega final de la propuesta",
    "responsable": "",
    "inicio": "2026-12-11",
    "fin": "2026-12-11",
    "avance": 0.0,
-   "estado": "Pendiente"
+   "estado": "Atrasada"
   },
   {
-   "codigo": "7.5",
-   "nombre": "Hito 1: Aprobación de la inversión por el cliente y firma del contrato de implementación",
+   "codigo": "H6",
+   "nombre": "Hito 6: Inversión aprobada y contrato firmado",
    "responsable": "",
    "inicio": "2026-12-16",
    "fin": "2026-12-16",
    "avance": 0.0,
-   "estado": "Pendiente"
-  },
-  {
-   "codigo": "H6",
-   "nombre": "Hito 7: Base común operativa tras la parada breve",
-   "responsable": "",
-   "inicio": "2027-05-06",
-   "fin": "2027-05-06",
-   "avance": 0.0,
-   "estado": "Pendiente"
+   "estado": "En curso"
   },
   {
    "codigo": "H7",
-   "nombre": "Hito 8: Línea de yogurts en operación (SAT aprobado)",
+   "nombre": "Hito 7: Base común operativa",
    "responsable": "",
-   "inicio": "2027-06-18",
-   "fin": "2027-06-18",
+   "inicio": "2027-03-05",
+   "fin": "2027-03-05",
    "avance": 0.0,
    "estado": "Pendiente"
   },
   {
    "codigo": "H8",
-   "nombre": "Hito 9: MES–ERP en producción con yogurts",
+   "nombre": "Hito 8: Yogurts en operación (SAT)",
    "responsable": "",
-   "inicio": "2027-07-02",
-   "fin": "2027-07-02",
+   "inicio": "2027-03-23",
+   "fin": "2027-03-23",
    "avance": 0.0,
    "estado": "Pendiente"
   },
   {
    "codigo": "H9",
-   "nombre": "Hito 10: Cierre del proyecto y entrega al cliente",
+   "nombre": "Hito 9: MES–ERP en producción",
    "responsable": "",
-   "inicio": "2027-08-08",
-   "fin": "2027-08-08",
+   "inicio": "2027-04-06",
+   "fin": "2027-04-06",
    "avance": 0.0,
    "estado": "Pendiente"
+  },
+  {
+   "codigo": "H10",
+   "nombre": "Hito 10: Cierre y entrega",
+   "responsable": "",
+   "inicio": "2027-04-09",
+   "fin": "2027-04-09",
+   "avance": 0.0,
+   "estado": "Pendiente"
+  }
+ ],
+ "plan52": [
+  {
+   "edt": "1",
+   "nombre": "Gestión del proyecto",
+   "responsable": "Director de proyecto",
+   "inicio": 1,
+   "fin": 52,
+   "hito": false
+  },
+  {
+   "edt": "2",
+   "nombre": "Diagnóstico y diseño básico",
+   "responsable": "Ingeniero líder",
+   "inicio": 1,
+   "fin": 4,
+   "hito": false
+  },
+  {
+   "edt": "H1",
+   "nombre": "Firma del contrato y órdenes de compra",
+   "responsable": "Director de proyecto",
+   "inicio": 5,
+   "fin": 5,
+   "hito": true
+  },
+  {
+   "edt": "3",
+   "nombre": "Ingeniería de detalle",
+   "responsable": "Ingeniero líder",
+   "inicio": 5,
+   "fin": 12,
+   "hito": false
+  },
+  {
+   "edt": "4.1",
+   "nombre": "Fabricación de la llenadora rotativa (proveedor)",
+   "responsable": "Proveedor",
+   "inicio": 6,
+   "fin": 29,
+   "hito": false
+  },
+  {
+   "edt": "4.1",
+   "nombre": "Pruebas FAT de la llenadora en fábrica",
+   "responsable": "Ingeniero líder",
+   "inicio": 30,
+   "fin": 31,
+   "hito": false
+  },
+  {
+   "edt": "4.1",
+   "nombre": "Transporte, nacionalización y llegada a planta",
+   "responsable": "Ingeniero de robótica y gestión",
+   "inicio": 32,
+   "fin": 37,
+   "hito": false
+  },
+  {
+   "edt": "4.2-4.4",
+   "nombre": "Robot, celda, PLC y servidores",
+   "responsable": "Ingeniero de robótica y gestión",
+   "inicio": 6,
+   "fin": 21,
+   "hito": false
+  },
+  {
+   "edt": "6",
+   "nombre": "Programación del PLC y pruebas en el gemelo digital",
+   "responsable": "Ingeniero líder",
+   "inicio": 10,
+   "fin": 28,
+   "hito": false
+  },
+  {
+   "edt": "6",
+   "nombre": "Programación del robot en RobotStudio",
+   "responsable": "Ingeniero de robótica y gestión",
+   "inicio": 10,
+   "fin": 28,
+   "hito": false
+  },
+  {
+   "edt": "7.1",
+   "nombre": "SCADA en Node-RED",
+   "responsable": "Director de proyecto",
+   "inicio": 14,
+   "fin": 30,
+   "hito": false
+  },
+  {
+   "edt": "7.2-7.3",
+   "nombre": "MES web e interfaz con el ERP",
+   "responsable": "Ingeniero de software",
+   "inicio": 12,
+   "fin": 36,
+   "hito": false
+  },
+  {
+   "edt": "5.1",
+   "nombre": "Obras civiles y acometidas",
+   "responsable": "Ingeniero de planta",
+   "inicio": 26,
+   "fin": 35,
+   "hito": false
+  },
+  {
+   "edt": "5.2",
+   "nombre": "Montaje de la celda del robot",
+   "responsable": "Técnicos de montaje",
+   "inicio": 30,
+   "fin": 34,
+   "hito": false
+  },
+  {
+   "edt": "5.3",
+   "nombre": "Montaje de la llenadora rotativa",
+   "responsable": "Técnicos de montaje",
+   "inicio": 38,
+   "fin": 42,
+   "hito": false
+  },
+  {
+   "edt": "H2",
+   "nombre": "Cambio de la llenadora de vasos (parada breve)",
+   "responsable": "Ingeniero líder",
+   "inicio": 43,
+   "fin": 43,
+   "hito": true
+  },
+  {
+   "edt": "8.1",
+   "nombre": "Pruebas SAT y puesta en marcha",
+   "responsable": "Ingeniero líder",
+   "inicio": 44,
+   "fin": 47,
+   "hito": false
+  },
+  {
+   "edt": "8.2",
+   "nombre": "Capacitación y manuales",
+   "responsable": "Ingeniero de robótica y gestión",
+   "inicio": 44,
+   "fin": 49,
+   "hito": false
+  },
+  {
+   "edt": "8.3",
+   "nombre": "Rampa de producción y cierre",
+   "responsable": "Director de proyecto",
+   "inicio": 48,
+   "fin": 52,
+   "hito": false
   }
  ]
 }

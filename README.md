@@ -116,9 +116,10 @@ Cada imagen abre el documento completo.
   <tr><td><a href="entrega-final/02_gestion-produccion/distribucion-planta">Layout y espagueti</a></td><td>Distribución en planta y recorridos, hoy y con la propuesta</td></tr>
   <tr><td><a href="entrega-final/02_gestion-produccion/simulacion-tecnomatix">Simulación en Tecnomatix</a></td><td>Modelos de doce semanas, hoy y con la propuesta</td></tr>
   <tr><td><a href="entrega-final/02_gestion-produccion/mes-erp">MES y ERP</a></td><td>Portal ERP · MES sobre ISA-95</td></tr>
-  <tr><td rowspan="3" valign="top"><b>Planeación del proyecto</b></td><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/11_Estado_actual_resumido_Lacteos_Altos_de_Teusaca.pdf">Estado actual</a></td><td>Producción, ocupación y costos de la planta hoy</td></tr>
+  <tr><td rowspan="4" valign="top"><b>Planeación del proyecto</b></td><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/11_Estado_actual_resumido_Lacteos_Altos_de_Teusaca.pdf">Estado actual</a></td><td>Producción, ocupación y costos de la planta hoy</td></tr>
   <tr><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/12_Propuesta_resumida_Lacteos_Altos_de_Teusaca.pdf">Propuesta</a></td><td>Propuesta de automatización y su justificación</td></tr>
   <tr><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/10_Evaluacion_economica_Lacteos_Altos_de_Teusaca.xlsx">Evaluación económica</a></td><td>Flujo de caja a 10 años, VPN, TIR y escenarios</td></tr>
+  <tr><td><a href="entrega-final/03_planeacion-proyecto/cronograma/17_Cronograma_proyecto_Lacteos_Altos_de_Teusaca.xlsx">Cronograma</a></td><td>Plan del proyecto de 52 semanas y plan de trabajo del equipo</td></tr>
 </table>
 
 Lo de la primera entrega está en [`primera-entrega/`](primera-entrega).

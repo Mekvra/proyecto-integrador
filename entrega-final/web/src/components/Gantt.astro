@@ -1,7 +1,7 @@
 ---
-// Cronograma de 12 meses como diagrama de Gantt: una barra por fase con su avance; al abrir una fase se ven sus
+// Plan de trabajo del equipo como diagrama de Gantt: una barra por fase con su avance; al abrir una fase se ven sus
 // tareas. Rojo = parada programada de planta; rombos = hitos; línea dorada = fecha de corte.
-// Datos: src/data/cronograma.json (se genera desde Cronograma_Planta_Lactea.xlsx del Drive del grupo).
+// Datos: src/data/cronograma.json, hoja «Trabajo MEVKRA» de 17_Cronograma_proyecto (03_planeacion-proyecto/cronograma/a_web.py).
 import crono from '../data/cronograma.json';
 
 const t0 = Date.parse(crono.inicio);
@@ -27,9 +27,9 @@ const avanceGlobal = Math.round((crono.avance ?? 0) * 100);
 const hitos = crono.hitos.map((h) => ({ ...h, nombre: h.nombre.replace(/^Hito \d+:\s*/, '') }));
 ---
 
-<figure class="gantt" aria-label="Cronograma del proyecto a 12 meses">
+<figure class="gantt" aria-label="Plan de trabajo del equipo, de septiembre de 2026 a abril de 2027">
   <div class="g-bar mono">
-    <span><b>Cronograma · 12 meses</b> · {corto(crono.inicio)} → {corto(crono.fin)}</span>
+    <span><b>Plan de trabajo</b> · {corto(crono.inicio)} → {corto(crono.fin)}</span>
     <span class="g-legend">
       <i class="lg lg-done"></i>Avance <i class="lg lg-todo"></i>Pendiente <i class="lg lg-stop"></i>Parada
       <i class="lg lg-mile"></i>Hito <i class="lg lg-cut"></i>Corte {crono.corte && corto(crono.corte)}
