@@ -277,22 +277,26 @@
     stroke: var(--cream-16);
   }
 
+  /* en oscuro la banda va clara, del tono del brazo, para que no se pierda contra el fondo */
   .rs-banda rect {
-    fill: var(--cream-12);
-    stroke: var(--cream-40);
+    fill: #ece8e0;
+    stroke: #8a8275;
   }
 
   .rs-banda line {
-    stroke: var(--cream-40);
-    stroke-width: 2;
+    stroke: #c4bdb1;
+    stroke-width: 2.4;
   }
 
   .rs-rodillos {
-    stroke: var(--cream-40);
+    stroke: #6f685e;
     stroke-width: 2;
     stroke-dasharray: 2 10;
     animation: rodar 0.6s linear infinite;
   }
+
+  :global(:root[data-theme='light']) .rs-banda rect { fill: var(--cream-12); stroke: var(--cream-40); }
+  :global(:root[data-theme='light']) .rs-banda line, :global(:root[data-theme='light']) .rs-rodillos { stroke: var(--cream-40); }
 
   @keyframes rodar {
     to { stroke-dashoffset: -12; }
