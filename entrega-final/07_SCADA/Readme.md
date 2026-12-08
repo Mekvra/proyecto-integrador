@@ -8,6 +8,7 @@ El presente SCADA de la línea de yogures, el cual fue desarrollado en Node-RED 
 | Archivo | Para qué sirve |
 |---|---|
 | `SCADA_MEKVRA_Linea_Yogures_HPHMI.json` | El flujo completo de Node-RED, es el que se importa. |
+| `Vistas SCADA\` | Capturas de las pantallas principales del SCADA (vista general, envasado, mando y alarmas). |
 | `README.md` | Este documento. |
 
 ## 3. Requisitos e instalación
@@ -96,3 +97,22 @@ fecha_hora;cajas_U311;produciendo;receta;cajas_h_equivalentes;ciclo_llenadora_s;
 ```
 
 Para consultarlo se elige el día en la pantalla Históricos, en donde el switch "¿pide CSV?" manda la petición a los nodos "Archivo del día pedido", "Leer CSV" y "Convertir CSV a tabla", y la tabla vuelve solo a esa pantalla.
+
+## 10. Vista HP-HMI
+
+En la carpeta `Vistas SCADA` se encuentran las capturas de las pantallas principales, con el fin de que se pueda ver cómo luce el SCADA sin tener que importarlo en Node-RED. En ellas se puede observar la idea del HP-HMI, en donde todo está en tonos grises cuando la línea opera normal y el color solo aparece en las alarmas y en los LEDs de estado, además de ello las pantallas tienen una apariencia clásica tipo Windows Me con pestañas fijas en la parte superior, lo cual hace que los controles se reconozcan fácilmente y que el operador siempre sepa en qué pantalla está.
+
+| Imagen | Qué muestra |
+|---|---|
+| `ventana general.jpeg` | Vista general con los indicadores, el OEE, el estado del proceso por línea y la seguridad. |
+| `Mimico linea de envasado.jpeg` | Mímico de la línea U311 con las máquinas, las bandas y las barras de nivel. |
+| `ventana de mando.jpeg` | Pantalla de control con el turno, el modo, las recetas y el mando del robot. |
+| `ventana de alarmas.jpeg` | Alarmas vigentes con su prioridad, el archivo y la bitácora. |
+
+### Vista general
+
+![Vista general del SCADA](Vistas%20SCADA/ventana%20general.jpeg)
+
+### Mímico de la línea de envasado
+
+![Mímico de la línea de envasado](Vistas%20SCADA/Mimico%20linea%20de%20envasado.jpeg)
