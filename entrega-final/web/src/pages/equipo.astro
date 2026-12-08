@@ -25,7 +25,12 @@ const partes = (body: string | undefined, titulo: string) => {
 const LECTOR = [
   ...(Grupal ? partes(grupal!.body, 'Reflexión del equipo').map((p) => ({ ...p, de: 'Reflexión del equipo' })) : []),
   ...(IA ? partes(ia!.body, 'Uso de IA generativa').map((p) => ({ ...p, de: 'Inteligencia artificial' })) : []),
-].map((p, i) => ({ ...p, n: String(i + 1).padStart(2, '0'), min: Math.max(1, Math.round(p.ps.join(' ').split(' ').length / 200)) }));
+].map((p, i) => ({ ...p, n: String(i + 1).padStart(2, '0') }));
+const BAJADA: Record<string, string> = {
+  'Gestión del proyecto': 'Frentes, cambios de alcance e imprevistos técnicos.',
+  'Trabajo colaborativo': 'Roles, coordinación, comunicación entre sistemas y compromiso.',
+  'Uso de IA generativa': 'Herramientas, usos por componente, aciertos y límites.',
+};
 const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 // Nombre + primer apellido (con cuatro palabras, el primer apellido es la penúltima).
 const iniciales = (n: string) => {
@@ -115,27 +120,59 @@ const iniciales = (n: string) => {
         <h2>Lo que aprendimos construyendo.</h2>
         <p>La reflexión de cada integrante está en su tarjeta, en «Reflexión». Aquí, la del equipo y la del uso de IA generativa en el proyecto.</p>
       </div>
-      <div class="rf" data-rf>
-        <div class="rf-tabs" role="tablist" aria-label="Reflexiones del equipo">
-          {LECTOR.map((p, i) => (
-            <button type="button" role="tab" id={`rf-t${i}`} aria-controls={`rf-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
-              <span class="mono">{p.n}</span>{p.t}
-            </button>
-          ))}
-        </div>
+      <ul class="rf" data-rf>
         {LECTOR.map((p, i) => (
-          <article class="rf-panel" role="tabpanel" id={`rf-p${i}`} aria-labelledby={`rf-t${i}`} hidden={i !== 0}>
-            <header class="rf-lado">
-              <span class="mono rf-n">{p.n} · {p.de}</span>
-              <h3>{p.t}</h3>
-              <p class="mono rf-meta">{p.ps.length} párrafos · {p.min} min de lectura</p>
-            </header>
-            <div class="rf-texto">
-              {p.ps.map((x, j) => <p class:list={{ 'rf-lead': j === 0 }}>{x}</p>)}
-            </div>
-          </article>
+          <li class="rf-item">
+            <button type="button" class="rf-card" data-rf-abrir={i} aria-haspopup="dialog" aria-label={`Leer: ${p.t}`}>
+              <span class="brillo" aria-hidden="true" />
+              <span class="top mono"><span class="gold">{p.n}</span><span class="sigla">{p.de === 'Inteligencia artificial' ? 'IA' : 'Equipo'}</span></span>
+              <svg class="rf-glifo" viewBox="0 0 160 96" aria-hidden="true">
+                {i === 0 && (<g>
+                  <path pathLength="1" d="M8 88H152" class="eje" />
+                  <path pathLength="1" d="M14 20H64" /><path pathLength="1" d="M40 36H104" /><path pathLength="1" d="M72 52H128" /><path pathLength="1" d="M96 68H148" />
+                  <path pathLength="1" d="M86 10V84" class="hoy" />
+                  <circle cx="86" cy="10" r="2.5" class="pto" />
+                </g>)}
+                {i === 1 && (<g>
+                  <path pathLength="1" d="M80 10L130 46L111 86H49L30 46Z" />
+                  <path pathLength="1" d="M80 10L111 86M80 10L49 86M130 46L30 46M130 46L49 86M30 46L111 86" class="red" />
+                  {[[80,10],[130,46],[111,86],[49,86],[30,46]].map(([x,y]) => <circle cx={x} cy={y} r="3.5" class="pto" />)}
+                </g>)}
+                {i >= 2 && (<g>
+                  <circle pathLength="1" cx="80" cy="48" r="38" class="red" />
+                  <circle pathLength="1" cx="80" cy="48" r="24" />
+                  <path pathLength="1" d="M80 30C82 44 84 46 98 48C84 50 82 52 80 66C78 52 76 50 62 48C76 46 78 44 80 30Z" class="chispa" />
+                  <circle cx="118" cy="48" r="3" class="pto orbita" />
+                </g>)}
+              </svg>
+              <span class="rf-de mono">{p.de}</span>
+              <span class="rf-t">{p.t}</span>
+              <span class="rf-b">{BAJADA[p.t] ?? ''}</span>
+              <span class="rf-leer">Leer <span aria-hidden="true">→</span></span>
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
+      {LECTOR.map((p, i) => (
+        <dialog class="ref-dlg rf-dlg" data-rf-dlg={i} aria-label={p.t}>
+          <div class="ref-dlg-cab">
+            <span class="rf-dlg-n mono" aria-hidden="true">{p.n}</span>
+            <div>
+              <span class="mono gold">{p.de}</span>
+              <h3>{p.t}</h3>
+              <p>{BAJADA[p.t] ?? ''}</p>
+            </div>
+            <button type="button" class="ref-dlg-x" data-cerrar aria-label="Cerrar">×</button>
+          </div>
+          <div class="ref-dlg-texto rf-dlg-texto">
+            {p.ps.map((x, j) => <p class:list={{ 'rf-lead': j === 0 }}>{x}</p>)}
+          </div>
+          <nav class="rf-dlg-nav" aria-label="Otras reflexiones">
+            {i > 0 ? <button type="button" data-rf-ir={i - 1}><span class="mono">← {LECTOR[i - 1].n}</span>{LECTOR[i - 1].t}</button> : <span />}
+            {i < LECTOR.length - 1 ? <button type="button" class="sig" data-rf-ir={i + 1}><span class="mono">{LECTOR[i + 1].n} →</span>{LECTOR[i + 1].t}</button> : <span />}
+          </nav>
+        </dialog>
+      ))}
     </section>}
     <Siguiente actual="equipo" />
   </main>
@@ -144,20 +181,20 @@ const iniciales = (n: string) => {
 </Base>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-rf]').forEach((raiz) => {
-    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const paneles = [...raiz.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
-    const elegir = (i: number, foco = false) => {
-      tabs.forEach((t, k) => { const on = k === i; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; paneles[k].hidden = !on; });
-      if (foco) tabs[i].focus();
-    };
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => elegir(i));
-      t.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight') { e.preventDefault(); elegir((i + 1) % tabs.length, true); }
-        if (e.key === 'ArrowLeft') { e.preventDefault(); elegir((i - 1 + tabs.length) % tabs.length, true); }
-      });
+  const dlgs = [...document.querySelectorAll<HTMLDialogElement>('[data-rf-dlg]')];
+  const abrir = (i: number) => { dlgs.forEach((d) => d.open && d.close()); dlgs[i]?.showModal(); dlgs[i]?.scrollTo(0, 0); };
+  document.querySelectorAll<HTMLElement>('[data-rf-abrir]').forEach((b) => {
+    b.addEventListener('click', () => abrir(Number(b.dataset.rfAbrir)));
+    b.addEventListener('pointermove', (e) => {
+      const r = b.getBoundingClientRect();
+      b.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+      b.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
     });
+  });
+  dlgs.forEach((d) => {
+    d.querySelector('[data-cerrar]')!.addEventListener('click', () => d.close());
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    d.querySelectorAll<HTMLElement>('[data-rf-ir]').forEach((b) => b.addEventListener('click', () => abrir(Number(b.dataset.rfIr))));
   });
 </script>
 
@@ -496,39 +533,43 @@ const iniciales = (n: string) => {
     display: inline;
   }
 
-  .rf { border-top: 1px solid var(--stroke); }
-  .rf-tabs { display: flex; flex-wrap: wrap; gap: 0 28px; border-bottom: 1px solid var(--stroke); }
-  .rf-tabs button { position: relative; display: inline-flex; align-items: baseline; gap: 10px; padding: 18px 0 16px; border: 0; background: none; font: inherit; font-size: 15px; color: var(--granite); cursor: pointer; transition: color 200ms var(--ease-switch); }
-  .rf-tabs button .mono { font-size: 11px; letter-spacing: 1px; color: var(--granite); }
-  .rf-tabs button::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 320ms var(--ease-out-expo); }
-  .rf-tabs button:hover { color: var(--cream); }
-  .rf-tabs button[aria-selected='true'] { color: var(--cream); }
-  .rf-tabs button[aria-selected='true'] .mono { color: var(--gold); }
-  .rf-tabs button[aria-selected='true']::after { transform: scaleX(1); }
-  .rf-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 2px; }
-  .rf-panel { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr); gap: clamp(28px, 6vw, 80px); padding-top: clamp(36px, 5vw, 56px); }
-  .rf-panel:not([hidden]) { animation: rf-entra 420ms var(--ease-out-expo); }
-  @keyframes rf-entra { from { opacity: 0; transform: translateY(6px); } }
-  .rf-lado { position: sticky; top: 96px; align-self: start; display: grid; gap: 14px; }
-  .rf-n { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--gold); }
-  .rf-lado h3 { margin: 0; font-size: clamp(26px, 3vw, 34px); font-weight: 400; letter-spacing: -0.8px; line-height: 1.1; color: var(--cream); }
-  .rf-meta { margin: 0; font-size: 11px; letter-spacing: 0.6px; color: var(--granite); }
-  .rf-texto { max-width: 66ch; }
-  .rf-texto p { margin: 0 0 1.15em; font-size: 16.5px; line-height: 1.75; color: var(--cream-70); text-wrap: pretty; }
-  .rf-texto p:last-child { margin-bottom: 0; }
-  .rf-texto .rf-lead { font-size: 20px; line-height: 1.55; letter-spacing: -0.2px; color: var(--cream); margin-bottom: 1.3em; }
-  @media (max-width: 860px) {
-    .rf-panel { grid-template-columns: 1fr; gap: 20px; }
-    .rf-lado { position: static; }
-  }
-  @media (max-width: 640px) {
-    .rf-tabs { flex-wrap: nowrap; overflow-x: auto; gap: 0 22px; scrollbar-width: none; }
-    .rf-tabs button { white-space: nowrap; font-size: 14px; }
-    .rf-texto p { font-size: 15.5px; }
-    .rf-texto .rf-lead { font-size: 18px; }
-  }
-  @media (prefers-reduced-motion: reduce) { .rf-panel:not([hidden]) { animation: none; } .rf-tabs button::after { transition: none; } }
-
+  .rf { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .rf-card { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 380px; padding: 20px 20px 22px; border: 1px solid var(--cream-16); border-radius: var(--radius-frame); background: var(--carbon); color: inherit; font: inherit; text-align: left; cursor: pointer; overflow: hidden; transition: border-color 200ms var(--ease-switch), box-shadow 400ms var(--ease-out-expo), translate 400ms var(--ease-out-expo); }
+  .rf-card:hover { translate: 0 -8px; border-color: var(--gold-60); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55), 0 0 0 1px var(--gold-08); }
+  .rf-card:focus-visible { outline: none; border-color: var(--gold); }
+  .rf-card:hover .brillo { opacity: 1; }
+  .rf-glifo { width: 100%; max-width: 200px; height: auto; margin: 34px auto 30px; overflow: visible; }
+  .rf-glifo path, .rf-glifo circle { fill: none; stroke: var(--cream-40); stroke-width: 1.25; stroke-linecap: round; vector-effect: non-scaling-stroke; transition: stroke 300ms var(--ease-switch); }
+  .rf-glifo .eje { stroke: var(--cream-16); }
+  .rf-glifo .red { stroke: var(--cream-16); }
+  .rf-glifo .hoy { stroke: var(--gold-60); stroke-dasharray: 0.02 0.025; }
+  .rf-glifo .pto { fill: var(--carbon); stroke: var(--gold); }
+  .rf-glifo .chispa { stroke: var(--gold); }
+  .rf-card:hover .rf-glifo path:not(.hoy):not(.eje), .rf-card:hover .rf-glifo circle:not(.pto) { stroke: var(--gold); animation: rf-trazo 900ms var(--ease-out-expo) both; }
+  .rf-card:hover .rf-glifo .red { stroke: var(--gold-60); }
+  .rf-card:hover .rf-glifo .orbita { animation: rf-orbita 6s linear infinite; }
+  @keyframes rf-trazo { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+  @keyframes rf-orbita { to { transform: rotate(360deg); } }
+  .rf-glifo .orbita { transform-origin: 80px 48px; transform-box: view-box; }
+  .rf-de { position: relative; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--granite); }
+  .rf-t { position: relative; margin-top: 8px; font-size: clamp(24px, 2.2vw, 30px); letter-spacing: -0.7px; line-height: 1.1; color: var(--cream); }
+  .rf-b { position: relative; margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--cream-70); max-width: 32ch; }
+  .rf-leer { position: relative; align-self: flex-start; margin-top: auto; padding: 5px 14px; border: 1px solid var(--gold-60); border-radius: 99px; font-size: 12px; color: var(--gold); transition: background 200ms var(--ease-switch), color 200ms var(--ease-switch); }
+  .rf-leer span { display: inline-block; transition: translate 300ms var(--ease-out-expo); }
+  .rf-b { margin-bottom: 26px; }
+  .rf-card:hover .rf-leer { background: var(--gold); color: var(--black); }
+  .rf-card:hover .rf-leer span { translate: 3px 0; }
+  .rf-dlg { width: min(720px, calc(100vw - 32px)); }
+  .rf-dlg-n { display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid var(--gold-60); border-radius: 50%; font-size: 15px; color: var(--gold); }
+  .rf-dlg-texto p { margin: 0 0 1.05em; font-size: 16px; line-height: 1.75; color: var(--cream-70); text-wrap: pretty; }
+  .rf-dlg-texto .rf-lead { font-size: 19px; line-height: 1.55; color: var(--cream); margin-bottom: 1.2em; }
+  .rf-dlg-nav { display: flex; justify-content: space-between; gap: 16px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--cream-12); }
+  .rf-dlg-nav button { display: grid; gap: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--cream-70); text-align: left; cursor: pointer; transition: color 200ms var(--ease-switch); }
+  .rf-dlg-nav button.sig { text-align: right; }
+  .rf-dlg-nav button .mono { font-size: 11px; letter-spacing: 0.8px; color: var(--gold); }
+  .rf-dlg-nav button:hover { color: var(--cream); }
+  @media (max-width: 900px) { .rf { grid-template-columns: 1fr; } .rf-card { min-height: 0; } .rf-glifo { max-width: 150px; margin: 22px auto 20px; } .rf-leer { margin-top: 0; } .rf-b { margin-bottom: 22px; } }
+  @media (prefers-reduced-motion: reduce) { .rf-card, .rf-card:hover { translate: none; } .rf-card:hover .rf-glifo * { animation: none !important; } }
   .gh {
     margin-top: auto;
     flex-shrink: 0;
