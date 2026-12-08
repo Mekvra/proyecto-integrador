@@ -23,4 +23,8 @@ Celda de paletizado U341 de la línea de yogurts: un robot ABB IRB 660 estiba en
 
 Las cajas entran por tres transportadores (E1, E2 y E3); cada palé completo sale por su puerta rápida. El operador trabaja fuera del cercado, junto al controlador IRC5, y entra solo por la puerta de personal.
 
-En la página se puede ver en Automatización.
+## Peligros y mitigaciones
+
+[`seguridad/Peligros_y_mitigaciones_celda_paletizado.pdf`](seguridad/Peligros_y_mitigaciones_celda_paletizado.pdf): los 19 peligros significativos de la celda (R1 a R19), ordenados según la Tabla A.1 (Anexo A) de la UNE-EN ISO 10218-1:2011. Para cada uno: el riesgo en esta celda con su nivel inicial, la mitigación según la norma y lo que hace o falta en el programa en RAPID y en RobotStudio.
+
+En la página se puede ver en Gemelo digital, en la sección del robot ABB.

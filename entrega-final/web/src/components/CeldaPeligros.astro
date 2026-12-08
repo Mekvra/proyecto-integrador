@@ -1,0 +1,241 @@
+---
+// Peligros significativos de la celda de paletizado (documento de David Pinzón, diciembre de 2026),
+// ordenados según la Tabla A.1 (Anexo A) de la UNE-EN ISO 10218-1:2011 y contrastados con el módulo RAPID.
+import sitio from '../data/sitio.json';
+
+const pdf = `${sitio.repositorio}/blob/main/entrega-final/06_celda-robotizada/seguridad/Peligros_y_mitigaciones_celda_paletizado.pdf`;
+
+const grupos = [
+  { n: 1, g: 'Mecánicos', a: 'Grupo principal', r: 'R1 a R5' },
+  { n: 2, g: 'Eléctricos', a: 'Aplica', r: 'R6' },
+  { n: 3, g: 'Térmicos', a: 'Sin procesos térmicos ni superficies calientes', r: '' },
+  { n: 4, g: 'Ruido', a: 'Fuera del alcance de la norma', r: '' },
+  { n: 5, g: 'Vibraciones', a: 'Aplica, menor', r: 'R7' },
+  { n: 6, g: 'Radiación', a: 'Solo interferencia electromagnética', r: 'R8' },
+  { n: 7, g: 'Sustancias y materiales', a: 'En mantenimiento', r: 'R9' },
+  { n: 8, g: 'Ergonómicos', a: 'Aplica', r: 'R10, R11' },
+  { n: 9, g: 'Entorno del robot', a: 'Aplica', r: 'R12' },
+  { n: 10, g: 'Combinaciones', a: 'Aplica', r: 'R13 a R19' },
+];
+
+type R = { id: string; t: string; g: string; nivel: 'Alto' | 'Medio' | 'Bajo'; est: 'Parcial' | 'Falta' | 'Hardware' | 'Procedimiento'; c: string; norma: string; hecho?: string; falta?: string; rs?: string };
+const riesgos: R[] = [
+  { id: 'R1', g: 'Mecánicos', nivel: 'Alto', est: 'Parcial', t: 'Persona dentro del espacio máximo del robot',
+    c: 'Acceso por las tres puertas enrollables, los pasos de las bandas y la puerta del operario. Movimientos normales o imprevistos del brazo y del elemento terminal: aplastamiento e impacto.',
+    norma: 'Paro de seguridad categoría 0 o 1 con dispositivos externos (5.5.1, 5.5.3) y control PL d categoría 3 o SIL 2 (5.4.2). Cortinas de luz, escáneres o selectores de límites (5.12.2, 5.12.4). Límites programados (5.12.3) y distancia mínima según ISO 13855 con los datos de parada del Anexo B.',
+    hecho: 'El robot no lleva cajas a una estiba ausente o con solicitud de acceso (EstibaLista) y señala la zona libre con DO_ACCESO_OK_n. La puerta del operario detiene el robot (StopMove\\Quick, WaitRob\\ZeroSpeed) y reanuda con DI_RESET_ALARMA.',
+    falta: 'El bloqueo real de puertas y aberturas.', rs: 'VolumeSensor o PlaneSensor con el I/O Simulator; DI_PARO_EXT como QuickStop.' },
+  { id: 'R2', g: 'Mecánicos', nivel: 'Alto', est: 'Parcial', t: 'Caída o desprendimiento de la caja en el traslado',
+    c: 'Fallo del elemento terminal o liberación no deseada. El fondo de la caja viaja a 1695,5 mm (Z_PASO 1900 menos 204,5) sobre bandas y estibas.',
+    norma: 'La pérdida de energía eléctrica, neumática o de vacío no debe provocar peligro (5.2.2, 7.2 x). Componentes contra rotura y energía almacenada (5.2.3, 5.2.5). Masa y centro de gravedad de pieza y pinza (7.2 t).',
+    hecho: 'Confirmación del agarre con DI_VACIO_OK y T_VACIO; vigilancia en el traslado (trVacio): paro, alarma roja y reconocimiento. La caja perdida no se cuenta.',
+    falta: 'Qué retiene la caja si se pierde el aire; masas medidas en lugar de las supuestas de ldCaja (4,5, 13 y 7 kg); menor aceleración con caja.', rs: 'DI_VACIO_OK desde Gripper_SC con una señal de falla en el I/O Simulator.' },
+  { id: 'R3', g: 'Mecánicos', nivel: 'Medio', est: 'Parcial', t: 'Atrapamiento en las bandas y el empujador',
+    c: 'Las tres bandas cruzan la valla y terminan en mesas exteriores: atrapamiento entre dispositivos de transporte y movimientos no deseados de la maquinaria asociada.',
+    norma: 'Paro de emergencia en cada unidad que pueda iniciar movimiento (5.5.2) y paro común de todo el sistema (Anexo D.2 a). Limitación no mecánica en las aberturas (5.12.2).',
+    hecho: 'La espera de caja tiene un máximo de 10 s (T_CAJA_MAX) y levanta un aviso amarillo sin detener el programa.',
+    falta: 'Protección física de los pasos de banda y paro común de bandas y empujadores.', rs: 'PlaneSensor en cada paso de banda conectado a DI_PARO_EXT.' },
+  { id: 'R4', g: 'Mecánicos', nivel: 'Medio', est: 'Falta', t: 'Alcance del robot contra valla, puertas y estibas',
+    c: 'Con la estiba llena, la caja colgada pasa a 109 mm de la pila. La estiba en (1500, 0) da J1 = 180,0°, en el borde del rango del eje 1, y puede obligar a giros largos entre líneas.',
+    norma: 'El espacio máximo incluye pinza y pieza (3.24.1). Espacio restringido y tope ajustable en el eje principal (5.12.1). Límites en los ejes 2 y 3 (5.12.2) y límites programados con la distancia de parada (5.12.3).',
+    falta: 'El módulo no tiene límites ni verificación de holgura. Opciones: mayor Z_PASO o bUsarIntermedio, y revisar J1 con PruebaMarco.', rs: 'Collision Set con distancia de casi choque, Show Work Area y Jog Joint para el giro de J1.' },
+  { id: 'R5', g: 'Mecánicos', nivel: 'Medio', est: 'Parcial', t: 'Operador atrapado dentro de la celda en automático',
+    c: 'Las puertas son enrollables y en la vista no aparece una salida peatonal.',
+    norma: 'Evaluar el acceso de cualquier persona (cl. 4). Paro de emergencia de acceso fácil (Tabla 1). Guía para liberar personas y movimiento sin potencia (5.13, 7.2 q, r). Formación para emergencias (7.2 s).',
+    hecho: 'La solicitud de la puerta del operario detiene el robot antes de dar el permiso (AtenderPuerta).',
+    falta: 'Salida de emergencia o liberación manual desde dentro y paro de emergencia al alcance de quien está dentro.', rs: 'Botón virtual de paro de emergencia, para ver la rutina de evento y las luces.' },
+  { id: 'R6', g: 'Eléctricos', nivel: 'Medio', est: 'Hardware', t: 'Contacto con componentes energizados',
+    c: 'Gabinete, caja adjunta y alimentación de las bandas: contacto con partes energizadas y confusión entre tensiones.',
+    norma: 'Aislar y bloquear las energías peligrosas (5.2.4, 5.2.5). Equipo eléctrico según IEC 60204-1 (5.2.7). Conectores que no se separen ni se crucen (5.15).',
+    falta: 'Documentar el seccionador con candado y el procedimiento de bloqueo (7.2 e). No hay lógica RAPID para esto.' },
+  { id: 'R7', g: 'Vibraciones', nivel: 'Bajo', est: 'Falta', t: 'Aflojamiento por paros bruscos y aceleración máxima',
+    c: 'v7000 con AccSet 100, 100 también con caja, y paros rápidos (StopMove\\Quick).',
+    norma: 'Componentes diseñados y fijados contra rotura o desajuste (5.2.3). Mantenimiento y revisión de la herramienta (7.2 e).',
+    falta: 'Reducir la aceleración con caja y dejar el paro rápido como excepción (puerta, vacío).' },
+  { id: 'R8', g: 'Radiación', nivel: 'Bajo', est: 'Hardware', t: 'Interferencia electromagnética',
+    c: 'El gabinete queda junto a bandas con motores.',
+    norma: 'Sin movimientos peligrosos por EMI, RFI o ESD (5.2.6). Equipo eléctrico según IEC 60204-1 (5.2.7).',
+    falta: 'Separar el cableado de potencia y de señal de las bandas y verificarlo con ensayo (Tabla F.1).' },
+  { id: 'R9', g: 'Sustancias y materiales', nivel: 'Bajo', est: 'Procedimiento', t: 'Fluidos y lubricantes en mantenimiento',
+    c: 'Fluidos del robot en mantenimiento y fallos imprevistos de componentes y dispositivos de seguridad.',
+    norma: 'Especificación de fluidos y lubricantes (7.2 p), instrucciones de mantenimiento (7.2 e) y ensayos tras cambiar componentes de seguridad (7.2 d).',
+    falta: 'Procedimiento de mantenimiento. Sin cambios en RAPID.' },
+  { id: 'R10', g: 'Ergonómicos', nivel: 'Medio', est: 'Parcial', t: 'Controles mal ubicados o poco visibles',
+    c: 'Gabinete y caja adjunta en el frente izquierdo; torretas en las esquinas y sobre las puertas.',
+    norma: 'Estado de los controles con color según IEC 60204-1 (5.3.3), controles etiquetados (5.3.4), modos con los símbolos del Anexo E y arranque confirmado desde fuera del espacio de seguridad (5.8.5).',
+    hecho: 'Torretas por estado (SetLuz: verde en ciclo, amarilla en espera o aviso, roja en alarma) y rutinas de evento EvStart, EvStop, EvQStop y EvRestart.',
+    falta: 'Etiquetar el selector y los pulsadores, y comprobar que desde el puesto de rearme se vean las tres zonas.', rs: 'Un Highlighter por torreta ligado a DO_LUZ_*.' },
+  { id: 'R11', g: 'Ergonómicos', nivel: 'Medio', est: 'Parcial', t: 'Carga y descarga de estibas',
+    c: 'Cada estiba se saca por su puerta enrollable; distancia entre los componentes y la zona de carga.',
+    norma: 'Incluir el cambio de estiba como operación prevista (cl. 4), limitación dinámica por zona (5.12.4) y señalización (7.3).',
+    hecho: 'DO_SOL_ACCESO_n queda encendida hasta vaciar la estiba; el retiro automático solo arranca con estiba llena y solicitud registrada.',
+    falta: 'La reposición real con sensores (DI_ESTIBA_PRES_n).', rs: 'Un sensor por estiba; mover u ocultar la estiba para simular el retiro.' },
+  { id: 'R12', g: 'Entorno del robot', nivel: 'Medio', est: 'Parcial', t: 'Acciones incorrectas o reflejas ante un fallo',
+    c: 'No identificar el problema, una acción que aumenta el daño o un reflejo peligroso, como querer atrapar una caja que cae. También el sitio de instalación.',
+    norma: 'Advertencias, señales y formación para el riesgo residual (cl. 4), formación para emergencias (7.2 s) y operaciones manuales con el personal fuera (7.2 y).',
+    hecho: 'Mensajes en la consola (TPWrite) y luces distintas para alarma, espera y aviso de banda.',
+    falta: 'El procedimiento junto a cada alarma, y los anclajes del robot y la estabilidad de las pilas según el sitio.' },
+  { id: 'R13', g: 'Combinaciones', nivel: 'Alto', est: 'Parcial', t: 'Arranque inesperado y reinicio',
+    c: 'Al reiniciar desde main, el módulo puede borrar el conteo de las estibas y abrir la pinza.',
+    norma: 'El retorno de la energía no provoca movimiento (5.2.2); control desde un único punto (5.3.5); el paro de emergencia se restablece sin reanudar (5.5.2 g); automático confirmado desde fuera (5.8.5).',
+    hecho: 'Las alarmas y la reanudación tras la puerta esperan el flanco de DI_RESET_ALARMA.',
+    falta: 'Conservar el estado entre arranques y definir quién rearma desde un único punto.' },
+  { id: 'R14', g: 'Combinaciones', nivel: 'Alto', est: 'Parcial', t: 'Paro con el ciclo incompleto y caja en la pinza',
+    c: 'Parada en un ciclo incompleto, liberación con fuerzas residuales o liberación de frenos.',
+    norma: 'Paro de emergencia categoría 0 o 1 (5.5.2), paro de seguridad (5.5.3), movimiento sin potencia con avisos de gravedad y frenos (5.13, 7.2 r) y formación (7.2 q, s).',
+    hecho: 'Los paros y las rutinas de evento no abren la pinza; RecuperarCaja retoma la caja si el estado sigue disponible.',
+    falta: 'El procedimiento escrito para bajar o retirar una caja que queda en alto.', rs: 'Pulsar el paro de emergencia virtual a mitad de Dejar y reanudar.' },
+  { id: 'R15', g: 'Combinaciones', nivel: 'Alto', est: 'Hardware', t: 'Fallo de las funciones de seguridad y del control',
+    c: 'Un dispositivo de seguridad que no responde o un control impredecible por interferencias o subidas de tensión. Nivel alto sin hardware de seguridad.',
+    norma: 'Control de seguridad PL d categoría 3 o SIL 2 (5.4.2); un fallo produce paro categoría 0 o 1 (5.4.1); sin movimientos peligrosos por EMI (5.2.6).',
+    falta: 'DO_ACCESO_OK_n y DO_PUERTA_OP_OK son permisos de proceso, no funciones de seguridad: el bloqueo de puertas y los paros deben ir por un circuito de seguridad.', rs: 'SafeMove solo si el robot y el controlador lo admiten; la simulación valida lógica y geometría, no la función certificada.' },
+  { id: 'R16', g: 'Combinaciones', nivel: 'Medio', est: 'Parcial', t: 'Sobrecarga y velocidades',
+    c: 'ldCaja usa masas supuestas; la velocidad es VelSet 100, 7000 y v7000.',
+    norma: 'Cargas máximas con masa y centro de gravedad (7.2 t); TCP a 250 mm/s como máximo en manual reducido (5.6.2, 5.7.3); manual de alta velocidad solo para verificar programas (5.7.4).',
+    hecho: 'GripLoad con la carga de cada línea.',
+    falta: 'Masas medidas, cargas dentro del límite del robot y aceleración con caja.' },
+  { id: 'R17', g: 'Combinaciones', nivel: 'Medio', est: 'Hardware', t: 'Mangueras y componentes sueltos de la pinza',
+    c: 'Tool_One_Box con alimentación de vacío: mangueras sueltas o componentes mal instalados.',
+    norma: 'Componentes sujetos contra rotura o desajuste (5.2.3) y conectores contra desconexión y conexión cruzada (5.15).',
+    falta: 'Inspección visual y ensayo práctico (Tabla F.1). Sin lógica RAPID.' },
+  { id: 'R18', g: 'Combinaciones', nivel: 'Medio', est: 'Procedimiento', t: 'Obstáculos, piso, iluminación y material mal ubicado',
+    c: 'Zonas de estiba y pasos de puerta: obstáculos, suelo deslizante o iluminación insuficiente.',
+    norma: 'Incluirlos en la evaluación y reducir el riesgo residual con advertencias, señales y formación (cl. 4); señalización de zonas (7.3).',
+    falta: 'Marcar en amarillo cada estiba y los pasos de las bandas, y mantenerlos libres de objetos.' },
+  { id: 'R19', g: 'Combinaciones', nivel: 'Medio', est: 'Falta', t: 'Peligros propios del paletizado',
+    c: 'Pilas de siete pisos y unos 1,59 m con las cajas en la misma X, Y en todos los pisos, y 109 mm de holgura bajo la caja colgada.',
+    norma: 'Incluir los peligros de la aplicación en la evaluación (cl. 4 f) y declarar los riesgos no protegidos en la información de uso (7.2 x).',
+    falta: 'Dejar no usa patrón trabado: hay riesgo de vuelco al retirar la pila. Fuera de la norma: patrón trabado, película estirable y esquineros.' },
+];
+const cuenta = (k: 'nivel' | 'est', v: string) => riesgos.filter((r) => r[k] === v).length;
+const niveles = ['Alto', 'Medio', 'Bajo'] as const;
+const clase = { Alto: 'al', Medio: 'me', Bajo: 'ba' };
+---
+
+<div class="pz" data-pz>
+  <ol class="pz-grupos" aria-label="Grupos de la Tabla A.1">
+    {grupos.map((g) => (
+      <li class:list={{ off: !g.r }}>
+        <span class="mono pz-gn">{String(g.n).padStart(2, '0')}</span>
+        <strong>{g.g}</strong>
+        <span class="pz-ga">{g.a}</span>
+        <span class="mono pz-gr">{g.r || '—'}</span>
+      </li>
+    ))}
+  </ol>
+
+  <div class="pz-barra">
+    <div class="pz-filtro" role="group" aria-label="Filtrar por nivel inicial">
+      <button type="button" aria-pressed="true" data-pz-f="">Todos <span class="mono">{riesgos.length}</span></button>
+      {niveles.map((n) => <button type="button" aria-pressed="false" data-pz-f={n}><i class={`pz-dot ${clase[n]}`} aria-hidden="true" />{n} <span class="mono">{cuenta('nivel', n)}</span></button>)}
+    </div>
+    <p class="mono pz-resumen">Estado en el programa · {cuenta('est', 'Parcial')} parciales · {cuenta('est', 'Falta')} por hacer · {cuenta('est', 'Hardware')} de hardware · {cuenta('est', 'Procedimiento')} de procedimiento</p>
+  </div>
+
+  <div class="pz-lista">
+    {riesgos.map((r) => (
+      <details class="pz-r" data-nivel={r.nivel}>
+        <summary>
+          <span class="mono pz-id">{r.id}</span>
+          <span class="pz-t">{r.t}<small>{r.g}</small></span>
+          <span class={`pz-nivel ${clase[r.nivel]}`}><i class={`pz-dot ${clase[r.nivel]}`} aria-hidden="true" />{r.nivel}</span>
+          <span class="mono pz-est">{r.est}</span>
+          <span class="pz-mas" aria-hidden="true" />
+        </summary>
+        <div class="pz-cuerpo">
+          <div><p class="mono pz-rot">En esta celda</p><p>{r.c}</p></div>
+          <div><p class="mono pz-rot">Mitigación según la norma</p><p>{r.norma}</p></div>
+          <div>
+            <p class="mono pz-rot">En el programa y en RobotStudio</p>
+            {r.hecho && <p><b>Hecho.</b> {r.hecho}</p>}
+            {r.falta && <p><b>{r.est === 'Parcial' || r.est === 'Falta' ? 'Falta.' : `${r.est}.`}</b> {r.falta}</p>}
+            {r.rs && <p class="pz-rs"><b>RobotStudio.</b> {r.rs}</p>}
+          </div>
+        </div>
+      </details>
+    ))}
+  </div>
+
+  <div class="pz-pie">
+    <p>Nivel inicial: antes de las mitigaciones. La simulación valida la lógica y la geometría, no una función de seguridad certificada.</p>
+    <a class="ghost-link" href={pdf} target="_blank" rel="noopener">Documento en PDF <span class="arrow" aria-hidden="true">→</span></a>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pz]').forEach((raiz) => {
+    const bs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-pz-f]')];
+    const rs = [...raiz.querySelectorAll<HTMLElement>('.pz-r')];
+    bs.forEach((b) => b.addEventListener('click', () => {
+      const f = b.dataset.pzF!;
+      bs.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      rs.forEach((r) => { r.hidden = !!f && r.dataset.nivel !== f; });
+    }));
+  });
+</script>
+
+<style>
+  .pz-grupos { list-style: none; margin: 0 0 36px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--stroke); border-left: 1px solid var(--stroke); }
+  .pz-grupos li { display: grid; grid-template-rows: auto auto 1fr auto; gap: 4px; padding: 14px 14px 12px; border-right: 1px solid var(--stroke); border-bottom: 1px solid var(--stroke); min-height: 128px; }
+  .pz-gn { font-size: 10.5px; color: var(--gold); }
+  .pz-grupos strong { font-weight: 500; font-size: 14.5px; color: var(--cream); }
+  .pz-ga { font-size: 12.5px; line-height: 1.4; color: var(--granite); }
+  .pz-gr { font-size: 11px; color: var(--cream-70); }
+  .pz-grupos li.off strong, .pz-grupos li.off .pz-gr { color: var(--granite); }
+  .pz-grupos li.off .pz-gn { color: var(--granite); }
+
+  .pz-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 8px; }
+  .pz-filtro { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--stroke); border-radius: 99px; }
+  .pz-filtro button { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border: 0; border-radius: 99px; background: none; color: var(--granite); font: inherit; font-size: 13.5px; cursor: pointer; transition: background-color 200ms var(--ease-switch), color 200ms var(--ease-switch); }
+  .pz-filtro button .mono { font-size: 10.5px; opacity: 0.8; }
+  .pz-filtro button:hover { color: var(--cream); }
+  .pz-filtro button[aria-pressed='true'] { background: var(--cream-08); color: var(--cream); }
+  .pz-filtro button[aria-pressed='true'] .mono { color: var(--gold); opacity: 1; }
+  .pz-filtro button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .pz-resumen { margin: 0; font-size: 11px; color: var(--granite); }
+
+  .pz-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+  .pz-dot.al { background: var(--orange); }
+  .pz-dot.me { background: var(--gold); }
+  .pz-dot.ba { background: var(--granite); }
+
+  .pz-r { border-bottom: 1px solid var(--stroke); }
+  .pz-r:first-child { border-top: 1px solid var(--stroke); }
+  .pz-r summary { display: grid; grid-template-columns: 48px minmax(0, 1fr) 92px 110px 20px; gap: 16px; align-items: center; padding: 16px 4px; cursor: pointer; list-style: none; transition: background-color 200ms var(--ease-switch); }
+  .pz-r summary::-webkit-details-marker { display: none; }
+  .pz-r summary:hover { background: var(--cream-08); }
+  .pz-r summary:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .pz-id { font-size: 12px; color: var(--gold); }
+  .pz-t { display: grid; gap: 2px; font-size: 15.5px; color: var(--cream); }
+  .pz-t small { font-size: 12px; color: var(--granite); }
+  .pz-nivel { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--cream-70); }
+  .pz-est { font-size: 11px; color: var(--granite); }
+  .pz-mas { position: relative; width: 12px; height: 12px; justify-self: end; }
+  .pz-mas::before, .pz-mas::after { content: ''; position: absolute; left: 0; top: 5.5px; width: 12px; height: 1px; background: var(--cream-70); transition: transform 300ms var(--ease-out-expo); }
+  .pz-mas::after { transform: rotate(90deg); }
+  .pz-r[open] .pz-mas::after { transform: rotate(0deg); }
+  .pz-r[open] summary { background: none; }
+  .pz-cuerpo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding: 4px 4px 24px 68px; animation: pz-abre 420ms var(--ease-out-expo); }
+  @keyframes pz-abre { from { opacity: 0; transform: translateY(-4px); } }
+  .pz-cuerpo p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.6; color: var(--cream-70); }
+  .pz-cuerpo b { font-weight: 500; color: var(--cream); }
+  .pz-cuerpo .pz-rot { margin-bottom: 8px; font-size: 10.5px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--gold); }
+  .pz-rs { color: var(--granite) !important; }
+
+  .pz-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 18px; }
+  .pz-pie p { margin: 0; max-width: 70ch; font-size: 13px; color: var(--granite); }
+
+  @media (max-width: 980px) {
+    .pz-grupos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pz-grupos li { min-height: 0; }
+    .pz-cuerpo { grid-template-columns: 1fr; gap: 16px; padding-left: 4px; }
+  }
+  @media (max-width: 640px) {
+    .pz-r summary { grid-template-columns: 40px minmax(0, 1fr) 16px; row-gap: 6px; }
+    .pz-nivel { grid-column: 2; grid-row: 2; }
+    .pz-est { display: none; }
+    .pz-mas { grid-column: 3; grid-row: 1; }
+    .pz-filtro button { padding: 6px 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pz-cuerpo { animation: none; } }
+</style>

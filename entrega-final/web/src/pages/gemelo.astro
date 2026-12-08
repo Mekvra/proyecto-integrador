@@ -15,6 +15,7 @@ import GemeloPasos from '../components/GemeloPasos.astro';
 import RobotSync from '../components/RobotSync.astro';
 import GemeloRapid from '../components/GemeloRapid.astro';
 import CeldaPlano from '../components/CeldaPlano.astro';
+import CeldaPeligros from '../components/CeldaPeligros.astro';
 import GemeloScada from '../components/GemeloScada.astro';
 import SimulinkPlanos from '../components/SimulinkPlanos.astro';
 import { url } from '../lib/paginas';
@@ -124,6 +125,13 @@ const equipo = [
         <p>Las cajas de vasos, botellas y potes entran por tres transportadores; el IRB 660 las estiba en su palé y cada palé completo sale por una puerta rápida enrollable. El operador trabaja fuera del cercado, junto al controlador IRC5, y entra solo por la puerta de personal.</p>
       </div>
       <CeldaPlano />
+
+      <div class="section-head gm-head gm-head-sub" id="peligros">
+        <span class="mono">Peligros de la celda · ISO 10218-1, Anexo A</span>
+        <h3>Diecinueve peligros, cada uno con su mitigación.</h3>
+        <p>Los peligros significativos de la celda, ordenados según la Tabla A.1 de la UNE-EN ISO 10218-1:2011 y contrastados con el programa en RAPID: lo que ya resuelve el código, lo que falta y lo que corresponde al hardware de la instalación real.</p>
+      </div>
+      <CeldaPeligros />
 
       <div class="section-head gm-head" id="scada">
         <span class="mono">SCADA · portátil 3</span>
