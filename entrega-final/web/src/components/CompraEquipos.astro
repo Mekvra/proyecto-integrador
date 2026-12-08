@@ -62,7 +62,8 @@ const maxL = Math.max(...d.llenadoras.map((l) => l.c));
       </div>
     </div>
 
-    <aside class="cq-ficha" data-cq-ficha aria-live="polite">
+    <aside class="cq-lado" data-cq-lado>
+    <div class="cq-ficha" data-cq-ficha aria-live="polite">
       <span class="mono cq-fk">Equipos de la oferta</span>
       <h4>{M(total)} M COP</h4>
       <p>Antes de IVA. Señale un equipo para ver cómo se forma su precio, del proveedor a la planta.</p>
@@ -73,6 +74,7 @@ const maxL = Math.max(...d.llenadoras.map((l) => l.c));
         <div><dt>Tasa de cambio usada</dt><dd class="mono">${trm.toLocaleString('es-CO')} por dólar</dd></div>
         <div><dt>Margen sobre el costo</dt><dd class="mono">20 %</dd></div>
       </dl>
+    </div>
     </aside>
   </div>
   <figcaption class="mono cq-pie-fig">Millones de pesos. Costo puesto en planta: precio del proveedor, flete y seguro, agencia de aduanas y gastos locales. Subpartidas según el arancel de la DIAN (Decreto 1881 de 2021).</figcaption>
@@ -99,7 +101,16 @@ const maxL = Math.max(...d.llenadoras.map((l) => l.c));
       });
     });
     const fila = (t: string, v: string | number | boolean, cls = '') => (v ? `<div${cls ? ` class="${cls}"` : ''}><dt>${t}</dt><dd class="mono">${v}</dd></div>` : '');
+    const lado = raiz.querySelector<HTMLElement>('[data-cq-lado]')!;
+    const angosto = matchMedia('(max-width: 1100px)');
+    // En pantallas angostas la ficha se abre debajo del equipo elegido; en las anchas acompaña el desplazamiento.
+    const ubicar = (el: HTMLElement | null) => {
+      if (angosto.matches && el) { if (el.nextElementSibling !== ficha) el.after(ficha); }
+      else if (ficha.parentElement !== lado) lado.append(ficha);
+    };
+    angosto.addEventListener('change', () => ubicar(null));
     function ver(el: HTMLElement | null) {
+      ubicar(el);
       filas.forEach((x) => x.classList.toggle('sel', x === el));
       if (!el) { ficha.innerHTML = base; return; }
       const e = F[Number(el.dataset.cqI)];
@@ -116,10 +127,11 @@ const maxL = Math.max(...d.llenadoras.map((l) => l.c));
         ${fila('Subpartida arancelaria', e.sub)}</dl>`;
     }
     filas.forEach((el) => {
-      el.addEventListener('pointerenter', () => ver(el));
-      el.addEventListener('focus', () => ver(el));
+      el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !angosto.matches) ver(el); });
+      el.addEventListener('focus', () => { if (!angosto.matches) ver(el); });
+      el.addEventListener('click', () => { if (angosto.matches) ver(el.classList.contains('sel') ? null : el); });
     });
-    raiz.querySelector('.cq-lista')?.addEventListener('pointerleave', () => ver(null));
+    raiz.querySelector('.cq-lista')?.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !angosto.matches) ver(null); });
   });
 </script>
 
@@ -162,7 +174,8 @@ const maxL = Math.max(...d.llenadoras.map((l) => l.c));
   .cq-ll.elegida > span:first-child { color: var(--cream); }
   .cq-nota { margin: 14px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--granite); max-width: 80ch; }
 
-  .cq-ficha { display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; border-left: 1px solid var(--stroke); }
+  .cq-lado { border-left: 1px solid var(--stroke); }
+  .cq-ficha { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; }
   .cq-ficha :global(.cq-fk) { color: var(--gold); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
   .cq-ficha :global(h4) { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.5px; color: var(--cream); line-height: 1.2; }
   .cq-ficha :global(p) { margin: 0; font-size: 13px; line-height: 1.55; color: var(--granite); }
@@ -174,7 +187,13 @@ const maxL = Math.max(...d.llenadoras.map((l) => l.c));
   .cq-ficha :global(.cq-dest dd) { color: var(--gold); }
   .cq-pie-fig { padding: 12px 20px; border-top: 1px solid var(--stroke); font-size: 11px; color: var(--granite); line-height: 1.5; }
 
-  @media (max-width: 1100px) { .cq-cuerpo { grid-template-columns: 1fr; } .cq-ficha { border-left: 0; border-top: 1px solid var(--stroke); } }
+  @media (max-width: 1100px) {
+    .cq-cuerpo { grid-template-columns: 1fr; }
+    .cq-lado { border-left: 0; border-top: 1px solid var(--stroke); }
+    .cq-fila { cursor: pointer; }
+    .cq-lista > .cq-ficha { position: static; margin: 4px 0 10px; padding: 16px 16px 14px; border: 1px solid var(--gold-60); border-radius: var(--radius-frame); background: var(--gold-08); animation: cq-abre 320ms var(--ease-out-expo); }
+  }
+  @keyframes cq-abre { from { opacity: 0; transform: translateY(-4px); } }
   @media (max-width: 760px) {
     .cq-cab { display: none; }
     .cq-fila { grid-template-columns: minmax(0, 1fr) 30px; gap: 6px 10px; padding: 13px 0; }
