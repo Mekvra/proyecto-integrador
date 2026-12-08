@@ -14,6 +14,18 @@ const vacio = (b?: string) => !b?.trim() || /^\*?(reflexión pendiente|la reflex
 const Grupal = grupal && !vacio(grupal.body) ? (await render(grupal)).Content : null;
 const ia = await getEntry('textos', 'ia');
 const IA = ia && !vacio(ia.body) ? (await render(ia)).Content : null;
+// Reflexiones del equipo para el lector: cada «####» del texto grupal es una parte; el texto de IA es la última.
+const partes = (body: string | undefined, titulo: string) => {
+  const s = (body ?? '').trim().split(/^####\s+(.+)$/m);
+  const out: { t: string; ps: string[] }[] = [];
+  if (s[0].trim()) out.push({ t: titulo, ps: s[0].trim().split(/\n\s*\n/) });
+  for (let i = 1; i < s.length; i += 2) out.push({ t: s[i].trim(), ps: s[i + 1].trim().split(/\n\s*\n/) });
+  return out.map((p) => ({ ...p, ps: p.ps.map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean) }));
+};
+const LECTOR = [
+  ...(Grupal ? partes(grupal!.body, 'Reflexión del equipo').map((p) => ({ ...p, de: 'Reflexión del equipo' })) : []),
+  ...(IA ? partes(ia!.body, 'Uso de IA generativa').map((p) => ({ ...p, de: 'Inteligencia artificial' })) : []),
+].map((p, i) => ({ ...p, n: String(i + 1).padStart(2, '0'), min: Math.max(1, Math.round(p.ps.join(' ').split(' ').length / 200)) }));
 const BASE = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 // Nombre + primer apellido (con cuatro palabras, el primer apellido es la penúltima).
 const iniciales = (n: string) => {
@@ -103,15 +115,26 @@ const iniciales = (n: string) => {
         <h2>Lo que aprendimos construyendo.</h2>
         <p>La reflexión de cada integrante está en su tarjeta, en «Reflexión». Aquí, la del equipo y la del uso de IA generativa en el proyecto.</p>
       </div>
-      <div class="reflexion-grupo">
-        {Grupal && <article class="card">
-          <span class="mono gold">Reflexión del equipo</span>
-          <div class="prose"><Grupal /></div>
-        </article>}
-        {IA && <article class="card">
-          <span class="mono gold">Uso de IA generativa</span>
-          <div class="prose"><IA /></div>
-        </article>}
+      <div class="rf" data-rf>
+        <div class="rf-tabs" role="tablist" aria-label="Reflexiones del equipo">
+          {LECTOR.map((p, i) => (
+            <button type="button" role="tab" id={`rf-t${i}`} aria-controls={`rf-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+              <span class="mono">{p.n}</span>{p.t}
+            </button>
+          ))}
+        </div>
+        {LECTOR.map((p, i) => (
+          <article class="rf-panel" role="tabpanel" id={`rf-p${i}`} aria-labelledby={`rf-t${i}`} hidden={i !== 0}>
+            <header class="rf-lado">
+              <span class="mono rf-n">{p.n} · {p.de}</span>
+              <h3>{p.t}</h3>
+              <p class="mono rf-meta">{p.ps.length} párrafos · {p.min} min de lectura</p>
+            </header>
+            <div class="rf-texto">
+              {p.ps.map((x, j) => <p class:list={{ 'rf-lead': j === 0 }}>{x}</p>)}
+            </div>
+          </article>
+        ))}
       </div>
     </section>}
     <Siguiente actual="equipo" />
@@ -119,6 +142,24 @@ const iniciales = (n: string) => {
 
   <Footer />
 </Base>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-rf]').forEach((raiz) => {
+    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const paneles = [...raiz.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    const elegir = (i: number, foco = false) => {
+      tabs.forEach((t, k) => { const on = k === i; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; paneles[k].hidden = !on; });
+      if (foco) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => elegir(i));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); elegir((i + 1) % tabs.length, true); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); elegir((i - 1 + tabs.length) % tabs.length, true); }
+      });
+    });
+  });
+</script>
 
 <script>
   // Voltear al tocar; inclinación 3D que sigue al puntero (solo con mouse y sin "reducir movimiento").
@@ -455,28 +496,38 @@ const iniciales = (n: string) => {
     display: inline;
   }
 
-  .reflexion-grupo {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+  .rf { border-top: 1px solid var(--stroke); }
+  .rf-tabs { display: flex; flex-wrap: wrap; gap: 0 28px; border-bottom: 1px solid var(--stroke); }
+  .rf-tabs button { position: relative; display: inline-flex; align-items: baseline; gap: 10px; padding: 18px 0 16px; border: 0; background: none; font: inherit; font-size: 15px; color: var(--granite); cursor: pointer; transition: color 200ms var(--ease-switch); }
+  .rf-tabs button .mono { font-size: 11px; letter-spacing: 1px; color: var(--granite); }
+  .rf-tabs button::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 320ms var(--ease-out-expo); }
+  .rf-tabs button:hover { color: var(--cream); }
+  .rf-tabs button[aria-selected='true'] { color: var(--cream); }
+  .rf-tabs button[aria-selected='true'] .mono { color: var(--gold); }
+  .rf-tabs button[aria-selected='true']::after { transform: scaleX(1); }
+  .rf-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 2px; }
+  .rf-panel { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr); gap: clamp(28px, 6vw, 80px); padding-top: clamp(36px, 5vw, 56px); }
+  .rf-panel:not([hidden]) { animation: rf-entra 420ms var(--ease-out-expo); }
+  @keyframes rf-entra { from { opacity: 0; transform: translateY(6px); } }
+  .rf-lado { position: sticky; top: 96px; align-self: start; display: grid; gap: 14px; }
+  .rf-n { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--gold); }
+  .rf-lado h3 { margin: 0; font-size: clamp(26px, 3vw, 34px); font-weight: 400; letter-spacing: -0.8px; line-height: 1.1; color: var(--cream); }
+  .rf-meta { margin: 0; font-size: 11px; letter-spacing: 0.6px; color: var(--granite); }
+  .rf-texto { max-width: 66ch; }
+  .rf-texto p { margin: 0 0 1.15em; font-size: 16.5px; line-height: 1.75; color: var(--cream-70); text-wrap: pretty; }
+  .rf-texto p:last-child { margin-bottom: 0; }
+  .rf-texto .rf-lead { font-size: 20px; line-height: 1.55; letter-spacing: -0.2px; color: var(--cream); margin-bottom: 1.3em; }
+  @media (max-width: 860px) {
+    .rf-panel { grid-template-columns: 1fr; gap: 20px; }
+    .rf-lado { position: static; }
   }
-
-  .reflexion-grupo .card {
-    display: grid;
-    gap: 12px;
-    align-content: start;
+  @media (max-width: 640px) {
+    .rf-tabs { flex-wrap: nowrap; overflow-x: auto; gap: 0 22px; scrollbar-width: none; }
+    .rf-tabs button { white-space: nowrap; font-size: 14px; }
+    .rf-texto p { font-size: 15.5px; }
+    .rf-texto .rf-lead { font-size: 18px; }
   }
-
-  .reflexion-grupo .ref-pendiente {
-    margin: 0;
-    font-size: 15px;
-  }
-
-  @media (max-width: 720px) {
-    .reflexion-grupo {
-      grid-template-columns: 1fr;
-    }
-  }
+  @media (prefers-reduced-motion: reduce) { .rf-panel:not([hidden]) { animation: none; } .rf-tabs button::after { transition: none; } }
 
   .gh {
     margin-top: auto;
