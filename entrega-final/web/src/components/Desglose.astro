@@ -1,30 +1,30 @@
 ---
-// Desglose de la inversión: rubros de la cotización de Mekvra (5 de diciembre de 2026) y equipos con su precio antes de
-// IVA, en millones de pesos. El total con IVA es 12.306,3 M; la contingencia no lleva IVA.
+// Desglose de la inversión: capítulos de la hoja «Propuesta» de la evaluación económica (Excel de finanzas), en millones de pesos.
+// Cada rubro y cada equipo va con IVA. El total con IVA es 9.866,7 M; antes de IVA, 8.364,6 M.
 const rubros = [
-  { t: 'Equipos e instrumentación puestos en planta', v: 7807.5, eq: true, d: 'R-LINE, robot IRB 660, celda de estibado, control y servidores, con flete, aduana y transporte hasta Sopó.' },
-  { t: 'IVA (19 %)', v: 1837.9, d: 'Sobre los servicios y los equipos. La contingencia no lleva IVA.' },
-  { t: 'Instalación y puesta en marcha', v: 1250.5, d: 'Incluye obras civiles, acometidas y materiales de montaje.', horas: 1020 },
-  { t: 'Contingencia', v: 795.1, d: 'Reserva para imprevistos del proyecto.' },
-  { t: 'Gestión y coordinación', v: 239.5, d: 'Según el cronograma. Incluye pólizas y viajes a pruebas en fábrica.', horas: 360 },
-  { t: 'Ingeniería conceptual, básica y de detalle', v: 169.7, d: 'Según el alcance aprobado.', horas: 640 },
-  { t: 'Programación de PLC, HMI y SCADA', v: 127.3, d: 'Incluye las pruebas descritas en la propuesta. El SCADA y el MES son desarrollos propios, sin pago de licencias.', horas: 790 },
-  { t: 'Diagnóstico y levantamiento', v: 54.8, d: 'Alcance sujeto a validación en planta.', horas: 445 },
-  { t: 'Soporte posventa (opcional)', v: 23.9, d: 'Garantía según contrato.', horas: 135 },
+  { t: 'Equipos importados puestos en planta', v: 6676.6, eq: true, d: 'Nueve equipos con su precio FOB, repuestos de arranque, importación, transporte hasta Sopó y margen de MEVKRA.' },
+  { t: 'Ingeniería, software SCADA y MES y montaje', v: 1284.5, d: 'Horas del equipo en ingeniería, programación de PLC y gemelo, SCADA, MES, pruebas y montaje.' },
+  { t: 'Contingencia sobre equipos, obras y materiales', v: 535.5, d: 'Reserva del 7 % sobre equipos, obras y materiales.' },
+  { t: 'Obras civiles y adecuación sanitaria', v: 454.3, d: 'Obra civil con la utilidad del AIU (5 %) y el IVA sobre esa utilidad.' },
+  { t: 'Acometidas eléctricas, neumáticas y de vapor y CIP', v: 297.5, d: 'Conexiones de la línea a los servicios de la planta.' },
+  { t: 'Materiales de montaje', v: 225.5, d: 'Materiales de montaje, equivalentes al 4 % del FOB.' },
+  { t: 'Contingencia sobre ingeniería y puesta en marcha', v: 203.4, d: 'Reserva del 15 % sobre ingeniería y puesta en marcha.' },
+  { t: 'Pólizas de cumplimiento, anticipo, calidad y RCE', v: 118.0, d: 'Pólizas del contrato, 1,2 % antes de IVA.' },
+  { t: 'Viajes a pruebas en fábrica y viáticos', v: 71.4, d: 'Viajes a las pruebas de los equipos en fábrica y viáticos.' },
 ];
 const equipos = [
-  { t: 'Llenadora-selladora rotativa R-LINE L', n: 1, v: 5665.2, d: '21.600 vasos por hora. Reemplaza a la llenadora lineal de vasos, que hoy es el cuello de botella.', g: 'Llenado' },
-  { t: 'Robot paletizador IRB 660 + controlador IRC5', n: 1, v: 630.0, d: 'Alcance de 3.150 mm y 180 kg en la muñeca; arma las estibas de las tres llenadoras de yogurt.', g: 'Celda' },
-  { t: 'Servidores SCADA y MES con UPS', n: 1, v: 396.7, d: '', g: 'Control' },
-  { t: 'PLC ControlLogix, E/S remotas, red, tableros y pasarelas', n: 1, v: 378.1, d: 'PLC, tres cajas de E/S Compact 5000, cinco nodos Stratix 5700, tableros inox IP66, fibra, pasarelas ProSoft, sensores y torres de señalización.', g: 'Control' },
-  { t: 'Banda transportadora serie 7350', n: 1, v: 256.1, d: 'Lleva las cajas de las tres llenadoras hasta el robot.', g: 'Celda' },
-  { t: 'Pinza de vacío para una caja', n: 1, v: 150.7, d: 'Toma una caja por ciclo.', g: 'Celda' },
-  { t: 'Almacenes de toma', n: 3, v: 141.8, d: 'Uno por llenadora: vasos, botellas y potes.', g: 'Celda' },
-  { t: 'Seguridad de la celda', n: 1, v: 94.5, d: 'Cerramiento, cortinas de luz, escáner láser y SafeMove.', g: 'Celda' },
-  { t: 'Estaciones de estibado 1.200 × 1.000 mm', n: 3, v: 94.5, d: 'Tres estibas de 42 cajas: 6 cajas por capa y 7 capas.', g: 'Celda' },
+  { t: 'Llenadora-selladora rotativa R-LINE L', n: 1, v: 4868.1, d: '21.600 vasos por hora. Reemplaza a la llenadora lineal de vasos, que hoy es el cuello de botella.', g: 'Llenado' },
+  { t: 'Robot paletizador IRB 660 + controlador IRC5', n: 1, v: 596.2, d: 'Alcance de 3.150 mm y 180 kg en la muñeca; arma las estibas de las tres llenadoras de yogurt.', g: 'Celda' },
+  { t: 'Seguridad de la celda', n: 1, v: 223.6, d: 'Cerramiento, cortinas de luz, escáner láser y SafeMove.', g: 'Celda' },
+  { t: 'PLC, gabinetes, switches y pasarelas', n: 1, v: 347.8, d: 'Controlador, gabinetes, switches y pasarelas de comunicación.', g: 'Control' },
+  { t: 'Transportadores de acumulación y convergencia', n: 1, v: 198.7, d: 'Acumulan y unen las cajas de las tres llenadoras antes del robot.', g: 'Celda' },
+  { t: 'Pinza de vacío para una caja', n: 1, v: 124.2, d: 'Toma una caja por ciclo.', g: 'Celda' },
+  { t: 'Servidores redundantes y UPS para SCADA y MES', n: 1, v: 124.2, d: '', g: 'Control' },
+  { t: 'Almacenes de toma de 3 cajas', n: 3, v: 119.2, d: 'Uno por llenadora: vasos, botellas y potes.', g: 'Celda' },
+  { t: 'Estaciones de estibado 1.200 × 1.000 mm', n: 3, v: 74.5, d: 'Tres estibas de 42 cajas: 6 cajas por capa y 7 capas.', g: 'Celda' },
 ];
 equipos.sort((a, b) => b.v - a.v);
-const TOTAL = 12306.3, EQ = 7807.5;
+const TOTAL = 9866.7, EQ = 6676.6;
 ---
 
 <figure class="frame dg" data-dg data-rubros={JSON.stringify(rubros)} data-equipos={JSON.stringify(equipos)} data-total={TOTAL} data-eq={EQ}>
@@ -44,7 +44,7 @@ const TOTAL = 12306.3, EQ = 7807.5;
     </div>
     <aside class="dg-ficha" data-dg-ficha aria-live="polite"></aside>
   </div>
-  <figcaption class="mono dg-pie">Millones de pesos, puestos en planta (cotización de Mekvra, 5 de diciembre de 2026). Los rubros suman el total con IVA; los equipos van antes de IVA.</figcaption>
+  <figcaption class="mono dg-pie">Millones de pesos con IVA, puestos en planta (evaluación económica, hoja Propuesta). Los rubros y los equipos suman la inversión total.</figcaption>
 </figure>
 
 <script>
@@ -100,10 +100,10 @@ const TOTAL = 12306.3, EQ = 7807.5;
     function pintarFicha(i: number) {
       if (i < 0) {
         ficha.innerHTML = vista === 'rubros'
-          ? `<span class="mono dg-fk">Inversión total</span><h4>${m1(TOTAL)} M COP</h4><p>Con IVA, llave en mano; 10.468,4 M antes de IVA. Casi dos de cada tres pesos son equipos.</p>
-            <dl><div><dt>Equipos e instrumentación</dt><dd class="mono">63,4 %</dd></div><div><dt>Servicios de Mekvra</dt><dd class="mono">15,2 %</dd></div><div><dt>Horas de trabajo</dt><dd class="mono">3.390 h</dd></div></dl>
+          ? `<span class="mono dg-fk">Inversión total</span><h4>${m1(TOTAL)} M COP</h4><p>Con IVA, llave en mano; 8.364,6 M antes de IVA. Casi dos de cada tres pesos son equipos.</p>
+            <dl><div><dt>Equipos importados</dt><dd class="mono">67,7 %</dd></div><div><dt>Ingeniería, software y montaje</dt><dd class="mono">13,0 %</dd></div><div><dt>Horas de trabajo</dt><dd class="mono">8.100 h</dd></div></dl>
             <p class="mono dg-ayuda">Señale un rubro para ver qué cubre.</p>`
-          : `<span class="mono dg-fk">Equipos e instrumentación</span><h4>${m1(TEQ)} M COP</h4><p>Nueve partidas puestas en planta, antes de IVA: el 63,4 % de la inversión. La llenadora R-LINE sola es el 72,6 % de los equipos.</p>
+          : `<span class="mono dg-fk">Equipos e instrumentación</span><h4>${m1(TEQ)} M COP</h4><p>Nueve partidas puestas en planta, con IVA: el 67,7 % de la inversión. La llenadora R-LINE sola es el 72,9 % de los equipos.</p>
             <p class="mono dg-ayuda">Señale un equipo para ver su detalle.</p>`;
         return;
       }
