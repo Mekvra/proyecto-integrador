@@ -7,7 +7,7 @@ El presente SCADA de la línea de yogures, el cual fue desarrollado en Node-RED 
 
 | Archivo | Para qué sirve |
 |---|---|
-| `SCADA_MEKVRA_Linea_Yogures_HPHMI.json` | El flujo completo de Node-RED, es el que se importa. |
+| [`SCADA-Linea de Yogures.json`](SCADA-Linea%20de%20Yogures.json) | El flujo completo de Node-RED, es el que se importa. |
 | `Vistas SCADA\` | Capturas de las pantallas principales del SCADA (vista general, envasado, mando y alarmas). |
 | `README.md` | Este documento. |
 

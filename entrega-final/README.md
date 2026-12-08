@@ -13,7 +13,7 @@ Cada área conserva la numeración de la primera entrega:
 | `04_controladores` | Grafcet y Ladder |
 | `05_gemelo-digital` | Gemelo digital en NX |
 | `06_celda-robotizada` | Celda robotizada y RobotStudio |
-| `07_scada` | SCADA y comunicaciones |
+| `07_SCADA` | SCADA y comunicaciones |
 | `08_investigacion` | Investigación y fuentes |
 | `web` | Página web del proyecto; se publica sola al subir cambios |
 
@@ -30,5 +30,7 @@ Si una carpeta todavía no existe, se crea al subir el primer archivo de esa ár
 - [`04_controladores`](04_controladores): los Grafcet de la línea de yogurts en sus tres niveles y la conversión de la encajonadora de vasos de Grafcet a Ladder.
 - [`05_gemelo-digital`](05_gemelo-digital): los planos de los modelos de Simulink del tronco común U122 y de la fermentación de los tres yogurts.
 - [`06_celda-robotizada`](06_celda-robotizada): el plano en planta de la celda de paletizado U341, su vista en RobotStudio y los peligros y mitigaciones según la ISO 10218-1.
-- [`03_planeacion-proyecto/evaluacion-economica`](03_planeacion-proyecto/evaluacion-economica): estado actual, propuesta y evaluación económica.
+- [`07_SCADA`](07_SCADA): el SCADA HP-HMI de la línea de yogurts en Node-RED Dashboard 2.0 (ISA-101, alarmas ISA-18.2), con el flujo para importar y las capturas de sus pantallas.
+- [`03_planeacion-proyecto/evaluacion-economica`](03_planeacion-proyecto/evaluacion-economica): el estado financiero de la empresa con la propuesta de mejora y la cotización de Mekvra.
+- [`03_planeacion-proyecto/cronograma`](03_planeacion-proyecto/cronograma): el cronograma del proyecto de 43 semanas por fases de la EDT.
 - [`web`](web): la página con las cifras de hoy de esa guía.
