@@ -21,22 +21,13 @@ Al comienzo veía el software como un fin en sí mismo. Con el tiempo entendí q
 
 Estudiar ISA-95 con esa mirada me mostró una brecha del sector: la unión entre OT e IT. Que una señal nazca en un PLC y alcance el ERP sin que nadie la copie a mano no es un requisito de aula. Es una ventaja frente a la competencia. En Tecnomatix aprendí algo parecido: un promedio puede esconder lo que de verdad pasa en la línea. Por eso armamos dos modelos, la planta de hoy y la propuesta, y los contrastamos con los cálculos de Pablo antes de publicar cualquier cifra.
 
-También tuve límites. No participé en la integración del gemelo digital en NX ni en la programación del robot, que llevaron Pablo y David, porque mi computador no tenía la capacidad para esos programas. Aun así, llevar sus datos al portal me enseñó que quien diseña los enlaces vale tanto como quien arma el componente. Debí exigir antes esa conexión: las variables de Simulink llegaron en los últimos días. Las cifras de la página, además, tuvieron que rehacerse cuando cambió la cotización.
+También tuve límites. No participé en la integración del gemelo digital en NX ni en la programación del robot, que llevaron Pablo y David, porque mi computador no tenía la capacidad para esos programas. Aun así, llevar sus datos al portal me enseñó que quien diseña los enlaces vale tanto como quien arma el componente.
 
 #### La inteligencia artificial
 
-Trabajé sobre todo con Claude, a través de Claude Code. Estos fueron sus usos principales:
+Con la IA viví un cambio de paradigma en mi manera de entender al ingeniero moderno. La usé como asistente para programar el portal y automatizar Tecnomatix. El aprendizaje más profundo no fue técnico; fue madurez profesional. Esa herramienta escribe código muy bien y ofrece una segunda mirada. Frente a una planta real, sin embargo, puede ser ingenua. Varias veces propuso explicaciones lógicas sobre la eficiencia energética global que no tenían respaldo en las cifras que habíamos recogido.
 
-- **Programación del portal y de la página.** Escribía componentes, consultas y vistas del ERP · MES a partir de lo que yo le pedía. La arquitectura, los roles de usuario y el contenido fueron decisiones mías.
-- **Automatización de Tecnomatix.** Me ayudó con los scripts en Python que construyen y ejecutan los modelos.
-- **Diagnóstico de comunicaciones.** La usé para revisar qué llegaba al broker MQTT y encontrar por qué un módulo del gemelo no aparecía.
-- **Redacción.** Ordenó textos de la página y el guion del video.
-
-Escribe código con soltura y ofrece una segunda mirada. Frente a una planta real, sin embargo, puede ser ingenua. Varias veces propuso explicaciones sobre eficiencia energética sin respaldo en las mediciones recogidas. En otra ocasión dio por buena una compilación que había fallado, y solo lo notamos al revisar la página publicada. Desde entonces verifico el resultado y no el resumen.
-
-Por eso mismo fijamos una regla en el equipo: nada sale sin contrastarse con la documentación técnica y con pruebas. Las cifras de la página se cruzaron con los documentos de Pablo; si no coincidían, mandaba el documento.
-
-La herramienta acelera la ejecución, pero la responsabilidad técnica y ética sigue siendo nuestra. Entre mejor entendía el problema, mejores eran mis preguntas y más útil resultaba. Aprender a dirigirla y detectar sus fallas fue quizá lo más valioso que me dejó su uso.
+Eso me llevó a replantear mi papel. El ingeniero del futuro no competirá con la IA por escribir más rápido; se distinguirá por su criterio. En el equipo fijamos una regla estricta: nada sale sin validarse contra la documentación técnica y contra pruebas reales. Esa herramienta acelera la implementación. La responsabilidad ética y técnica de lo que se hace sigue siendo nuestra. Aprender a controlarla, a detectar sus fallas y a usarla para cerrarlas fue quizá la experiencia más completa que me dio este campo.
 
 #### Lo que recomiendo
 
