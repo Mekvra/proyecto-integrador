@@ -2680,7 +2680,11 @@ function gmEntrada(k: string, v: string, r: boolean) {
 // Reproducción de la corrida del 7 de diciembre de 2026: los mensajes reales que el equipo publicó en el broker
 // (Pablo, David, Daniel y Luis) durante 12 minutos, grabados tal como llegaron y vueltos a pasar a la misma velocidad.
 // No publica nada en el broker; mientras dura, el portal se desconecta del vivo y lo anuncia en pantalla.
-const GM_REP = { on: false, cargando: false, t0: 0, i: 0, dur: 0, timer: 0, datos: null as null | { topicos: string[]; m: [number, number, string, number][]; duracion: number } };
+const GM_REP = { on: false, cargando: false, t0: 0, i: 0, dur: 0, timer: 0, datos: null as null | { topicos: string[]; m: [number, number, string, number][]; duracion: number; inicio: number } };
+// Reloj del gemelo: en la reproducción es la hora en que se grabó cada mensaje, para que las marcas de tiempo del PLC sigan frescas.
+// El PLC cuenta como vivo si sus tags siguen cambiando, aunque el nodo EtherNet/IP reporte reconexiones intermitentes.
+const nxCambiando = () => { const ya = Date.now(); for (const [k, t] of GM_CAMBIO) if (k.startsWith('MEVKRA/NX/') && k !== 'MEVKRA/NX/Estado_PLC' && ya - t < 10000) return true; return false; };
+const gmAhora = () => (GM_REP.on && GM_REP.datos ? GM_REP.datos.inicio + Date.now() - GM_REP.t0 : Date.now());
 async function reproducirCorrida() {
   if (GM_REP.on || GM_REP.cargando) return;
   GM_REP.cargando = true; pedirGemelo();
@@ -3180,7 +3184,7 @@ function gaFerm() {
 const gaOn = (k: string, on: boolean) => GA[k]?.classList.toggle('on', on);
 function gaActualizar() {
   if (!GA.estado || !GA.estado.isConnected) return;
-  const vivoPLC = (() => { try { const e = JSON.parse(gmV('Estado_PLC')?.v ?? '{}'); return e.estado === 'online' && Date.now() - Number(e.t) < 60000; } catch { return false; } })();
+  const vivoPLC = (() => { try { const e = JSON.parse(gmV('Estado_PLC')?.v ?? '{}'); return (e.estado === 'online' && gmAhora() - Number(e.t) < 60000) || nxCambiando(); } catch { return false; } })();
   // bandas
   for (const [b, , t] of GA_BANDAS) {
     const v = gmN(`Banda_${b}_Velocidad`) ?? 0, marcha = gmB(`Banda_${b}_Marcha`) && vivoPLC;
@@ -3274,7 +3278,7 @@ function bcContexto() {
   return { producto, p: presentacionDe(producto, 'U311'), lote: l?.codigo ?? '', orden: o?.codigo ?? '' };
 }
 function bcVivo() {
-  try { const e = JSON.parse(gmV('Estado_PLC')?.v ?? '{}'); return e.estado === 'online' && Date.now() - Number(e.t) < 60000; } catch { return false; }
+  try { const e = JSON.parse(gmV('Estado_PLC')?.v ?? '{}'); return (e.estado === 'online' && gmAhora() - Number(e.t) < 60000) || nxCambiando(); } catch { return false; }
 }
 function bcCaja(n: number, ctx: ReturnType<typeof bcContexto>, demo: boolean) {
   const cod = String(ctx.producto).slice(0, 2);
@@ -3792,7 +3796,7 @@ const vGemelo: Vista = {
           h('span', { class: 'mono oe-t' }, 'Turno en el SCADA'),
           tu ? h('dl', {},
             h('div', {}, h('dt', {}, 'Operador'), h('dd', {}, tu.operador || '—')),
-            h('div', {}, h('dt', {}, 'Inició'), h('dd', {}, tu.desde ? `${hora(tu.desde)} · hace ${dur(ahora - tu.desde)}` : '—')),
+            h('div', {}, h('dt', {}, 'Inició'), h('dd', {}, tu.desde ? `${hora(tu.desde)} · hace ${dur(gmAhora() - tu.desde)}` : '—')),
             h('div', {}, h('dt', {}, 'Modo'), h('dd', {}, tu.modo ? tu.modo.charAt(0).toUpperCase() + tu.modo.slice(1) : '—')),
             tu.supervisando == null ? null : h('div', {}, h('dt', {}, 'Supervisión'), h('dd', {}, tu.supervisando ? 'Supervisando' : 'Sin supervisor')))
             : vacio('Sin datos del turno.'),
