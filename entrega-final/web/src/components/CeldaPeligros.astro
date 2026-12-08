@@ -108,6 +108,8 @@ const riesgos: R[] = [
     falta: 'Dejar no usa patrón trabado: hay riesgo de vuelco al retirar la pila. Fuera de la norma: patrón trabado, película estirable y esquineros.' },
 ];
 const cuenta = (k: 'nivel' | 'est', v: string) => riesgos.filter((r) => r[k] === v).length;
+// Solo se publica lo resuelto y la medida de hardware o de procedimiento; lo pendiente queda en el PDF.
+const medida = (r: R) => (r.est === 'Hardware' || r.est === 'Procedimiento' ? r.falta : undefined);
 const niveles = ['Alto', 'Medio', 'Bajo'] as const;
 const clase = { Alto: 'al', Medio: 'me', Bajo: 'ba' };
 ---
@@ -129,7 +131,7 @@ const clase = { Alto: 'al', Medio: 'me', Bajo: 'ba' };
       <button type="button" aria-pressed="true" data-pz-f="">Todos <span class="mono">{riesgos.length}</span></button>
       {niveles.map((n) => <button type="button" aria-pressed="false" data-pz-f={n}><i class={`pz-dot ${clase[n]}`} aria-hidden="true" />{n} <span class="mono">{cuenta('nivel', n)}</span></button>)}
     </div>
-    <p class="mono pz-resumen">Estado en el programa · {cuenta('est', 'Parcial')} parciales · {cuenta('est', 'Falta')} por hacer · {cuenta('est', 'Hardware')} de hardware · {cuenta('est', 'Procedimiento')} de procedimiento</p>
+    <p class="mono pz-resumen">{cuenta('est', 'Parcial')} resueltos en parte por el programa · {cuenta('est', 'Hardware')} de hardware · {cuenta('est', 'Procedimiento')} de procedimiento</p>
   </div>
 
   <div class="pz-lista">
@@ -139,18 +141,20 @@ const clase = { Alto: 'al', Medio: 'me', Bajo: 'ba' };
           <span class="mono pz-id">{r.id}</span>
           <span class="pz-t">{r.t}<small>{r.g}</small></span>
           <span class={`pz-nivel ${clase[r.nivel]}`}><i class={`pz-dot ${clase[r.nivel]}`} aria-hidden="true" />{r.nivel}</span>
-          <span class="mono pz-est">{r.est}</span>
+          <span class="mono pz-est">{r.est === 'Falta' ? '' : r.est}</span>
           <span class="pz-mas" aria-hidden="true" />
         </summary>
         <div class="pz-cuerpo">
           <div><p class="mono pz-rot">En esta celda</p><p>{r.c}</p></div>
           <div><p class="mono pz-rot">Mitigación según la norma</p><p>{r.norma}</p></div>
-          <div>
-            <p class="mono pz-rot">En el programa y en RobotStudio</p>
-            {r.hecho && <p><b>Hecho.</b> {r.hecho}</p>}
-            {r.falta && <p><b>{r.est === 'Parcial' || r.est === 'Falta' ? 'Falta.' : `${r.est}.`}</b> {r.falta}</p>}
-            {r.rs && <p class="pz-rs"><b>RobotStudio.</b> {r.rs}</p>}
-          </div>
+          {(r.hecho || r.rs || medida(r)) && (
+            <div>
+              <p class="mono pz-rot">En el programa y en RobotStudio</p>
+              {r.hecho && <p><b>Hecho.</b> {r.hecho}</p>}
+              {medida(r) && <p><b>{r.est}.</b> {medida(r)}</p>}
+              {r.rs && <p class="pz-rs"><b>RobotStudio.</b> {r.rs}</p>}
+            </div>
+          )}
         </div>
       </details>
     ))}
