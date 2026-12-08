@@ -1,0 +1,289 @@
+{
+ "roles": [
+  {
+   "rol": "Director de Proyecto",
+   "quien": "Daniel Felipe Castro",
+   "salario": 14000000,
+   "cargas": 0.39,
+   "horasMes": 150,
+   "personas": 1,
+   "costoMes": 19460000,
+   "margen": 0.15,
+   "tarifa": 149193.33333333334
+  },
+  {
+   "rol": "Ingeniero líder y auditor técnico",
+   "quien": "Pablo de Jesús Arcila Mora",
+   "salario": 10000000,
+   "cargas": 0.39,
+   "horasMes": 150,
+   "personas": 1,
+   "costoMes": 13900000.000000002,
+   "margen": 0.15,
+   "tarifa": 106566.66666666667
+  },
+  {
+   "rol": "Ingeniero de software",
+   "quien": "Janan Libardo Carreño Riaño",
+   "salario": 8500000,
+   "cargas": 0.39,
+   "horasMes": 150,
+   "personas": 1,
+   "costoMes": 11815000.000000002,
+   "margen": 0.15,
+   "tarifa": 90581.66666666669
+  },
+  {
+   "rol": "Ingeniero de planta",
+   "quien": "Luis Alberto Mendoza",
+   "salario": 8000000,
+   "cargas": 0.39,
+   "horasMes": 150,
+   "personas": 1,
+   "costoMes": 11120000.000000002,
+   "margen": 0.15,
+   "tarifa": 85253.33333333334
+  },
+  {
+   "rol": "Ingeniero de robótica y gestión",
+   "quien": "David Steven Pinzón Hernández",
+   "salario": 7500000,
+   "cargas": 0.39,
+   "horasMes": 150,
+   "personas": 1,
+   "costoMes": 10425000.000000002,
+   "margen": 0.15,
+   "tarifa": 79925.00000000001
+  },
+  {
+   "rol": "Área Legal",
+   "quien": "Subcontrato",
+   "salario": 2000000,
+   "cargas": null,
+   "horasMes": null,
+   "personas": 1,
+   "costoMes": null,
+   "margen": null,
+   "tarifa": 2000000
+  },
+  {
+   "rol": "Personal profesional especialista",
+   "quien": "Subcontrato",
+   "salario": 4500000,
+   "cargas": null,
+   "horasMes": null,
+   "personas": 1,
+   "costoMes": null,
+   "margen": null,
+   "tarifa": 4500000
+  },
+  {
+   "rol": "Personal Tecnico para montaje",
+   "quien": "Subcontrato",
+   "salario": 3500000,
+   "cargas": 0.45,
+   "horasMes": 155,
+   "personas": 4,
+   "costoMes": 20300000,
+   "margen": 0.15,
+   "tarifa": 150612.90322580645
+  }
+ ],
+ "etapas": [
+  {
+   "t": "Diagnóstico y levantamiento",
+   "h": [
+    30,
+    60,
+    40,
+    50,
+    40,
+    65,
+    160,
+    0
+   ],
+   "total": 445,
+   "personal": 21952733.333333336,
+   "visitas": 4,
+   "externos": 10695000,
+   "directo": 32647733.333333336,
+   "margen": 0.3813,
+   "precio": 54768277.57125155
+  },
+  {
+   "t": "Ingeniería conceptual/detalle",
+   "h": [
+    40,
+    180,
+    120,
+    140,
+    160,
+    0,
+    0,
+    0
+   ],
+   "total": 640,
+   "personal": 60743000,
+   "visitas": 2,
+   "externos": 1380000,
+   "directo": 62123000,
+   "margen": 0.3913,
+   "precio": 106558485.2965336
+  },
+  {
+   "t": "Programación PLC/HMI/SCADA",
+   "h": [
+    100,
+    150,
+    300,
+    40,
+    200,
+    0,
+    0,
+    0
+   ],
+   "total": 790,
+   "personal": 77473966.66666669,
+   "visitas": 0,
+   "externos": 0,
+   "directo": 77473966.66666669,
+   "margen": 0.3913,
+   "precio": 127277750.397021
+  },
+  {
+   "t": "Gestión y coordinación proyecto",
+   "h": [
+    200,
+    40,
+    20,
+    20,
+    80,
+    0,
+    0,
+    0
+   ],
+   "total": 360,
+   "personal": 44012033.333333336,
+   "visitas": 6,
+   "externos": 113738471,
+   "directo": 157750504.33333334,
+   "margen": 0.3413,
+   "precio": 239487633.7229897
+  },
+  {
+   "t": "Instalación y puesta en marcha",
+   "h": [
+    30,
+    80,
+    60,
+    60,
+    90,
+    0,
+    0,
+    700
+   ],
+   "total": 1020,
+   "personal": 136173515.59139785,
+   "visitas": 60,
+   "externos": 662539084,
+   "directo": 798712599.5913979,
+   "margen": 0.3613,
+   "precio": 1250528573.0255172
+  },
+  {
+   "t": "Soporte/posventa (opcional)",
+   "h": [
+    5,
+    20,
+    50,
+    10,
+    30,
+    0,
+    0,
+    20
+   ],
+   "total": 135,
+   "personal": 13668924.731182797,
+   "visitas": 2,
+   "externos": 1380000,
+   "directo": 15048924.731182797,
+   "margen": 0.3713,
+   "precio": 23936575.04562239
+  }
+ ],
+ "licencias": [
+  {
+   "t": "Tecnomatix Plant Simulation (standar)",
+   "uso": "Simulación flujo/producción",
+   "meses": 4,
+   "costo": 17623200
+  },
+  {
+   "t": "Factory I/O",
+   "uso": "Simulación y pruebas PLC",
+   "meses": 4,
+   "costo": 400542.39999999997
+  },
+  {
+   "t": "Node-RED",
+   "uso": "Integración IoT",
+   "meses": 4,
+   "costo": 0
+  },
+  {
+   "t": "Autocad",
+   "uso": "Diseño electrico",
+   "meses": 4,
+   "costo": 4368000
+  },
+  {
+   "t": "Studio 5000/RS-link",
+   "uso": "Programación de PLC Allen-Bradley/Rockwell",
+   "meses": 4,
+   "costo": 14112000
+  },
+  {
+   "t": "Draw.IO",
+   "uso": "Diseño de diagramas de procesos, P&ID, etc.",
+   "meses": 4,
+   "costo": 0
+  },
+  {
+   "t": "Microsoft 365",
+   "uso": "comunicacion y documentación",
+   "meses": 4,
+   "costo": 54433.424
+  },
+  {
+   "t": "Siemens NX",
+   "uso": "Simulacion de modelos discretos",
+   "meses": 4,
+   "costo": 16800000
+  },
+  {
+   "t": "MATLAB",
+   "uso": "Simulacion de modelos continuos",
+   "meses": 4,
+   "costo": 1400000
+  },
+  {
+   "t": "RoboStudio",
+   "uso": "Simulacion de celdas robotizadas",
+   "meses": 4,
+   "costo": 8400000
+  }
+ ],
+ "resumen": {
+  "IVA ventas (%)": 30,
+  "Precio servicios antes de IVA": 1865715470.8829355,
+  "Precio equipos antes de IVA": 7807546092.112435,
+  "Subtotal cotizable antes de IVA": 9673261562.99537,
+  "IVA venta estimado": 1837919696.9691205,
+  "Total oferta con IVA": 12306308271.9897,
+  "Costo directo servicios": 1143756728.655914,
+  "Margen bruto estimado COP": 2283467960.6495085,
+  "Margen bruto estimado %": 0.23605977629973462,
+  "Contingencia sobre costo directo": 795127012.0252101
+ },
+ "contingenciaPct": 0.107598
+}

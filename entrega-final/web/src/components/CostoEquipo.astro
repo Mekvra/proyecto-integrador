@@ -1,0 +1,230 @@
+---
+// Costo del equipo de Mekvra en la cotización del 5 de diciembre de 2026 (hoja «Calculos internos» del libro
+// Cotizacion_Mekvra_Lacteos_Altos_de_Teusaca.xlsx): salario y tarifa de cada rol, horas por etapa y licencias.
+// Los datos están en src/data/costo-equipo.json, copiados del libro sin recalcular.
+import d from '../data/costo-equipo.json';
+
+const M = (v: number) => (v / 1e6).toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const COP = (v: number) => `$${Math.round(v).toLocaleString('es-CO')}`;
+const pct = (v: number) => `${(Math.round(v * 1000) / 10).toLocaleString('es-CO')} %`;
+const ROL = ['Director de proyecto', 'Ingeniero líder y auditor técnico', 'Ingeniero de software', 'Ingeniero de planta', 'Ingeniero de robótica y gestión', 'Área legal', 'Profesional especialista', 'Técnicos de montaje'];
+const corto = ['Daniel', 'Pablo', 'Janan', 'Luis', 'David', 'Legal', 'Especialista', 'Técnicos'];
+
+const horasRol = corto.map((_, j) => d.etapas.reduce((a, e) => a + e.h[j], 0));
+const totalHoras = horasRol.reduce((a, b) => a + b, 0);
+const horasPersonas = [0, 1, 2, 3, 4, 7].reduce((a, j) => a + horasRol[j], 0);
+const personal = d.etapas.reduce((a, e) => a + e.personal, 0);
+const licTotal = d.licencias.reduce((a, l) => a + l.costo, 0);
+const r = d.resumen as Record<string, number>;
+
+// Personas: los cinco integrantes y la cuadrilla de montaje, que son los roles con tarifa por hora en el libro.
+const personas = [0, 1, 2, 3, 4, 7].map((j) => {
+  const x = d.roles[j];
+  return { j, rol: ROL[j], quien: j === 7 ? `${x.personas} técnicos subcontratados` : x.quien, salario: x.salario, cargas: x.cargas, costoMes: x.costoMes, tarifa: x.tarifa, horas: horasRol[j], costo: horasRol[j] * x.tarifa };
+});
+const maxCosto = Math.max(...personas.map((p) => p.costo));
+const maxH = Math.max(...d.etapas.flatMap((e) => e.h));
+const LIC: Record<string, [string, string]> = {
+  'Tecnomatix Plant Simulation (standar)': ['Tecnomatix Plant Simulation', 'Simulación del flujo de producción'],
+  'Factory I/O': ['Factory I/O', 'Simulación y pruebas del PLC'],
+  'Node-RED': ['Node-RED', 'Integración IoT, SCADA y gateway'],
+  'Autocad': ['AutoCAD', 'Diseño eléctrico'],
+  'Studio 5000/RS-link': ['Studio 5000 y RSLinx', 'Programación del PLC Allen-Bradley'],
+  'Draw.IO': ['draw.io', 'Diagramas de proceso y P&ID'],
+  'Microsoft 365': ['Microsoft 365', 'Comunicación y documentación'],
+  'Siemens NX': ['Siemens NX', 'Simulación de modelos discretos'],
+  'MATLAB': ['MATLAB', 'Simulación de modelos continuos'],
+  'RoboStudio': ['RobotStudio', 'Simulación de celdas robotizadas'],
+};
+const maxLic = Math.max(...d.licencias.map((l) => l.costo));
+const etapasJS = d.etapas.map((e) => ({ t: e.t, total: e.total, personal: M(e.personal), externos: M(e.externos), directo: M(e.directo), margen: pct(e.margen), precio: M(e.precio) }));
+---
+
+<figure class="frame ce" data-ce data-etapas={JSON.stringify(etapasJS)}>
+  <div class="frame-bar">
+    <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="mono frame-title">Equipo y servicios · cotización del 5 de diciembre</span>
+    <span class="mono ce-total">{totalHoras.toLocaleString('es-CO')} h</span>
+  </div>
+  <div class="ce-cuerpo">
+    <div class="ce-main">
+      <div class="ce-tabs" role="tablist" aria-label="Vista del costo del equipo">
+        <button type="button" role="tab" aria-selected="true" data-ce-v="per">Personas</button>
+        <button type="button" role="tab" aria-selected="false" data-ce-v="hor">Horas por etapa</button>
+        <button type="button" role="tab" aria-selected="false" data-ce-v="lic">Licencias</button>
+      </div>
+
+      <div class="ce-vista" data-ce-p="per">
+        <div class="ce-per ce-cab mono" aria-hidden="true"><span>Rol</span><span>Salario base</span><span>Costo empresa</span><span>Tarifa / hora</span><span>Horas</span><span>En el proyecto</span></div>
+        {personas.map((p) => (
+          <div class="ce-per">
+            <span class="ce-quien"><b>{p.quien}</b><small>{p.rol}</small></span>
+            <span class="mono" data-k="Salario base">{COP(p.salario)}</span>
+            <span class="mono" data-k="Costo empresa"><span>{COP(p.costoMes)}<small> ×{(1 + p.cargas).toLocaleString('es-CO')}</small></span></span>
+            <span class="mono" data-k="Tarifa / hora">{COP(p.tarifa)}</span>
+            <span class="mono" data-k="Horas">{p.horas.toLocaleString('es-CO')}</span>
+            <span class="ce-costo" data-k="En el proyecto"><i style={`--w:${(p.costo / maxCosto) * 100}%`} /><b class="mono">{M(p.costo)} M</b></span>
+          </div>
+        ))}
+        <div class="ce-per ce-pie">
+          <span class="ce-quien"><b>Personal del proyecto</b><small>Además, {horasRol[5]} h de área legal y {horasRol[6]} h de un especialista, subcontratados, en el diagnóstico: {totalHoras.toLocaleString('es-CO')} h en total.</small></span>
+          <span></span><span></span><span></span>
+          <span class="mono" data-k="Horas">{horasPersonas.toLocaleString('es-CO')}</span>
+          <span class="mono ce-sum" data-k="Costo de personal">{M(personal)} M</span>
+        </div>
+        <p class="ce-nota">Costo empresa: salario con las cargas prestacionales (39 %; 45 % en los técnicos). Tarifa: costo empresa entre {d.roles[0].horasMes} horas productivas al mes ({d.roles[7].horasMes} en la cuadrilla), con 15 % de margen. Las tarifas de la cuadrilla son de los cuatro técnicos juntos.</p>
+      </div>
+
+      <div class="ce-vista" data-ce-p="hor" hidden>
+        <div class="ce-mat-wrap">
+          <table class="ce-mat">
+            <thead><tr><th scope="col" class="mono">Etapa</th>{corto.map((c) => <th scope="col" class="mono">{c}</th>)}<th scope="col" class="mono">Total</th></tr></thead>
+            <tbody>
+              {d.etapas.map((e, i) => (
+                <tr data-ce-e={i} tabindex="0">
+                  <th scope="row">{e.t.replace('Ingeniería conceptual/detalle', 'Ingeniería conceptual y de detalle').replace('Gestión y coordinación proyecto', 'Gestión y coordinación').replace('Soporte/posventa (opcional)', 'Soporte posventa (opcional)')}</th>
+                  {e.h.map((h) => <td class="mono" style={`--a:${h ? 0.1 + (h / maxH) * 0.8 : 0}`}>{h || ''}</td>)}
+                  <td class="mono ce-tot">{e.total.toLocaleString('es-CO')}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot><tr><th scope="row">Total</th>{horasRol.map((h) => <td class="mono">{h}</td>)}<td class="mono ce-tot">{totalHoras.toLocaleString('es-CO')}</td></tr></tfoot>
+          </table>
+        </div>
+        <p class="ce-nota">Señale una etapa para ver su costo directo, su margen objetivo y su precio. La instalación concentra las horas de la cuadrilla de montaje; la programación, las del ingeniero de software.</p>
+      </div>
+
+      <div class="ce-vista" data-ce-p="lic" hidden>
+        {d.licencias.map((l) => (
+          <div class="ce-lic">
+            <span class="ce-quien"><b>{LIC[l.t]?.[0] ?? l.t}</b><small>{LIC[l.t]?.[1] ?? l.uso}</small></span>
+            <span class="ce-costo"><i style={`--w:${(l.costo / maxLic) * 100}%`} /><b class="mono">{l.costo ? `${M(l.costo)} M` : 'Libre'}</b></span>
+          </div>
+        ))}
+        <div class="ce-lic ce-pie"><span class="ce-quien"><b>Licencias por cuatro meses de proyecto</b></span><span class="mono ce-sum">{M(licTotal)} M</span></div>
+        <p class="ce-nota">Se cobran dentro de la ingeniería: {M(d.etapas[1].precio)} M de servicio más {M(licTotal)} M de licencias dan los {M(d.etapas[1].precio + licTotal)} M de esa partida en la cotización.</p>
+      </div>
+    </div>
+
+    <aside class="ce-ficha" data-ce-ficha aria-live="polite">
+      <span class="mono ce-fk">Servicios de ingeniería</span>
+      <h4>{M(r['Precio servicios antes de IVA'])} M COP</h4>
+      <p>Antes de IVA. Es lo que cobra Mekvra por su trabajo; el resto de la oferta son equipos puestos en planta.</p>
+      <dl>
+        <div><dt>Personal</dt><dd class="mono">{M(personal)} M</dd></div>
+        <div><dt>Licencias</dt><dd class="mono">{M(licTotal)} M</dd></div>
+        <div><dt>Costo directo de servicios</dt><dd class="mono">{M(r['Costo directo servicios'])} M</dd></div>
+        <div><dt>Margen bruto del proyecto</dt><dd class="mono">{M(r['Margen bruto estimado COP'])} M · {pct(r['Margen bruto estimado %'])}</dd></div>
+        <div><dt>Contingencia</dt><dd class="mono">{M(r['Contingencia sobre costo directo'])} M</dd></div>
+      </dl>
+    </aside>
+  </div>
+  <figcaption class="mono ce-pie-fig">Millones de pesos. Hoja «Calculos internos» de la cotización de Mekvra; salarios y tarifas son del modelo de costeo del proyecto.</figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ce]').forEach((raiz) => {
+    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-ce-v]')];
+    const vistas = [...raiz.querySelectorAll<HTMLElement>('[data-ce-p]')];
+    const ficha = raiz.querySelector<HTMLElement>('[data-ce-ficha]')!;
+    const base = ficha.innerHTML;
+    const E = JSON.parse(raiz.dataset.etapas!) as { t: string; total: number; personal: string; externos: string; directo: string; margen: string; precio: string }[];
+    const ver = (k: string) => {
+      tabs.forEach((t) => { const si = t.dataset.ceV === k; t.setAttribute('aria-selected', String(si)); t.tabIndex = si ? 0 : -1; });
+      vistas.forEach((v) => { v.hidden = v.dataset.ceP !== k; });
+      ficha.innerHTML = base;
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => ver(t.dataset.ceV!));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const o = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        ver(o.dataset.ceV!); o.focus();
+      });
+    });
+    const filas = [...raiz.querySelectorAll<HTMLElement>('[data-ce-e]')];
+    const etapa = (f: HTMLElement | null) => {
+      filas.forEach((x) => x.classList.toggle('sel', x === f));
+      if (!f) { ficha.innerHTML = base; return; }
+      const e = E[Number(f.dataset.ceE)];
+      ficha.innerHTML = `<span class="mono ce-fk">Etapa · ${e.total.toLocaleString('es-CO')} h</span><h4>${f.querySelector('th')!.textContent}</h4>
+        <dl><div><dt>Personal</dt><dd class="mono">${e.personal} M</dd></div>
+        <div><dt>Transporte y otros costos externos</dt><dd class="mono">${e.externos} M</dd></div>
+        <div><dt>Costo directo</dt><dd class="mono">${e.directo} M</dd></div>
+        <div><dt>Margen objetivo</dt><dd class="mono">${e.margen}</dd></div>
+        <div><dt>Precio antes de IVA</dt><dd class="mono">${e.precio} M</dd></div></dl>`;
+    };
+    filas.forEach((f) => {
+      f.addEventListener('pointerenter', () => etapa(f));
+      f.addEventListener('focus', () => etapa(f));
+    });
+    raiz.querySelector('.ce-mat')?.addEventListener('pointerleave', () => etapa(null));
+  });
+</script>
+
+<style>
+  .ce { margin: 28px 0 0; overflow: clip; }
+  .ce-total { margin-left: auto; font-size: 11px; color: var(--gold); }
+  .ce-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+  .ce-main { padding: 18px 20px 20px; min-width: 0; }
+  .ce-tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 16px; border: 1px solid var(--stroke); border-radius: 99px; }
+  .ce-tabs button { padding: 7px 16px; border: 0; border-radius: 99px; background: none; color: var(--granite); font: inherit; font-size: 13.5px; cursor: pointer; transition: background-color 200ms var(--ease-switch), color 200ms var(--ease-switch); }
+  .ce-tabs button:hover { color: var(--cream); }
+  .ce-tabs button[aria-selected='true'] { background: var(--cream-08); color: var(--cream); }
+  .ce-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .ce-vista:not([hidden]) { animation: ce-entra 380ms var(--ease-out-expo); }
+  @keyframes ce-entra { from { opacity: 0; transform: translateY(4px); } }
+
+  .ce-per { display: grid; grid-template-columns: minmax(0, 1.5fr) 100px 128px 92px 56px minmax(120px, 1fr); gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--stroke); font-size: 12.5px; color: var(--cream-70); }
+  .ce-per > .mono { text-align: right; }
+  .ce-per small { color: var(--granite); }
+  .ce-cab { padding: 0 0 8px; border-top: 0; font-size: 10.5px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.4px; }
+  .ce-cab span:not(:first-child) { text-align: right; }
+  .ce-quien { display: grid; gap: 2px; min-width: 0; }
+  .ce-quien b { font-weight: 500; font-size: 13.5px; color: var(--cream); }
+  .ce-quien small { font-size: 12px; color: var(--granite); line-height: 1.4; }
+  .ce-costo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+  .ce-costo i { height: 6px; width: var(--w); border-radius: 3px; background: var(--gold-60); }
+  .ce-costo b { font-weight: 400; color: var(--cream); font-size: 12.5px; text-align: right; min-width: 62px; }
+  .ce-pie { border-top: 1px solid var(--cream-40); }
+  .ce-sum { text-align: right; color: var(--gold) !important; font-size: 13.5px; }
+  .ce-nota { margin: 14px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--granite); max-width: 80ch; }
+
+  .ce-mat-wrap { overflow-x: auto; scrollbar-width: thin; }
+  .ce-mat { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 12.5px; }
+  .ce-mat thead th { padding: 0 6px 8px; font-size: 10.5px; font-weight: 400; color: var(--granite); text-align: right; }
+  .ce-mat thead th:first-child { text-align: left; padding-left: 0; text-transform: uppercase; letter-spacing: 0.4px; }
+  .ce-mat tbody th, .ce-mat tfoot th { padding: 9px 10px 9px 0; font-weight: 400; color: var(--cream); text-align: left; border-top: 1px solid var(--stroke); }
+  .ce-mat td { position: relative; padding: 9px 6px; text-align: right; color: var(--cream-70); border-top: 1px solid var(--stroke); background: color-mix(in srgb, var(--gold) calc(var(--a, 0) * 55%), transparent); }
+  .ce-mat tbody tr { cursor: default; outline: none; transition: opacity 200ms; }
+  .ce-mat:has(tr.sel) tbody tr:not(.sel) { opacity: 0.45; }
+  .ce-mat tbody tr:focus-visible th { color: var(--gold); }
+  .ce-mat .ce-tot { color: var(--cream); background: none; }
+  .ce-mat tfoot th, .ce-mat tfoot td { border-top: 1px solid var(--cream-40); color: var(--cream); background: none; }
+
+  .ce-lic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 40%); gap: 16px; align-items: center; padding: 10px 0; border-top: 1px solid var(--stroke); }
+
+  .ce-ficha { display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; border-left: 1px solid var(--stroke); }
+  .ce-ficha :global(.ce-fk) { color: var(--gold); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+  .ce-ficha :global(h4) { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.5px; color: var(--cream); line-height: 1.2; }
+  .ce-ficha :global(p) { margin: 0; font-size: 13px; line-height: 1.55; color: var(--granite); }
+  .ce-ficha :global(dl) { margin: 6px 0 0; display: grid; }
+  .ce-ficha :global(dl div) { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--stroke); font-size: 13px; }
+  .ce-ficha :global(dt) { color: var(--granite); }
+  .ce-ficha :global(dd) { margin: 0; color: var(--cream); font-size: 12.5px; text-align: right; white-space: nowrap; }
+  .ce-pie-fig { padding: 12px 20px; border-top: 1px solid var(--stroke); font-size: 11px; color: var(--granite); line-height: 1.5; }
+
+  @media (max-width: 1100px) { .ce-cuerpo { grid-template-columns: 1fr; } .ce-ficha { border-left: 0; border-top: 1px solid var(--stroke); } }
+  @media (max-width: 760px) {
+    .ce-cab { display: none; }
+    .ce-per { grid-template-columns: 1fr; gap: 5px; padding: 14px 0; }
+    .ce-per .ce-quien { margin-bottom: 4px; }
+    .ce-per > .mono { display: flex; justify-content: space-between; gap: 8px; text-align: right; }
+    .ce-per > .mono::before { content: attr(data-k); font-family: var(--sans); font-size: 12.5px; text-transform: none; letter-spacing: 0; color: var(--granite); }
+    .ce-per .ce-costo { margin-top: 4px; }
+    .ce-pie > span:empty { display: none; }
+    .ce-lic { grid-template-columns: 1fr; gap: 6px; }
+    .ce-tabs button { padding: 6px 12px; font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ce-vista:not([hidden]) { animation: none; } }
+</style>
