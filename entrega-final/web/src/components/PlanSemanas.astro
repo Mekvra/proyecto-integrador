@@ -44,11 +44,13 @@ const semCritica = Math.max(...crit.map((f) => f.fin)) - Math.min(...crit.map((f
         ))
       }
     </div>
-    <aside class="ps-ficha" data-ps-ficha aria-live="polite">
+    <aside class="ps-lado" data-ps-lado>
+    <div class="ps-ficha" data-ps-ficha aria-live="polite">
       <span class="mono ps-fk">43 semanas</span>
       <h4>Del diagnóstico a la rampa de producción</h4>
       <p>La semana 1 empieza el diagnóstico y la firma del contrato es la semana 5. La ruta crítica es la llenadora rotativa: {semCritica} semanas entre fabricación, pruebas en fábrica, transporte, nacionalización, montaje y cambio. La celda del robot se monta antes, mientras sigue el estibado a mano. El soporte posventa sigue tres semanas después del cierre.</p>
       <p class="mono ps-ayuda">Señale una actividad para ver sus semanas.</p>
+    </div>
     </aside>
   </div>
   <figcaption class="mono ps-pie">Hoja «Cronograma» del documento 17, versión reorganizada. Semana 1 = inicio del diagnóstico. Barra fina: fase. Rombo: hito.</figcaption>
@@ -61,7 +63,16 @@ const semCritica = Math.max(...crit.map((f) => f.fin)) - Math.min(...crit.map((f
     const btn = raiz.querySelector<HTMLButtonElement>('[data-ps-critica]')!;
     const filas = [...raiz.querySelectorAll<HTMLElement>('.ps-fila[data-ficha]')];
     let fija: HTMLElement | null = null;
+    const lado = raiz.querySelector<HTMLElement>('[data-ps-lado]')!;
+    const angosto = matchMedia('(max-width: 900px)');
+    // En pantallas angostas la ficha se abre justo debajo de la actividad; en las anchas acompaña el desplazamiento.
+    const ubicar = (f: HTMLElement | null) => {
+      if (angosto.matches && f) { if (f.nextElementSibling !== ficha) f.after(ficha); }
+      else if (ficha.parentElement !== lado) lado.append(ficha);
+    };
+    angosto.addEventListener('change', () => ubicar(fija));
     const ver = (f: HTMLElement | null) => {
+      ubicar(f);
       filas.forEach((x) => x.classList.toggle('sel', x === f));
       raiz.classList.toggle('con-sel', !!f);
       if (!f) { ficha.innerHTML = base; return; }
@@ -75,23 +86,23 @@ const semCritica = Math.max(...crit.map((f) => f.fin)) - Math.min(...crit.map((f
         <div><dt>Responsable</dt><dd>${d.r}</dd></div></dl>`;
     };
     filas.forEach((f) => {
-      f.addEventListener('pointerenter', () => { if (!fija) ver(f); });
-      f.addEventListener('focus', () => { if (!fija) ver(f); });
-      f.addEventListener('click', () => { fija = fija === f ? null : f; ver(fija ?? f); });
+      f.addEventListener('pointerenter', (e) => { if (!fija && e.pointerType === 'mouse' && !angosto.matches) ver(f); });
+      f.addEventListener('focus', () => { if (!fija && !angosto.matches) ver(f); });
+      f.addEventListener('click', () => { fija = fija === f ? null : f; ver(fija ?? (angosto.matches ? null : f)); });
       f.addEventListener('keydown', (e) => { if (e.key === 'Enter') f.click(); });
     });
-    raiz.querySelector('.ps-tabla')!.addEventListener('pointerleave', () => { if (!fija) ver(null); });
+    raiz.querySelector('.ps-tabla')!.addEventListener('pointerleave', () => { if (!fija && !angosto.matches) ver(null); });
     btn.addEventListener('click', () => {
       const on = btn.getAttribute('aria-pressed') !== 'true';
       btn.setAttribute('aria-pressed', String(on));
       raiz.classList.toggle('critica', on);
     });
-    new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); raiz.classList.add('dibujado'); } }, { threshold: 0.2 }).observe(raiz);
+    new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); raiz.classList.add('dibujado'); } }, { rootMargin: '0px 0px -20% 0px' }).observe(raiz);
   });
 </script>
 
 <style>
-  .ps { margin: 0; }
+  .ps { margin: 0; overflow: clip; }
   .ps-btn { margin-left: auto; padding: 5px 10px; font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--granite); background: transparent; border: 1px solid var(--stroke); border-radius: var(--radius); cursor: pointer; transition: color 160ms, border-color 160ms, background 160ms; }
   .ps-btn:hover { color: var(--cream); }
   .ps-btn[aria-pressed='true'] { color: var(--gold); border-color: var(--gold-60); background: var(--gold-08); }
@@ -118,7 +129,8 @@ const semCritica = Math.max(...crit.map((f) => f.fin)) - Math.min(...crit.map((f
   .ps.critica .ps-fila[data-ficha]:not(.ps-crit) { opacity: 0.3; }
   .ps.critica .ps-crit .ps-barra { background: var(--gold); }
   .ps.critica .ps-crit .ps-nom { color: var(--gold); }
-  .ps-ficha { display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; border-left: 1px solid var(--stroke); }
+  .ps-lado { border-left: 1px solid var(--stroke); }
+  .ps-ficha { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; }
   .ps-ficha :global(.ps-fk) { color: var(--gold); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
   .ps-ficha :global(h4) { margin: 0; font-size: 20px; font-weight: 400; letter-spacing: -0.5px; color: var(--cream); line-height: 1.25; }
   .ps-ficha :global(p) { margin: 0; font-size: 13px; line-height: 1.55; color: var(--granite); }
@@ -126,12 +138,14 @@ const semCritica = Math.max(...crit.map((f) => f.fin)) - Math.min(...crit.map((f
   .ps-ficha :global(dl div) { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--stroke); font-size: 13px; }
   .ps-ficha :global(dt) { color: var(--granite); }
   .ps-ficha :global(dd) { margin: 0; color: var(--cream); font-size: 12.5px; text-align: right; }
-  .ps-ficha :global(.ps-ayuda) { margin-top: auto; font-size: 11px; }
+  .ps-ficha :global(.ps-ayuda) { margin-top: 8px; font-size: 11px; }
   .ps-pie { padding: 12px 20px; border-top: 1px solid var(--stroke); font-size: 11px; color: var(--granite); line-height: 1.5; }
   @media (prefers-reduced-motion: reduce) { .ps-barra { transition: none; transform: none; } }
   @media (max-width: 900px) {
     .ps-cuerpo { grid-template-columns: 1fr; }
-    .ps-ficha { border-left: 0; border-top: 1px solid var(--stroke); }
+    .ps-lado { border-left: 0; border-top: 1px solid var(--stroke); }
+    .ps-tabla > .ps-ficha { position: static; margin: 4px 0 10px; padding: 16px 16px 14px; border: 1px solid var(--gold-60); border-radius: var(--radius-frame); background: var(--gold-08); animation: ps-abre 320ms var(--ease-out-expo); }
+    @keyframes ps-abre { from { opacity: 0; transform: translateY(-4px); } }
   }
   @media (max-width: 640px) {
     .ps-fila { grid-template-columns: 1fr; gap: 2px; padding: 4px 0; }
