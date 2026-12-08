@@ -36,13 +36,13 @@ Se divide en dos tablas, la primera es la inversión anual en equipos (10.090 MC
 
 ### 2.4 Detalle de líneas
 
-Muestra cómo se reparte la leche entre las líneas de producción y cuánto ingreso deja cada una, en donde se puede ver que los **yogures son la línea más importante**, dado que con el 37 % de la leche generan el 59 % de los ingresos (185.604 MCOP de 312.856 MCOP). En la parte de abajo está el detalle por presentación (fresa, natural, griego, quesos, leches, crema y suero) con su producción diaria, anual y su precio.
+Muestra cómo se reparte la leche entre las líneas de producción y cuántos ingresos genera cada una, en donde se puede ver que los **yogurts son la línea más importante**, dado que con el 37 % de la leche generan el 59 % de los ingresos (185.604 MCOP de 312.856 MCOP). En la parte inferior se presenta el detalle por presentación (fresa, natural, griego, quesos, leches, crema y suero) con su producción diaria, anual y su precio.
 
-### 2.5 Estado gerencial de la línea de yogures
+### 2.5 Estado gerencial de la línea de yogurts
 
-Es el estado de resultados solo de la línea de yogures, separado por sabor (fresa, natural y griego), en donde se pasa de las ventas al margen de contribución y de ahí al EBITDA y al resultado operativo de la línea. A la derecha están los parámetros de la línea, tales como lotes por semana, trabajadores directos y depreciación asignada.
+Es el estado de resultados solo de la línea de yogurts, separado por sabor (fresa, natural y griego), en donde se pasa de las ventas al margen de contribución y de ahí al EBITDA y al resultado operativo de la línea. A la derecha están los parámetros de la línea, tales como lotes por semana, trabajadores directos y depreciación asignada.
 
-De acá podemos ver que la línea de yogures tiene un **EBITDA de 31.335 MCOP (16,9 %)**, en donde el griego es el de menor margen (2,6 %) mientras que el natural es el más rentable (22,1 %).
+Se observa que la línea de yogurts tiene un **EBITDA de 31.335 MCOP (16,9 %)**, en donde el griego es el de menor margen (2,6 %) mientras que el natural es el más rentable (22,1 %).
 
 ### 2.6 Margen por línea
 
@@ -66,7 +66,7 @@ Es el resumen de toda la empresa, en donde se encuentra el estado de resultados,
 
 ### 2.8 Propuesta de mejora
 
-Acas se evalúa el proyecto de automatización, la cual parte de que la línea de yogures pasa de 59.961 L/día a 89.187 L/día, es decir, un aumento del 48,7 % en la leche que se procesa. A partir de ello se calcula:
+En esta sección se evalúa el proyecto de automatización, que parte de que la línea de yogurts pasa de 59.961 L/día a 89.187 L/día, es decir, un aumento del 48,7 % en la leche que se procesa. A partir de ello se calcula:
 
 - Los ingresos nuevos por yogur y los costos variables incrementales (leche, ingredientes, empaques, energía, distribución y merma).
 - El OPEX fijo que agrega el proyecto (calibración, repuestos y capacitación), el cual es de 764 MCOP al año.

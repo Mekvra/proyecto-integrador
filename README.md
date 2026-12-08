@@ -121,16 +121,16 @@ Cada imagen abre el documento completo.
   <tr><td valign="top"><b>Controladores</b></td><td><a href="entrega-final/04_controladores/ladder/Grafcet_a_Ladder_encajonadora.pdf">Grafcet a Ladder</a></td><td>Encajonadora de vasos: del Grafcet de nivel 3 a la rutina Ventosas en Studio 5000 y Logix Emulate</td></tr>
   <tr><td valign="top"><b>Gemelo digital</b></td><td><a href="entrega-final/05_gemelo-digital">Modelos de Simulink</a></td><td>Tronco común U122 con su lazo PID y fermentación de los yogurts natural, griego y con fresa</td></tr>
   <tr><td valign="top"><b>Celda robotizada</b></td><td><a href="entrega-final/06_celda-robotizada/layout/Layout_celda_plano.pdf">Plano de la celda U341</a></td><td>Planta a escala 1:50 con cotas, estibas, puertas y puesto del operador, y su vista en RobotStudio</td></tr>
-  <tr><td valign="top"><b>Celda robotizada</b></td><td><a href="entrega-final/06_celda-robotizada/seguridad/Peligros_y_mitigaciones_celda_paletizado.pdf">Peligros y mitigaciones</a></td><td>Los 19 peligros de la celda según la ISO 10218-1, Anexo A, con lo que resuelve el programa en RAPID y lo que falta</td></tr>
+  <tr><td valign="top"><b>Celda robotizada</b></td><td><a href="entrega-final/06_celda-robotizada/seguridad/Peligros_y_mitigaciones_celda_paletizado.pdf">Peligros y mitigaciones</a></td><td>Los 19 peligros de la celda según la ISO 10218-1, Anexo A, con lo que resuelve el programa en RAPID y las medidas pendientes</td></tr>
   <tr><td valign="top"><b>SCADA</b></td><td><a href="entrega-final/07_SCADA">SCADA HP-HMI</a></td><td>Node-RED Dashboard 2.0 con ISA-101 y alarmas ISA-18.2: el flujo para importar y las capturas de las pantallas</td></tr>
   <tr><td rowspan="3" valign="top"><b>Planeación del proyecto</b></td><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/Estado_financiero_Lacteos_Altos_de_Teusaca.xlsx">Estado financiero</a></td><td>La planta en el año base, márgenes por línea y la propuesta de mejora con VPN, TIR y recuperación</td></tr>
   <tr><td><a href="entrega-final/03_planeacion-proyecto/evaluacion-economica/Cotizacion_Mekvra_Lacteos_Altos_de_Teusaca.xlsx">Cotización</a></td><td>Costeo interno de Mekvra y la propuesta económica para el cliente</td></tr>
   <tr><td><a href="entrega-final/03_planeacion-proyecto/cronograma/17_Cronograma_proyecto_Lacteos_Altos_de_Teusaca_reorganizado.xlsx">Cronograma</a></td><td>Plan del proyecto de 43 semanas, por fases de la EDT</td></tr>
 </table>
 
-Lo de la primera entrega está en [`primera-entrega/`](primera-entrega).
+Los documentos de la primera entrega se conservan en [`primera-entrega/`](primera-entrega).
 
-<sub>Las cifras vienen de la evaluación del proyecto; la simulación en Tecnomatix solo las confirma.</sub>
+<sub>Las cifras provienen de la evaluación del proyecto; la simulación en Tecnomatix las valida.</sub>
 
 <br>
 
@@ -152,8 +152,8 @@ Lo de la primera entrega está en [`primera-entrega/`](primera-entrega).
 
 El repositorio está dividido por entregas:
 
-- [**`primera-entrega/`**](primera-entrega): todo lo de la primera entrega, tal cual se entregó (incluida una copia de la página de ese momento).
-- [**`entrega-final/`**](entrega-final): lo nuevo y lo corregido para la entrega final, con la misma numeración de módulos, y la página web que está publicada.
+- [**`primera-entrega/`**](primera-entrega): documentos de la primera entrega, sin modificaciones, con una copia de la página web de ese momento.
+- [**`entrega-final/`**](entrega-final): documentos nuevos y corregidos de la entrega final, con la misma numeración de módulos, y la página web publicada.
 
 Dentro de cada entrega, las carpetas siguen los módulos del curso y cada una tiene su propio `README.md` con sus entregables. Módulos de la primera entrega:
 

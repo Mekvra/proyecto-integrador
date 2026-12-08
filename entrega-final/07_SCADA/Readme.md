@@ -1,7 +1,7 @@
-# SCADA HP-HMI de la línea de yogures
+# SCADA HP-HMI de la línea de yogurts
 
 
-El presente SCADA de la línea de yogures, el cual fue desarrollado en Node-RED con Dashboard 2.0 siguiendo la norma ISA-101 (HP-HMI), en donde la idea principal es que el operador vea de forma rápida el estado de la línea y del robot de paletizado, reconozca las alarmas y pueda dar órdenes a la planta sin tener que estar revisando cada señal una por una. Asi mismo, el SCADA no controla directamente las máquinas, es decir, el control real lo hacen el PLC (simulado en NX) y el robot ABB (simulado en RobotStudio), el SCADA lo que hace es recibir las señales de ambos por MQTT, procesarlas, mostrarlas en pantalla y enviar las órdenes del operador por el mismo medio.
+El SCADA de la línea de yogurts se desarrolló en Node-RED con Dashboard 2.0, según la norma ISA-101 (HP-HMI). Su propósito es que el operador conozca de un vistazo el estado de la línea y del robot de paletizado, reconozca las alarmas y dé órdenes a la planta sin revisar cada señal por separado. El SCADA no controla directamente las máquinas: el control lo ejecutan el PLC (simulado en NX) y el robot ABB (simulado en RobotStudio). El SCADA recibe las señales de ambos por MQTT, las procesa, las presenta en pantalla y envía las órdenes del operador por el mismo medio.
 
 ## 2. Archivos
 
@@ -37,12 +37,12 @@ Todo el SCADA está en una sola pestaña de Node-RED, la cual se ordenó de izqu
 
 ## 5. Recorrido de un dato
 
-Para entender cómo funciona debemos tener presente que el núcleo solo responde a dos cosas, al tick de cada segundo y a las órdenes del operador, siendo así:
+Para entender cómo funciona debemos tener presente que el núcleo solo responde a dos eventos, el pulso de cada segundo y las órdenes del operador:
 
 1. NX o RobotStudio publican una señal, por ejemplo `MEVKRA/NX/Produciendo = true`.
 2. El `mqtt in` la recibe y la pasa al núcleo, el cual guarda el valor en su estado `S` y anota el evento en la bitácora si cambió algo importante, pero no responde nada, esto con el fin de no refrescar las pantallas cientos de veces por segundo.
 3. Cada segundo llega el tick, en donde el núcleo revisa alarmas e interlocks, acumula tiempos y OEE, guarda una muestra del histórico cada 5 s y arma el mensaje `estado` que va a todas las pantallas.
-4. Cuando el operador pulsa un botón, la pantalla manda `{topic: 'cmd', payload: {accion, ...}}`, el núcleo revisa si la orden se puede hacer y, si es así, la publica por MQTT y le responde al operador con un mensaje.
+4. Cuando el operador pulsa un botón, la pantalla envía `{topic: 'cmd', payload: {accion, ...}}`, el núcleo revisa si la orden se puede hacer y, si es así, la publica por MQTT y le responde al operador con un mensaje.
 
 ## 6. El núcleo
 
@@ -52,7 +52,7 @@ El núcleo es el nodo más importante del flujo, dado que es el que toma todas l
 - **Estado `S`:** se guarda en el contexto del flujo, por lo cual sobrevive entre mensajes y entre Deploys (no a un reinicio de Node-RED). Allí están los últimos valores de cada tag, las alarmas, la bitácora, el histórico, el turno, el OEE y el estado de la celda del robot.
 - **Indicadores (KPI):** cajas por hora, ciclo de la llenadora, cajas paletizadas, cajas sin paletizar y estado de cada estiba.
 - **OEE:** se calcula a partir de la disponibilidad, el rendimiento y la calidad, en donde la calidad es aleatoria entre 0,85 y 1,00 dado que NX no simula rechazo. Se publica cada 10 s.
-- **Alarmas (ISA-18.2):** la lista `DEF` tiene cada alarma con su prioridad (P1 a P4), causa, consecuencia, acción y la condición que la activa. Cada alarma pasa por activa, reconocida y normalizada antes de irse al archivo.
+- **Alarmas (ISA-18.2):** la lista `DEF` tiene cada alarma con su prioridad (P1 a P4), causa, consecuencia, acción y la condición que la activa. Cada alarma pasa por activa, reconocida y normalizada antes de pasar al archivo.
 - **Interlocks:** la lista `IL` funciona igual que las alarmas, pero describe los bloqueos, es decir, qué impide, qué protege y en dónde vive el bloqueo (PLC, SCADA o RobotStudio).
 - **Entradas:** interpretan las señales de NX y del robot (pinza, puerta de la celda, solicitudes de acceso a las estibas, estibas llenas).
 - **Órdenes:** el objeto `ORDENES` tiene una función por acción (arranque, paro, receta, línea, banda, STOP del robot, reconocer, turno), cada una valida y deja lo que hay que publicar.
@@ -96,7 +96,7 @@ Cada 5 s se guarda una fila en `SCADA_historico/SCADA_historico_linea_AAAA-MM-DD
 fecha_hora;cajas_U311;produciendo;receta;cajas_h_equivalentes;ciclo_llenadora_s;alarmas_activas;cajas_paletizadas;paletizado_cajas_h_eq;cajas_sin_paletizar;estibas;cajas_U312;cajas_U313
 ```
 
-Para consultarlo se elige el día en la pantalla Históricos, en donde el switch "¿pide CSV?" manda la petición a los nodos "Archivo del día pedido", "Leer CSV" y "Convertir CSV a tabla", y la tabla vuelve solo a esa pantalla.
+Para consultarlo se elige el día en la pantalla Históricos, en donde el switch "¿pide CSV?" envía la solicitud a los nodos "Archivo del día pedido", "Leer CSV" y "Convertir CSV a tabla", y la tabla vuelve solo a esa pantalla.
 
 ## 10. Vista HP-HMI
 

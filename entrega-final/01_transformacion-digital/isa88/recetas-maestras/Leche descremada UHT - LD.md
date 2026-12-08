@@ -38,7 +38,7 @@ Procedimientos de unidad en orden, con sus fases y los valores de esta receta. A
 | Procedimiento de unidad | Unidad | Fase | Valor de receta | PCC |
 |---|---|---|---|---|
 | UP-L1 Mezcla | U231 | Cargar la leche | 10.000 L desde U125B |  |
-|  |  | Verificar la grasa | 0,3 %; ajustar si hace falta |  |
+|  |  | Verificar la grasa | 0,3 %; ajustar si es necesario |  |
 | UP-L2 Tratamiento UHT | U232 | Precalentar y desairear | regeneración y desaireador |  |
 |  |  | Esterilizar | 137 °C por 4 s; desvío y recirculación si baja | PCC-8 |
 |  |  | Homogeneizar en aséptico | 200/50 bar a unos 70 °C |  |

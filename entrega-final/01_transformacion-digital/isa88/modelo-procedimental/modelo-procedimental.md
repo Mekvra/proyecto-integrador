@@ -10,7 +10,7 @@ flowchart LR
     end
     subgraph MPR["Modelo procedimental (con equipos)"]
         direction TB
-        R1["Procedimiento<br/>un lote completo"] --> R2["Procedimiento de unidad<br/>lo que pasa en una unidad"] --> R3["Operación<br/>un bloque con sentido de proceso"] --> R4["Fase<br/>la acción mínima, con sus parámetros"]
+        R1["Procedimiento<br/>un lote completo"] --> R2["Procedimiento de unidad<br/>acciones en una unidad"] --> R3["Operación<br/>un bloque con sentido de proceso"] --> R4["Fase<br/>la acción mínima, con sus parámetros"]
     end
     MP -->|"se asigna a las unidades del modelo físico"| MPR
 ```
@@ -205,7 +205,7 @@ Cada lote es de 10.000 L de U125A (entera y chocolate) o U125B (descremada). Ant
 
 | Procedimiento de unidad | Unidad | Operaciones | Fases y parámetros | Tiempo por lote |
 |---|---|---|---|---|
-| UP-L1 Mezcla | U231 | Mezclar y estandarizar | <ul><li>Entera y descremada: verificar la grasa y ajustar si hace falta</li><li>Chocolate: calentar a 60 a 65 °C, premezclar la carragenina en seco con azúcar (1 a 10), agregar por la tolva con el resto del azúcar y el cacao, mezclar 20 min con recirculación</li></ul> | 1,0 h (0,5 h de lavado al pasar a chocolate) |
+| UP-L1 Mezcla | U231 | Mezclar y estandarizar | <ul><li>Entera y descremada: verificar la grasa y ajustar si es necesario</li><li>Chocolate: calentar a 60 a 65 °C, premezclar la carragenina en seco con azúcar (1 a 10), agregar por la tolva con el resto del azúcar y el cacao, mezclar 20 min con recirculación</li></ul> | 1,0 h (0,5 h de lavado al pasar a chocolate) |
 | UP-L2 Tratamiento UHT | U232 | <ul><li>Precalentar y desairear</li><li>Esterilizar</li><li>Homogeneizar</li><li>Enfriar</li></ul> | <ul><li>Precalentar en la regeneración y desairear</li><li>Esterilizar a 137 °C por 4 s; si baja, se desvía y se recircula (PCC-8)</li><li>Homogeneizar a 200/50 bar a unos 70 °C</li><li>Enfriar a 20 a 25 °C</li></ul> | 1,0 h para todo el paso por la planta |
 | UP-L3 Almacenamiento estéril | U233 | Guardar en estéril | Presión positiva con aire estéril filtrado; alimenta la envasadora sin parar la UHT | Pulmón |
 | UP-L4 Envasado aséptico | U331 | Esterilizar el envase y envasar | <ul><li>Baño de H₂O₂ y secado con aire estéril caliente (PCC-9)</li><li>Sellar la caja de 1 L y la tapa</li></ul> | 2,0 h |
@@ -358,4 +358,4 @@ Valores para 5 días de operación, con la demanda adelantada en un día de paro
 | Leche UHT (29 lotes/semana) | Mezcla y UHT | 1,0 h | 5,8 | 5,8 h | Cabe |
 | | Envasadora aséptica | 2,0 h | 5,8 | 11,6 h (≈ 48 %) | Cabe |
 
-Los tiempos de quesos y leche vienen de la sección 7, simulados con 35 lotes de yogurt. Hay que volver a correr la simulación con 52 lotes.
+Los tiempos de quesos y leche vienen de la sección 7, simulados con 35 lotes de yogurt. Queda pendiente repetir la simulación con 52 lotes.

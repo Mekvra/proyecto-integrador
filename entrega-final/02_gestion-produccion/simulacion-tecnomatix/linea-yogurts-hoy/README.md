@@ -6,7 +6,7 @@ Modelo de Plant Simulation 2404 de la línea de yogurts en su **estado actual** 
 |:--|:--|
 | `linea_yogurts_hoy_12_semanas.spp` | Modelo con escena 3D y resultados |
 | `resultados_hoy.json` | Todas las cifras de la corrida |
-| `ajustar_hoy.py` | Aplica los ajustes sobre el modelo 3D de la primera entrega y corre las 12 semanas |
+| `ajustar_hoy.py` | Aplica los ajustes sobre el modelo 3D de la primera entrega y ejecuta la simulación de 12 semanas |
 
 ## Resultados frente a la guía
 
@@ -22,7 +22,7 @@ Modelo de Plant Simulation 2404 de la línea de yogurts en su **estado actual** 
 | Uso del día U313 griego | 43,6 % | 43,8 % |
 | Ocupación de los fermentadores | 52 % | 51 % |
 
-La simulación queda entre 1 y 2,5 % por debajo en volumen porque al cortar las 12 semanas quedan lotes a medio hacer. El cuello de botella es la llenadora de vasos U311, y el paletizado manual U341 trabaja el 82 % del tiempo. Uso del día = (tiempo ocupado + 3,5 h de CIP, arranque y relevos + cambios de formato) ÷ 24 h, como lo define la guía.
+La simulación queda entre 1 y 2,5 % por debajo en volumen porque al cortar las 12 semanas quedan lotes en proceso. El cuello de botella es la llenadora de vasos U311, y el paletizado manual U341 trabaja el 82 % del tiempo. Uso del día = (tiempo ocupado + 3,5 h de CIP, arranque y relevos + cambios de formato) ÷ 24 h, como lo define la guía.
 
 ## Qué se corrigió frente al modelo de la primera entrega
 
