@@ -11,7 +11,7 @@ const ciclo = [
 ];
 const casos = [
   { t: 'Marcha normal', d: 'Atiende las tres líneas en ciclo continuo.', l: 'v' },
-  { t: 'Banda sin caja', d: 'Pasa a otra línea; no es alarma porque no hay peligro.', l: 'v' },
+  { t: 'Banda sin caja', d: 'A los 10 s sin caja enciende el aviso amarillo, sin detener el programa.', l: 'a' },
   { t: 'Estiba llena', d: 'Sigue con las otras líneas hasta que saquen la estiba.', l: 'a' },
   { t: 'Falla de vacío', d: 'Se detiene, suena la alarma y espera el rearme del operador.', l: 'r' },
   { t: 'Puerta de personal', d: 'Paro rápido; la puerta abre con el robot quieto y sigue después del rearme.', l: 'a' },
@@ -24,7 +24,7 @@ const iso = [
   { r: 'Modos y velocidad reducida', q: 'El programa trabaja a velocidad máxima en automático; no tiene modo manual a 250 mm/s.', e: 'Fuera de alcance', c: 'f' },
   { r: 'Validación y paro en la consola', q: 'Los trae la consola virtual, sin la función real de tres posiciones.', e: 'Solo simulado', c: 's' },
   { r: 'Operación colaborativa', q: 'El robot trabaja a plena velocidad detrás del cercado.', e: 'No aplica', c: 'f' },
-  { r: 'Límites de espacio', q: 'Zonas por estiba en el programa, sin la opción SafeMove.', e: 'Parcial', c: 'p' },
+  { r: 'Límites de espacio', q: 'Las zonas por estiba solo dan permisos de acceso; el programa no tiene límites de ejes ni verificación de holgura, y no usa SafeMove.', e: 'No cubierto', c: 'n' },
   { r: 'Movimiento sin potencia', q: 'No se modela.', e: 'Fuera de alcance', c: 'f' },
 ];
 ---
@@ -56,7 +56,7 @@ const iso = [
         {iso.map((f) => <tr><th scope="row">{f.r}</th><td>{f.q}</td><td><span class={`rp-est ${f.c}`}>{f.e}</span></td></tr>)}
       </tbody>
     </table>
-    <p class="rp-nota">La celda es simulada: la tabla separa lo que cubre el programa de lo que queda para la instalación real.</p>
+    <p class="rp-nota">La celda es simulada: la tabla separa lo que cubre el programa de lo que queda para la instalación real. El detalle de cada peligro está en <a href="#peligros">Peligros de la celda</a>.</p>
   </div>
 </div>
 
@@ -95,6 +95,8 @@ const iso = [
   .rp-est.n { color: var(--orange); border-color: color-mix(in srgb, var(--orange) 50%, transparent); }
   .rp-est.f { color: var(--granite); border-color: var(--stroke); }
   .rp-nota { margin: 14px 0 0; font-size: 13px; color: var(--granite); }
+  .rp-nota a { color: var(--cream-70); text-decoration: underline; text-decoration-color: var(--gold-60); text-underline-offset: 3px; }
+  .rp-nota a:hover { color: var(--gold); }
   @media (max-width: 980px) { .rp-arriba { grid-template-columns: 1fr; } }
   @media (max-width: 640px) {
     .rp-ciclo { grid-template-columns: 1fr 1fr; }

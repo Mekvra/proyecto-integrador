@@ -7,5 +7,5 @@ pagina: gemelo/
 entregables:
   - "Celda IRB 660 con tres estibas en RobotStudio"
   - "Programa en RAPID por línea, capa y caja"
-  - "Seguridad con cerramiento, cortinas de luz, escáner láser y SafeMove"
+  - "Peligros y mitigaciones según la ISO 10218-1, Anexo A (R1 a R19)"
 ---

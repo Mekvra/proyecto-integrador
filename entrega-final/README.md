@@ -29,6 +29,6 @@ Si una carpeta todavía no existe, se crea al subir el primer archivo de esa ár
 - [`01_transformacion-digital/instrumentacion`](01_transformacion-digital/instrumentacion): el P&ID de la planta en su estado actual (10 láminas) y con la propuesta de automatización (11 láminas).
 - [`04_controladores`](04_controladores): los Grafcet de la línea de yogurts en sus tres niveles y la conversión de la encajonadora de vasos de Grafcet a Ladder.
 - [`05_gemelo-digital`](05_gemelo-digital): los planos de los modelos de Simulink del tronco común U122 y de la fermentación de los tres yogurts.
-- [`06_celda-robotizada`](06_celda-robotizada): el plano en planta de la celda de paletizado U341 y su vista en RobotStudio.
+- [`06_celda-robotizada`](06_celda-robotizada): el plano en planta de la celda de paletizado U341, su vista en RobotStudio y los peligros y mitigaciones según la ISO 10218-1.
 - [`03_planeacion-proyecto/evaluacion-economica`](03_planeacion-proyecto/evaluacion-economica): estado actual, propuesta y evaluación económica.
 - [`web`](web): la página con las cifras de hoy de esa guía.
