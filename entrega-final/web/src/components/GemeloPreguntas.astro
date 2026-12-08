@@ -4,7 +4,7 @@
 const grupos = [
   {
     t: 'Arquitectura', q: 'Daniel Castro', p: [
-      ['¿Cómo se comunican los tres portátiles?', 'Por un solo broker MQTT (HiveMQ, mqtt-dashboard.com). El portátil 1 corre NX, el PLC en Logix Emulate y un Node-RED que publica la línea; el portátil 2 corre RobotStudio y publica el robot; el portátil 3 se suscribe a los dos y arma el SCADA. Ningún portátil habla directo con otro: todo pasa por el broker, y solo el portátil 1 toca el PLC.'],
+      ['¿Cómo se comunican los tres portátiles?', 'Por un solo broker MQTT (HiveMQ, mqtt-dashboard.com). El portátil 1 corre NX, el PLC en Logix Emulate y un Node-RED que publica la línea; el portátil 2 corre RobotStudio y publica el robot; el portátil 3 se suscribe a los dos y arma el SCADA. Ningún portátil se comunica directamente con otro: todo pasa por el broker, y solo el portátil 1 accede al PLC.'],
       ['¿Por qué hace falta el ABB IoT Gateway?', 'RobotStudio no se puede comunicar directo con Node-RED ni con MQTT. El IoT Gateway es el intermediario: expone las señales del controlador por OPC UA, Node-RED las lee con un cliente OPC UA y las pasa a MQTT.'],
       ['¿Por qué un broker y no conexiones directas?', 'Porque cada programa corre en un computador distinto y la información tiene que centralizarse en un punto. El broker la recibe de todos y cada quien se suscribe solo a lo que necesita.'],
       ['¿Por qué WebSocket por el puerto 8000?', 'La red de la universidad bloquea el puerto 1883 del MQTT normal. Se usa MQTT 3.1.1 sobre WebSocket: ws://mqtt-dashboard.com:8000/mqtt.'],
@@ -18,7 +18,7 @@ const grupos = [
       ['¿Por qué solo pueden trabajar dos líneas a la vez?', 'Lo aprendimos en la visita a Alpina: ellos manejan como máximo dos presentaciones al mismo tiempo. El PLC aplica la misma condición; las líneas elegidas llegan por Linea_U31x_Elegida.'],
       ['¿Qué es la receta?', 'Cuántas cajas por hora debe sacar la línea de vasos hacia el paletizado. Hay seis valores fijos: 756, 900, 1.044, 1.188, 1.333 y 1.477 cajas/h. Al cambiarla, el PLC ajusta las velocidades de la llenadora y confirma con Receta_Activa.'],
       ['¿Por qué se publican tantos tags?', 'El SCADA tiene mímicos que reproducen lo que pasa en NX, y para eso necesita sensores, actuadores, posiciones, destinos y velocidades. Se publica todo y cada quien se suscribe a lo que necesita. Una memoria republica los valores cada 60 s para que el SCADA siga mostrando el estado si se pierde la conexión.'],
-      ['¿Qué pasa con la caja cuando el robot la toma?', 'Por ahora es una simplificación: cuando la pinza toca la caja, la caja desaparece. Que el robot de NX la deposite en la estiba es la intención, pero NX ya va muy cargado en el portátil.'],
+      ['¿Qué pasa con la caja cuando el robot la toma?', 'Por ahora es una simplificación: al contacto de la pinza, la caja se retira de la escena. Se busca que el robot de NX la deposite en la estiba, pero la carga de cómputo de NX en el portátil aún no lo permite.'],
       ['¿Qué quedó pendiente en NX?', 'Algunos problemas de física: productos que se caen. Se sabe cómo corregirlos, pero no se tocaron para no dañar lo que ya funciona.'],
     ],
   },
@@ -43,8 +43,8 @@ const grupos = [
   {
     t: 'Fallas y seguridad', q: 'Pablo Arcila', p: [
       ['¿Qué pasa si se cae RobotStudio?', 'A los 3 s sin ángulos, Robot_Enlace_ABB pasa a 0, el PLC deja de copiar los ángulos y el robot de NX se queda quieto. A los 15 s el SCADA levanta COM_ABB.'],
-      ['¿Qué tan seguro es el broker?', 'Es público y sin clave: por eso todo va bajo la raíz MEVKRA/ y el SCADA valida cada orden. El 30 de noviembre la U311 se trabó porque alguien publicó velocidades bajas en los tópicos de consigna. Las mejoras posibles, aún no hechas, son un broker propio o con clave y que el gateway también valide rangos.'],
-      ['¿Por qué seis conexiones EtherNet/IP y no una?', 'Un tag inexistente tumba toda una conexión; la misma conexión no ve lo que ella misma escribió; y el robot necesita ciclos más rápidos: 101 ms para los sensores de toma y 50 ms para escribir los ángulos.'],
+      ['¿Qué tan seguro es el broker?', 'Es público y sin clave: por eso todo va bajo la raíz MEVKRA/ y el SCADA valida cada orden. El 30 de noviembre la U311 se detuvo porque un tercero publicó velocidades bajas en los tópicos de consigna. Las mejoras posibles, aún no hechas, son un broker propio o con clave y que el gateway también valide rangos.'],
+      ['¿Por qué seis conexiones EtherNet/IP y no una?', 'Un tag inexistente interrumpe toda una conexión; la misma conexión no ve lo que ella misma escribió; y el robot necesita ciclos más rápidos: 101 ms para los sensores de toma y 50 ms para escribir los ángulos.'],
     ],
   },
 ];

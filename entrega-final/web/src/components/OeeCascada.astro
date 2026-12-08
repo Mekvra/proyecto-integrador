@@ -43,10 +43,10 @@ const datos = {
   // Textos de los documentos 11 (cómo se calcula el OEE) y 12 (por qué sube el OEE con la R-LINE).
   const COL = [
     { k: 'base', n: 'Tiempo de', n2: 'producción', d: 'El tiempo en que la llenadora está programada para producir: el 100 % de partida.', pq: '' },
-    { k: 'A', n: 'Máquina', n2: 'parada', d: 'Disponibilidad: el tiempo que la máquina está parada.', pq: 'Sube porque la R-LINE no cambia de formato durante el turno.' },
-    { k: 'R', n: 'Velocidad', n2: 'perdida', d: 'Rendimiento: la velocidad que pierde cuando trabaja.', pq: 'Sube porque la R-LINE trabaja en continuo y detecta las fallas antes de que se acumulen.' },
-    { k: 'Q', n: 'Envases', n2: 'malos', d: 'Calidad: los envases que salen malos.', pq: 'Sube porque la R-LINE controla el nivel de llenado de cada vaso.' },
-    { k: 'oee', n: 'OEE', n2: '', d: 'Lo que queda después de las tres pérdidas: disponibilidad × rendimiento × calidad.', pq: '' },
+    { k: 'A', n: 'Tiempo de', n2: 'parada', d: 'Disponibilidad: el tiempo en que la máquina permanece detenida.', pq: 'Sube porque la R-LINE no cambia de formato durante el turno.' },
+    { k: 'R', n: 'Velocidad', n2: 'perdida', d: 'Rendimiento: la velocidad perdida durante la operación.', pq: 'Sube porque la R-LINE trabaja en continuo y detecta las fallas antes de que se acumulen.' },
+    { k: 'Q', n: 'Envases', n2: 'defectuosos', d: 'Calidad: los envases que no cumplen especificación.', pq: 'Sube porque la R-LINE controla el nivel de llenado de cada vaso.' },
+    { k: 'oee', n: 'OEE', n2: '', d: 'El resultado después de las tres pérdidas: disponibilidad × rendimiento × calidad.', pq: '' },
   ];
 
   document.querySelectorAll<HTMLElement>('[data-oc]').forEach((raiz) => {

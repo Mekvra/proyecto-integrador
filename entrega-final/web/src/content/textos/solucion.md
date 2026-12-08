@@ -1,6 +1,6 @@
 ---
 titulo: Un solo flujo, del sensor al ERP.
-resumen: La información sube desde la planta hasta la gerencia, y las órdenes, recetas y decisiones bajan de vuelta. Elige un nivel para ver qué hace.
+resumen: La información sube desde la planta hasta la gerencia, y las órdenes, recetas y decisiones bajan de vuelta. Seleccione un nivel para ver su función.
 # Niveles de la arquitectura ISA-95, de arriba (empresa) hacia abajo (proceso).
 niveles:
   - codigo: N5

@@ -17,7 +17,7 @@ export const BROKER = [
   ['Client ID', 'automático'],
   ['TLS · usuario y clave', 'no · no (broker público)'],
   ['Raíz de los tópicos', 'MEVKRA/ para la línea y APM_ROBOT/ para el robot'],
-  ['Regla de la red', 'ningún portátil habla directo con otro: todo pasa por el broker. Solo el portátil 1 toca el PLC'],
+  ['Regla de la red', 'ningún portátil se comunica directamente con otro: todo pasa por el broker. Solo el portátil 1 accede al PLC'],
 ];
 
 export const MANDO = [
@@ -49,15 +49,15 @@ export const LECTURA = [
   ['Contadores', 5, 'DINT', 'al cambiar'],
   ['Estado interno (enclavamientos)', 6, 'BOOL, DINT', 'al cambiar'],
   ['Seguridad del operador', 7, 'BOOL', 'al cambiar'],
-  ['Ejes: posición medida', 11, 'REAL', '1 mm de resolución y como mucho cada 500 ms'],
+  ['Ejes: posición medida', 11, 'REAL', '1 mm de resolución y como máximo cada 500 ms'],
   ['Ejes: destino y velocidad', 22, 'DINT', 'al cambiar'],
-  ['Robot en NX (grados)', 5, 'BOOL, REAL', '0,1° de resolución y como mucho cada 500 ms'],
+  ['Robot en NX (grados)', 5, 'BOOL, REAL', '0,1° de resolución y como máximo cada 500 ms'],
 ] as const;
 export const LECTURA_NOTA = 'Todos salen en MEVKRA/NX/<tag>, retenidos y con QoS 0: quien se conecta recibe al instante el último valor. MEVKRA/NX/Estado_PLC sale cada 5 s con {"estado":"online"} o el error de la conexión, y la «memoria de valores» republica todos los tags cada 60 s.';
 
 export const ROBOT = [
   ['APM_ROBOT/J1 … J4', 'RobotStudio', 'gateway', 'grados; J4 es la muñeca (eje 6 en NX) y a J1 se le suman 180°', '≈ 1 Hz o más · sin retención'],
-  ['APM_ROBOT/Gripper', 'RobotStudio', 'gateway', 'true / false; ya no se escribe en el PLC: la caja desaparece al tocar la pinza', 'cada 0,5 s'],
+  ['APM_ROBOT/Gripper', 'RobotStudio', 'gateway', 'true / false; ya no se escribe en el PLC: la caja se retira de la escena al contacto de la pinza', 'cada 0,5 s'],
   ['APM_ROBOT/DI_VASOS', 'gateway', 'RobotStudio', '1 = caja en la toma de U311 (Sensor_Robot_U311)', 'al cambiar y cada 1 s'],
   ['APM_ROBOT/DI_BOTEL', 'gateway', 'RobotStudio', '1 = caja en la toma de U312', 'al cambiar y cada 1 s'],
   ['APM_ROBOT/DI_POTES', 'gateway', 'RobotStudio', '1 = caja en la toma de U313', 'al cambiar y cada 1 s'],
@@ -75,19 +75,19 @@ export const ETHIP = [
   ['Principal · EmuLogix ranura 2', '200 ms', 111, 15],
 ] as const;
 export const ETHIP_POR_QUE = [
-  'El nodo lee el grupo entero: un tag que no exista en el PLC tumba toda la conexión (error 30). Lo nuevo, como el robot, los sensores de toma y la selección de líneas, va por conexiones propias.',
+  'El nodo lee el grupo entero: un tag que no exista en el PLC interrumpe toda la conexión (error 30). Lo nuevo, como el robot, los sensores de toma y la selección de líneas, va por conexiones propias.',
   'En la misma conexión, el «eth-ip in» no ve lo que escribió el «eth-ip out»: las puertas y el paro de emergencia se leen por la conexión de seguridad.',
-  'Los sensores de toma van a 101 ms y la escritura del robot a 50 ms, para que el robot de NX siga a RobotStudio sin retraso; a 200 ms iba lento.',
+  'Los sensores de toma van a 101 ms y la escritura del robot a 50 ms, para que el robot de NX siga a RobotStudio sin retraso; a 200 ms presentaba retraso.',
 ];
 
 export const FUNCIONES = [
   ['a BOOL', 3, 'Botones de reposo, arranque y paro: solo deja pasar el 1.'],
   ['a DINT', 8, 'Receta y siete velocidades: redondea y descarta lo que no es número.'],
   ['a nivel', 7, 'Puertas, paro de emergencia y selección de líneas: pasa 0 y 1.'],
-  ['limitar posiciones', 1, 'Redondea a 1 mm (robot 0,1°) y manda como mucho cada 500 ms, siempre el último valor.'],
+  ['limitar posiciones', 1, 'Redondea a 1 mm (robot 0,1°) y publica como máximo cada 500 ms, siempre el último valor.'],
   ['memoria de valores', 1, 'Guarda el último valor de cada tag y republica todo cada 60 s.'],
   ['estado PLC', 1, 'Une el estado del nodo EtherNet/IP y un latido de 5 s en MEVKRA/NX/Estado_PLC.'],
-  ['ángulos ABB → PLC', 1, 'Calibra con la tabla CAL, limita cada eje a su rango y escribe como mucho cada 100 ms; si pasan 3 s sin datos, Robot_Enlace_ABB = 0.'],
+  ['ángulos ABB → PLC', 1, 'Calibra con la tabla CAL, limita cada eje a su rango y escribe como máximo cada 100 ms; si pasan 3 s sin datos, Robot_Enlace_ABB = 0.'],
   ['APM_ROBOT/Gripper', 1, 'Quedó sin salida a propósito: la caja ya no viaja con la pinza.'],
   ['sensores de toma → DI', 1, 'Publica DI_VASOS, DI_BOTEL y DI_POTES al cambiar y cada segundo, y una copia retenida para el SCADA.'],
 ] as const;
@@ -98,7 +98,7 @@ export const CAMINOS = [
   ['Velocidad de banda', 'SCADA → Banda_*_Velocidad_Consigna → «a DINT» → Banda_*_Velocidad', 'el SCADA acepta enteros de 50 a 1.000 mm/s; el gateway no valida'],
   ['Puerta o paro de emergencia', 'SCADA → …_Consigna → «a nivel» → tag BOOL, leído por la conexión de seguridad', 'si se pierde Guardas_OK, el PLC dispara la seguridad'],
   ['Lectura de un tag', 'PLC → eth-ip in → MEVKRA/NX/<tag> retenido + memoria de valores', 'la memoria republica todo cada 60 s'],
-  ['Posición de un eje', 'PLC → eth-ip in → «limitar posiciones» → MEVKRA/NX/<eje>_Posicion', '1 mm (robot 0,1°), como mucho cada 500 ms'],
+  ['Posición de un eje', 'PLC → eth-ip in → «limitar posiciones» → MEVKRA/NX/<eje>_Posicion', '1 mm (robot 0,1°), como máximo cada 500 ms'],
   ['Ángulos del robot', 'APM_ROBOT/J1…J4 → «ángulos ABB → PLC» → Robot_J*_ABB → rutina Robot_ABB → Robot_J*_NX → OPC → NX', 'calibra, limita y escribe cada 100 ms como máximo'],
   ['Caja en la toma', 'S_Robot_U31x (NX) → OPC → Sensor_Robot_U31x → eth-ip in (101 ms) → APM_ROBOT/DI_*', '1/0 al cambiar y cada 1 s, sin retención'],
 ];
@@ -131,14 +131,14 @@ export const SECUENCIAS = [
   ['Arrancar la línea', ['Estado_PLC online', 'SCADA publica Boton_Reposo = 1', 'el PLC pone los pasos en reposo', 'SCADA publica Boton_Arranque = 1', 'el PLC pone Produciendo = 1', 'llega MEVKRA/NX/Produciendo = 1, retenido']],
   ['Cambiar de receta', ['SCADA publica Receta_Cajas_Hora = 900', 'el PLC mueve las seis velocidades de la llenadora', 'llega Receta_Activa = 900']],
   ['Abrir una puerta', ['SCADA publica Puerta_Llenadora_Cerrada_Consigna = 0', 'el PLC pierde Guardas_OK', 'Disparo_Seguridad = 1', 'Produciendo = 0', 'para volver: Consigna = 1, reposo y arranque']],
-  ['Paletizar una caja', ['NX ve la caja en la toma', 'Sensor_Robot_U311 = 1', 'APM_ROBOT/DI_VASOS = 1', 'RobotStudio corre la rutina y publica J1…J4', 'NX mueve el robot', 'la pinza toca la caja y la caja se borra', 'DI_VASOS = 0 y el almacén corre la siguiente']],
+  ['Paletizar una caja', ['NX ve la caja en la toma', 'Sensor_Robot_U311 = 1', 'APM_ROBOT/DI_VASOS = 1', 'RobotStudio corre la rutina y publica J1…J4', 'NX mueve el robot', 'la pinza toma la caja y esta se retira de la escena', 'DI_VASOS = 0 y el almacén avanza la siguiente']],
   ['Se cae RobotStudio', ['3 s sin ángulos', 'Robot_Enlace_ABB = 0', 'el PLC deja de copiar a Robot_J*_NX', 'el robot de NX se queda quieto', 'a los 15 s el SCADA levanta COM_ABB']],
 ] as const;
 
 export const ARRANQUE = ['RSLinx abierto', 'sc start "EmuLogix 5868 Slot2"', 'PLC en Rem Run', 'Node-RED', 'NX conectado por OPC'];
 export const PROBLEMAS = [
   ['Si el PLC queda en Program', 'ir en línea, descargar Linea_Yogures.ACD y pasar a Rem Run.'],
-  ['Un reload completo de Node-RED', 'tumba la conexión principal (SCAN_GROUP). Se arregla con un deploy de tipo «nodos» y cambiando el ciclo de la conexión; por eso en vivo quedaron en 201 ms.'],
+  ['Un reload completo de Node-RED', 'interrumpe la conexión principal (SCAN_GROUP). Se corrige con un deploy de tipo «nodos» y cambiando el ciclo de la conexión; por eso en operación quedaron en 201 ms.'],
   ['Tags BOOL nuevos en el PLC', 'se crean en línea con el diálogo New Tag de Studio 5000: la tabla Edit Tags los crea como DINT.'],
-  ['30 de noviembre', 'la U311 se trabó porque alguien publicó velocidades bajas en los tópicos _Consigna del broker público. Si la línea se traba, lo primero es comparar las velocidades del PLC con las normales. Mejoras posibles, no hechas: broker propio o con clave, y que el gateway también valide rangos.'],
+  ['30 de noviembre', 'la U311 se detuvo porque un tercero publicó velocidades bajas en los tópicos _Consigna del broker público. Si la línea se detiene, lo primero es comparar las velocidades del PLC con las normales. Mejoras posibles, no hechas: broker propio o con clave, y que el gateway también valide rangos.'],
 ];

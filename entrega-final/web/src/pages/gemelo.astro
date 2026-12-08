@@ -109,7 +109,7 @@ const equipo = [
         <div><dt>Gemelo ⇄ PLC</dt><dd><span class="mono">OPC DA por RSLinx</span>94 señales con los tags del programa Control_Planta: 58 del PLC al gemelo (30 DINT de destino y velocidad, 4 REAL de ángulos del robot y 24 BOOL) y 36 del gemelo al PLC (25 BOOL de sensores y retiro, 11 REAL de posiciones).</dd></div>
         <div><dt>Dentro del PLC</dt><dd><span class="mono">rutina Robot_ABB</span>Copia Robot_J1_ABB, J2, J3 y J6 en Robot_J1_NX, J2, J3 y J6, que lee el gemelo.</dd></div>
         <div><dt>PLC ⇄ Node-RED</dt><dd><span class="mono">EtherNet/IP · 127.0.0.1 · ranura 2</span>Seis conexiones con su propio ciclo: 123 tags leídos y 24 escritos, entre ellos los sensores de toma (101 ms) y los ángulos del robot (50 ms).</dd></div>
-        <div><dt>Node-RED ⇄ RobotStudio</dt><dd><span class="mono">MQTT por WebSocket · mqtt-dashboard.com:8000</span>Publica APM_ROBOT/DI_VASOS, DI_BOTEL y DI_POTES; recibe APM_ROBOT/J1 a J4. La pinza ya no se escribe en el PLC: la caja desaparece al tocarla.</dd></div>
+        <div><dt>Node-RED ⇄ RobotStudio</dt><dd><span class="mono">MQTT por WebSocket · mqtt-dashboard.com:8000</span>Publica APM_ROBOT/DI_VASOS, DI_BOTEL y DI_POTES; recibe APM_ROBOT/J1 a J4. La pinza ya no se escribe en el PLC: al contacto, la caja se retira de la escena.</dd></div>
       </dl>
 
       <div class="section-head gm-head" id="robot">

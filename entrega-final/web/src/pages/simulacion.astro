@@ -55,7 +55,7 @@ const recetas = [
         <h2>La planta, modelada antes de tocarla.</h2>
         <p>
           Modelos de Plant Simulation, VSM, distribución en planta y diagramas de espagueti de la planta
-          y de la línea de yogurts. Abre cada uno para verlo en grande y descargar el documento completo.
+          y de la línea de yogurts. Abra cada uno para verlo en detalle y descargar el documento completo.
         </p>
       </div>
       <div class="linea-viva">
@@ -145,7 +145,7 @@ const recetas = [
             <tr><td>Tiempo de un lote de fresa, de la recepción a la salida de la cámara</td><td class="mono">35,4 h (VSM)</td><td class="mono">{d(kpi.hoy.lead_time_fresa_h)} h</td></tr>
           </tbody>
         </table>
-        <p class="nota-fuente mono">Simulación de doce semanas (72 días de producción) en Tecnomatix Plant Simulation, escenario actual. La simulación queda entre 1 y 2,5 % por debajo en volumen porque al cortar las doce semanas quedan lotes a medio hacer. La OEE sale de lo que hizo la llenadora en la corrida: {pc(kpi.hoy.U311_disponibilidad)} del tiempo trabajando frente a trabajando más en falla, por {pc(kpi.hoy.U311_rendimiento_x_calidad)} de rendimiento y calidad (horas a velocidad nominal de los vasos llenados frente a horas trabajando). El tiempo del lote de fresa da más que en el VSM porque la simulación suma las esperas por fermentador y por llenadora.</p>
+        <p class="nota-fuente mono">Simulación de doce semanas (72 días de producción) en Tecnomatix Plant Simulation, escenario actual. La simulación queda entre 1 y 2,5 % por debajo en volumen porque al cortar las doce semanas quedan lotes en proceso. La OEE sale de lo que hizo la llenadora en la corrida: {pc(kpi.hoy.U311_disponibilidad)} del tiempo trabajando frente a trabajando más en falla, por {pc(kpi.hoy.U311_rendimiento_x_calidad)} de rendimiento y calidad (horas a velocidad nominal de los vasos llenados frente a horas trabajando). El tiempo del lote de fresa da más que en el VSM porque la simulación suma las esperas por fermentador y por llenadora.</p>
         <div class="section-head">
           <span class="mono">Tiempo de un lote de fresa</span>
           <h3>Dónde se va cada hora del lote.</h3>

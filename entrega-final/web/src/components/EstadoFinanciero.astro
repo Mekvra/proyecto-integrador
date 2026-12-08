@@ -69,7 +69,7 @@ const fichaLineas = lineas.map((l) => ({ t: l.t, ing: M(l.ing), part: pct(l.ing 
             </li>
           ))}
         </ol>
-        <p class="ef-nota">De cada peso vendido quedan {pct(ind['Margen EBITDA'])} como EBITDA y {pct(ind['margen neto'])} como utilidad neta. El costo de producción se lleva {pct(er['Costo productivo de caja'] / ing)} de las ventas: ahí actúa la automatización.</p>
+        <p class="ef-nota">De cada peso vendido, {pct(ind['Margen EBITDA'])} se convierte en EBITDA y {pct(ind['margen neto'])} en utilidad neta. El costo de producción representa el {pct(er['Costo productivo de caja'] / ing)} de las ventas, y es allí donde actúa la automatización.</p>
       </div>
 
       <div class="ef-vista" data-ef-p="lin" hidden>
@@ -89,7 +89,7 @@ const fichaLineas = lineas.map((l) => ({ t: l.t, ing: M(l.ing), part: pct(l.ing 
           {CORTO.map((c, i) => <li><i class={`c${i}`} />{c}</li>)}
           <li><i class="eb" />EBITDA</li>
         </ul>
-        <p class="ef-nota">Los yogurts dan {pct(lineas[0].ing / ing)} de las ventas y {pct(lineas[0].ebitda / er['EBITDA'])} del EBITDA, con margen de {pct(lineas[0].margen)}: son la línea que sostiene a la empresa y la que más gana con más capacidad. Señale una línea para ver su estructura de costos.</p>
+        <p class="ef-nota">Los yogurts aportan el {pct(lineas[0].ing / ing)} de las ventas y el {pct(lineas[0].ebitda / er['EBITDA'])} del EBITDA, con margen de {pct(lineas[0].margen)}: son la línea que sostiene a la empresa y la que más se beneficia de una mayor capacidad. Señale una línea para ver su estructura de costos.</p>
       </div>
     </div>
 

@@ -171,7 +171,7 @@ const estN = Object.fromEntries(ESTACIONES.map((e) => [e.k, e.t]));
     <div class="ge-ficha" aria-live="polite">
       <p class="mono ge-num" data-f-n>14 elementos</p>
       <h4 data-f-t>La línea completa, de la llenadora a la estiba.</h4>
-      <p data-f-d>Toca un número en la escena o en la lista para ver qué hace cada máquina y qué señales cruza con el PLC.</p>
+      <p data-f-d>Seleccione un número en la escena o en la lista para ver qué hace cada máquina y qué señales cruza con el PLC.</p>
       <a class="ghost-link" href="#estaciones" data-f-a hidden>Ver sus señales <span class="arrow" aria-hidden="true">→</span></a>
     </div>
     <ol class="ge-lista">
@@ -362,7 +362,7 @@ const estN = Object.fromEntries(ESTACIONES.map((e) => [e.k, e.t]));
       marcas.forEach((m) => m.classList.toggle('on', m.dataset.m === String(sel)));
       botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.l === String(sel))));
       const b = botones.find((x) => x.dataset.l === String(sel));
-      if (!b) { fN.textContent = '14 elementos'; fT.textContent = 'La línea completa, de la llenadora a la estiba.'; fD.textContent = 'Toca un número en la escena o en la lista para ver qué hace cada máquina y qué señales cruza con el PLC.'; fA.hidden = true; return; }
+      if (!b) { fN.textContent = '14 elementos'; fT.textContent = 'La línea completa, de la llenadora a la estiba.'; fD.textContent = 'Seleccione un número en la escena o en la lista para ver qué hace cada máquina y qué señales cruza con el PLC.'; fA.hidden = true; return; }
       fN.textContent = String(sel).padStart(2, '0') + ' · ' + b.dataset.estT;
       fT.textContent = b.textContent!.replace(/^\d+/, '');
       fD.textContent = b.dataset.d!;
