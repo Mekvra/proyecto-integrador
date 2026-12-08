@@ -6,7 +6,9 @@ import { iso } from '../lib/iso';
 
 const k = iso(40, 120, 0.9, 4, 34);
 const f = (n: number) => n.toFixed(1);
-const TW = 84, TD = 50, TH = 16, Z0 = 6, PASO = 170;
+const TW = 84, TD = 50, TH = 16, Z0 = 6, PASO = 186;
+// Fondo de las losas de los portátiles: deja los rótulos de la fila principal sobre su propia losa.
+const ATRAS = 118;
 
 type Nodo = { k: string; x: number; y: number; t: string; r: string; z?: number; c?: string };
 const nodos: Nodo[] = [
@@ -19,20 +21,20 @@ const nodos: Nodo[] = [
   { k: 'iot', x: PASO * 6, y: 0, t: 'ABB IoT Gateway', r: 'puente al robot' },
   { k: 'rs', x: PASO * 7, y: 0, t: 'RobotStudio', r: 'IRB 660 virtual', c: 'acento' },
   { k: 'st', x: PASO * 2, y: 200, t: 'Studio 5000 v32', r: 'programa Ladder' },
-  { k: 'sim', x: PASO * 4 - 30, y: 210, t: 'Simulink', r: 'tronco común y yogurt' },
-  { k: 'sc', x: PASO * 5 + 10, y: 210, t: 'SCADA', r: 'Node-RED Dashboard 2.0' },
-  { k: 'mes', x: PASO * 6 + 50, y: 210, t: 'Portal MES', r: 'solo lectura' },
+  { k: 'sim', x: PASO * 4, y: 210, t: 'Simulink', r: 'tronco común y yogurt' },
+  { k: 'sc', x: PASO * 5 + 40, y: 210, t: 'SCADA', r: 'Node-RED Dashboard 2.0' },
+  { k: 'mes', x: PASO * 6 + 80, y: 210, t: 'Portal MES', r: 'solo lectura' },
 ];
 const N = Object.fromEntries(nodos.map((n) => [n.k, n]));
 const tope = (n: Nodo) => [n.x + TW / 2, n.y + TD / 2, (n.z ?? Z0) + TH];
 const centros = Object.fromEntries(nodos.map((n) => [n.k, k.P(...(tope(n) as [number, number, number])).map((v) => +v.toFixed(1))]));
 
 const plataformas: { x: number; y: number; w: number; d: number; t: string; der?: boolean }[] = [
-  { x: -26, y: -34, w: PASO * 3 + TW + 52, d: 234 + TD + 150, t: 'PORTÁTIL 1 · PABLO · NX Y PLC' },
-  { x: PASO * 5 - 26, y: -34, w: PASO * 2 + TW + 52, d: TD + 70, t: 'PORTÁTIL 2 · DAVID · ROBOT', der: true },
-  { x: N.sim.x - 40, y: 186, w: TW + 80, d: TD + 150, t: 'MODELOS · LUIS' },
-  { x: N.sc.x - 40, y: 186, w: TW + 80, d: TD + 150, t: 'PORTÁTIL 3 · DANIEL' },
-  { x: N.mes.x - 40, y: 186, w: TW + 80, d: TD + 150, t: 'PORTAL · JANAN' },
+  { x: -58, y: -ATRAS, w: PASO * 3 + TW + 74, d: 234 + TD + 150 + ATRAS - 34, t: 'PORTÁTIL 1 · PABLO · NX Y PLC' },
+  { x: PASO * 5 - 34, y: -ATRAS, w: PASO * 2 + TW + 68, d: TD + 70 + ATRAS - 34, t: 'PORTÁTIL 2 · DAVID · ROBOT', der: true },
+  { x: N.sim.x - 48, y: 186, w: TW + 96, d: TD + 150, t: 'MODELOS · LUIS' },
+  { x: N.sc.x - 48, y: 186, w: TW + 96, d: TD + 150, t: 'PORTÁTIL 3 · DANIEL' },
+  { x: N.mes.x - 48, y: 186, w: TW + 96, d: TD + 150, t: 'PORTAL · JANAN' },
 ];
 
 // tipo: «ind» enlace industrial dentro de un portátil; «mq» viaja por el broker; ro = solo lectura.
