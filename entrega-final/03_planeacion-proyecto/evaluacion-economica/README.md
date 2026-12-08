@@ -2,9 +2,6 @@
 
 | Archivo | Qué es |
 |:--|:--|
-| `10_Evaluacion_economica_Lacteos_Altos_de_Teusaca.xlsx` | Empresa actual, oferta de la propuesta, flujo de caja a 10 años, escenarios y referencias |
-| `11_Estado_actual_resumido_Lacteos_Altos_de_Teusaca.pdf` | Estado actual de la planta |
-| `12_Propuesta_resumida_Lacteos_Altos_de_Teusaca.pdf` | Propuesta de automatización y su justificación |
 | `Cotizacion_Mekvra_Lacteos_Altos_de_Teusaca.xlsx` | Cotización de Mekvra: equipos, instalación, horas de ingeniería, contingencia, IVA y flujo de caja |
 | `Estado_financiero_Lacteos_Altos_de_Teusaca.xlsx` | Estado financiero actual de la empresa |
 
