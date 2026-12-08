@@ -4,6 +4,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Siguiente from '../components/Siguiente.astro';
 import Escenario from '../components/Escenario.astro';
+import EstadoFinanciero from '../components/EstadoFinanciero.astro';
 import sitio from '../data/sitio.json';
 import { getEntry, render } from 'astro:content';
 
@@ -53,6 +54,14 @@ const { Content: RetoTexto } = await render(reto);
         </dl>
       </div>
 
+      <div class="finanzas">
+        <div class="aporte-cab">
+          <span class="mono">03 · Las finanzas del cliente</span>
+          <h2>Por qué empezar por los yogurts.</h2>
+        </div>
+        <EstadoFinanciero />
+      </div>
+
       <div class="aporte">
         <div class="aporte-cab">
           <span class="mono">Valor agregado</span>
@@ -77,6 +86,8 @@ const { Content: RetoTexto } = await render(reto);
 
 <style>
   .facts-esc { margin-top: 64px; }
+  .finanzas { margin-top: 96px; }
+  .finanzas .aporte-cab { margin-bottom: 28px; }
   .facts-esc :global(.escenario) { margin-bottom: 20px; }
   .facts-esc :global(.facts) { margin-top: 0; }
   .fact-cambio { font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--granite); }

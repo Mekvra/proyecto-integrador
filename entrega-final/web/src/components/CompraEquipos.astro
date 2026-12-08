@@ -1,0 +1,187 @@
+---
+// Compra de equipos de la cotización (hoja «Calculos internos», filas de equipos, y hoja «Aranceles» del libro
+// Cotizacion_Mekvra_Lacteos_Altos_de_Teusaca.xlsx). Datos en src/data/compra-equipos.json, sin recalcular.
+import d from '../data/compra-equipos.json';
+
+const M = (v: number) => (v / 1e6).toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const USD = (v: number) => `US$${v.toLocaleString('es-CO', { maximumFractionDigits: 2 })}`;
+const eq = d.equipos;
+const total = eq.reduce((a, e) => a + e.precio, 0);
+const imp = eq.filter((e) => e.imp);
+const totImp = imp.reduce((a, e) => a + e.precio, 0);
+const maxP = Math.max(...eq.map((e) => e.precio));
+const trm = eq[0].prov_cop / eq[0].usd!;
+const filas = eq.map((e) => ({
+  t: e.t, prov: e.prov, origen: e.origen, imp: e.imp, n: e.n,
+  usd: e.usd ? USD(e.usd) : '', prov_cop: M(e.prov_cop), flete: e.flete ? M(e.flete) : '', aduana: e.aduana ? M(e.aduana) : '',
+  locales: e.locales ? M(e.locales) : '', costo: M(e.costo), precio: M(e.precio), iva: e.imp && e.iva_imp ? M(e.iva_imp) : '',
+  sub: e.sub ?? '',
+}));
+const maxL = Math.max(...d.llenadoras.map((l) => l.c));
+---
+
+<figure class="frame cq" data-cq data-filas={JSON.stringify(filas)}>
+  <div class="frame-bar">
+    <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="mono frame-title">Equipos puestos en planta · {eq.length} partidas</span>
+    <span class="mono cq-tope">{M(total)} M</span>
+  </div>
+  <div class="cq-cuerpo">
+    <div class="cq-main">
+      <div class="cq-tabs" role="tablist" aria-label="Filtrar equipos por origen">
+        <button type="button" role="tab" aria-selected="true" data-cq-f="todos">Todos</button>
+        <button type="button" role="tab" aria-selected="false" data-cq-f="imp">Importados · {imp.length}</button>
+        <button type="button" role="tab" aria-selected="false" data-cq-f="nac">Nacionales · {eq.length - imp.length}</button>
+      </div>
+      <div class="cq-lista">
+        <div class="cq-fila cq-cab mono" aria-hidden="true"><span>Equipo</span><span>Proveedor</span><span>Cant.</span><span>Precio antes de IVA</span></div>
+        {eq.map((e, i) => (
+          <div class="cq-fila" data-cq-i={i} data-cq-o={e.imp ? 'imp' : 'nac'} tabindex="0">
+            <span class="cq-eq"><b>{e.t}</b>{e.d && <small>{e.d}</small>}</span>
+            <span class="cq-prov"><span>{e.prov}</span><small class="mono"><em class={e.imp ? 'imp' : 'nac'}>{e.imp ? 'Importado' : 'Nacional'}</em> {e.origen}</small></span>
+            <span class="mono cq-n">{e.n}</span>
+            <span class="cq-precio"><i style={`--w:${Math.max((e.precio / maxP) * 100, 0.6)}%`} /><b class="mono">{M(e.precio)}</b></span>
+          </div>
+        ))}
+        <div class="cq-fila cq-pie">
+          <span class="cq-eq"><b>Total de equipos</b><small>Precio de venta con 20 % de margen sobre el costo puesto en planta.</small></span>
+          <span></span><span></span>
+          <span class="mono cq-sum">{M(total)} M</span>
+        </div>
+      </div>
+
+      <div class="cq-llen">
+        <span class="mono cq-sub">Llenadoras evaluadas · vasos por hora</span>
+        {d.llenadoras.map((l, i) => (
+          <div class={`cq-ll${i === 0 ? ' elegida' : ''}`}>
+            <span>{l.m}{i === 0 && <small class="mono">Elegida</small>}</span>
+            <span class="cq-precio"><i style={`--w:${(l.c / maxL) * 100}%`} /><b class="mono">{l.c.toLocaleString('es-CO')}</b></span>
+          </div>
+        ))}
+        <p class="cq-nota">Se compararon tres llenadoras rotativas de vasos; la oferta incluye la R-LINE, de cuatro pistas de llenado, que llega en un contenedor de 20 pies por vía marítima.</p>
+      </div>
+    </div>
+
+    <aside class="cq-ficha" data-cq-ficha aria-live="polite">
+      <span class="mono cq-fk">Equipos de la oferta</span>
+      <h4>{M(total)} M COP</h4>
+      <p>Antes de IVA. Señale un equipo para ver cómo se forma su precio, del proveedor a la planta.</p>
+      <dl>
+        <div><dt>Importados ({imp.length})</dt><dd class="mono">{M(totImp)} M</dd></div>
+        <div><dt>Nacionales ({eq.length - imp.length})</dt><dd class="mono">{M(total - totImp)} M</dd></div>
+        <div><dt>Solo la llenadora</dt><dd class="mono">{Math.round((eq[0].precio / total) * 100)} % del total</dd></div>
+        <div><dt>Tasa de cambio usada</dt><dd class="mono">${trm.toLocaleString('es-CO')} por dólar</dd></div>
+        <div><dt>Margen sobre el costo</dt><dd class="mono">20 %</dd></div>
+      </dl>
+    </aside>
+  </div>
+  <figcaption class="mono cq-pie-fig">Millones de pesos. Costo puesto en planta: precio del proveedor, flete y seguro, agencia de aduanas y gastos locales. Subpartidas según el arancel de la DIAN (Decreto 1881 de 2021).</figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cq]').forEach((raiz) => {
+    const F = JSON.parse(raiz.dataset.filas!) as Record<string, string | number | boolean>[];
+    const ficha = raiz.querySelector<HTMLElement>('[data-cq-ficha]')!;
+    const base = ficha.innerHTML;
+    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-cq-f]')];
+    const filas = [...raiz.querySelectorAll<HTMLElement>('[data-cq-i]')];
+    const filtrar = (k: string) => {
+      tabs.forEach((t) => { const si = t.dataset.cqF === k; t.setAttribute('aria-selected', String(si)); t.tabIndex = si ? 0 : -1; });
+      filas.forEach((f) => { f.hidden = k !== 'todos' && f.dataset.cqO !== k; });
+      ver(null);
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => filtrar(t.dataset.cqF!));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const o = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        filtrar(o.dataset.cqF!); o.focus();
+      });
+    });
+    const fila = (t: string, v: string | number | boolean, cls = '') => (v ? `<div${cls ? ` class="${cls}"` : ''}><dt>${t}</dt><dd class="mono">${v}</dd></div>` : '');
+    function ver(el: HTMLElement | null) {
+      filas.forEach((x) => x.classList.toggle('sel', x === el));
+      if (!el) { ficha.innerHTML = base; return; }
+      const e = F[Number(el.dataset.cqI)];
+      ficha.innerHTML = `<span class="mono cq-fk">${e.imp ? 'Importado' : 'Nacional'} · ${e.n} ${e.n === 1 ? 'unidad' : 'unidades'}</span><h4>${e.t}</h4>
+        <p>${e.prov} · ${e.origen}</p>
+        <dl>${fila('Precio en dólares', e.usd)}
+        ${fila('Precio del proveedor', `${e.prov_cop} M`)}
+        ${fila('Flete y seguro', e.flete && `${e.flete} M`)}
+        ${fila('Agencia de aduanas', e.aduana && `${e.aduana} M`)}
+        ${fila('Gastos aduaneros y locales', e.locales && `${e.locales} M`)}
+        ${fila('Costo puesto en planta', `${e.costo} M`)}
+        ${fila('Precio antes de IVA', `${e.precio} M`, 'cq-dest')}
+        ${fila('IVA de importación estimado', e.iva && `${e.iva} M`)}
+        ${fila('Subpartida arancelaria', e.sub)}</dl>`;
+    }
+    filas.forEach((el) => {
+      el.addEventListener('pointerenter', () => ver(el));
+      el.addEventListener('focus', () => ver(el));
+    });
+    raiz.querySelector('.cq-lista')?.addEventListener('pointerleave', () => ver(null));
+  });
+</script>
+
+<style>
+  .cq { margin: 28px 0 0; overflow: clip; }
+  .cq-tope { margin-left: auto; font-size: 11px; color: var(--gold); }
+  .cq-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+  .cq-main { padding: 18px 20px 20px; min-width: 0; }
+  .cq-tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 16px; border: 1px solid var(--stroke); border-radius: 99px; }
+  .cq-tabs button { padding: 7px 16px; border: 0; border-radius: 99px; background: none; color: var(--granite); font: inherit; font-size: 13.5px; cursor: pointer; transition: background-color 200ms var(--ease-switch), color 200ms var(--ease-switch); }
+  .cq-tabs button:hover { color: var(--cream); }
+  .cq-tabs button[aria-selected='true'] { background: var(--cream-08); color: var(--cream); }
+  .cq-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .cq-fila { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) 40px minmax(140px, 0.9fr); gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--stroke); font-size: 12.5px; outline: none; cursor: default; transition: opacity 200ms; }
+  .cq-fila[hidden] { display: none; }
+  .cq-lista:has(.sel) .cq-fila:not(.sel):not(.cq-cab):not(.cq-pie) { opacity: 0.45; }
+  .cq-cab { padding: 0 0 8px; border-top: 0; font-size: 10.5px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.4px; }
+  .cq-cab span:nth-child(n + 3) { text-align: right; }
+  .cq-eq, .cq-prov { display: grid; gap: 2px; min-width: 0; }
+  .cq-eq b { font-weight: 500; font-size: 13.5px; color: var(--cream); }
+  .cq-fila:focus-visible .cq-eq b { color: var(--gold); }
+  .cq-eq small { font-size: 12px; color: var(--granite); line-height: 1.4; }
+  .cq-prov > span { color: var(--cream-70); }
+  .cq-prov small { font-size: 11px; color: var(--granite); line-height: 1.45; }
+  .cq-prov em { font-style: normal; margin-right: 4px; }
+  .cq-prov em.imp { color: var(--gold); }
+  .cq-n { text-align: right; color: var(--cream-70); }
+  .cq-precio { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+  .cq-precio i { height: 6px; width: var(--w); border-radius: 3px; background: var(--gold-60); }
+  .cq-precio b { font-weight: 400; color: var(--cream); font-size: 12.5px; text-align: right; min-width: 58px; }
+  .cq-pie { border-top: 1px solid var(--cream-40); }
+  .cq-sum { text-align: right; color: var(--gold); font-size: 13.5px; }
+
+  .cq-llen { margin-top: 28px; }
+  .cq-sub { display: block; margin-bottom: 8px; font-size: 10.5px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.4px; }
+  .cq-ll { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 2fr); gap: 14px; align-items: center; padding: 9px 0; border-top: 1px solid var(--stroke); font-size: 13px; color: var(--cream-70); }
+  .cq-ll small { margin-left: 8px; font-size: 10.5px; color: var(--gold); letter-spacing: 0.4px; text-transform: uppercase; }
+  .cq-ll:not(.elegida) .cq-precio i { background: var(--cream-16); }
+  .cq-ll.elegida > span:first-child { color: var(--cream); }
+  .cq-nota { margin: 14px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--granite); max-width: 80ch; }
+
+  .cq-ficha { display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; border-left: 1px solid var(--stroke); }
+  .cq-ficha :global(.cq-fk) { color: var(--gold); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+  .cq-ficha :global(h4) { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.5px; color: var(--cream); line-height: 1.2; }
+  .cq-ficha :global(p) { margin: 0; font-size: 13px; line-height: 1.55; color: var(--granite); }
+  .cq-ficha :global(dl) { margin: 6px 0 0; display: grid; }
+  .cq-ficha :global(dl div) { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--stroke); font-size: 13px; }
+  .cq-ficha :global(dt) { color: var(--granite); }
+  .cq-ficha :global(dd) { margin: 0; color: var(--cream); font-size: 12.5px; text-align: right; }
+  .cq-ficha :global(.cq-dest) { border-top-color: var(--cream-40); }
+  .cq-ficha :global(.cq-dest dd) { color: var(--gold); }
+  .cq-pie-fig { padding: 12px 20px; border-top: 1px solid var(--stroke); font-size: 11px; color: var(--granite); line-height: 1.5; }
+
+  @media (max-width: 1100px) { .cq-cuerpo { grid-template-columns: 1fr; } .cq-ficha { border-left: 0; border-top: 1px solid var(--stroke); } }
+  @media (max-width: 760px) {
+    .cq-cab { display: none; }
+    .cq-fila { grid-template-columns: minmax(0, 1fr) 30px; gap: 6px 10px; padding: 13px 0; }
+    .cq-prov { grid-column: 1 / -1; grid-row: 2; }
+    .cq-precio { grid-column: 1 / -1; }
+    .cq-pie > span:empty { display: none; }
+    .cq-ll { grid-template-columns: 1fr; gap: 6px; }
+    .cq-tabs button { padding: 6px 12px; font-size: 13px; }
+  }
+</style>

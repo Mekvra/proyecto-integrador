@@ -1,0 +1,223 @@
+---
+// Estado financiero 2025 de Lácteos Altos de Teusacá (libro Estado_financiero_Lacteos_Altos_de_Teusaca.xlsx,
+// hojas «Estado de resultados» y «Margen por línea»). Cifras en millones de pesos, copiadas sin recalcular.
+import f from '../data/finanzas-cliente.json';
+
+const M = (v: number) => Math.round(v).toLocaleString('es-CO');
+const pct = (v: number) => `${(Math.round(v * 1000) / 10).toLocaleString('es-CO')} %`;
+const er = Object.fromEntries(f.er) as Record<string, number>;
+const ind = Object.fromEntries(f.ind) as Record<string, number>;
+const flujo = Object.fromEntries(f.flujo) as Record<string, number>;
+const ing = er['Ingresos netos'];
+
+// Cascada: cada resta parte del subtotal anterior; los subtotales arrancan en cero.
+const PASOS: [string, string, 'sub' | 'resta'][] = [
+  ['Ingresos netos', 'Ingresos netos', 'sub'],
+  ['Costo productivo de caja', 'Costo de producción', 'resta'],
+  ['Utilidad bruta antes de depreciación', 'Utilidad bruta', 'sub'],
+  ['Total gastos administrativos', 'Gastos de administración y ventas', 'resta'],
+  ['EBITDA', 'EBITDA', 'sub'],
+  ['Depreciación y amortización', 'Depreciación y amortización', 'resta'],
+  ['Utilidad operacional', 'Utilidad operacional', 'sub'],
+  ['Gastos financieros', 'Gastos financieros', 'resta'],
+  ['Utilidad antes de impuestos', 'Utilidad antes de impuestos', 'sub'],
+  ['Impuesto de renta', 'Impuesto de renta', 'resta'],
+  ['Utilidad neta', 'Utilidad neta', 'sub'],
+];
+let nivel = 0;
+const cascada = PASOS.map(([k, t, tipo]) => {
+  const v = er[k];
+  if (tipo === 'sub') { nivel = v; return { t, v, tipo, x: 0, w: v / ing }; }
+  const x = (nivel - v) / ing;
+  return { t, v, tipo, x, w: v / ing };
+});
+
+const COSTOS = ['Leche cruda', 'Ingredientes', 'Empaques', 'Mano de obra y nómina de línea', 'Energía, mantenimiento y calidad', 'Gastos adm. y comerciales'];
+const CORTO = ['Leche cruda', 'Ingredientes', 'Empaques', 'Nómina de línea', 'Energía, mantenimiento y calidad', 'Administración y ventas'];
+const mg = f.margen as Record<string, number[]>;
+const maxIng = Math.max(...mg['Ingresos netos'].slice(0, 4));
+const lineas = f.lineas.slice(0, 4).map((t, j) => ({
+  t, j,
+  ing: mg['Ingresos netos'][j],
+  ebitda: mg['EBITDA'][j],
+  margen: mg['Margen EBITDA'][j],
+  partes: COSTOS.map((c) => mg[c][j]),
+}));
+const fichaLineas = lineas.map((l) => ({ t: l.t, ing: M(l.ing), part: pct(l.ing / ing), ebitda: M(l.ebitda), margen: pct(l.margen), costos: l.partes.flatMap((v, i) => (Math.round(v) ? [[CORTO[i], M(v)]] : [])) }));
+---
+
+<figure class="frame ef" data-ef data-lineas={JSON.stringify(fichaLineas)}>
+  <div class="frame-bar">
+    <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="mono frame-title">Estado de resultados · año base 2025</span>
+    <span class="mono ef-tope">{M(ing)} M en ventas</span>
+  </div>
+  <div class="ef-cuerpo">
+    <div class="ef-main">
+      <div class="ef-tabs" role="tablist" aria-label="Vista del estado financiero">
+        <button type="button" role="tab" aria-selected="true" data-ef-v="res">De las ventas a la utilidad</button>
+        <button type="button" role="tab" aria-selected="false" data-ef-v="lin">Margen por línea</button>
+      </div>
+
+      <div class="ef-vista" data-ef-p="res">
+        <ol class="ef-casc">
+          {cascada.map((c) => (
+            <li class={c.tipo}>
+              <span class="ef-t">{c.t}</span>
+              <span class="ef-pista"><i style={`--x:${c.x * 100}%;--w:${c.w * 100}%`} /></span>
+              <span class="mono ef-v">{c.tipo === 'resta' ? '−' : ''}{M(c.v)}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="ef-nota">De cada peso vendido quedan {pct(ind['Margen EBITDA'])} como EBITDA y {pct(ind['margen neto'])} como utilidad neta. El costo de producción se lleva {pct(er['Costo productivo de caja'] / ing)} de las ventas: ahí actúa la automatización.</p>
+      </div>
+
+      <div class="ef-vista" data-ef-p="lin" hidden>
+        <div class="ef-lineas">
+          {lineas.map((l) => (
+            <div class={`ef-lin${l.j === 0 ? ' yog' : ''}`} data-ef-l={l.j} tabindex="0">
+              <span class="ef-t"><b>{l.t}</b><small class="mono">{M(l.ing)} M · {pct(l.ing / ing)} de las ventas</small></span>
+              <span class="ef-pila" style={`--w:${(l.ing / maxIng) * 100}%`}>
+                {l.partes.map((v, i) => <i class={`c${i}`} style={`flex:${v}`} />)}
+                <i class="eb" style={`flex:${l.ebitda}`} />
+              </span>
+              <span class="mono ef-m">{pct(l.margen)}</span>
+            </div>
+          ))}
+        </div>
+        <ul class="ef-ley">
+          {CORTO.map((c, i) => <li><i class={`c${i}`} />{c}</li>)}
+          <li><i class="eb" />EBITDA</li>
+        </ul>
+        <p class="ef-nota">Los yogurts dan {pct(lineas[0].ing / ing)} de las ventas y {pct(lineas[0].ebitda / er['EBITDA'])} del EBITDA, con margen de {pct(lineas[0].margen)}: son la línea que sostiene a la empresa y la que más gana con más capacidad. Señale una línea para ver su estructura de costos.</p>
+      </div>
+    </div>
+
+    <aside class="ef-ficha" data-ef-ficha aria-live="polite">
+      <span class="mono ef-fk">Utilidad neta 2025</span>
+      <h4>{M(er['Utilidad neta'])} M COP</h4>
+      <p>Margen neto de {pct(ind['margen neto'])} sobre {M(ing)} M de ventas.</p>
+      <dl>
+        <div><dt>EBITDA</dt><dd class="mono">{M(er['EBITDA'])} M · {pct(ind['Margen EBITDA'])}</dd></div>
+        <div><dt>Margen bruto de caja</dt><dd class="mono">{pct(ind['Margen bruto de caja'])}</dd></div>
+        <div><dt>Flujo operativo</dt><dd class="mono">{M(flujo['Flujo operativo'])} M</dd></div>
+        <div><dt>Inversiones del año</dt><dd class="mono">{M(flujo['CAPEX'])} M</dd></div>
+        <div><dt>Flujo de caja libre</dt><dd class="mono">{M(flujo['Flujo de caja libre'])} M</dd></div>
+        <div><dt>EBITDA por litro</dt><dd class="mono">${M(ind['EBITDA por litro'])}</dd></div>
+        <div><dt>Costo operativo por litro</dt><dd class="mono">${M(ind['OPEX por litro'])}</dd></div>
+      </dl>
+    </aside>
+  </div>
+  <figcaption class="mono ef-pie">Millones de pesos. Estado financiero de Lácteos Altos de Teusacá, año base 2025, elaborado por Mekvra para la evaluación del proyecto.</figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ef]').forEach((raiz) => {
+    const tabs = [...raiz.querySelectorAll<HTMLButtonElement>('[data-ef-v]')];
+    const vistas = [...raiz.querySelectorAll<HTMLElement>('[data-ef-p]')];
+    const ficha = raiz.querySelector<HTMLElement>('[data-ef-ficha]')!;
+    const base = ficha.innerHTML;
+    const L = JSON.parse(raiz.dataset.lineas!) as { t: string; ing: string; part: string; ebitda: string; margen: string; costos: [string, string][] }[];
+    const ver = (k: string) => {
+      tabs.forEach((t) => { const si = t.dataset.efV === k; t.setAttribute('aria-selected', String(si)); t.tabIndex = si ? 0 : -1; });
+      vistas.forEach((v) => { v.hidden = v.dataset.efP !== k; });
+      ficha.innerHTML = base;
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => ver(t.dataset.efV!));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const o = tabs[(i + 1) % tabs.length];
+        ver(o.dataset.efV!); o.focus();
+      });
+    });
+    const filas = [...raiz.querySelectorAll<HTMLElement>('[data-ef-l]')];
+    const linea = (el: HTMLElement | null) => {
+      filas.forEach((x) => x.classList.toggle('sel', x === el));
+      if (!el) { ficha.innerHTML = base; return; }
+      const l = L[Number(el.dataset.efL)];
+      ficha.innerHTML = `<span class="mono ef-fk">Línea · ${l.part} de las ventas</span><h4>${l.t}</h4>
+        <dl><div><dt>Ingresos netos</dt><dd class="mono">${l.ing} M</dd></div>
+        ${l.costos.map(([t, v]) => `<div><dt>${t}</dt><dd class="mono">−${v} M</dd></div>`).join('')}
+        <div class="ef-dest"><dt>EBITDA</dt><dd class="mono">${l.ebitda} M · ${l.margen}</dd></div></dl>`;
+    };
+    filas.forEach((el) => {
+      el.addEventListener('pointerenter', () => linea(el));
+      el.addEventListener('focus', () => linea(el));
+    });
+    raiz.querySelector('.ef-lineas')?.addEventListener('pointerleave', () => linea(null));
+  });
+</script>
+
+<style>
+  .ef { margin: 0; overflow: clip; }
+  .ef-tope { margin-left: auto; font-size: 11px; color: var(--gold); }
+  .ef-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+  .ef-main { padding: 18px 20px 20px; min-width: 0; }
+  .ef-tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 18px; border: 1px solid var(--stroke); border-radius: 99px; }
+  .ef-tabs button { padding: 7px 16px; border: 0; border-radius: 99px; background: none; color: var(--granite); font: inherit; font-size: 13.5px; cursor: pointer; transition: background-color 200ms var(--ease-switch), color 200ms var(--ease-switch); }
+  .ef-tabs button:hover { color: var(--cream); }
+  .ef-tabs button[aria-selected='true'] { background: var(--cream-08); color: var(--cream); }
+  .ef-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .ef-vista:not([hidden]) { animation: ef-entra 380ms var(--ease-out-expo); }
+  @keyframes ef-entra { from { opacity: 0; transform: translateY(4px); } }
+
+  .ef-casc { list-style: none; margin: 0; padding: 0; }
+  .ef-casc li { display: grid; grid-template-columns: 210px minmax(0, 1fr) 76px; gap: 14px; align-items: center; padding: 6px 0; font-size: 13px; color: var(--cream-70); }
+  .ef-casc li.sub { color: var(--cream); }
+  .ef-casc li.sub + li.resta { border-top: 0; }
+  .ef-pista { position: relative; height: 14px; }
+  .ef-pista i { position: absolute; top: 0; bottom: 0; left: var(--x); width: max(var(--w), 2px); border-radius: 3px; }
+  .sub .ef-pista i { background: var(--gold-60); }
+  .sub:first-child .ef-pista i { background: var(--cream-16); }
+  .sub:last-child .ef-pista i { background: var(--gold); }
+  .resta .ef-pista i { background: repeating-linear-gradient(135deg, var(--cream-16) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1px var(--cream-16); }
+  .ef-v { text-align: right; font-size: 12.5px; }
+  .resta .ef-v { color: var(--granite); }
+  .sub:last-child .ef-v { color: var(--gold); }
+  .ef-nota { margin: 16px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--granite); max-width: 80ch; }
+
+  .ef-lineas { display: grid; }
+  .ef-lin { display: grid; grid-template-columns: 260px minmax(0, 1fr) 64px; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--stroke); outline: none; cursor: default; transition: opacity 200ms; }
+  .ef-lineas:has(.sel) .ef-lin:not(.sel) { opacity: 0.45; }
+  .ef-lin .ef-t { display: grid; gap: 3px; }
+  .ef-lin b { font-weight: 500; font-size: 13.5px; color: var(--cream); }
+  .ef-lin small { font-size: 11px; color: var(--granite); }
+  .ef-lin:focus-visible b { color: var(--gold); }
+  .ef-pila { display: flex; gap: 2px; height: 14px; width: var(--w); }
+  .ef-pila i, .ef-ley i { border-radius: 2px; }
+  .c0 { background: var(--cream-40); }
+  .c1 { background: color-mix(in srgb, var(--cream) 32%, transparent); }
+  .c2 { background: color-mix(in srgb, var(--cream) 25%, transparent); }
+  .c3 { background: color-mix(in srgb, var(--cream) 19%, transparent); }
+  .c4 { background: var(--cream-12); }
+  .c5 { background: var(--cream-08); box-shadow: inset 0 0 0 1px var(--cream-16); }
+  .eb { background: var(--gold); }
+  .ef-m { text-align: right; font-size: 13px; color: var(--cream-70); }
+  .yog .ef-m { color: var(--gold); }
+  .ef-ley { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 14px 0 0; padding: 0; font-size: 11.5px; color: var(--granite); }
+  .ef-ley li { display: inline-flex; align-items: center; gap: 6px; }
+  .ef-ley i { width: 10px; height: 10px; }
+
+  .ef-ficha { display: flex; flex-direction: column; gap: 10px; padding: 24px 22px; border-left: 1px solid var(--stroke); }
+  .ef-ficha :global(.ef-fk) { color: var(--gold); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+  .ef-ficha :global(h4) { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.5px; color: var(--cream); line-height: 1.2; }
+  .ef-ficha :global(p) { margin: 0; font-size: 13px; line-height: 1.55; color: var(--granite); }
+  .ef-ficha :global(dl) { margin: 6px 0 0; display: grid; }
+  .ef-ficha :global(dl div) { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--stroke); font-size: 13px; }
+  .ef-ficha :global(dt) { color: var(--granite); }
+  .ef-ficha :global(dd) { margin: 0; color: var(--cream); font-size: 12.5px; text-align: right; white-space: nowrap; }
+  .ef-ficha :global(.ef-dest) { border-top-color: var(--cream-40); }
+  .ef-ficha :global(.ef-dest dd) { color: var(--gold); }
+  .ef-pie { padding: 12px 20px; border-top: 1px solid var(--stroke); font-size: 11px; color: var(--granite); line-height: 1.5; }
+
+  @media (max-width: 1100px) { .ef-cuerpo { grid-template-columns: 1fr; } .ef-ficha { border-left: 0; border-top: 1px solid var(--stroke); } }
+  @media (max-width: 760px) {
+    .ef-casc li { grid-template-columns: minmax(0, 1fr) 70px; gap: 4px 10px; padding: 7px 0; }
+    .ef-casc .ef-pista { grid-column: 1 / -1; grid-row: 2; height: 10px; }
+    .ef-lin { grid-template-columns: minmax(0, 1fr) 60px; gap: 8px 10px; }
+    .ef-lin .ef-pila { grid-column: 1 / -1; grid-row: 2; }
+    .ef-tabs button { padding: 6px 12px; font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ef-vista:not([hidden]) { animation: none; } }
+</style>

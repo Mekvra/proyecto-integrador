@@ -1,0 +1,38 @@
+---
+// Fuentes de los plazos del cronograma (hoja «Fuentes» del libro 17_Cronograma_proyecto_..._reorganizado.xlsx).
+import d from '../data/compra-equipos.json';
+---
+
+<div class="fp">
+  <ol class="fp-lista">
+    {d.fuentes.map((f) => (
+      <li>
+        <span class="mono fp-id">{f.id}</span>
+        <div class="fp-txt">
+          <span class="mono fp-act">{f.act}</span>
+          <p>{f.que}</p>
+        </div>
+        <a class="fp-ent" href={f.url} target="_blank" rel="noopener">{f.ent} <span class="arrow" aria-hidden="true">↗</span></a>
+      </li>
+    ))}
+  </ol>
+  <p class="fp-nota">Solo se enlazan fuentes oficiales o del fabricante. El trámite de licencia de construcción no está en el cronograma: se confirma con la curaduría si las obras lo requieren.</p>
+</div>
+
+<style>
+  .fp-lista { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--stroke); }
+  .fp-lista li { display: grid; grid-template-columns: 40px minmax(0, 1fr) 260px; gap: 18px; align-items: start; padding: 14px 0; border-top: 1px solid var(--stroke); }
+  .fp-id { font-size: 12px; color: var(--gold); padding-top: 2px; }
+  .fp-txt { display: grid; gap: 4px; }
+  .fp-act { font-size: 10.5px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.5px; }
+  .fp-txt p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--cream-70); max-width: 72ch; }
+  .fp-ent { font-size: 13px; color: var(--cream); text-decoration: none; line-height: 1.45; transition: color 200ms var(--ease-switch); }
+  .fp-ent:hover { color: var(--gold); }
+  .fp-ent:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 2px; }
+  .fp-ent .arrow { color: var(--gold); }
+  .fp-nota { margin: 12px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--granite); }
+  @media (max-width: 760px) {
+    .fp-lista li { grid-template-columns: 32px minmax(0, 1fr); gap: 6px 12px; }
+    .fp-ent { grid-column: 2; }
+  }
+</style>
