@@ -6,7 +6,6 @@ import Siguiente from '../components/Siguiente.astro';
 import sitio from '../data/sitio.json';
 import Edt from '../components/Edt.astro';
 import edtProceso from '../data/edt-proceso.json';
-import Gantt from '../components/Gantt.astro';
 import PlanSemanas from '../components/PlanSemanas.astro';
 import Escenarios from '../components/Escenarios.astro';
 import Desglose from '../components/Desglose.astro';
@@ -14,8 +13,6 @@ import CostoEquipo from '../components/CostoEquipo.astro';
 import CompraEquipos from '../components/CompraEquipos.astro';
 import FuentesPlazos from '../components/FuentesPlazos.astro';
 import compra from '../data/compra-equipos.json';
-import crono from '../data/cronograma.json';
-const corte = new Date(crono.corte + 'T12:00:00').toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const P = sitio.proyecto;
 const total = P.rubros.reduce((x, r) => x + (r[1] as number), 0);
@@ -36,7 +33,7 @@ const por = (n: number) => `${((n / total) * 100).toLocaleString('es-CO', { mini
       <div class="section-head">
         <span class="mono">08 · Planeación</span>
         <h2>Cuarenta y tres semanas, del diagnóstico a la operación.</h2>
-        <p>El proyecto dura 43 semanas, del diagnóstico a la rampa de producción, y su ruta crítica es la llenadora rotativa: 24 semanas de fabricación y 34 hasta quedar montada en planta. El equipo lo trabaja en un plan propio: el estudio y la propuesta hasta el 11 de diciembre, y luego la contratación y la implementación de la base común, la línea de yogurts y el MES–ERP, con dos paradas programadas.</p>
+        <p>El proyecto dura 43 semanas, del diagnóstico a la rampa de producción, y su ruta crítica es la llenadora rotativa: 24 semanas de fabricación y 34 hasta quedar montada en planta.</p>
       </div>
 
       <div class="plan-block">
@@ -59,8 +56,6 @@ const por = (n: number) => `${((n / total) * 100).toLocaleString('es-CO', { mini
           <a class="ghost-link" href="https://github.com/Mekvra/proyecto-integrador/blob/main/entrega-final/03_planeacion-proyecto/cronograma/17_Cronograma_proyecto_Lacteos_Altos_de_Teusaca_reorganizado.xlsx" target="_blank" rel="noopener">Ver Excel <span class="arrow" aria-hidden="true">→</span></a>
         </div>
         <PlanSemanas />
-        <h4 class="mono plan-sub">Plan de trabajo del equipo · al corte del {corte}</h4>
-        <Gantt />
         <h4 class="mono plan-sub">Fuentes de los plazos</h4>
         <FuentesPlazos />
       </div>
