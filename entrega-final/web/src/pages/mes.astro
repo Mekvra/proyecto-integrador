@@ -1960,6 +1960,13 @@ const conectado = Boolean(mes.url && mes.anonKey);
   .eq-broker { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--cream-70); }
   .eq-broker i { width: 8px; height: 8px; border-radius: 50%; background: var(--est-falla); }
   .eq-broker.ok i { background: var(--viz-pos); }
+  .eq-broker.rep { color: var(--cream); }
+  .eq-broker.rep i { background: var(--gold); animation: eq-latido 1.4s ease-in-out infinite; }
+  @keyframes eq-latido { 50% { opacity: 0.35; } }
+  .eq-rep { margin-left: auto; padding: 6px 12px; font: inherit; font-size: 12px; color: var(--cream-70); background: transparent; border: 1px solid var(--stroke); border-radius: var(--radius); cursor: pointer; transition: color 160ms, border-color 160ms, background 160ms; }
+  .eq-rep:hover { color: var(--cream); border-color: var(--cream-40); }
+  .eq-rep.on { color: var(--gold); border-color: var(--gold-60); background: var(--gold-08); }
+  @media (prefers-reduced-motion: reduce) { .eq-broker.rep i { animation: none; } }
   .eq-resumen { font-family: var(--mono); font-size: 11px; color: var(--granite); }
   .eq-ir { margin-left: auto; font-size: 12.5px; color: var(--cream-70); text-decoration: none; }
   .eq-ir:hover { color: var(--cream); }

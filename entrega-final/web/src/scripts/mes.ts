@@ -2652,8 +2652,64 @@ const gmNombre = (t: string) => t.replace(/^Sensor_|^Banda_/, '').replace(/_/g, 
 const gmV = (tag: string) => GM.v.get(`MEVKRA/NX/${tag}`);
 const gmB = (tag: string) => { const x = gmV(tag)?.v; return x === '1' || x === 'true'; };
 const gmN = (tag: string) => { const x = Number(gmV(tag)?.v); return Number.isFinite(x) ? x : null; };
+// Un mensaje del gemelo, venga del broker en vivo o de la reproducción de una corrida grabada.
+function gmEntrada(k: string, v: string, r: boolean) {
+  const t = Date.now();
+  if (!r && GM.v.get(k)?.v !== v) GM_CAMBIO.set(k, t);
+  if (!r && esOrdenScada(k)) { GM_ORDENES.unshift({ t, k, v }); if (GM_ORDENES.length > 40) GM_ORDENES.length = 40; }
+  if (GR_ACTUAL && !GM_REP.on && grRegistrar(GR_ACTUAL, k, v, t, r)) grSucio = true;   // la reproducción no entra al registro
+  GM.v.set(k, { v, t, r });
+  if (k === 'MEVKRA/SCADA/OEE') { const o = leerOee(v)?.oee; if (o != null) { GM_OEE.push({ t, oee: o }); if (GM_OEE.length > 90) GM_OEE.shift(); } }
+  if (/^MEVKRA\/(TRONCO|YOGUR)\//.test(k)) {
+    try {
+      const d = JSON.parse(v);
+      if (d && typeof d === 'object') {
+        const clave = k.startsWith('MEVKRA/YOGUR/') ? `${k}#${d.producto ?? '—'}` : k;   // un fermentador por producto (YN, YF, YG)
+        const x = GM_PROC.get(clave) ?? { d: {}, t: 0, r, hist: {} };
+        x.d = d; x.t = t; x.r = r;
+        Object.entries(d).forEach(([c, val]) => { const n = Number(val); if (typeof val !== 'boolean' && Number.isFinite(n)) { (x.hist[c] ??= []).push(n); if (x.hist[c].length > 120) x.hist[c].shift(); } });
+        GM_PROC.set(clave, x);
+      }
+    } catch { /* no es JSON */ }
+  }
+  GM.log.unshift({ t, k, v, r });
+  if (GM.log.length > 80) GM.log.length = 80;
+  GM.n++;
+  pedirGemelo();
+}
+// Reproducción de la corrida del 7 de diciembre de 2026: los mensajes reales que el equipo publicó en el broker
+// (Pablo, David, Daniel y Luis) durante 12 minutos, grabados tal como llegaron y vueltos a pasar a la misma velocidad.
+// No publica nada en el broker; mientras dura, el portal se desconecta del vivo y lo anuncia en pantalla.
+const GM_REP = { on: false, cargando: false, t0: 0, i: 0, dur: 0, timer: 0, datos: null as null | { topicos: string[]; m: [number, number, string, number][]; duracion: number } };
+async function reproducirCorrida() {
+  if (GM_REP.on || GM_REP.cargando) return;
+  GM_REP.cargando = true; pedirGemelo();
+  try {
+    GM_REP.datos ??= await (await fetch(`${BASE_WEB}gemelo/corrida-2026-12-07.json`)).json();
+  } catch { GM_REP.cargando = false; aviso('No se pudo cargar la corrida grabada.', true); return; }
+  GM_REP.cargando = false;
+  cerrarGemelo();
+  GM.v.clear(); GM.log.length = 0; GM_PROC.clear(); GM_CAMBIO.clear(); GM_ORDENES.length = 0; GM_OEE.length = 0;
+  GM_REP.on = true; GM_REP.i = 0; GM_REP.dur = GM_REP.datos!.duracion; GM_REP.t0 = Date.now(); GM.estado = 'reproducción';
+  const paso = () => {
+    if (!GM_REP.on) return;
+    const d = GM_REP.datos!, ya = Date.now() - GM_REP.t0;
+    while (GM_REP.i < d.m.length && d.m[GM_REP.i][0] <= ya) { const [, k, v, r] = d.m[GM_REP.i++]; gmEntrada(d.topicos[k], v, r === 1); }
+    if (GM_REP.i >= d.m.length) { detenerCorrida(); return; }
+    GM_REP.timer = window.setTimeout(paso, 100);
+  };
+  paso(); pedirGemelo();
+}
+function detenerCorrida() {
+  if (!GM_REP.on) return;
+  GM_REP.on = false; clearTimeout(GM_REP.timer); GM.estado = 'desconectado';
+  GM.v.clear(); GM_PROC.clear(); GM_CAMBIO.clear();
+  if (vista && ['gemelo', 'inicio'].includes(vista.id)) conectarGemelo();
+  pedirGemelo();
+}
+const gmMmss = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 async function conectarGemelo() {
-  if (GM.cli) return;
+  if (GM.cli || GM_REP.on) return;
   GM.estado = 'conectando'; GM.err = ''; GM.t0 = Date.now();
   try {
     const mod: any = await import('mqtt');
@@ -2664,30 +2720,7 @@ async function conectarGemelo() {
     cli.on('reconnect', () => { GM.estado = 'reconectando'; pedirGemelo(); });
     cli.on('offline', () => { GM.estado = 'sin conexión'; pedirGemelo(); });
     cli.on('error', (e: Error) => { GM.err = e.message; pedirGemelo(); });
-    cli.on('message', (k: string, buf: Uint8Array, pk: any) => {
-      const v = new TextDecoder().decode(buf), t = Date.now(), r = Boolean(pk?.retain);
-      if (!r && GM.v.get(k)?.v !== v) GM_CAMBIO.set(k, t);
-      if (!r && esOrdenScada(k)) { GM_ORDENES.unshift({ t, k, v }); if (GM_ORDENES.length > 40) GM_ORDENES.length = 40; }
-      if (GR_ACTUAL && grRegistrar(GR_ACTUAL, k, v, t, r)) grSucio = true;
-      GM.v.set(k, { v, t, r });
-      if (k === 'MEVKRA/SCADA/OEE') { const o = leerOee(v)?.oee; if (o != null) { GM_OEE.push({ t, oee: o }); if (GM_OEE.length > 90) GM_OEE.shift(); } }
-      if (/^MEVKRA\/(TRONCO|YOGUR)\//.test(k)) {
-        try {
-          const d = JSON.parse(v);
-          if (d && typeof d === 'object') {
-            const clave = k.startsWith('MEVKRA/YOGUR/') ? `${k}#${d.producto ?? '—'}` : k;   // un fermentador por producto (YN, YF, YG)
-            const x = GM_PROC.get(clave) ?? { d: {}, t: 0, r, hist: {} };
-            x.d = d; x.t = t; x.r = r;
-            Object.entries(d).forEach(([c, val]) => { const n = Number(val); if (typeof val !== 'boolean' && Number.isFinite(n)) { (x.hist[c] ??= []).push(n); if (x.hist[c].length > 120) x.hist[c].shift(); } });
-            GM_PROC.set(clave, x);
-          }
-        } catch { /* no es JSON */ }
-      }
-      GM.log.unshift({ t, k, v, r });
-      if (GM.log.length > 80) GM.log.length = 80;
-      GM.n++;
-      pedirGemelo();
-    });
+    cli.on('message', (k: string, buf: Uint8Array, pk: any) => { if (!GM_REP.on) gmEntrada(k, new TextDecoder().decode(buf), Boolean(pk?.retain)); });
   } catch (e) { GM.estado = 'error'; GM.err = String(e); pedirGemelo(); }
 }
 function cerrarGemelo() {
@@ -3416,14 +3449,17 @@ function panelEquipo(compacto = false) {
   const pintar = () => {
     if (!primera && !el.isConnected) return;
     primera = false;
-    const brokerOk = GM.estado === 'conectado';
+    const brokerOk = GM.estado === 'conectado' || GM_REP.on;
     const ss = estadoEquipo(GM.v, Date.now(), brokerOk, GM_CAMBIO);
     const n = ss.filter((x) => x.luz === 'ok').length;
     el.replaceChildren(
       h('div', { class: 'eq-cab' },
-        h('span', { class: `eq-broker ${brokerOk ? 'ok' : 'off'}` }, h('i', {}), brokerOk ? 'Broker MQTT conectado' : `Broker MQTT: ${GM.estado}`),
+        GM_REP.on
+          ? h('span', { class: 'eq-broker rep' }, h('i', {}), `Reproducción de la corrida del 7 de diciembre · ${gmMmss(Date.now() - GM_REP.t0)} de ${gmMmss(GM_REP.dur)}`)
+          : h('span', { class: `eq-broker ${brokerOk ? 'ok' : 'off'}` }, h('i', {}), brokerOk ? 'Broker MQTT conectado' : `Broker MQTT: ${GM.estado}`),
         h('span', { class: 'eq-resumen' }, `${n} de ${ss.length} conectados`),
-        compacto ? h('a', { class: 'eq-ir', href: '#gemelo' }, 'Ver el gemelo →') : null),
+        compacto ? h('a', { class: 'eq-ir', href: '#gemelo' }, 'Ver el gemelo →')
+          : h('button', { type: 'button', class: `eq-rep${GM_REP.on ? ' on' : ''}`, onclick: () => (GM_REP.on ? detenerCorrida() : reproducirCorrida()) }, GM_REP.on ? '■ Volver al vivo' : GM_REP.cargando ? 'Cargando…' : '▶ Reproducir la corrida del 7 de diciembre')),
       h('div', { class: 'eq-lista' }, ss.map(ficha)));
     setTimeout(pintar, 1000);
   };
@@ -3638,10 +3674,10 @@ const vGemelo: Vista = {
     const plcOn = plc.estado === 'online';
     const ultimo = Math.max(0, ...[...GM.v.values()].filter((x) => !x.r).map((x) => x.t));
     const abb = GM.v.get('MEVKRA/ABB/Estado')?.v ?? (gmB('Robot_Enlace_ABB') ? 'Enlazado' : gmV('Robot_Enlace_ABB') ? 'Sin enlace' : '—');
-    const brokerOk = GM.estado === 'conectado';
+    const brokerOk = GM.estado === 'conectado' || GM_REP.on;
     const est = (etq: string, val: string, sub: string, ok: boolean | null) => h('div', { class: `gm-est ${ok === true ? 'ok' : ok === false ? 'mal' : ''}` }, h('span', {}, h('i', {}), etq), h('b', {}, val), h('small', {}, sub));
     q('[data-gm-estado]')!.replaceChildren(h('div', { class: 'gm-franja' },
-      est('Broker MQTT', brokerOk ? 'Conectado' : GM.estado.charAt(0).toUpperCase() + GM.estado.slice(1), GM.err || 'broker.hivemq.com · WebSocket seguro', brokerOk),
+      est('Broker MQTT', GM_REP.on ? 'Reproducción' : brokerOk ? 'Conectado' : GM.estado.charAt(0).toUpperCase() + GM.estado.slice(1), GM_REP.on ? 'Corrida grabada el 7 de diciembre de 2026' : GM.err || 'broker.hivemq.com · WebSocket seguro', brokerOk),
       // el gateway publica Estado_PLC cada 5 s: si el último tiene más de un minuto, el portátil 1 está apagado y lo que se ve es el valor retenido
       (() => { const viejo = !plc.t || ahora - Number(plc.t) > 60000; return est('PLC de la línea', !plc.estado ? 'Sin dato' : viejo ? 'Sin señal' : plcOn ? 'En línea' : plc.estado, plc.t ? (viejo ? `último aviso hace ${dur(ahora - Number(plc.t))} (${plcOn ? 'en línea' : plc.estado})` : 'aviso cada 5 s') : 'Estado_PLC', !plc.estado ? null : viejo ? false : plcOn); })(),
       est('Línea de yogurts', gmV('Produciendo') ? (gmB('Produciendo') ? 'Produciendo' : 'Detenida') : 'Sin dato', `receta ${gmN('Receta_Activa') ?? '—'} cajas/h`, gmV('Produciendo') ? gmB('Produciendo') : null),
@@ -4052,7 +4088,7 @@ function irA(id: string) {
   const v = vs.find((x) => x.id === id) ?? vs.find((x) => x.id === (esMekvra() && rolVista === miRol ? 'consola' : INICIO[rolVista] ?? 'planta')) ?? vs[0];
   if (!v) return;
   if (!enModulo(v, modulo)) modulo = v.mod;
-  if (!['gemelo', 'inicio'].includes(v.id)) cerrarGemelo();
+  if (!['gemelo', 'inicio'].includes(v.id)) { detenerCorrida(); cerrarGemelo(); }
   vista = v;
   pintarMenu();
   sincronizarAvisos();
