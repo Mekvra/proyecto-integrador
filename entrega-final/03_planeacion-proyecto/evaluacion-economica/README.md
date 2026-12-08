@@ -4,8 +4,8 @@ En esta carpeta se encuentran los dos libros de Excel con los cuales se sustenta
 
 | Archivo | Para qué sirve |
 |---|---|
-| `Estado Financiero actual Lacteos de Teusacá.xlsx` | Estado financiero de la planta en el año base (2025), márgenes por línea y evaluación del proyecto de mejora (VPN, TIR, payback). |
-| `Mekvra_Base_Cotizacion.xlsx` | Modelo interno de costeo de Mekvra (personal, servicios, licencias y equipos) y la propuesta económica que se le entrega al cliente. |
+| [`Estado_financiero_Lacteos_Altos_de_Teusaca.xlsx`](Estado_financiero_Lacteos_Altos_de_Teusaca.xlsx) | Estado financiero de la planta en el año base (2025), márgenes por línea y evaluación del proyecto de mejora (VPN, TIR, payback). |
+| [`Cotizacion_Mekvra_Lacteos_Altos_de_Teusaca.xlsx`](Cotizacion_Mekvra_Lacteos_Altos_de_Teusaca.xlsx) | Modelo interno de costeo de Mekvra (personal, servicios, licencias y equipos) y la propuesta económica que se le entrega al cliente. |
 
 ## 2. Estado financiero de Lácteos Altos de Teusacá
 
