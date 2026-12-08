@@ -4,93 +4,93 @@
 // Ningún portátil habla directo con otro: todo pasa por el broker.
 import { iso } from '../lib/iso';
 
-const k = iso(40, 120, 0.9, 4, 34);
+// Vista frontal (sin giro): cada rótulo queda horizontal, bajo su equipo, y cada portátil es una losa recta.
+const k = iso(40, 120, 1, 0, 46);
 const f = (n: number) => n.toFixed(1);
-const TW = 84, TD = 50, TH = 16, Z0 = 6, PASO = 186;
-// Fondo de las losas de los portátiles: deja los rótulos de la fila principal sobre su propia losa.
-const ATRAS = 118;
+const TW = 96, TD = 40, TH = 18, Z0 = 6, PASO = 190, YB = 230;
 
-type Nodo = { k: string; x: number; y: number; t: string; r: string; z?: number; c?: string };
+type Nodo = { k: string; x: number; y: number; t: string; r: string; c?: string };
 const nodos: Nodo[] = [
   { k: 'nx', x: 0, y: 0, t: 'Siemens NX MCD', r: 'gemelo digital 3D', c: 'acento' },
   { k: 'opc', x: PASO, y: 0, t: 'RSLinx', r: 'servidor OPC' },
   { k: 'plc', x: PASO * 2, y: 0, t: 'Logix Emulate 5570', r: 'PLC virtual · ranura 2', c: 'acento' },
   { k: 'gw', x: PASO * 3, y: 0, t: 'Node-RED', r: 'gateway del PLC' },
-  { k: 'mq', x: PASO * 4, y: 0, z: Z0 + 40, t: 'Broker MQTT', r: 'mqtt-dashboard.com · ws :8000', c: 'broker' },
-  { k: 'nr2', x: PASO * 5, y: 0, t: 'Node-RED', r: 'OPC UA ⇄ MQTT' },
-  { k: 'iot', x: PASO * 6, y: 0, t: 'ABB IoT Gateway', r: 'puente al robot' },
-  { k: 'rs', x: PASO * 7, y: 0, t: 'RobotStudio', r: 'IRB 660 virtual', c: 'acento' },
-  { k: 'st', x: PASO * 2, y: 200, t: 'Studio 5000 v32', r: 'programa Ladder' },
-  { k: 'sim', x: PASO * 4, y: 210, t: 'Simulink', r: 'tronco común y yogurt' },
-  { k: 'sc', x: PASO * 5 + 40, y: 210, t: 'SCADA', r: 'Node-RED Dashboard 2.0' },
-  { k: 'mes', x: PASO * 6 + 80, y: 210, t: 'Portal MES', r: 'solo lectura' },
+  { k: 'mq', x: PASO * 4 + 20, y: 0, t: 'Broker MQTT', r: 'mqtt-dashboard.com · ws :8000', c: 'broker' },
+  { k: 'nr2', x: PASO * 5 + 40, y: 0, t: 'Node-RED', r: 'OPC UA ⇄ MQTT' },
+  { k: 'iot', x: PASO * 6 + 40, y: 0, t: 'ABB IoT Gateway', r: 'puente al robot' },
+  { k: 'rs', x: PASO * 7 + 40, y: 0, t: 'RobotStudio', r: 'IRB 660 virtual', c: 'acento' },
+  { k: 'st', x: PASO * 2, y: YB, t: 'Studio 5000 v32', r: 'programa Ladder' },
+  { k: 'sim', x: PASO * 4 + 20, y: YB, t: 'Simulink', r: 'tronco común y yogurt' },
+  { k: 'sc', x: PASO * 5 + 40, y: YB, t: 'SCADA', r: 'Node-RED Dashboard 2.0' },
+  { k: 'mes', x: PASO * 6 + 60, y: YB, t: 'Portal MES', r: 'solo lectura' },
 ];
 const N = Object.fromEntries(nodos.map((n) => [n.k, n]));
-const tope = (n: Nodo) => [n.x + TW / 2, n.y + TD / 2, (n.z ?? Z0) + TH];
-const centros = Object.fromEntries(nodos.map((n) => [n.k, k.P(...(tope(n) as [number, number, number])).map((v) => +v.toFixed(1))]));
+const cx = (n: Nodo) => k.P(n.x + TW / 2, 0, 0)[0];
+const centro = (n: Nodo) => k.P(n.x + TW / 2, n.y + TD / 2, Z0 + TH);
+const pie = (n: Nodo) => k.P(n.x, n.y + TD, Z0)[1];
+const yRot = (n: Nodo) => pie(n) + 21;
+const bajoRotulo = (n: Nodo) => yRot(n) + 22;
 
-const plataformas: { x: number; y: number; w: number; d: number; t: string; der?: boolean }[] = [
-  { x: -58, y: -ATRAS, w: PASO * 3 + TW + 74, d: 234 + TD + 150 + ATRAS - 34, t: 'PORTÁTIL 1 · PABLO · NX Y PLC' },
-  { x: PASO * 5 - 34, y: -ATRAS, w: PASO * 2 + TW + 68, d: TD + 70 + ATRAS - 34, t: 'PORTÁTIL 2 · DAVID · ROBOT', der: true },
-  { x: N.sim.x - 48, y: 186, w: TW + 96, d: TD + 150, t: 'MODELOS · LUIS' },
-  { x: N.sc.x - 48, y: 186, w: TW + 96, d: TD + 150, t: 'PORTÁTIL 3 · DANIEL' },
-  { x: N.mes.x - 48, y: 186, w: TW + 96, d: TD + 150, t: 'PORTAL · JANAN' },
+const plataformas: { x: number; y: number; w: number; d: number; t: string; arriba?: boolean }[] = [
+  { x: -50, y: -80, w: PASO * 3 + TW + 84, d: YB + TD + 100 + 80, t: 'PORTÁTIL 1 · PABLO · NX Y PLC', arriba: true },
+  { x: N.nr2.x - 50, y: -80, w: N.rs.x - N.nr2.x + TW + 100, d: (bajoRotulo(N.nr2) + 2 - k.P(0, -80, Z0)[1]) / k.vy[1], t: 'PORTÁTIL 2 · DAVID · ROBOT', arriba: true },
+  { x: N.sim.x - 52, y: YB - 34, w: TW + 104, d: TD + 134, t: 'MODELOS · LUIS' },
+  { x: N.sc.x - 52, y: YB - 34, w: TW + 104, d: TD + 134, t: 'PORTÁTIL 3 · DANIEL' },
+  { x: N.mes.x - 52, y: YB - 34, w: TW + 104, d: TD + 134, t: 'PORTAL · JANAN' },
 ];
 
 // tipo: «ind» enlace industrial dentro de un portátil; «mq» viaja por el broker; ro = solo lectura.
-type Enlace = { k: string; a: string; b: string; p: string; tipo: 'ind' | 'mq'; ro?: boolean; u?: number };
+// Los enlaces hacia la fila de abajo salen bajo el rótulo y bajan en ángulo recto.
+type Enlace = { k: string; a: string; b: string; p: string; tipo: 'ind' | 'mq'; ro?: boolean; pts?: number[][]; chip?: number[] };
+const baja = (a: Nodo, b: Nodo, dx: number, yBus: number) => {
+  const x0 = cx(a) + dx, y0 = bajoRotulo(a), x1 = cx(b), y1 = centro(b)[1];
+  return x0 === x1 ? [[x0, y0], [x1, y1]] : [[x0, y0], [x0, yBus], [x1, yBus], [x1, y1]];
+};
+const yTope = k.P(0, YB, Z0 + TH)[1];
 const enlaces: Enlace[] = [
   { k: 'e1', a: 'nx', b: 'opc', p: 'OPC DA', tipo: 'ind' },
   { k: 'e2', a: 'opc', b: 'plc', p: 'CIP', tipo: 'ind' },
-  { k: 'e3', a: 'st', b: 'plc', p: 'descarga y monitoreo', tipo: 'ind', u: 0.42 },
+  { k: 'e3', a: 'plc', b: 'st', p: 'descarga y monitoreo', tipo: 'ind', pts: baja(N.plc, N.st, 0, 0) },
   { k: 'e4', a: 'plc', b: 'gw', p: 'EtherNet/IP', tipo: 'ind' },
   { k: 'e5', a: 'gw', b: 'mq', p: 'MQTT', tipo: 'mq' },
   { k: 'e6', a: 'mq', b: 'nr2', p: 'MQTT', tipo: 'mq' },
   { k: 'e7', a: 'nr2', b: 'iot', p: 'OPC UA', tipo: 'ind' },
   { k: 'e8', a: 'iot', b: 'rs', p: 'PC Interface', tipo: 'ind' },
-  { k: 'e11', a: 'mq', b: 'sim', p: 'MQTT · JSON', tipo: 'mq', u: 0.66 },
-  { k: 'e9', a: 'mq', b: 'sc', p: 'MQTT · QoS 1', tipo: 'mq', u: 0.74 },
-  { k: 'e12', a: 'mq', b: 'mes', p: 'wss · solo lee', tipo: 'mq', ro: true, u: 0.74 },
+  { k: 'e11', a: 'mq', b: 'sim', p: 'MQTT · JSON', tipo: 'mq', pts: baja(N.mq, N.sim, 0, 0) },
+  { k: 'e9', a: 'mq', b: 'sc', p: 'MQTT · QoS 1', tipo: 'mq', pts: baja(N.mq, N.sc, 18, bajoRotulo(N.mq) + 16) },
+  { k: 'e12', a: 'mq', b: 'mes', p: 'wss · solo lee', tipo: 'mq', ro: true, pts: baja(N.mq, N.mes, 34, bajoRotulo(N.mq) + 32) },
 ];
+enlaces.forEach((e) => {
+  if (!e.pts) { e.pts = [centro(N[e.a]), centro(N[e.b])]; e.chip = [(e.pts[0][0] + e.pts[1][0]) / 2, e.pts[0][1]]; return; }
+  const q = e.pts;
+  if (q.length === 2) e.chip = [q[0][0], (q[0][1] + yTope) / 2];
+  else e.chip = [(q[1][0] + q[2][0]) / 2 + 30, q[1][1]];
+});
+const ruta = (q: number[][]) => q.map((p, i) => `${i ? 'L' : 'M'}${f(p[0])} ${f(p[1])}`).join(' ');
 
 const losas = plataformas.map((p) => {
-  const o = k.P(p.der ? p.x + p.w - 10 : p.x + 10, p.y + p.d - 12, Z0);
-  const m = `matrix(${f(k.vx[0] / 0.9)} ${f(k.vx[1] / 0.9)} ${f(k.vy[0] / 0.9)} ${f(k.vy[1] / 0.9)} ${f(o[0])} ${f(o[1])})`;
-  return `<g class="plat">${k.caja(p.x, p.y, 0, p.w, p.d, Z0, 'losa')}<text class="plat-t${p.der ? ' fin' : ''}" transform="${m}">${p.t}</text></g>`;
+  const tl = k.P(p.x, p.y, Z0), br = k.P(p.x, p.y + p.d, Z0);
+  const y = p.arriba ? tl[1] + 18 : br[1] - 10;
+  return `<g class="plat">${k.caja(p.x, p.y, 0, p.w, p.d, Z0, 'losa')}<text class="plat-t" x="${f(tl[0] + 14)}" y="${f(y)}">${p.t}</text></g>`;
 }).join('');
 
-const pilar = (() => {
-  const n = N.mq, a = k.P(n.x + TW / 2, n.y + TD / 2, 0), b = k.P(n.x + TW / 2, n.y + TD / 2, n.z!);
-  return `<line class="pilar" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`;
-})();
-
 const lineas = enlaces.map((e) => {
-  const a = centros[e.a], b = centros[e.b];
-  const d = `M${f(a[0])} ${f(a[1])} L${f(b[0])} ${f(b[1])}`;
+  const d = ruta(e.pts!);
   return `<g class="enl ${e.tipo}${e.ro ? ' ro' : ''}" data-e="${e.k}"><path class="enl-b" d="${d}"/><path class="enl-f" d="${d}"/></g>`;
 }).join('');
 
 const chips = enlaces.map((e) => {
-  const a = centros[e.a], b = centros[e.b], u = e.u ?? 0.5;
   const w = e.p.length * 6.1 + 18;
-  return `<g class="chip ${e.tipo}" data-e="${e.k}" transform="translate(${f(a[0] + (b[0] - a[0]) * u)} ${f(a[1] + (b[1] - a[1]) * u)})"><rect x="${f(-w / 2)}" y="-10" width="${f(w)}" height="20" rx="10"/><text y="3.6">${e.p}</text></g>`;
+  return `<g class="chip ${e.tipo}" data-e="${e.k}" transform="translate(${f(e.chip![0])} ${f(e.chip![1])})"><rect x="${f(-w / 2)}" y="-10" width="${f(w)}" height="20" rx="10"/><text y="3.6">${e.p}</text></g>`;
 }).join('');
 
-const cajas = [...nodos].sort((a, b) => k.prof(a.x, a.y, a.z ?? 0) - k.prof(b.x, b.y, b.z ?? 0))
-  .map((n) => `<g class="nodo ${n.c ?? ''}" data-n="${n.k}">${k.caja(n.x, n.y, n.z ?? Z0, TW, TD, TH)}</g>`).join('');
+const cajas = nodos.map((n) => `<g class="nodo ${n.c ?? ''}" data-n="${n.k}">${k.caja(n.x, n.y, Z0, TW, TD, TH)}</g>`).join('');
 
-// Rótulos encima de la fila principal y delante de la fila de abajo, para que ninguna línea los cruce.
-const rotulos = nodos.map((n) => {
-  if (n.y > 100) {
-    const [a, b] = k.P(n.x + TW / 2, n.y + TD, Z0);
-    return `<g class="nodo-r" data-n="${n.k}"><text class="n-t" x="${f(a)}" y="${f(b + 19)}">${n.t}</text><text class="n-r" x="${f(a)}" y="${f(b + 33)}">${n.r}</text></g>`;
-  }
-  const [a, b] = k.P(n.x + TW / 2, n.y, (n.z ?? Z0) + TH);
-  return `<g class="nodo-r" data-n="${n.k}"><text class="n-t" x="${f(a)}" y="${f(b - 22)}">${n.t}</text><text class="n-r" x="${f(a)}" y="${f(b - 8)}">${n.r}</text></g>`;
-}).join('');
+// Rótulos siempre bajo el equipo, centrados y horizontales.
+const rotulos = nodos.map((n) => `<g class="nodo-r" data-n="${n.k}"><text class="n-t" x="${f(cx(n))}" y="${f(yRot(n))}">${n.t}</text><text class="n-r" x="${f(cx(n))}" y="${f(yRot(n) + 15)}">${n.r}</text></g>`).join('');
 
-const svg = `${losas}${pilar}<g class="capa-enl">${lineas}</g><g data-puntos></g>${cajas}<g class="capa-rot">${rotulos}</g><g class="capa-chip">${chips}</g><g data-paquetes></g>`;
-const vb = k.marco(1180, 440, 16, 46);
+const svg = `${losas}<g class="capa-enl">${lineas}</g><g data-puntos></g>${cajas}<g class="capa-rot">${rotulos}</g><g class="capa-chip">${chips}</g><g data-paquetes></g>`;
+const vb = k.marco(1180, 290, 16, 16);
 
 // Recorrido de una caja, con el mensaje real que viaja en cada tramo (documento de comunicación MQTT de Pablo).
 const pasos = [
@@ -103,8 +103,10 @@ const pasos = [
   { r: [['plc', 'opc', 'nx']], t: 'El robot de NX repite el movimiento', m: 'Robot_J*_ABB → Robot_J*_NX → OPC DA', d: 'La rutina Robot_ABB copia los ángulos en Robot_J1_NX, J2, J3 y J6, y NX los lee por OPC. Al contacto de la pinza, la caja se retira de la escena y DI_VASOS vuelve a 0.' },
   { r: [['mq', 'sc'], ['mq', 'mes']], t: 'Todos miran lo mismo', m: 'MEVKRA/NX/# · MEVKRA/ABB/#', d: 'El SCADA del portátil 3 se suscribe a la línea y al robot y manda sus órdenes con QoS 1, ya validadas. El portal MES lee el mismo broker y nunca publica.' },
 ];
-const par = (a: string, b: string) => enlaces.find((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a))!.k;
-const pasosJS = pasos.map((p) => ({ ...p, e: [...new Set(p.r.flatMap((r) => r.slice(1).map((b, i) => par(r[i], b))))], n: [...new Set(p.r.flat())], pts: p.r.map((r) => r.map((n) => centros[n])) }));
+const par = (a: string, b: string) => enlaces.find((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a))!;
+const tramo = (a: string, b: string) => { const e = par(a, b); return e.a === a ? e.pts! : [...e.pts!].reverse(); };
+const camino = (r: string[]) => r.slice(1).flatMap((b, i) => { const q = tramo(r[i], b); return i ? q.slice(1) : q; }).map((p) => p.map((v) => +v.toFixed(1)));
+const pasosJS = pasos.map((p) => ({ ...p, e: [...new Set(p.r.flatMap((r) => r.slice(1).map((b, i) => par(r[i], b).k)))], n: [...new Set(p.r.flat())], pts: p.r.map(camino) }));
 ---
 
 <div class="gr" data-gr>
@@ -240,8 +242,7 @@ const pasosJS = pasos.map((p) => ({ ...p, e: [...new Set(p.r.flatMap((r) => r.sl
   .gr-svg :global(.f-tp) { fill: var(--tp); } .gr-svg :global(.f-fr) { fill: var(--fr); } .gr-svg :global(.f-sd) { fill: var(--sd); }
   .gr-svg :global(.losa .f-tp) { fill: var(--losa-tp); } .gr-svg :global(.losa .f-fr) { fill: var(--losa-fr); } .gr-svg :global(.losa .f-sd) { fill: var(--losa-sd); }
   .gr-svg :global(.losa polygon) { stroke: var(--cream-12); }
-  .gr-svg :global(.plat-t.fin) { text-anchor: end; }
-  .gr-svg :global(.plat-t) { font-family: var(--mono); font-size: 10.5px; letter-spacing: 1.4px; fill: var(--cream-40); }
+  .gr-svg :global(.plat-t) { font-family: var(--mono); font-size: 10px; letter-spacing: 1.4px; fill: var(--cream-40); }
   .gr-svg :global(.acento .f-tp) { fill: color-mix(in srgb, var(--gold) 42%, var(--tp)); }
   .gr-svg :global(.broker .f-tp) { fill: var(--gold); } .gr-svg :global(.broker .f-fr) { fill: color-mix(in srgb, var(--gold) 75%, #000); } .gr-svg :global(.broker .f-sd) { fill: color-mix(in srgb, var(--gold) 62%, #000); }
   :global(:root[data-theme='light']) .gr-svg :global(.broker .f-fr) { fill: color-mix(in srgb, var(--gold) 80%, #fff); }
