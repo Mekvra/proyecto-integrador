@@ -29,8 +29,18 @@ Eso me llevó a replantear mi papel. El ingeniero del futuro no competirá con l
 
 #### Lo que recomiendo
 
-- **Acordar el contrato de datos desde el inicio.** Antes de programar o simular, conviene aclarar cómo se comunican los sistemas: qué variables, bajo qué estándar y cada cuánto. Así se evitan retrabajos al integrar PLC, gemelo digital y ERP.
-- **Comprobar la capacidad de cálculo del equipo.** Cada integrante necesita desde el principio el hardware adecuado para NX, RobotStudio y Tecnomatix. Un procesador escaso condiciona el reparto de tareas y el alcance de cada actividad.
-- **Validar con una sola fuente de verdad.** Para que modelos, sitio web y documentos financieros mantengan coherencia, todas las áreas deben manejar los mismos datos maestros y actualizarlos a la vez cuando cambie el alcance.
-- **Integrar pronto, aunque sea con una versión sencilla.** La unión OT/IT no puede quedar al azar. Conectar los módulos con una base común durante las primeras semanas permite descubrir fallos de comunicación y prepara el gemelo digital.
-- **Fijar reglas claras de versionado y archivo.** Una estructura común y pocas pautas para colaborar evitan perder información. También aseguran que el trabajo de todos esté disponible y guardado.
+Le diría a quien empiece este curso que entienda primero la planta y después la tecnología. Antes de pensar en PLC o en software conviene conocer el proceso del cliente: qué produce, dónde se demora y qué le cuesta. Cuando tuvimos clara la línea de yogurts, cada decisión técnica encontró su razón.
+
+Recomiendo también documentar mientras se trabaja y no al final. Llevar una bitácora con lo hecho, lo decidido y lo pendiente me ahorró horas cuando hubo que volver sobre una cifra o explicar por qué algo se hizo de cierta forma. La memoria del equipo no puede depender de lo que cada uno recuerde.
+
+Vale la pena conocer el trabajo de los demás, aunque no sea el propio. Entender qué hacía Pablo en NX o Daniel en el SCADA me permitió integrar mejor y valorar lo que cada uno resolvía. Un equipo funciona cuando cada integrante sabe en qué está el otro y por qué.
+
+Sugiero tratar a la IA como un compañero que trabaja rápido pero no conoce la planta. Conviene hacerle preguntas, discutirle y comprobar lo que entrega. Si uno deja de pensar porque ella responde, el aprendizaje se detiene, aunque el entregable avance.
+
+Por último, aconsejaría reservar los días finales para revisar y no para producir. A nosotros nos funcionó cerrar el desarrollo con margen: llegamos a la entrega con tiempo para corregir cifras, probar la integración y pulir la página sin carreras. Esos días de revisión pesan tanto como los de trabajo, porque ahí se nota la diferencia entre un proyecto que funciona y uno que convence.
+
+#### Cierre
+
+Me llevo de este proyecto una forma distinta de mirar la automatización. Una planta no mejora porque se le agreguen máquinas: mejora cuando cada dato llega a quien lo necesita y cada decisión tiene un número que la respalde. Durante el semestre vi cómo un tópico mal escrito apagaba un módulo, o cómo una cifra desactualizada cambiaba una propuesta entera. Los detalles pequeños sostienen los sistemas grandes.
+
+También entendí que integrar es, sobre todo, un trabajo con personas. Detrás de cada señal que llegaba al portal había un compañero que la había hecho posible, y mi tarea era que esas piezas se encontraran. Lo que me queda de esta experiencia es la convicción de que el valor de un ingeniero está en hacer que el trabajo de muchos funcione como uno solo.
