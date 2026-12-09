@@ -258,11 +258,14 @@ const pasos = [
     position: absolute;
     inset: 0;
     opacity: 0;
+    pointer-events: none;
     transition: opacity 700ms var(--ease-switch);
   }
 
   .gp-foto.on {
     opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
   }
 
   .gp-foto img {
@@ -295,6 +298,7 @@ const pasos = [
     font-size: 10.5px;
     backdrop-filter: blur(6px);
     pointer-events: none;
+    z-index: 2;
     text-transform: none;
     letter-spacing: 0;
   }
