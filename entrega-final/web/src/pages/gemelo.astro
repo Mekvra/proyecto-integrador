@@ -17,6 +17,7 @@ import GemeloRapid from '../components/GemeloRapid.astro';
 import CeldaPlano from '../components/CeldaPlano.astro';
 import CeldaPeligros from '../components/CeldaPeligros.astro';
 import GemeloScada from '../components/GemeloScada.astro';
+import Isa101 from '../components/Isa101.astro';
 import SimulinkPlanos from '../components/SimulinkPlanos.astro';
 import { url } from '../lib/paginas';
 
@@ -29,6 +30,7 @@ const indice = [
   ['red', 'Comunicaciones'],
   ['robot', 'Robot ABB'],
   ['scada', 'SCADA'],
+  ['isa101', 'ISA-101'],
   ['simulink', 'Simulink'],
   ['portal', 'Portal'],
   ['ficha', 'Ficha técnica'],
@@ -139,6 +141,13 @@ const equipo = [
         <p>El SCADA se suscribe al broker y muestra la línea en tres niveles: la vista general, el detalle de cada máquina y el mando. Desde ahí se arranca y se para la línea, se elige la receta y se atienden las alarmas.</p>
       </div>
       <GemeloScada />
+
+      <div class="section-head gm-head gm-head-sub" id="isa101">
+        <span class="mono">ISA-101 · HMI de alto rendimiento</span>
+        <h3>Gris cuando todo va bien; color solo cuando hay que actuar.</h3>
+        <p>ISA-101 (ANSI/ISA-101.01-2015) es la norma de las interfaces hombre-máquina de los procesos industriales. No trata de que la pantalla se vea bonita: trata de que el operador detecte una anomalía a tiempo. El SCADA de Daniel la sigue en la jerarquía de pantallas, en el uso del color y en la gestión de alarmas.</p>
+      </div>
+      <Isa101 />
 
       <div class="section-head gm-head" id="simulink">
         <span class="mono">Modelos de Simulink</span>

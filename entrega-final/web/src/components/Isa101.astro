@@ -1,0 +1,225 @@
+---
+// ISA-101 (HMI de alto rendimiento) aplicada al SCADA de Daniel Felipe Castro en Node-RED Dashboard 2.0.
+// Los niveles 1, 2 y 3 los rotula el propio SCADA en el título de cada pantalla; las pantallas de apoyo cumplen el nivel 4.
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const niveles = [
+  { n: 1, t: 'Vista general', q: '¿Está bien la planta?', d: 'Toda la línea en una pantalla: producción, disponibilidad de la línea y del robot, cumplimiento de receta, paletizado y el estado de cada equipo de U311 y U312. Se lee en segundos.', p: ['Vista general'], img: 'scada-general', w: 1530, h: 871 },
+  { n: 2, t: 'Unidad de proceso', q: '¿Qué pasa en esta línea?', d: 'El mímico de cada unidad para operarla: la línea de vasos U311 de la llenadora a la etiquetadora, y la celda del robot U341 con sus tres bandas, tres estibas y la puerta.', p: ['Envasado', 'Robot U341'], img: 'scada-vasos', w: 1530, h: 871 },
+  { n: 3, t: 'Detalle', q: '¿Qué hace esta máquina?', d: 'Una máquina a fondo: el paso en que está, sus sensores y sus actuadores, con posición, destino y velocidad.', p: ['Detalle'], img: 'scada-llenadora', w: 1530, h: 871 },
+  { n: 4, t: 'Apoyo y diagnóstico', q: '¿Por qué pasó?', d: 'Las pantallas para analizar: alarmas vigentes y su archivo, tendencias de los últimos 120 minutos, el histórico CSV de cualquier día y el reporte del turno.', p: ['Alarmas', 'Tendencias', 'Históricos', 'Reporte'], img: 'scada-alarmas', w: 1530, h: 434 },
+];
+const principios = [
+  { t: 'El gris es lo normal', d: 'Fondo, equipos y textos en grises. Si nada tiene color, la línea está bien: el operador no tiene que leer cada valor para saberlo.' },
+  { t: 'El color es una alarma', d: 'El color se reserva para lo que hay que atender, por prioridad, y va con forma y número para que no dependa solo del color.' },
+  { t: 'El valor con su contexto', d: 'Cada indicador muestra su banda normal, la meta y los últimos 60 minutos. Un número solo no dice si está bien; con su rango, sí.' },
+  { t: 'La misma navegación siempre', d: 'Pestañas fijas arriba, en el mismo orden en todas las pantallas, y el título dice en qué nivel está el operador.' },
+  { t: 'Mando con permiso', d: 'Dos modos, «Solo ver» y «Mando». Cada orden pide confirmación y el SCADA la valida antes de enviarla; el paro y el STOP del robot se aceptan siempre.' },
+];
+const ciclo = [
+  { t: 'Activa', d: 'Aparece la condición. Se ve con su prioridad, causa, consecuencia y acción.' },
+  { t: 'Reconocida', d: 'El operador confirma que la vio; sigue en la lista mientras dure la condición.' },
+  { t: 'Normalizada', d: 'La condición desaparece y la alarma sale de las vigentes.' },
+  { t: 'Archivo', d: 'Queda registrada con hora de entrada y duración para el reporte.' },
+];
+---
+
+<div class="i1" data-i1>
+  <div class="i1-jer">
+    <div class="i1-niveles" role="tablist" aria-label="Jerarquía de pantallas de ISA-101">
+      {niveles.map((v, i) => (
+        <button type="button" role="tab" class="i1-n" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-i1-n={i} style={`--k:${i}`}>
+          <span class="mono i1-k">Nivel {v.n}</span>
+          <span class="i1-t">{v.t}</span>
+          <span class="i1-q">{v.q}</span>
+        </button>
+      ))}
+    </div>
+    {niveles.map((v, i) => (
+      <div class="i1-panel" data-i1-p={i} hidden={i !== 0} role="tabpanel">
+        <a class="i1-foto" href={`${base}evidencias/gemelo/${v.img}.webp`} target="_blank" rel="noopener" aria-label={`Abrir la pantalla del SCADA de nivel ${v.n} en tamaño completo`}>
+          <img src={`${base}evidencias/gemelo/${v.img}.webp`} alt={`SCADA de la línea de yogurts, nivel ${v.n}: ${v.t}`} width={v.w} height={v.h} loading="lazy" />
+          <span class="mono i1-zoom" aria-hidden="true">Captura real · ampliar ↗</span>
+        </a>
+        <div class="i1-txt">
+          <p>{v.d}</p>
+          <p class="mono i1-pant">Pantallas: {v.p.join(' · ')}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="i1-demo" data-i1-demo data-e="normal">
+    <div class="i1-demo-cab">
+      <span class="mono">Así se ve una alarma</span>
+      <div class="i1-seg" role="group" aria-label="Estado de la línea">
+        <button type="button" class="mono" aria-pressed="true" data-i1-e="normal">Normal</button>
+        <button type="button" class="mono" aria-pressed="false" data-i1-e="p3">Aviso P3</button>
+        <button type="button" class="mono" aria-pressed="false" data-i1-e="p1">Alarma P1</button>
+      </div>
+    </div>
+    <div class="i1-mimico" aria-live="polite">
+      <div class="i1-eq" data-q="a"><b class="mono">U311</b><span>Llenadora R-LINE</span><i class="mono">en marcha</i><em class="i1-badge p3 mono" aria-label="Prioridad 3">3</em></div>
+      <span class="i1-fl" aria-hidden="true">→</span>
+      <div class="i1-eq" data-q="b"><b class="mono">EM-3111</b><span>Banda B311</span><i class="mono">en marcha</i></div>
+      <span class="i1-fl" aria-hidden="true">→</span>
+      <div class="i1-eq" data-q="c"><b class="mono">U341</b><span>Robot IRB 660</span><i class="mono">en marcha</i><em class="i1-badge p1 mono" aria-label="Prioridad 1">1</em></div>
+    </div>
+    <p class="i1-msg" data-i1-msg>Todo en gris: la línea opera normal y no hay nada que atender.</p>
+  </div>
+
+  <ol class="i1-princ">
+    {principios.map((p, i) => <li><span class="mono">{String(i + 1).padStart(2, '0')}</span><b>{p.t}</b><p>{p.d}</p></li>)}
+  </ol>
+
+  <div class="i1-alarmas">
+    <div class="i1-al-cab">
+      <span class="mono">Alarmas · ISA-18.2</span>
+      <p>ISA-101 dice cómo se muestran; ISA-18.2 dice cómo se gestionan. El SCADA tiene catorce alarmas en cuatro prioridades, cada una con causa, consecuencia y acción:</p>
+      <ul class="i1-prio">
+        <li><em class="i1-badge p1 mono">1</em><em class="i1-badge p1 mono">2</em> Rojo · P1 y P2 (nueve alarmas), actuar ya</li>
+        <li><em class="i1-badge p3 mono">3</em><em class="i1-badge p3 mono">4</em> Amarillo · P3 y P4 (cinco alarmas), atender pronto</li>
+      </ul>
+    </div>
+    <ol class="i1-ciclo">
+      {ciclo.map((c, i) => <li style={`--k:${i}`}><b>{c.t}</b><p>{c.d}</p></li>)}
+    </ol>
+  </div>
+
+  <div class="i1-tres">
+    <span class="mono">Las tres normas del proyecto</span>
+    <dl>
+      <div><dt>ISA-95</dt><dd>Quién hace qué en la empresa y qué datos cruzan entre niveles: del PLC al MES y del MES al ERP.</dd></div>
+      <div><dt>ISA-88</dt><dd>Cómo se hace un lote: los equipos por un lado, la receta por otro, y las fases que ejecuta el PLC.</dd></div>
+      <div class="on"><dt>ISA-101</dt><dd>Cómo lo ve y lo opera la persona: pantallas que muestran lo anormal y esconden el ruido.</dd></div>
+    </dl>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-i1]').forEach((r) => {
+    const tabs = [...r.querySelectorAll<HTMLButtonElement>('[data-i1-n]')];
+    const panels = [...r.querySelectorAll<HTMLElement>('[data-i1-p]')];
+    const ir = (i: number) => {
+      tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+      panels.forEach((p, k) => (p.hidden = k !== i));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => ir(i));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const j = (i + d + tabs.length) % tabs.length;
+        ir(j); tabs[j].focus();
+      });
+    });
+    const demo = r.querySelector<HTMLElement>('[data-i1-demo]')!;
+    const msg = r.querySelector<HTMLElement>('[data-i1-msg]')!;
+    const textos: Record<string, string> = {
+      normal: 'Todo en gris: la línea opera normal y no hay nada que atender.',
+      p3: 'P3 · Producción por debajo de la receta: la llenadora lleva más de 2 minutos bajo el 85 % de las cajas por hora. Solo ese equipo toma color; el resto sigue en gris.',
+      p1: 'P1 · Robot en movimiento con el operario en la celda: la puerta está abierta y los ejes siguen cambiando. Acción: STOP del robot. Rojo, con número y forma.',
+    };
+    const estados = [...r.querySelectorAll<HTMLButtonElement>('[data-i1-e]')];
+    estados.forEach((b) => b.addEventListener('click', () => {
+      const e = b.dataset.i1E!;
+      demo.dataset.e = e;
+      estados.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      msg.textContent = textos[e];
+    }));
+  });
+</script>
+
+<style>
+  .i1 { --p1: #d93025; --p3: #e3a008; display: grid; gap: 20px; margin-top: 24px; }
+  :root[data-theme='light'] .i1 { --p1: #c5221f; --p3: #b07c00; }
+
+  .i1-jer { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .i1-niveles { display: grid; gap: 8px; }
+  .i1-n { display: grid; gap: 2px; text-align: left; padding: 14px 16px; margin-left: calc(var(--k) * 10px); border: 1px solid var(--stroke); border-radius: var(--radius-frame); background: var(--carbon); color: var(--cream-70); font: inherit; cursor: pointer; transition: border-color 200ms var(--ease-switch), background 200ms var(--ease-switch); }
+  .i1-n:hover { border-color: var(--cream-16); }
+  .i1-n[aria-selected='true'] { border-color: var(--gold-60); background: var(--gold-08); }
+  .i1-n:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .i1-k { font-size: 11px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.4px; }
+  .i1-n[aria-selected='true'] .i1-k { color: var(--gold); }
+  .i1-t { color: var(--cream); font-size: 15px; }
+  .i1-q { font-size: 13px; color: var(--granite); }
+  .i1-panel { display: grid; gap: 14px; animation: i1-entra 420ms var(--ease-out-expo); }
+  @keyframes i1-entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .i1-foto { position: relative; display: block; border: 1px solid var(--stroke); border-radius: var(--radius-frame); overflow: hidden; background: #c8c8c8; }
+  .i1-foto img { display: block; width: 100%; height: auto; }
+  .i1-zoom { position: absolute; left: 12px; bottom: 12px; padding: 5px 10px; border-radius: 99px; background: rgb(10 10 10 / 0.72); color: #fff7dd; font-size: 10.5px; text-transform: none; letter-spacing: 0; }
+  .i1-foto:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .i1-txt p { margin: 0; color: var(--cream-70); font-size: 15px; line-height: 1.55; max-width: 68ch; }
+  .i1-txt .i1-pant { margin-top: 6px; font-size: 12px; color: var(--granite); text-transform: none; letter-spacing: 0; }
+
+  .i1-demo { padding: 18px 20px; border: 1px solid var(--stroke); border-radius: var(--radius-frame); background: var(--carbon); }
+  .i1-demo-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .i1-demo-cab > span { font-size: 11px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.4px; }
+  .i1-seg { display: inline-flex; border: 1px solid var(--stroke); border-radius: 99px; padding: 3px; }
+  .i1-seg button { border: 0; background: none; color: var(--granite); font-size: 12px; padding: 6px 12px; border-radius: 99px; cursor: pointer; text-transform: none; letter-spacing: 0; }
+  .i1-seg button[aria-pressed='true'] { background: var(--cream-12); color: var(--cream); }
+  .i1-mimico { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: center; padding: 16px; border-radius: var(--radius); background: #b9b9b9; }
+  .i1-eq { position: relative; display: grid; gap: 2px; padding: 10px 12px; border: 2px solid #8f8f8f; border-radius: 3px; background: #d4d4d4; color: #2a2a2a; transition: border-color 250ms, background 250ms; }
+  .i1-eq b { font-size: 12px; } .i1-eq span { font-size: 13px; } .i1-eq i { font-style: normal; font-size: 11px; color: #555; text-transform: none; letter-spacing: 0; }
+  .i1-fl { color: #555; }
+  .i1-badge { display: inline-grid; place-items: center; width: 20px; height: 20px; font-style: normal; font-size: 11px; font-weight: 600; color: #fff; text-transform: none; }
+  .i1-badge.p1 { background: var(--p1); }
+  .i1-badge.p3 { background: var(--p3); color: #1a1400; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); width: 22px; height: 22px; }
+  .i1-eq .i1-badge { position: absolute; top: -10px; right: -10px; opacity: 0; transform: scale(0.6); transition: opacity 200ms, transform 300ms var(--ease-out-expo); }
+  .i1-demo[data-e='p3'] [data-q='a'] { border-color: var(--p3); background: #e0dccf; }
+  .i1-demo[data-e='p3'] [data-q='a'] .i1-badge { opacity: 1; transform: none; }
+  .i1-demo[data-e='p1'] [data-q='c'] { border-color: var(--p1); background: #e6d2d0; }
+  .i1-demo[data-e='p1'] [data-q='c'] .i1-badge { opacity: 1; transform: none; }
+  .i1-msg { margin: 12px 0 0; font-size: 14px; color: var(--cream-70); }
+
+  .i1-princ { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--stroke); border-bottom: 1px solid var(--stroke); }
+  .i1-princ li { display: grid; align-content: start; gap: 6px; padding: 18px 16px; }
+  .i1-princ li + li { border-left: 1px solid var(--stroke); }
+  .i1-princ span { font-size: 11px; color: var(--gold); }
+  .i1-princ b { color: var(--cream); font-weight: 500; font-size: 15px; }
+  .i1-princ p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--cream-70); }
+
+  .i1-alarmas { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .i1-al-cab > span { font-size: 11px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.4px; }
+  .i1-al-cab p { margin: 6px 0 10px; font-size: 14px; color: var(--cream-70); line-height: 1.5; }
+  .i1-prio { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 13px; color: var(--cream-70); }
+  .i1-prio li { display: flex; align-items: center; gap: 6px; }
+  .i1-ciclo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; counter-reset: c; }
+  .i1-ciclo li { position: relative; padding: 14px 16px; border: 1px solid var(--stroke); border-radius: var(--radius-frame); background: var(--carbon); counter-increment: c; }
+  .i1-ciclo li::before { content: counter(c, decimal-leading-zero); display: block; font-family: var(--mono); font-size: 11px; color: var(--gold); margin-bottom: 4px; }
+  .i1-ciclo li + li::after { content: '→'; position: absolute; left: -9px; top: 50%; transform: translate(-50%, -50%); color: var(--granite); font-size: 12px; }
+  .i1-ciclo b { color: var(--cream); font-weight: 500; }
+  .i1-ciclo p { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--cream-70); }
+
+  .i1-tres > span { font-size: 11px; color: var(--granite); text-transform: uppercase; letter-spacing: 0.4px; }
+  .i1-tres dl { margin: 10px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--stroke); border-radius: var(--radius-frame); overflow: hidden; }
+  .i1-tres dl div { padding: 16px 18px; }
+  .i1-tres dl div + div { border-left: 1px solid var(--stroke); }
+  .i1-tres dl div.on { background: var(--gold-08); }
+  .i1-tres dt { font-family: var(--mono); font-size: 13px; color: var(--cream); }
+  .i1-tres .on dt { color: var(--gold); }
+  .i1-tres dd { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--cream-70); }
+
+  @media (max-width: 960px) {
+    .i1-jer, .i1-alarmas { grid-template-columns: 1fr; }
+    .i1-niveles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .i1-n { margin-left: 0; }
+    .i1-princ { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .i1-princ li + li { border-left: 0; }
+    .i1-princ li { border-top: 1px solid var(--stroke); }
+    .i1-princ li:nth-child(even) { border-left: 1px solid var(--stroke); }
+    .i1-princ li:nth-child(-n+2) { border-top: 0; }
+    .i1-ciclo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .i1-ciclo li + li::after { display: none; }
+  }
+  @media (max-width: 560px) {
+    .i1-niveles, .i1-princ, .i1-ciclo, .i1-tres dl { grid-template-columns: 1fr; }
+    .i1-princ li:nth-child(even) { border-left: 0; }
+    .i1-princ li:nth-child(2) { border-top: 1px solid var(--stroke); }
+    .i1-tres dl div + div { border-left: 0; border-top: 1px solid var(--stroke); }
+    .i1-mimico { grid-template-columns: 1fr; }
+    .i1-fl { transform: rotate(90deg); justify-self: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .i1-panel { animation: none; } }
+</style>
