@@ -1,0 +1,82 @@
+---
+// Estado de resultados del volumen nuevo de yogurt a plena capacidad (año 4 en adelante), en millones de pesos.
+// Fuente: hoja «Propuesta de mejora» de Estado_financiero_Lacteos_Altos_de_Teusaca.xlsx.
+type F = { t: string; v: number; k?: 'sub' | 'total' | 'menos' | 'mas'; d?: string };
+const filas: F[] = [
+  { t: 'Ventas del yogurt adicional', v: 74595.0, k: 'sub', d: '29.226 L/día más de leche × 312 días = 9.118.512 L; con rendimiento de 89,2 % dan 8.133.713 L de yogurt a 9.171 COP/L' },
+  { t: 'Leche adicional', v: -20872.3, k: 'menos', d: '9.118.512 L a 2.289 COP/L puesta en planta' },
+  { t: 'Ingredientes y cultivos', v: -8985.9, k: 'menos' },
+  { t: 'Empaques', v: -12730.1, k: 'menos' },
+  { t: 'Energía, agua y frío', v: -3744.3, k: 'menos' },
+  { t: 'Distribución y comisiones', v: -5991.3, k: 'menos' },
+  { t: 'Merma y reproceso', v: -2247.0, k: 'menos' },
+  { t: 'Margen de contribución', v: 20024.1, k: 'sub', d: '26,8 % de las ventas' },
+  { t: 'Costos fijos nuevos', v: -764.2, k: 'menos', d: 'Calibración, personal neto, repuestos, póliza, comunicaciones, ciberseguridad y capacitación' },
+  { t: 'Resultado antes del ajuste', v: 19259.9, k: 'sub' },
+  { t: 'Ajuste del estado financiero', v: -4815.0, k: 'menos', d: 'El modelo toma el 75 % de este resultado; la misma regla rige el flujo de los diez años' },
+  { t: 'EBITDA incremental', v: 14445.0, k: 'sub' },
+  { t: 'Depreciación de la inversión', v: -1230.6, k: 'menos', d: '12.306,3 M a 10 años' },
+  { t: 'Utilidad antes de impuestos', v: 13214.3, k: 'sub' },
+  { t: 'Impuesto de renta (35 %)', v: -4625.0, k: 'menos' },
+  { t: 'Utilidad después de impuestos', v: 8589.3, k: 'sub' },
+  { t: 'Se suma la depreciación', v: 1230.6, k: 'mas', d: 'No es una salida de caja' },
+  { t: 'Flujo de caja que agrega el proyecto', v: 9819.9, k: 'total' },
+];
+const m1 = (x: number) => Math.abs(x).toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const cifras = [
+  { v: '74.595', t: 'ventas nuevas al año' },
+  { v: '14.445', t: 'EBITDA incremental al año' },
+  { v: '9.820', t: 'flujo de caja al año' },
+];
+---
+
+<div class="ri">
+  <dl class="ri-cifras">
+    {cifras.map((c) => <div><dt>{c.t}</dt><dd>{c.v}<span> M COP</span></dd></div>)}
+  </dl>
+  <table class="ri-tabla">
+    <caption class="ri-cap">Estado de resultados del volumen nuevo, en millones de pesos al año</caption>
+    <thead><tr><th scope="col">Concepto</th><th scope="col" class="ri-v">M COP / año</th></tr></thead>
+    <tbody>
+      {filas.map((f) => (
+        <tr class={`ri-${f.k ?? 'f'}`}>
+          <th scope="row">{f.t}{f.d && <small>{f.d}</small>}</th>
+          <td class="mono ri-v">{f.k === 'menos' ? '− ' : f.k === 'mas' ? '+ ' : ''}{m1(f.v)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="nota-fuente mono">Año típico a plena capacidad, del cuarto año en adelante; el primero y el segundo venden el 60 % y el 85 % del volumen nuevo. Hoja «Propuesta de mejora» del estado financiero.</p>
+</div>
+
+<style>
+  .ri { margin: 24px 0 8px; }
+  .ri-cap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ri-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 16px; border-top: 1px solid var(--cream-08); border-bottom: 1px solid var(--cream-08); }
+  .ri-cifras div { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px 16px; }
+  .ri-cifras div + div { border-left: 1px solid var(--cream-08); }
+  .ri-cifras dt { order: 2; color: var(--granite); font-size: 13px; }
+  .ri-cifras dd { order: 1; margin: 0; color: var(--cream); font-size: 28px; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }
+  .ri-cifras dd span { font-family: var(--mono); font-size: 12px; color: var(--granite); letter-spacing: 0; margin-left: 4px; }
+  .ri-tabla { width: 100%; border-collapse: collapse; border: 1px solid var(--cream-08); border-radius: 16px; overflow: hidden; background: var(--carbon); box-shadow: var(--sombra-tarjeta, none); font-size: 14px; }
+  .ri-tabla thead th { padding: 12px 20px; text-align: left; color: var(--granite); font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: 0.4px; border-bottom: 1px solid var(--cream-08); }
+  .ri-tabla tbody th { padding: 10px 20px; text-align: left; font-weight: 400; color: var(--cream-70); }
+  .ri-tabla tbody th small { display: block; margin-top: 2px; color: var(--granite); font-size: 12px; }
+  .ri-tabla td { padding: 10px 20px; color: var(--cream-70); }
+  .ri-tabla .ri-v { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ri-tabla td.mono { font-size: 13px; letter-spacing: 0; text-transform: none; }
+  .ri-menos th { padding-left: 36px; }
+  .ri-sub th, .ri-sub td { color: var(--cream); border-top: 1px solid var(--cream-08); }
+  .ri-sub th { font-weight: 500; }
+  .ri-mas th { padding-left: 36px; }
+  .ri-total th, .ri-total td { color: var(--cream); font-weight: 500; border-top: 1px solid var(--cream-16); padding-top: 14px; padding-bottom: 14px; }
+  .ri-total td.mono { font-size: 14px; }
+  .ri .nota-fuente { margin-top: 12px; }
+  @media (max-width: 720px) {
+    .ri-cifras { grid-template-columns: 1fr; }
+    .ri-cifras div + div { border-left: 0; border-top: 1px solid var(--cream-08); }
+    .ri-cifras dd { font-size: 24px; }
+    .ri-tabla tbody th, .ri-tabla td, .ri-tabla thead th { padding-left: 14px; padding-right: 14px; }
+    .ri-menos th, .ri-mas th { padding-left: 26px; }
+  }
+</style>

@@ -12,6 +12,7 @@ import Desglose from '../components/Desglose.astro';
 import CostoEquipo from '../components/CostoEquipo.astro';
 import CompraEquipos from '../components/CompraEquipos.astro';
 import SeleccionEquipos from '../components/SeleccionEquipos.astro';
+import ResultadoIncremental from '../components/ResultadoIncremental.astro';
 import FuentesPlazos from '../components/FuentesPlazos.astro';
 import compra from '../data/compra-equipos.json';
 
@@ -87,6 +88,8 @@ const por = (n: number) => `${((n / total) * 100).toLocaleString('es-CO', { mini
         <dl class="inv-ind">
           {P.indicadores.map((x) => <div><dt>{x.t}</dt><dd>{x.v}{x.u && <span> {x.u}</span>}</dd></div>)}
         </dl>
+        <h4 class="mono plan-sub">De dónde sale el flujo · resultado del volumen nuevo</h4>
+        <ResultadoIncremental />
         <Escenarios />
         <p class="inv-fuente">Flujo de caja incremental a diez años, descontado al 12 % real; el volumen nuevo arranca al 60 % el primer año y al 85 % el segundo. Supuestos del estado financiero: impuesto de renta 35 %, capital de trabajo 10 % de las ventas nuevas y salvamento de 10 % de la inversión en el año 10.</p>
         <h4 class="mono plan-sub">Equipo de Mekvra · salarios, horas y licencias</h4>
