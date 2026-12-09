@@ -6,6 +6,7 @@ import sitio from '../data/sitio.json';
 import ParticleLogo from '../components/ParticleLogo.astro';
 import Recorrido from '../components/Recorrido.astro';
 import Escenario from '../components/Escenario.astro';
+import KpiLinea from '../components/KpiLinea.astro';
 import { PAGINAS, url } from '../lib/paginas';
 
 
@@ -34,6 +35,15 @@ const sinHuerfanas = (t: string) => t.replace(/\s(\p{L}{1,2})\s/gu, ' $1\u00a0')
         <h1>{sinHuerfanas(sitio.lema)}</h1>
         <ParticleLogo />
       </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="kpi-t">
+      <div class="section-head">
+        <span class="mono">Indicadores</span>
+        <h2 id="kpi-t">La línea de yogurts, medida.</h2>
+        <p>Los cuatro indicadores clave de la línea, en el estado actual y con la propuesta de automatización.</p>
+      </div>
+      <KpiLinea />
     </section>
 
     <section class="section wrap" aria-labelledby="recorrido-t" data-esc="hoy" data-escenario>

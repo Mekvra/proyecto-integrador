@@ -1,0 +1,74 @@
+---
+// Indicadores clave de la línea de yogurts en Inicio: estado actual y con la propuesta (documentos 11 y 12),
+// los mismos del tablero de Evidencias, donde está su memoria de cálculo y la comprobación en Tecnomatix.
+import { url } from '../lib/paginas';
+
+const n = (x: number, d = 0) => x.toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d });
+const kpis = [
+  { t: 'OEE de la llenadora de vasos', u: '%', hoy: 69.8, pro: 80.0, d: 1, cambio: '+10,2 puntos' },
+  { t: 'Takt por lote', u: 'h', hoy: 4.11, pro: 2.77, d: 2, cambio: `${n((2.77 / 4.11 - 1) * 100)} %` },
+  { t: 'Throughput de yogurt', u: 'kg/h', hoy: 56362 / 24, pro: 82431 / 24, d: 0, cambio: `+${n((82431 / 56362 - 1) * 100)} %` },
+  { t: 'Tiempo de un lote de fresa', u: 'h', hoy: 35.4, pro: 33.6, d: 1, cambio: `${n((33.6 / 35.4 - 1) * 100)} %` },
+];
+---
+
+<figure class="frame kl">
+  <div class="frame-bar">
+    <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="mono frame-title">Indicadores de la línea de yogurts</span>
+    <span class="mono kl-ley">Hoy <span aria-hidden="true">→</span> con la propuesta</span>
+  </div>
+  <dl class="kl-grid">
+    {
+      kpis.map((k) => (
+        <div class="kl-item">
+          <dt class="mono">{k.t}</dt>
+          <dd>
+            <span class="kl-pro">
+              {n(k.pro, k.d)}
+              <span class="mono kl-u">{k.u}</span>
+            </span>
+            <span class="kl-hoy mono">
+              Hoy {n(k.hoy, k.d)} {k.u}
+              <b>{k.cambio.replace('-', '−')}</b>
+            </span>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  <figcaption class="kl-pie">
+    <span class="mono">Valores de diseño del estado actual y de la propuesta, confirmados con dos simulaciones de doce semanas en Tecnomatix.</span>
+    <a class="mono kl-ir" href={url('evidencias')}>Memoria de cálculo <span aria-hidden="true">→</span></a>
+  </figcaption>
+</figure>
+
+<style>
+  .kl { margin: 0; }
+  .kl-ley { margin-left: auto; color: var(--granite); font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; }
+  .kl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+  .kl-item { display: grid; gap: 14px; align-content: start; padding: 22px 22px 24px; }
+  .kl-item + .kl-item { border-left: 1px solid var(--stroke); }
+  .kl-item dt { color: var(--granite); font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; }
+  .kl-item dd { margin: 0; display: grid; gap: 10px; }
+  .kl-pro { display: flex; align-items: baseline; gap: 6px; font-size: 40px; line-height: 1; letter-spacing: -1.5px; color: var(--cream); font-variant-numeric: tabular-nums; }
+  .kl-u { font-size: 12px; letter-spacing: 0.4px; color: var(--gold); }
+  .kl-hoy { display: flex; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--stroke); font-size: 11.5px; color: var(--granite); }
+  .kl-hoy b { font-weight: 500; color: var(--gold); }
+  .kl-pie { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 22px; border-top: 1px solid var(--stroke); font-size: 11px; color: var(--granite); }
+  .kl-ir { color: var(--cream-70); text-decoration: none; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+  .kl-ir:hover { color: var(--gold); }
+  @media (max-width: 900px) {
+    .kl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kl-item:nth-child(3) { border-left: 0; }
+    .kl-item:nth-child(n + 3) { border-top: 1px solid var(--stroke); }
+  }
+  @media (max-width: 520px) {
+    .kl-item { padding: 18px 16px 20px; }
+    .kl-pro { font-size: 30px; }
+    .kl-ley { display: none; }
+    .kl-hoy { flex-direction: column; gap: 4px; }
+    .kl-item dt { min-height: 2.6em; }
+    .kl-pie { flex-direction: column; align-items: flex-start; gap: 4px; }
+  }
+</style>
