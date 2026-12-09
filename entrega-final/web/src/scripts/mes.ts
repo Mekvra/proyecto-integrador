@@ -3638,11 +3638,32 @@ function panelGrabacion() {
   return el;
 }
 
+// Niveles ISA-95 vistos desde el gemelo: la planta habla por MQTT (nivel 2) y el MES con el ERP por los cuatro mensajes.
+function gmNiveles() {
+  const d24 = Date.now() - 864e5, hay = D.integracion.length > 0;
+  const n24 = (k: string) => D.integracion.filter((x) => x.mensaje === k && Date.parse(x.creado) >= d24).length;
+  const msg = (k: string) => {
+    const m = MENSAJES[k], ida = m.s.startsWith('ERP');
+    return h('li', { class: `gn-msg ${ida ? 'ida' : 'vuelta'}` }, h('span', { class: 'gn-flecha mono', 'aria-hidden': 'true' }, ida ? '↓' : '↑'),
+      h('div', {}, h('b', { class: 'mono' }, k), h('small', { class: 'mono' }, m.s), h('p', {}, m.t)),
+      hay ? h('span', { class: 'gn-n mono' }, miles(n24(k)), h('small', {}, ' en 24 h')) : null);
+  };
+  const nivel = (n: string, t: string, d: string, cls = '') => h('div', { class: `gn-nivel ${cls}` }, h('span', { class: 'mono gn-k' }, n), h('div', {}, h('b', {}, t), h('p', {}, d)));
+  return h('div', { class: 'gn' },
+    nivel('Nivel 4', 'ERP del cliente', 'Pedidos, planeación, compras, inventarios y nómina.', 'erp'),
+    h('ul', { class: 'gn-msgs', 'aria-label': 'Mensajes ISA-95 entre el ERP y el MES' }, ...Object.keys(MENSAJES).map(msg)),
+    nivel('Nivel 3', 'MES · Mekvra', 'Órdenes, lotes, calidad, mantenimiento y personal del turno.', 'mes'),
+    h('div', { class: 'gn-paso mono' }, h('span', { 'aria-hidden': 'true' }, '↑'), ' Pasarela de planta: PLC y SCADA → MES cada 30 s'),
+    nivel('Nivel 2', 'Control · esta ventana', 'PLC y NX, robot ABB, SCADA y Simulink por MQTT, en vivo.', 'planta'),
+    puede(vIntegracion.roles) ? h('a', { class: 'gn-ir mono', href: '#integracion' }, 'Ver la integración →') : null);
+}
+
 const vGemelo: Vista = {
   id: 'gemelo', mod: 'mes', titulo: 'Gemelo digital en vivo', grupo: 'Piso de planta', roles: ['Operario', 'Supervisor', 'Jefe de planta', 'Mantenimiento', 'Calidad'],
   montar(c) {
     c.append(h('div', { class: 'bento gemelo' },
       h('section', { class: 'm-card b-12 eq-card' }, gmCab('Conexión del equipo', 'Verde: llegan datos en vivo del computador de cada uno en los últimos 20 s · rojo: no llega nada · solo cuentan mensajes en vivo, no los guardados'), panelEquipo()),
+      h('section', { class: 'm-card b-12 gn-card' }, gmCab('De la planta al ERP · ISA-95', 'Lo que se ve aquí es el nivel 2. El MES lo recibe y se comunica con el ERP del cliente con los cuatro mensajes de ISA-95: dos bajan con lo que hay que producir y dos suben con lo que se produjo.'), gmNiveles()),
       h('section', { class: 'm-card b-12 gr-card' }, gmCab('Registro de la sesión', 'Graba lo que pasa en la línea mientras el equipo opera: arranques, paros y su causa, recetas, cajas y OEE. Al terminar, los paros pasan al MES y todo se descarga en CSV.'), panelGrabacion()),
       h('section', { class: 'm-card b-12' }, gmCab('Turno y OEE del SCADA', 'Lo que calcula el SCADA de Daniel · MEVKRA/SCADA/OEE cada 10 s y MEVKRA/SCADA/Turno'), h('div', { 'data-gm-oee': '' })),
       h('section', { class: 'm-card b-12' }, gmCab('Órdenes del SCADA', 'Cada orden que manda Daniel, con su tópico MQTT y si el PLC de Pablo ya la aplicó'), h('div', { 'data-gm-ordenes': '' })),
