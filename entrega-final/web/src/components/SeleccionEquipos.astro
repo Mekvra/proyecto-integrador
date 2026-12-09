@@ -1,0 +1,74 @@
+---
+// Selección de la llenadora y del robot. Fuente: «Propuesta resumida» (documento 12), secciones 4.2 y 4.3.
+const llenadora = [
+  ['Velocidad', '189.011 vasos al día sin pasar del 80 % del día', 'Hasta 21.600 vasos/h: 63,6 % del día'],
+  ['Envase', 'Vasos de 150 y 200 g con boca de 75 mm', 'Envases de hasta 175 mm de diámetro y 180 mm de alto; dos formatos en el mismo disco'],
+  ['Cierre', 'Tapa termosellada', 'Aplicador de tapa y termosellado; tapa de aluminio, PP o PET'],
+  ['Higiene', 'Lavado diario sin desarmar', 'Cuerpo abierto, lavado a presión; diseño higiénico de nivel Clean a Ultra-clean'],
+  ['Eficiencia', 'OEE de al menos 80 %', 'Un solo formato por turno y detección de fallas: OEE 80,0 %'],
+  ['Control', 'Unirse al PLC y al SCADA de la planta', 'PLC propio de operación continua, con red'],
+  ['Espacio', 'Caber en la sala de envasado', 'Versión L: huella de 2.700 × 2.700 mm'],
+];
+const robots = [
+  { m: 'ABB IRB 460', c: '110 kg', a: '2,40 m', ci: '2.190', p: 'Es el más rápido, pero las esquinas de las estibas quedan al 94 % de su alcance y no queda espacio para un segundo puesto de estiba por línea.' },
+  { m: 'ABB IRB 660-180', c: '180 kg', a: '3,15 m', ci: '1.570', p: 'Alcance con holgura, carga de sobra, simulación en RobotStudio y modelo CAD de ABB sin costo para el gemelo en NX.', sel: true },
+  { m: 'FANUC M-410iC/185', c: '185 kg', a: '3,14 m', ci: '≈ 1.700', p: 'Capacidad parecida; otra marca y otro programa de simulación.' },
+  { m: 'Yaskawa PL190', c: '190 kg', a: '3,16 m', ci: 'más de 1.700', p: 'Capacidad parecida; otra marca y otro programa de simulación.' },
+  { m: 'KUKA KR 120 R3200 PA', c: '120 kg', a: '3,20 m', ci: '1.746', p: 'Capacidad parecida; otra marca y otro programa de simulación.' },
+  { m: 'Robot colaborativo UR20', c: '18 kg con su pinza', a: '—', ci: 'no publicado', p: 'No hay una cifra de ciclos publicada y el ritmo pedido es alto para un robot colaborativo.' },
+];
+---
+
+<div class="se">
+  <div class="section-head se-head">
+    <span class="mono">Llenadora de vasos U311</span>
+    <h3>Por qué la IMA Gasti R-LINE.</h3>
+    <p>Se partió de lo que pide la línea: llenar los mismos vasos de hoy casi al doble de velocidad, con tapa termosellada, un diseño que se lave bien y un control que se una al PLC y al SCADA. La R-LINE es rotativa: los vasos van en placas sobre un disco que gira y pasan por todas las estaciones, de desapilar a llenar, tapar, termosellar y entregar. Cumple los siete requisitos, y el OEE sube de 69,8 % a 80,0 % porque no cambia de formato en el turno, trabaja en continuo con detección de fallas y controla el nivel de cada vaso.</p>
+  </div>
+  <table class="tabla-setup se-t">
+    <thead><tr><th>Requisito</th><th>Lo que necesita la línea</th><th>Lo que da la R-LINE</th><th>Cumple</th></tr></thead>
+    <tbody>
+      {llenadora.map((r) => <tr><td>{r[0]}</td><td data-l="Lo que necesita la línea">{r[1]}</td><td data-l="Lo que da la R-LINE">{r[2]}</td><td class="mono se-ok" data-l="Cumple">Sí</td></tr>)}
+    </tbody>
+  </table>
+
+  <div class="section-head se-head">
+    <span class="mono">Robot de la celda U341</span>
+    <h3>Robots que se compararon.</h3>
+    <p>La celda debe mover en promedio 649 cajas por hora durante las 20,5 horas de envasado, con una caja de 13 kg más 25 kg de pinza, y llegar a la esquina más lejana de las estibas, a 2.246 mm. El IRB 660 lo hace al 68,9 % de su capacidad de diseño, al 71,3 % de su alcance y al 21,1 % de su carga.</p>
+  </div>
+  <table class="tabla-setup se-t">
+    <thead><tr><th>Robot</th><th>Carga</th><th>Alcance</th><th>Ciclos/h de catálogo</th><th>Por qué sí o por qué no</th></tr></thead>
+    <tbody>
+      {robots.map((r) => (
+        <tr class={r.sel ? 'se-sel' : ''}>
+          <td>{r.m}{r.sel && <span class="mono se-tag">Elegido</span>}</td>
+          <td class="mono" data-l="Carga">{r.c}</td><td class="mono" data-l="Alcance">{r.a}</td><td class="mono" data-l="Ciclos/h de catálogo">{r.ci}</td><td data-l="Por qué sí o por qué no">{r.p}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="nota-fuente mono">Ciclos de catálogo con el ciclo normalizado de paletizado: subir 400 mm, recorrer 2.000 mm y bajar 400 mm. Para el diseño se toma solo el 60 % del catálogo, porque el recorrido real es más largo: 942 cajas por hora para el IRB 660.</p>
+</div>
+
+<style>
+  .se { display: grid; gap: 18px; margin: 8px 0 40px; }
+  .se-head { margin: 0; }
+  .se-head:not(:first-child) { margin-top: 28px; }
+  .se-head h3 { font-size: 22px; letter-spacing: -0.5px; }
+  .se-t td { vertical-align: top; }
+  .se-ok { color: var(--gold) !important; }
+  .se-sel td { background: color-mix(in srgb, var(--gold) 7%, transparent); }
+  .se-tag { display: inline-block; margin-left: 8px; padding: 1px 7px; border: 1px solid var(--gold); border-radius: 999px; color: var(--gold); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; vertical-align: 2px; }
+  .nota-fuente { margin: 0; }
+  @media (max-width: 720px) {
+    .se-t, .se-t tbody, .se-t tr, .se-t td { display: block; width: 100%; }
+    .se-t { overflow: visible; }
+    .se-t thead { display: none; }
+    .se-t tr { padding: 14px 16px; border-top: 1px solid var(--cream-08); }
+    .se-t tr:first-child { border-top: 0; }
+    .se-t td { padding: 3px 0; border: 0; white-space: normal !important; }
+    .se-t td:first-child { font-size: 15px; padding-bottom: 6px; }
+    .se-t td[data-l]::before { content: attr(data-l); display: block; font-family: var(--mono); font-size: 10.5px; color: var(--granite); margin-top: 6px; }
+  }
+</style>
